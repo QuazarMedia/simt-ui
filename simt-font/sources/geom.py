@@ -9,6 +9,7 @@ ends as on-curve points, so outlines are smooth curves, not polygons.
 import math
 
 STEP = 22.0  # sampling step along curves, in font units
+MITER_LIMIT = 1.5
 
 
 def _norm(v):
@@ -132,7 +133,7 @@ def stroke(path, w, w_end=None, taper_from=0.0, cap_start="butt", cap_end="butt"
         if corner and 0 < i < n - 1:
             nm = _norm((n1[0] + n2[0], n1[1] + n2[1]))
             c = nm[0] * n1[0] + nm[1] * n1[1]
-            sc = min(1 / max(c, 0.25), 3.0)
+            sc = min(1 / max(c, 0.25), MITER_LIMIT)
             off = (nm[0] * hw * sc, nm[1] * hw * sc)
             on = True
         else:

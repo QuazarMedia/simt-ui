@@ -1461,7 +1461,8 @@ def g_braceright(P):
 
 def g_asciicircum(P):
     b = B(P)
-    p = b.path((90, 380)).L((250, CAP - 20)).L((410, 380))
+    apex = CAP - 20 - max(0, b.W - 82) * 0.7
+    p = b.path((90, 380)).L((250, apex)).L((410, 380))
     b.stroke(p, b.W * 0.85)
     return b.glyph("asciicircum", 0x5E, 500)
 

@@ -138,6 +138,16 @@ def check_arabic_letter_forms(font, glyphset, style):
         )
 
 
+def check_acute_joins(font, glyphset, style):
+    for cp in (0x3C, 0x3E, 0x5E):
+        x0, y0, x1, y1, advance = metrics(font, glyphset, cp)
+        check(
+            f"{style} U+{cp:04X} acute-join envelope",
+            x0 >= 8 and advance - x1 >= 8 and y1 <= 735,
+            f"ink {x0:.0f},{y0:.0f}..{x1:.0f},{y1:.0f}; advance {advance}",
+        )
+
+
 def check_latin_numerals(font, glyphset, style):
     advance = 590 if style == "Regular" else 631
     for cp in range(0x30, 0x3A):
@@ -209,6 +219,7 @@ def main():
         glyphset = font.getGlyphSet()
         check_quotes(font, glyphset, style)
         check_latin_spacing(font, glyphset, style)
+        check_acute_joins(font, glyphset, style)
         check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
         check_arabic_letter_forms(font, glyphset, style)
