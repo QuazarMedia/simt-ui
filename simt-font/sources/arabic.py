@@ -508,7 +508,13 @@ def ain_family(P, name, uni, dot=False):
         if form == "medi":
             a.conn(0, xlb)
         else:
-            a.hah_bowl(xlb + 10, 30, SB - 20, adv - 10, depth=-250)
+            w = Wa * 0.88
+            yb = -250 + w / 2
+            left = Path((xlb + 10, 30)).C((xlb - 60, -10), (SB, -100), (SB, yb))
+            a.st(left, w)
+            bottom = Path((SB, yb)).C((SB + 120, yb - 20), (adv - 150, yb), (adv - 90, yb + 10))
+            bottom.C((adv - 55, yb + 20), (adv - 25, yb + 55), (adv - 10, yb + 100))
+            a.st(bottom, w, w_end=w * 0.3, taper_from=0.45)
         if dot:
             a.dot((xlt + xrt) / 2, top + Wa / 2 + 70)
         out[form] = a.glyph(name + "." + form, adv, (xlt + xrt) / 2)

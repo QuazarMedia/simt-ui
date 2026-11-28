@@ -75,6 +75,69 @@ def check_arabic_digits(font, glyphset, style):
         )
 
 
+def check_arabic_letter_forms(font, glyphset, style):
+    init_advance = 465 if style == "Regular" else 503
+    medi_advance = 593 if style == "Regular" else 639
+    for base, dot_count in (
+        ("uni062C", 1),
+        ("uni062D", 0),
+        ("uni062E", 1),
+        ("uni0686", 3),
+    ):
+        for suffix, advance, contour_count in (
+            (".init", init_advance, 3),
+            (".medi", medi_advance, 5),
+        ):
+            name = base + suffix
+            check(
+                f"{style} {name} calligraphic construction",
+                font["glyf"][name].numberOfContours == contour_count + dot_count,
+                f"{font['glyf'][name].numberOfContours} contours; "
+                f"expected {contour_count + dot_count}",
+            )
+            check(
+                f"{style} {name} joining advance",
+                font["hmtx"][name][0] == advance,
+                f"advance {font['hmtx'][name][0]}; expected {advance}",
+            )
+
+    head_top = 530 if style == "Regular" else 550
+    for name in ("uni062D", "uni062D.init", "uni062D.medi", "uni062D.fina"):
+        pen = BoundsPen(glyphset)
+        glyphset[name].draw(pen)
+        y0, y1 = pen.bounds[1], pen.bounds[3]
+        check(
+            f"{style} {name} shared hah head envelope",
+            abs(y0) <= 1 if name.endswith((".init", ".medi")) else y0 < 0,
+            f"vertical bounds {y0:.0f}..{y1:.0f}",
+        )
+        check(
+            f"{style} {name} hah head height",
+            abs(y1 - head_top) <= 1,
+            f"head top {y1:.0f}; expected {head_top}",
+        )
+
+    top = (423, 638) if style == "Regular" else (442, 707)
+    for name, contour_count, advance, head_top in (
+        ("uni0639.fina", 7, 442 if style == "Regular" else 480, top[0]),
+        ("uni063A.fina", 8, 442 if style == "Regular" else 480, top[1]),
+    ):
+        pen = BoundsPen(glyphset)
+        glyphset[name].draw(pen)
+        x0, y0, x1, y1 = pen.bounds
+        check(
+            f"{style} {name} bowl construction",
+            font["glyf"][name].numberOfContours == contour_count,
+            f"{font['glyf'][name].numberOfContours} contours; expected {contour_count}",
+        )
+        check(
+            f"{style} {name} bowl envelope",
+            x0 >= 0 and abs(y0 + 300) <= 1 and abs(y1 - head_top) <= 1
+            and x1 <= advance + 14,
+            f"ink {x0:.0f},{y0:.0f}..{x1:.0f},{y1:.0f}; advance {advance}",
+        )
+
+
 def check_latin_numerals(font, glyphset, style):
     advance = 590 if style == "Regular" else 631
     for cp in range(0x30, 0x3A):
@@ -126,6 +189,7 @@ def main():
         check_quotes(font, glyphset, style)
         check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
+        check_arabic_letter_forms(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design regression check(s) failed")
     print("All design regression checks passed.")

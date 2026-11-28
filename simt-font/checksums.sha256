@@ -1,6 +1,6 @@
 # SHA-256 manifest for the Simt Font binaries.
 # Regenerate with: cd simt-font && shasum -a 256 fonts/ttf/*.ttf fonts/webfonts/*.woff > checksums.sha256
-654f87872c5f840a98bc029a93a6d95fc7200902e49f5694578e963b34902c28  fonts/ttf/SimtFont-Regular.ttf
-ebf0f40697e1d35e1dbafeba4870ddb815e4b19f2ce063c675a12c3278656cf4  fonts/ttf/SimtFont-Bold.ttf
-bd22d96627838af4a907b9df72a4af9f0e8bc3a2ada4020a4ee547298f00b1d0  fonts/webfonts/SimtFont-Regular.woff
-ebc2ced619f059706cba89e0841c6b4d0b053e4497347f3b9da61de940d86076  fonts/webfonts/SimtFont-Bold.woff
+6aaec6dabb91041396c1bde484133b93125066a9524ac8e9658842b2abcbd1c5  fonts/ttf/SimtFont-Regular.ttf
+d2a76e5734ebc74d196afe72ec85f9fb1a2360c6ce20cd43906a584eafd3b5a5  fonts/ttf/SimtFont-Bold.ttf
+80afb89aff2494180e485e813a4d46648ba712c968b141ecbf3e47fe2fd4b78d  fonts/webfonts/SimtFont-Regular.woff
+68b8bbd575bed0e21a4bc6846d7be24c7c3b29a2a6ec3797b199f1cf59f34564  fonts/webfonts/SimtFont-Bold.woff

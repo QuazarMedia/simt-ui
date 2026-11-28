@@ -9,7 +9,6 @@ verticals, closer to the geometric Latin.
 import arabic as AR
 from arabic import A, SB, CAPA, Path, poly, diag, _arc_sector
 
-ORIG_HAH = AR.hah_family
 ORIG_KAF = AR.kaf_family
 Tp = 400  # hah head height
 
@@ -71,27 +70,30 @@ def _jdots(a, dot, x_in_bowl, x_init, hx_l, hx_r, form):
 
 def make_hah(P, name, uni, dot, style):
     head = head_A if style == "A" else head_B
-    out = {"medi": ORIG_HAH(P, name, uni, dot)["medi"]}
-    # initial: head, then the body drops down-left straight into the join
-    a = A(P)
-    adv = 400 + a.e
-    hx_r = adv - SB
-    hx_l = hx_r - 225
-    head(a, hx_l, hx_r)
-    cy = a.cy
-    if style == "A":
-        p = Path((hx_l + 30, Tp)).C((hx_l - 25, Tp - 25), (hx_l - 42, Tp - 110), (hx_l - 42, 170))
-        p.C((hx_l - 42, 80), (hx_l - 60, cy), (hx_l - 115, cy)).L((0, cy))
-        a.st(p)
-        x_body = hx_l - 42
-    else:
-        xs = hx_l + a.Wa / 2 - 18
-        r = a.r
-        p = Path((xs, Tp)).L((xs, cy + r)).C((xs, cy + r * 0.45), (xs - r * 0.45, cy), (xs - r, cy)).L((0, cy))
-        a.st(p)
-        x_body = xs
-    _jdots(a, dot, 0, x_body + 10, hx_l, hx_r, "init")
-    out["init"] = a.glyph(name + ".init", adv, (hx_l + hx_r) / 2)
+    out = {}
+    # initial / medial: one calligraphic head and body, with a right join only in medial
+    for form in ("init", "medi"):
+        a = A(P)
+        adv = 400 + a.e + (110 + a.e * 0.2 if form == "medi" else 0)
+        hx_r = 400 + a.e - SB
+        hx_l = hx_r - 225
+        head(a, hx_l, hx_r)
+        cy = a.cy
+        if style == "A":
+            p = Path((hx_l + 30, Tp)).C((hx_l - 25, Tp - 25), (hx_l - 42, Tp - 110), (hx_l - 42, 170))
+            p.C((hx_l - 42, 80), (hx_l - 80, cy), (0, cy))
+            a.st(p)
+            x_body = hx_l - 42
+        else:
+            xs = hx_l + a.Wa / 2 - 18
+            r = a.r
+            p = Path((xs, Tp)).L((xs, cy + r)).C((xs, cy + r * 0.45), (xs - r * 0.45, cy), (xs - r, cy)).L((0, cy))
+            a.st(p)
+            x_body = xs
+        if form == "medi":
+            a.c += diag((adv, 0), (hx_r - 30, Tp + a.Wa / 2), a.Wa)
+        _jdots(a, dot, 0, x_body + 10, hx_l, hx_r, form)
+        out[form] = a.glyph(name + "." + form, adv, (hx_l + hx_r) / 2)
     # isolated / final: head plus a large bowl open to the right
     for form in ("isol", "fina"):
         a = A(P)
@@ -104,7 +106,7 @@ def make_hah(P, name, uni, dot, style):
         xr_tip = hx_r + 40 + a.e * 0.5
         if style == "A":
             p = Path((hx_l + 32, Tp)).C((hx_l - 40, Tp - 25), (SB, Tp - 140), (SB, 110))
-            p.C((SB, -120), (SB + 150, yb), (SB + 300, yb)).C((xr_tip - 130, yb), (xr_tip - 40, yb + 25), (xr_tip, yb + 100))
+            p.C((SB, -120), (SB + 150, yb), (SB + 300, yb)).C((SB + 360, yb), (xr_tip - 40, yb + 25), (xr_tip, yb + 100))
             a.taper_tip(p, 0.3, 0.86)
         else:
             top = Tp - Wa / 2 + 4
