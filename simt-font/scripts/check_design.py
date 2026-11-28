@@ -75,6 +75,37 @@ def check_arabic_digits(font, glyphset, style):
         )
 
 
+def check_latin_numerals(font, glyphset, style):
+    advance = 590 if style == "Regular" else 631
+    for cp in range(0x30, 0x3A):
+        name = font.getBestCmap()[cp]
+        actual = font["hmtx"][name][0]
+        check(
+            f"{style} U+{cp:04X} tabular advance",
+            actual == advance,
+            f"advance {actual}; expected {advance}",
+        )
+    expected = {0x32: (1, 0), 0x33: (3, -12), 0x34: (2, 0)}
+    for cp, (contour_count, bottom) in expected.items():
+        x0, y0, x1, y1, actual = metrics(font, glyphset, cp)
+        name = font.getBestCmap()[cp]
+        check(
+            f"{style} U+{cp:04X} Latin numeral construction",
+            font["glyf"][name].numberOfContours == contour_count,
+            f"{font['glyf'][name].numberOfContours} contours; expected {contour_count}",
+        )
+        check(
+            f"{style} U+{cp:04X} Latin numeral envelope",
+            abs(y0 - bottom) <= 1 and 691 <= y1 <= 694,
+            f"vertical bounds {y0:.0f}..{y1:.0f}",
+        )
+        check(
+            f"{style} U+{cp:04X} Latin numeral side bearings",
+            x0 >= 20 and actual - x1 >= 20,
+            f"side bearings {x0:.0f}/{actual - x1:.0f}",
+        )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -93,6 +124,7 @@ def main():
         font = TTFont(path)
         glyphset = font.getGlyphSet()
         check_quotes(font, glyphset, style)
+        check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design regression check(s) failed")

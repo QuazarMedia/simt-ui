@@ -1007,33 +1007,41 @@ def g_one(P):
 
 def g_two(P):
     b = B(P)
-    yt = FIG + OV - b.W / 2
-    p = b.path((92, 500)).C((105, 620), (185, yt), (295, yt)).C((410, yt), (488, 610), (488, 510))
-    p.C((488, 410), (420, 350), (330, 285)).L((120, 110))
-    b.stroke(p)
-    b.hbar(95, 505, b.H / 2)
-    b.poly((95, 0), (180, 0), (180, 150), (95, 80))
+    w = b.W * 0.9
+    yt = FIG + OV - w / 2
+    base = w / 2
+    p = b.path((100, 520)).C((105, 600), (155, yt), (250, yt)).C((350, yt), (440, 650), (455, 545))
+    p.C((470, 450), (445, 390), (415, 350)).L((350, 260))
+    p.C((300, 180), (220, base), (430, base)).L((505, base))
+    b.stroke(p, w)
     return b.glyph("two", 0x32, FW)
 
 
 def g_three(P):
     b = B(P)
-    yt = FIG + OV - b.W / 2
-    yb = -OV + b.W / 2
-    p = b.path((96, 545)).C((125, 640), (205, yt), (290, yt)).C((395, yt), (465, 615), (465, 530))
-    p.C((465, 440), (395, 392), (290, 392)).L((215, 392))
-    b.stroke(p)
-    p = b.path((215, 392)).L((300, 392)).C((420, 392), (495, 325), (495, 210))
-    p.C((495, 90), (410, yb), (290, yb)).C((185, yb), (110, 60), (88, 150))
-    b.stroke(p)
+    w = b.W * 0.9
+    yt = FIG + OV - w / 2
+    yb = -OV + w / 2
+    top = b.path((100, 560)).C((105, 630), (185, yt), (290, yt)).C((390, yt), (455, 635), (460, 540))
+    top.C((465, 450), (420, 405), (345, 405))
+    b.stroke(top, w)
+    middle = b.path((190, 450)).C((250, 430), (330, 415), (410, 415))
+    b.stroke(middle, w, w_end=b.W * 0.82, taper_from=0.0)
+    bottom = b.path((100, yb)).C((100, 120), (170, 180), (245, 220))
+    bottom.C((365, 325), (455, 275), (455, 200))
+    bottom.C((455, 90), (395, yb), (300, yb))
+    b.stroke(bottom, w)
     return b.glyph("three", 0x33, FW)
 
 
 def g_four(P):
     b = B(P)
-    b.diag((395, FIG), (70, 175))
-    b.hbar(60, 525, 175 + b.H / 2 - 30)
-    b.stem(395, 0, 470, "R")
+    w = b.W * 0.9
+    dx, dy = (120 - 395) * b.sx, 175 - (FIG + OV)
+    cap = w / 2 * abs(dx) / math.hypot(dx, dy)
+    p = b.path((395, FIG + OV - cap)).L((120, 175)).L((515, 175))
+    b.stroke(p, w)
+    b.stem(395, 0, 470, "R", w=w)
     return b.glyph("four", 0x34, FW)
 
 
