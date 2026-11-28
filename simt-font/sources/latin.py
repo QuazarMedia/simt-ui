@@ -736,30 +736,33 @@ def g_V(P):
 
 def g_W(P):
     b = B(P)
-    xs = [56, 270, 480, 690, 904]
+    side = 56 + max(0, b.W - 82) * 0.5
+    xs = [side, 270, 480, 690, 960 - side]
     b.diag((xs[0], CAP), (xs[1], 0))
     b.diag((xs[2], CAP - 30), (xs[1], 0))
     b.diag((xs[2], CAP - 30), (xs[3], 0))
     b.diag((xs[4], CAP), (xs[3], 0))
-    return b.glyph("W", 0x57, xs[4] + 56)
+    return b.glyph("W", 0x57, xs[4] + side)
 
 
 def g_X(P):
     b = B(P)
-    x0, x1 = 60, 560
+    side = 60 + max(0, b.W - 82) * 0.5
+    x0, x1 = side, 620 - side
     b.diag((x0, CAP), (x1, 0))
     b.diag((x1, CAP), (x0, 0))
-    return b.glyph("X", 0x58, x1 + 60)
+    return b.glyph("X", 0x58, x1 + side)
 
 
 def g_Y(P):
     b = B(P)
-    x0, x1 = 50, 570
+    side = 65 + max(0, b.W - 82) * 0.5
+    x0, x1 = side, 620 - side
     xm = (x0 + x1) / 2
     b.diag((x0, CAP), (xm, 300))
     b.diag((x1, CAP), (xm, 300))
     b.stem(xm, 0, 320)
-    return b.glyph("Y", 0x59, x1 + 50)
+    return b.glyph("Y", 0x59, x1 + side)
 
 
 def g_Z(P):
@@ -927,6 +930,7 @@ def g_Lslash(P):
     b.c = g.contours
     b.diag((110, 230), (430, 0), b.W * 0.9)
     g.name, g.uni, g.contours = "Lslash", [0x0141], b.c
+    g.adv = max(g.adv, round(bbox(b.c)[2] + 20))
     return g
 
 
@@ -936,6 +940,7 @@ def g_lslash(P):
     b.c = g.contours
     b.diag((80, 260), (260, 0), b.W * 0.9)
     g.name, g.uni, g.contours = "lslash", [0x0142], b.c
+    g.adv = max(g.adv, round(bbox(b.c)[2] + 20))
     return g
 
 
@@ -1836,10 +1841,9 @@ def build_latin(P):
         cx = max(cx, 30 - ax[0])
         if accent in bottom_accents:
             dy = 10 if accent == "commaaccentcomb" else 0
-            adv = bg.adv
         else:
             dy = round(bx[3] + 35)
-            adv = max(bg.adv, round(cx + ax[2] + 30))
+        adv = max(bg.adv, round(cx + ax[2] + 30))
         comps.append(Glyph(
             _name_for(ch), cp, adv,
             components=[(base, 0, 0), (component_accent, round(cx), dy)],

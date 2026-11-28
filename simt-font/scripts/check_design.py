@@ -169,6 +169,27 @@ def check_latin_numerals(font, glyphset, style):
         )
 
 
+def check_latin_spacing(font, glyphset, style):
+    expected_advances = {
+        0x57: 960 if style == "Regular" else 1027,
+        0x58: 620 if style == "Regular" else 663,
+        0x59: 620 if style == "Regular" else 663,
+    }
+    for cp in (0x57, 0x58, 0x59, 0x0141, 0x0142, 0x012E, 0x012F):
+        x0, y0, x1, y1, advance = metrics(font, glyphset, cp)
+        check(
+            f"{style} U+{cp:04X} Latin side bearings",
+            x0 >= 8 and advance - x1 >= 8,
+            f"ink {x0:.0f},{y0:.0f}..{x1:.0f},{y1:.0f}; advance {advance}",
+        )
+        if cp in expected_advances:
+            check(
+                f"{style} U+{cp:04X} Latin diagonal advance",
+                advance == expected_advances[cp],
+                f"advance {advance}; expected {expected_advances[cp]}",
+            )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -187,6 +208,7 @@ def main():
         font = TTFont(path)
         glyphset = font.getGlyphSet()
         check_quotes(font, glyphset, style)
+        check_latin_spacing(font, glyphset, style)
         check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
         check_arabic_letter_forms(font, glyphset, style)
