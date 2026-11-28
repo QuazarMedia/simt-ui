@@ -53,6 +53,28 @@ def check_quotes(font, glyphset, style):
         )
 
 
+def check_arabic_digits(font, glyphset, style):
+    expected_contours = {0x0662: 1, 0x0663: 2, 0x0664: 1, 0x0669: 3}
+    for cp, contour_count in expected_contours.items():
+        x0, y0, x1, y1, advance = metrics(font, glyphset, cp)
+        name = font.getBestCmap()[cp]
+        check(
+            f"{style} U+{cp:04X} Arabic digit construction",
+            font["glyf"][name].numberOfContours == contour_count,
+            f"{font['glyf'][name].numberOfContours} contours; expected {contour_count}",
+        )
+        check(
+            f"{style} U+{cp:04X} Arabic digit envelope",
+            advance == 590 and -1 <= y0 and y1 <= 681,
+            f"advance {advance}; vertical bounds {y0:.0f}..{y1:.0f}",
+        )
+        check(
+            f"{style} U+{cp:04X} Arabic digit centering",
+            abs(x0 - (advance - x1)) <= 8,
+            f"side bearings {x0:.0f}/{advance - x1:.0f}",
+        )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -69,7 +91,9 @@ def main():
             check(f"{style} font present", False, str(path))
             continue
         font = TTFont(path)
-        check_quotes(font, font.getGlyphSet(), style)
+        glyphset = font.getGlyphSet()
+        check_quotes(font, glyphset, style)
+        check_arabic_digits(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design regression check(s) failed")
     print("All design regression checks passed.")

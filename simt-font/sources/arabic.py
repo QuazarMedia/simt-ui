@@ -868,9 +868,12 @@ def arabic_digits(P):
     FW = 590 / ARS
     H = 680 / ARS
 
-    def g(name, uni, fn):
+    def g(name, uni, fn, center=False):
         a = A(P)
         fn(a)
+        if center:
+            x0, _, x1, _ = bbox(a.c)
+            a.c = shift(a.c, cx - (x0 + x1) / 2, 0)
         gl.append(a.glyph(name, FW, FW / 2, uni=uni))
     cx = FW / 2
 
@@ -878,26 +881,29 @@ def arabic_digits(P):
     g("uni0661", 0x661, lambda a: a.wedge_stem(cx, 0, H))
 
     def two(a):
-        a.wedge_stem(cx - 60, 0, 470)
-        p = Path((cx - 60, 430)).C((cx - 60, 540), (cx - 10, H - a.Wa / 2), (cx + 70, H - a.Wa / 2)).L((cx + 160, H - a.Wa / 2))
-        a.st(p)
-    g("uni0662", 0x662, two)
+        w = a.Wa * 0.82
+        y = H - w / 2
+        p = Path((cx - 70, 0)).L((cx - 70, 430)).L((cx + 70, y)).L((cx + 160, y))
+        a.st(p, w)
+    g("uni0662", 0x662, two, center=True)
 
     def three(a):
-        a.stem(cx - 110, 0, 470)
-        y = H - a.Wa / 2
-        p = Path((cx - 110, 450)).C((cx - 110, 560), (cx - 60, y), (cx - 10, y)).C((cx + 30, y), (cx + 40, y - 30), (cx + 40, y - 70))
-        a.st(p)
-        p = Path((cx + 40, y - 40)).C((cx + 40, y - 10), (cx + 70, y), (cx + 110, y)).L((cx + 170, y))
-        a.st(p)
-    g("uni0663", 0x663, three)
+        w = a.Wa * 0.82
+        y = H - w / 2
+        p = Path((cx - 110, 0)).L((cx - 110, 450)).L((cx - 10, y)).L((cx + 160, y))
+        a.st(p, w)
+        p = Path((cx + 45, H * 0.58)).L((cx + 160, H * 0.36))
+        a.st(p, w)
+    g("uni0663", 0x663, three, center=True)
 
     def four(a):
-        p = Path((cx + 150, H - 30)).C((cx + 60, H), (cx - 110, H - 40), (cx - 110, 470)).C((cx - 110, 400), (cx - 40, 360), (cx + 40, 360))
-        a.st(p)
-        p = Path((cx + 40, 360)).C((cx - 80, 360), (cx - 160, 290), (cx - 160, 190)).C((cx - 160, 70), (cx - 60, 10), (cx + 60, 10)).L((cx + 160, 10))
-        a.st(p)
-    g("uni0664", 0x664, four)
+        w = a.Wa * 0.82
+        y = H - w / 2
+        base = w / 2
+        p = Path((cx + 150, y)).L((cx - 110, y)).L((cx - 110, 470)).L((cx + 40, 360))
+        p.L((cx - 160, 190)).L((cx - 160, base)).L((cx + 150, base))
+        a.st(p, w)
+    g("uni0664", 0x664, four, center=True)
 
     g("uni0665", 0x665, lambda a: a.ring(cx, 220, 70, 120))
 
@@ -919,9 +925,10 @@ def arabic_digits(P):
     g("uni0668", 0x668, eight)
 
     def nine(a):
-        a.ring(cx - 40, 470, 60, 60)
-        a.stem(cx + 60 + a.Wa / 2 - a.Wa / 2, 0, 480)
-    g("uni0669", 0x669, nine)
+        ry = 62 + a.Wa * 0.58
+        a.ring(cx - 15, H - ry, 62, 62, wx=a.Wa * 0.58, wy=a.Wa * 0.58)
+        a.wedge_stem(cx + 80, 0, H - 150)
+    g("uni0669", 0x669, nine, center=True)
     return gl
 
 
