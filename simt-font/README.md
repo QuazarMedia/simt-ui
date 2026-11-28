@@ -104,7 +104,8 @@ Requires Python 3.10+. From `simt-font/`:
 ```
 
 The script creates a local virtual environment, installs the pinned requirements, writes
-TTF and WOFF files to `fonts/`, regenerates the UFO sources, and verifies source parity.
+TTF and WOFF files to `fonts/`, regenerates the UFO sources, and verifies source parity
+and design regressions.
 All proportions live in `sources/latin.py` and `sources/arabic.py`; stroke weights are in
 `WEIGHTS` in `sources/build.py`.
 
@@ -137,6 +138,12 @@ After a build, verify the editable sources with:
 This checks both UFO 3 masters and the designspace, including every glyph's cubic
 outline, components, advance, Unicode mapping, font metadata and OpenType feature
 source. The Google Fonts workflow runs the same check against freshly built TTFs.
+
+Run the focused punctuation, numeral, and spacing regression checks with:
+
+```bash
+.venv/bin/python scripts/check_design.py
+```
 
 ## Google Fonts contribution CI
 

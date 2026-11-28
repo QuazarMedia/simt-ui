@@ -1150,20 +1150,32 @@ def g_question(P):
 
 def g_quotesingle(P):
     b = B(P)
-    b.stem(80, 470, CAP, "R")
-    return b.glyph("quotesingle", 0x27, 160)
+    b.stem(70, 510, CAP, "R", w=b.W * 0.78)
+    return b.glyph("quotesingle", 0x27, 150)
 
 
 def g_quotedbl(P):
     b = B(P)
-    b.stem(80, 470, CAP, "R")
-    b.stem(80 + b.W / b.sx + 60, 470, CAP, "R")
-    return b.glyph("quotedbl", 0x22, 160 + b.W / b.sx + 60)
+    b.stem(70, 510, CAP, "R", w=b.W * 0.78)
+    b.stem(180, 510, CAP, "R", w=b.W * 0.78)
+    return b.glyph("quotedbl", 0x22, 270)
+
+
+def _curly_quote(P, name, uni, double=False, left=False):
+    b = B(P)
+    p = b.path((105, CAP)).C((101, 655), (82, 625), (70, 600))
+    p.C((60, 575), (45, 555), (45, 525)).L((45, 510))
+    b.stroke(p, b.W * 0.72, w_end=b.W * 0.38, taper_from=0.35)
+    if double:
+        b.c += shift(b.c, round(110 * b.sx))
+    g = b.glyph(name, uni, 305 if double else 190)
+    if left:
+        g.contours = mirror_x(g.contours, g.adv / 2)
+    return g
 
 
 def g_quoteright(P):
-    g = g_comma(P, "quoteright", 0x2019, y=CAP - P["dot"] * 1.6)
-    return g
+    return _curly_quote(P, "quoteright", 0x2019)
 
 
 def g_apostrophemod(P):
@@ -1173,11 +1185,7 @@ def g_apostrophemod(P):
 
 
 def g_quoteleft(P):
-    g = g_comma(P, "quoteleft", 0x2018, y=CAP - P["dot"] * 1.6)
-    cx = g.adv / 2
-    yc = CAP - 90
-    g.contours = [Contour([(2 * cx - x, 2 * yc - y, on) for x, y, on in c.pts]) for c in g.contours]
-    return g
+    return _curly_quote(P, "quoteleft", 0x2018, left=True)
 
 
 def g_hyphen(P, name="hyphen", uni=0x2D, w=280):
@@ -1446,21 +1454,11 @@ def g_asciicircum(P):
 
 
 def g_quotedblleft(P):
-    g1 = g_quoteleft(P)
-    g2 = g_quoteleft(P)
-    sh = g1.adv - 40
-    g1.contours += shift(g2.contours, sh)
-    g1.name, g1.uni, g1.adv = "quotedblleft", [0x201C], g1.adv + sh
-    return g1
+    return _curly_quote(P, "quotedblleft", 0x201C, double=True, left=True)
 
 
 def g_quotedblright(P):
-    g1 = g_quoteright(P)
-    g2 = g_quoteright(P)
-    sh = g1.adv - 40
-    g1.contours += shift(g2.contours, sh)
-    g1.name, g1.uni, g1.adv = "quotedblright", [0x201D], g1.adv + sh
-    return g1
+    return _curly_quote(P, "quotedblright", 0x201D, double=True)
 
 
 def g_quotesinglbase(P):

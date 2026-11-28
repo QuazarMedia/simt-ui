@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Regression checks for Simt Font drawing and spacing invariants."""
+
+import argparse
+from pathlib import Path
+
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+
+MODULE = Path(__file__).resolve().parent.parent
+STYLES = ("Regular", "Bold")
+failures = []
+
+
+def check(label, ok, detail=""):
+    status = "ok" if ok else "FAIL"
+    print(f"  [{status}] {label}" + (f" — {detail}" if detail else ""))
+    if not ok:
+        failures.append(label)
+
+
+def metrics(font, glyphset, codepoint):
+    name = font.getBestCmap()[codepoint]
+    pen = BoundsPen(glyphset)
+    glyphset[name].draw(pen)
+    if pen.bounds is None:
+        raise ValueError(f"{name} has no outline")
+    x0, y0, x1, y1 = pen.bounds
+    advance = font["hmtx"][name][0]
+    return x0, y0, x1, y1, advance
+
+
+def check_quotes(font, glyphset, style):
+    right = metrics(font, glyphset, 0x2019)
+    left = metrics(font, glyphset, 0x2018)
+    double_right = metrics(font, glyphset, 0x201D)
+    double_left = metrics(font, glyphset, 0x201C)
+    for label, a, b in (
+        ("single", right, left),
+        ("double", double_right, double_left),
+    ):
+        check(
+            f"{style} {label} curly quotes share vertical position",
+            abs(a[1] - b[1]) <= 1 and abs(a[3] - b[3]) <= 1,
+            f"right {a[1]:.0f}..{a[3]:.0f}; left {b[1]:.0f}..{b[3]:.0f}",
+        )
+    for cp in (0x2018, 0x2019, 0x201C, 0x201D, 0x27, 0x22):
+        x0, y0, x1, y1, advance = metrics(font, glyphset, cp)
+        check(
+            f"{style} U+{cp:04X} quote bounds",
+            500 <= y0 and y1 <= 705 and x0 >= 8 and advance - x1 >= 8,
+            f"ink {x0:.0f},{y0:.0f}..{x1:.0f},{y1:.0f}; advance {advance}",
+        )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--font-dir",
+        type=Path,
+        default=MODULE / "fonts" / "ttf",
+        help="directory containing SimtFont-Regular.ttf and SimtFont-Bold.ttf",
+    )
+    args = parser.parse_args()
+    print("Simt Font design regression check")
+    for style in STYLES:
+        path = args.font_dir / f"SimtFont-{style}.ttf"
+        if not path.is_file():
+            check(f"{style} font present", False, str(path))
+            continue
+        font = TTFont(path)
+        check_quotes(font, font.getGlyphSet(), style)
+    if failures:
+        raise SystemExit(f"{len(failures)} design regression check(s) failed")
+    print("All design regression checks passed.")
+
+
+if __name__ == "__main__":
+    main()

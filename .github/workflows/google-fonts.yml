@@ -65,6 +65,11 @@ jobs:
           "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_ufo_sources.py \
             --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
+      - name: Verify font design regressions
+        run: |
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_design.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
+
       - name: Package for Google Fonts
         id: package
         run: |
@@ -154,6 +159,11 @@ jobs:
       - name: Verify editable UFO sources
         run: |
           "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_ufo_sources.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
+
+      - name: Verify font design regressions
+        run: |
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_design.py \
             --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
       - name: Package for Google Fonts

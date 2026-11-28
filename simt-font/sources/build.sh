@@ -23,3 +23,4 @@ python_bin="${python_bin:-python3}"
 .venv/bin/python sources/build.py
 .venv/bin/python sources/export_ufo.py
 .venv/bin/python scripts/check_ufo_sources.py
+.venv/bin/python scripts/check_design.py
