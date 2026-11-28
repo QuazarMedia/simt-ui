@@ -319,16 +319,16 @@
       <point x="368" y="80" type="line"/>
     </contour>
     <contour>
-      <point x="-14" y="80" type="line"/>
-      <point x="-14" y="0" type="line"/>
+      <point x="-7" y="80" type="line"/>
+      <point x="-7" y="0" type="line"/>
       <point x="9" y="0" type="line"/>
       <point x="9" y="80" type="line"/>
     </contour>
     <contour>
       <point x="360" y="80" type="line"/>
       <point x="360" y="0" type="line"/>
-      <point x="383" y="0" type="line"/>
-      <point x="383" y="80" type="line"/>
+      <point x="376" y="0" type="line"/>
+      <point x="376" y="80" type="line"/>
     </contour>
   </outline>
 </glyph>

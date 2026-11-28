@@ -395,16 +395,16 @@
       <point x="184" y="622" type="line"/>
     </contour>
     <contour>
-      <point x="-14" y="80" type="line"/>
-      <point x="-14" y="0" type="line"/>
+      <point x="-7" y="80" type="line"/>
+      <point x="-7" y="0" type="line"/>
       <point x="9" y="0" type="line"/>
       <point x="9" y="80" type="line"/>
     </contour>
     <contour>
       <point x="302" y="80" type="line"/>
       <point x="302" y="0" type="line"/>
-      <point x="325" y="0" type="line"/>
-      <point x="325" y="80" type="line"/>
+      <point x="318" y="0" type="line"/>
+      <point x="318" y="80" type="line"/>
     </contour>
   </outline>
 </glyph>

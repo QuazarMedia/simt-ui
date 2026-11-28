@@ -407,10 +407,10 @@
       <point x="187.0" y="423.3333333333333"/>
     </contour>
     <contour>
-      <point x="407" y="504" type="line"/>
-      <point x="753" y="0" type="line"/>
-      <point x="850" y="0" type="line"/>
-      <point x="504" y="504" type="line"/>
+      <point x="409" y="504" type="line"/>
+      <point x="713" y="0" type="line"/>
+      <point x="807" y="0" type="line"/>
+      <point x="503" y="504" type="line"/>
     </contour>
     <contour>
       <point x="287" y="719" type="line"/>
@@ -421,8 +421,8 @@
     <contour>
       <point x="792" y="80" type="line"/>
       <point x="792" y="0" type="line"/>
-      <point x="815" y="0" type="line"/>
-      <point x="815" y="80" type="line"/>
+      <point x="809" y="0" type="line"/>
+      <point x="809" y="80" type="line"/>
     </contour>
   </outline>
 </glyph>

@@ -319,8 +319,8 @@
     <contour>
       <point x="575" y="118" type="line"/>
       <point x="575" y="0" type="line"/>
-      <point x="599" y="0" type="line"/>
-      <point x="599" y="118" type="line"/>
+      <point x="592" y="0" type="line"/>
+      <point x="592" y="118" type="line"/>
     </contour>
   </outline>
 </glyph>

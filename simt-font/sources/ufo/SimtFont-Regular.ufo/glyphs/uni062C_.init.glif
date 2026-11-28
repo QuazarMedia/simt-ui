@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni062C.init" format="2">
-  <advance width="465"/>
+  <advance width="479"/>
   <outline>
     <contour>
       <point x="373" y="364" type="curve"/>
@@ -233,8 +233,8 @@
       <point x="153" y="-99" type="line"/>
     </contour>
     <contour>
-      <point x="-14" y="80" type="line"/>
-      <point x="-14" y="0" type="line"/>
+      <point x="-7" y="80" type="line"/>
+      <point x="-7" y="0" type="line"/>
       <point x="9" y="0" type="line"/>
       <point x="9" y="80" type="line"/>
     </contour>

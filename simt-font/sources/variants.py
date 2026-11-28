@@ -74,7 +74,7 @@ def make_hah(P, name, uni, dot, style):
     # initial / medial: one calligraphic head and body, with a right join only in medial
     for form in ("init", "medi"):
         a = A(P)
-        adv = 400 + a.e + (110 + a.e * 0.2 if form == "medi" else 0)
+        adv = 400 + a.e + (a.Wa * 0.17 if form == "init" else 0) + (110 + a.e * 0.2 if form == "medi" else 0)
         hx_r = 400 + a.e - SB
         hx_l = hx_r - 225
         head(a, hx_l, hx_r)
@@ -91,7 +91,7 @@ def make_hah(P, name, uni, dot, style):
             a.st(p)
             x_body = xs
         if form == "medi":
-            a.c += diag((adv, 0), (hx_r - 30, Tp + a.Wa / 2), a.Wa)
+            a.join_diag(adv, hx_r - 30, Tp + a.Wa / 2)
         _jdots(a, dot, 0, x_body + 10, hx_l, hx_r, form)
         out[form] = a.glyph(name + "." + form, adv, (hx_l + hx_r) / 2)
     # isolated / final: head plus a large bowl open to the right
@@ -104,9 +104,10 @@ def make_hah(P, name, uni, dot, style):
         head(a, hx_l, hx_r)
         yb = -225 + Wa / 2
         xr_tip = hx_r + 40 + a.e * 0.5
+        bowl_left = max(SB, Wa / 2 + 8)
         if style == "A":
-            p = Path((hx_l + 32, Tp)).C((hx_l - 40, Tp - 25), (SB, Tp - 140), (SB, 110))
-            p.C((SB, -120), (SB + 150, yb), (SB + 300, yb)).C((SB + 360, yb), (xr_tip - 40, yb + 25), (xr_tip, yb + 100))
+            p = Path((hx_l + 32, Tp)).C((hx_l - 40, Tp - 25), (bowl_left, Tp - 140), (bowl_left, 110))
+            p.C((bowl_left, -120), (bowl_left + 150, yb), (bowl_left + 300, yb)).C((bowl_left + 360, yb), (xr_tip - 40, yb + 25), (xr_tip, yb + 100))
             a.taper_tip(p, 0.3, 0.86)
         else:
             top = Tp - Wa / 2 + 4
@@ -114,11 +115,11 @@ def make_hah(P, name, uni, dot, style):
             ryo = (top - bot) / 2
             cyb = bot + ryo
             rxo = 255 + a.e * 0.3
-            cxb = SB + rxo
+            cxb = bowl_left + rxo
             a.c += _arc_sector(cxb, cyb, rxo, ryo, Wa * 1.05, Wa * 0.9, 96, 326)
             a.c += poly((hx_l, Tp - Wa / 2 - 2), (hx_l + 60, Tp - Wa / 2 - 2), (cxb - 25, top - Wa * 0.6), (hx_l, top - Wa * 0.6))
         if form == "fina":
-            a.c += diag((adv, 0), (hx_r - 30, Tp + Wa / 2), Wa)
+            a.join_diag(adv, hx_r - 30, Tp + Wa / 2)
         _jdots(a, dot, SB + 250, 0, hx_l, hx_r, form)
         nm = name if form == "isol" else name + ".fina"
         out[form] = a.glyph(nm, adv, (hx_l + hx_r) / 2, uni=uni if form == "isol" else None)

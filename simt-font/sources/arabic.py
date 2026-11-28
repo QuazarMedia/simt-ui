@@ -14,6 +14,7 @@ CAPA = CAP / ARS   # alef / lam land on the Latin cap height after scaling
 T = 430        # tooth height (reaches the Latin x-height after scaling)
 TS = 330       # seen/sad tooth height
 SB = 48        # side bearing on non-joining sides
+JOIN_OVL = 6
 
 
 class A:
@@ -34,6 +35,12 @@ class A:
     def conn(self, x0, x1):
         if x1 > x0:
             self.st(Path((x0, self.cy)).L((x1, self.cy)))
+
+    def join_diag(self, x_right, x_left, y_left):
+        dy = abs(y_left)
+        sin = dy / math.hypot(x_left - x_right, dy)
+        cap = self.Wa / 2 / max(sin, 0.2)
+        self.c += diag((x_right - cap + JOIN_OVL, 0), (x_left, y_left), self.Wa)
 
     def wedge_stem(self, xc, y0, y1, w=None):
         w = w or self.Wa
@@ -135,6 +142,7 @@ class A:
         tapered tip at the bottom right."""
         Wa = self.Wa
         yb = depth + Wa / 2
+        xl = max(xl, Wa / 2 + 8)
         p = Path((x0, y0)).C((x0 - 70, y0 - 40), (xl, y0 - 130), (xl, y0 - 260))
         p.C((xl, depth + 70), (xl + 90, yb), (xl + 200, yb))
         p.C((xr_tip - 110, yb), (xr_tip - 40, yb + 20), (xr_tip, yb + 70))
@@ -510,9 +518,10 @@ def ain_family(P, name, uni, dot=False):
         else:
             w = Wa * 0.88
             yb = -250 + w / 2
-            left = Path((xlb + 10, 30)).C((xlb - 60, -10), (SB, -100), (SB, yb))
+            left_x = max(SB, w / 2 + 8)
+            left = Path((xlb + 10, 30)).C((xlb - 60, -10), (left_x, -100), (left_x, yb))
             a.st(left, w)
-            bottom = Path((SB, yb)).C((SB + 120, yb - 20), (adv - 150, yb), (adv - 90, yb + 10))
+            bottom = Path((left_x, yb)).C((left_x + 120, yb - 20), (adv - 150, yb), (adv - 90, yb + 10))
             bottom.C((adv - 55, yb + 20), (adv - 25, yb + 55), (adv - 10, yb + 100))
             a.st(bottom, w, w_end=w * 0.3, taper_from=0.45)
         if dot:
@@ -1019,13 +1028,12 @@ def build_arabic(P):
 
     glyphs = []
     Wa = round(P["W"] * 0.97 / ARS)
-    OVL = 12  # joins overlap the neighbour slightly: no hairline seams
 
     def add_overlap(g, left, right):
         if left:
-            g.contours += poly((-OVL, 0), (8, 0), (8, Wa), (-OVL, Wa))
+            g.contours += poly((-JOIN_OVL, 0), (8, 0), (8, Wa), (-JOIN_OVL, Wa))
         if right:
-            g.contours += poly((g.adv - 8, 0), (g.adv + OVL, 0), (g.adv + OVL, Wa), (g.adv - 8, Wa))
+            g.contours += poly((g.adv - 8, 0), (g.adv + JOIN_OVL, 0), (g.adv + JOIN_OVL, Wa), (g.adv - 8, Wa))
 
     for base, forms in fam.items():
         for f in ("isol", "init", "medi", "fina"):

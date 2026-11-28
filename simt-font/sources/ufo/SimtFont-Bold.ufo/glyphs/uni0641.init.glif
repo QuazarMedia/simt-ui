@@ -401,8 +401,8 @@
       <point x="240" y="691" type="line"/>
     </contour>
     <contour>
-      <point x="-14" y="118" type="line"/>
-      <point x="-14" y="0" type="line"/>
+      <point x="-7" y="118" type="line"/>
+      <point x="-7" y="0" type="line"/>
       <point x="9" y="0" type="line"/>
       <point x="9" y="118" type="line"/>
     </contour>

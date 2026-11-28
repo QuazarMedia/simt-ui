@@ -76,7 +76,7 @@ def check_arabic_digits(font, glyphset, style):
 
 
 def check_arabic_letter_forms(font, glyphset, style):
-    init_advance = 465 if style == "Regular" else 503
+    init_advance = 479 if style == "Regular" else 523
     medi_advance = 593 if style == "Regular" else 639
     for base, dot_count in (
         ("uni062C", 1),
@@ -145,6 +145,43 @@ def check_acute_joins(font, glyphset, style):
             f"{style} U+{cp:04X} acute-join envelope",
             x0 >= 8 and advance - x1 >= 8 and y1 <= 735,
             f"ink {x0:.0f},{y0:.0f}..{x1:.0f},{y1:.0f}; advance {advance}",
+        )
+
+
+def check_arabic_spacing(font, glyphset, style):
+    for base in ("uni062C", "uni062D", "uni062E", "uni0686"):
+        for suffix in (".init", ".medi", ".fina"):
+            name = base + suffix
+            pen = BoundsPen(glyphset)
+            glyphset[name].draw(pen)
+            x0, y0, x1, y1 = pen.bounds
+            advance = font["hmtx"][name][0]
+            left_ok = suffix == ".fina" or x0 >= -8
+            right_ok = x1 <= advance + 8
+            check(
+                f"{style} {name} joining clearance",
+                left_ok and right_ok,
+                f"ink {x0:.0f}..{x1:.0f}; advance {advance}",
+            )
+        name = base
+        pen = BoundsPen(glyphset)
+        glyphset[name].draw(pen)
+        x0, y0, x1, y1 = pen.bounds
+        advance = font["hmtx"][name][0]
+        check(
+            f"{style} {name} isolated clearance",
+            x0 >= 0 and x1 <= advance,
+            f"ink {x0:.0f}..{x1:.0f}; advance {advance}",
+        )
+    for name in ("uni0639", "uni0639.fina", "uni063A", "uni063A.fina"):
+        pen = BoundsPen(glyphset)
+        glyphset[name].draw(pen)
+        x0, y0, x1, y1 = pen.bounds
+        advance = font["hmtx"][name][0]
+        check(
+            f"{style} {name} bowl clearance",
+            x0 >= 0 and x1 <= advance + 8,
+            f"ink {x0:.0f}..{x1:.0f}; advance {advance}",
         )
 
 
@@ -223,6 +260,7 @@ def main():
         check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
         check_arabic_letter_forms(font, glyphset, style)
+        check_arabic_spacing(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design regression check(s) failed")
     print("All design regression checks passed.")
