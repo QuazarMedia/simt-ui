@@ -220,11 +220,17 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             self.assertEqual(output.read_text(), "version=1.000\n")
 
     def test_workflow_packages_fresh_source_builds(self):
-        self.assertEqual(
-            WORKFLOW.count('--font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"'),
-            2,
+        package_job, submit_job = WORKFLOW.split("\n  submit:\n", 1)
+        font_dir = '--font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"'
+        package_command = (
+            'package_google_fonts.py "$package_dir" \\\n'
+            f'            {font_dir}'
         )
-        self.assertEqual(WORKFLOW.count("- name: Build font sources"), 2)
+        for name, job in (("package", package_job), ("submit", submit_job)):
+            with self.subTest(job=name):
+                self.assertEqual(job.count("- name: Build font sources"), 1)
+                self.assertEqual(job.count(font_dir), 3)
+                self.assertEqual(job.count(package_command), 1)
 
     def test_packager_accepts_a_fresh_build_directory(self):
         with tempfile.TemporaryDirectory() as temporary:
