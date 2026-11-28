@@ -134,12 +134,17 @@
 
 - Maven Central publication and the GitHub Release completed on 2026-11-18. Later additions are tracked under `app-ui Unreleased` and are not part of the published `0.1.0` bytes.
 
-## web-ui Unreleased
+## web-ui 0.1.2 — 2026-11-29
 
 ### Added
 
 - Reusable landing header styles for fixed glass chrome, brand lockups, section navigation, native language selectors, responsive tool layouts and no-JavaScript locale links.
 - Shared native locale-select navigation with an injectable location boundary and cleanup behavior.
+- Package `README.md` with installation, quick-start wiring, the full runtime state contract, per-function API reference and stylesheet/degradation documentation; published with the npm package.
+
+### Fixed
+
+- Corrected the package name in `preview.manifest.js` usage examples from `@simt/web-ui` to the published `@simt-dev/web-ui`.
 
 ## web-ui 0.1.1 — 2026-11-27
 

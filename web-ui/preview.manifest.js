@@ -2,7 +2,7 @@ export default {
   id: 'web-ui',
   title: 'Web UI playground',
   description:
-    'Framework-agnostic controls and motion primitives from the published @simt/web-ui package source, running locally with no network or storage dependency.',
+    'Framework-agnostic controls and motion primitives from the published @simt-dev/web-ui package source, running locally with no network or storage dependency.',
   features: ['theme', 'motion', 'reveal', 'ambient', 'header', 'sections', 'pointer', 'performance'],
   usage: `import {
   detectPerformance,
@@ -14,8 +14,8 @@ export default {
   pauseOffscreen,
   trackHeader,
   trackSections,
-} from '@simt/web-ui';
-import '@simt/web-ui/styles.css';
+} from '@simt-dev/web-ui';
+import '@simt-dev/web-ui/styles.css';
 
 detectPerformance();
 initTheme(document.querySelector('[data-theme-toggle]'));
