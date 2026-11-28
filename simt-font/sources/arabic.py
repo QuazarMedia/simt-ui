@@ -940,9 +940,24 @@ def arabic_digits(P):
     g("uni0668", 0x668, eight)
 
     def nine(a):
-        ry = 62 + a.Wa * 0.58
-        a.ring(cx - 15, H - ry, 62, 62, wx=a.Wa * 0.58, wy=a.Wa * 0.58)
-        a.wedge_stem(cx + 80, 0, H - 150)
+        width = a.Wa * 0.58
+        outer = 62 + width
+        bx, by = cx - 15, H - outer
+        tail = width * 0.72
+        right = bx + outer
+        left = right - tail
+        angle = 2 * math.pi - math.acos((left - bx) / outer)
+        arc = [
+            (bx + outer * math.cos(angle * i / 56),
+             by + outer * math.sin(angle * i / 56), False)
+            for i in range(1, 56)
+        ]
+        join = (left, by + outer * math.sin(angle), True)
+        inner = Contour(ring(bx, by, 62, 62, 0, 0)[0].pts, hole=True)
+        outer_contour = Contour(
+            [(right, by, True), *arc, join, (left, 0, True), (right, 0, True)]
+        )
+        a.c = [inner, outer_contour]
     g("uni0669", 0x669, nine, center=True)
     return gl
 

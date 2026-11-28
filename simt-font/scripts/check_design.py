@@ -4,6 +4,7 @@
 import argparse
 from pathlib import Path
 
+from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
@@ -30,6 +31,62 @@ def metrics(font, glyphset, codepoint):
     return x0, y0, x1, y1, advance
 
 
+class ContourPen(BasePen):
+    def __init__(self, glyphset):
+        super().__init__(glyphset)
+        self.contours = []
+        self.contour = []
+        self.start = None
+
+    def _moveTo(self, point):
+        self.contour = [point]
+        self.start = point
+
+    def _lineTo(self, point):
+        self.contour.append(point)
+
+    def _qCurveToOne(self, control, endpoint):
+        previous = self.contour[-1]
+        for step in range(1, 9):
+            t = step / 8
+            u = 1 - t
+            self.contour.append((
+                u * u * previous[0] + 2 * u * t * control[0] + t * t * endpoint[0],
+                u * u * previous[1] + 2 * u * t * control[1] + t * t * endpoint[1],
+            ))
+
+    def _closePath(self):
+        if self.contour[-1] != self.start:
+            self.contour.append(self.start)
+        self.contours.append(self.contour)
+        self.contour = []
+
+
+def orientation(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def segments_cross(a, b, c, d):
+    return (
+        orientation(a, b, c) * orientation(a, b, d) < 0
+        and orientation(c, d, a) * orientation(c, d, b) < 0
+    )
+
+
+def contour_crossings(contours):
+    crossings = 0
+    for i, first in enumerate(contours):
+        for j in range(i, len(contours)):
+            second = contours[j]
+            for a in range(len(first) - 1):
+                for b in range(len(second) - 1):
+                    if i == j and b <= a + 1:
+                        continue
+                    if segments_cross(first[a], first[a + 1], second[b], second[b + 1]):
+                        crossings += 1
+    return crossings
+
+
 def check_quotes(font, glyphset, style):
     right = metrics(font, glyphset, 0x2019)
     left = metrics(font, glyphset, 0x2018)
@@ -54,7 +111,7 @@ def check_quotes(font, glyphset, style):
 
 
 def check_arabic_digits(font, glyphset, style):
-    expected_contours = {0x0662: 1, 0x0663: 2, 0x0664: 1, 0x0669: 3}
+    expected_contours = {0x0662: 1, 0x0663: 2, 0x0664: 1, 0x0669: 2}
     for cp, contour_count in expected_contours.items():
         x0, y0, x1, y1, advance = metrics(font, glyphset, cp)
         name = font.getBestCmap()[cp]
@@ -73,6 +130,18 @@ def check_arabic_digits(font, glyphset, style):
             abs(x0 - (advance - x1)) <= 8,
             f"side bearings {x0:.0f}/{advance - x1:.0f}",
         )
+
+
+def check_arabic_nine_contours(font, glyphset, style):
+    name = font.getBestCmap()[0x0669]
+    pen = ContourPen(glyphset)
+    glyphset[name].draw(pen)
+    crossings = contour_crossings(pen.contours)
+    check(
+        f"{style} U+0669 Arabic digit contour intersections",
+        crossings == 0,
+        f"{crossings} crossings across {len(pen.contours)} contours",
+    )
 
 
 def check_arabic_letter_forms(font, glyphset, style):
@@ -259,6 +328,7 @@ def main():
         check_acute_joins(font, glyphset, style)
         check_latin_numerals(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)
+        check_arabic_nine_contours(font, glyphset, style)
         check_arabic_letter_forms(font, glyphset, style)
         check_arabic_spacing(font, glyphset, style)
     if failures:
