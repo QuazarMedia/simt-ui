@@ -35,9 +35,10 @@ test('package source and exports are discovered without a second component regis
     const rootSource = readFileSync(resolve(library.packageRoot, library.runtimeEntry), 'utf8');
     const coverage = libraryCoverage(library);
     for (const name of coverage.exports) assert(rootSource.includes(name));
-    assert.equal(library.metadata.name, JSON.parse(readFileSync(resolve(library.packageRoot, 'package.json'), 'utf8')).name);
+    const manifest = JSON.parse(readFileSync(resolve(library.packageRoot, 'package.json'), 'utf8'));
+    assert.equal(library.metadata.name, manifest.name);
+    assert.equal(library.metadata.version, manifest.version);
     assert(library.manifest.usage.includes(library.metadata.name));
-    assert.equal(library.metadata.version, '0.1.0');
   }
 });
 
