@@ -5,7 +5,7 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 | | |
 | --- | --- |
 | Package | `@simt-dev/web-ui` on [npm](https://www.npmjs.com/package/@simt-dev/web-ui) |
-| Current version | `0.1.2` |
+| Current version | `0.1.3` |
 | License | Apache-2.0 |
 | Dependencies | None (zero runtime dependencies) |
 | Format | ES modules + standalone stylesheets, consumed as source |
