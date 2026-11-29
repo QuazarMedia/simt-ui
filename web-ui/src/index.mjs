@@ -4,3 +4,4 @@ export { observeReveals, pauseOffscreen, trackHeader, trackSections } from "./ob
 export { detectPerformance } from "./performance.mjs";
 export { initPointerScene } from "./pointer.mjs";
 export { initMotion, initTheme } from "./preferences.mjs";
+export { initScrollToTop, renderScrollToTop } from "./scroll-to-top.mjs";

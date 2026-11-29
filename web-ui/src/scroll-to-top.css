@@ -1,0 +1,106 @@
+.scroll-to-top {
+  position: fixed;
+  z-index: 90;
+  inset-block-end: max(24px, env(safe-area-inset-bottom));
+  inset-inline-end: max(24px, env(safe-area-inset-right));
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: max(48px, var(--target-min, 44px));
+  block-size: max(48px, var(--target-min, 44px));
+  padding: 0;
+  border: 1px solid var(--scroll-top-border, var(--outline-strong, rgb(255 255 255 / 22%)));
+  border-radius: 999px;
+  background: var(--scroll-top-background, var(--surface-glass, var(--glass, rgb(18 10 20 / 82%))));
+  color: var(--scroll-top-color, var(--text-primary, var(--text, #ffece2)));
+  box-shadow: var(--scroll-top-shadow, 0 10px 30px rgb(0 0 0 / 22%));
+  backdrop-filter: blur(14px);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.scroll-to-top[hidden] {
+  display: none;
+}
+
+.scroll-to-top--start {
+  inset-inline-end: auto;
+  inset-inline-start: max(24px, env(safe-area-inset-left));
+}
+
+[dir="rtl"] .scroll-to-top {
+  inset-inline-end: max(24px, env(safe-area-inset-left));
+}
+
+[dir="rtl"] .scroll-to-top--start {
+  inset-inline-end: auto;
+  inset-inline-start: max(24px, env(safe-area-inset-right));
+}
+
+.scroll-to-top svg {
+  inline-size: 24px;
+  block-size: 24px;
+  pointer-events: none;
+}
+
+.scroll-to-top:hover {
+  border-color: var(--scroll-top-hover-border, var(--ember, currentColor));
+  background: var(--scroll-top-hover-background, var(--surface, rgb(32 20 36 / 94%)));
+  transform: translateY(-2px);
+}
+
+.scroll-to-top:active {
+  transform: translateY(0);
+}
+
+.scroll-to-top:focus-visible {
+  outline: 3px solid var(--scroll-top-focus, var(--ember, #ffb37a));
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-to-top {
+    transition: none;
+  }
+
+  .scroll-to-top:hover {
+    transform: none;
+  }
+}
+
+:root[data-motion="reduced"] .scroll-to-top,
+:root[data-motion="static"] .scroll-to-top {
+  transition: none;
+}
+
+:root[data-motion="reduced"] .scroll-to-top:hover,
+:root[data-motion="static"] .scroll-to-top:hover {
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .scroll-to-top,
+  .scroll-to-top:hover,
+  .scroll-to-top:active {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .scroll-to-top:focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  .scroll-to-top {
+    display: none !important;
+  }
+}

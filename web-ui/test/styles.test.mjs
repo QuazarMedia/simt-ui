@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
+const scrollToTopCss = await readFile(new URL("../src/scroll-to-top.css", import.meta.url), "utf8");
 
 test("marquee section owns a full-width viewport and a static list fallback", () => {
   assert.match(css, /\.marquee\s*\{[^}]*width:\s*100%;/s);
@@ -54,6 +55,19 @@ test("FAQ disclosure and icon motion require full motion outside lite mode", () 
   assert.match(css, /:root\[data-motion="full"\]:not\(\[data-perf="lite"\]\) \.faq-item\[open\]::details-content\s*\{\s*height:\s*auto;/s);
   assert.match(css, /:root\[data-motion="full"\]:not\(\[data-perf="lite"\]\) \.faq-item__icon\s*\{[^}]*transition:\s*rotate var\(--medium, 300ms\)/s);
   assert.match(css, /\.faq-item\[open\] > summary \.faq-item__icon\s*\{[^}]*rotate:\s*45deg;[^}]*background:\s*var\(--ember,/s);
+});
+
+test("standalone scroll-to-top stylesheet owns the control contract", () => {
+  assert.doesNotMatch(css, /@import\s+["']\.\/scroll-to-top\.css["']/);
+  assert.match(scrollToTopCss, /\.scroll-to-top\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*90;/s);
+  assert.match(scrollToTopCss, /\.scroll-to-top\s*\{[^}]*inline-size:\s*max\(48px, var\(--target-min, 44px\)\);/s);
+  assert.match(scrollToTopCss, /\.scroll-to-top--start\s*\{[^}]*inset-inline-end:\s*auto;[^}]*inset-inline-start:/s);
+  assert.match(scrollToTopCss, /\[dir="rtl"\] \.scroll-to-top\s*\{[^}]*inset-inline-end:\s*max\(24px, env\(safe-area-inset-left\)\);/s);
+  assert.match(scrollToTopCss, /\[dir="rtl"\] \.scroll-to-top--start\s*\{[^}]*inset-inline-start:\s*max\(24px, env\(safe-area-inset-right\)\);/s);
+  assert.match(scrollToTopCss, /\.scroll-to-top\[hidden\]\s*\{\s*display:\s*none;/s);
+  assert.match(scrollToTopCss, /\.scroll-to-top:focus-visible\s*\{[^}]*outline:/s);
+  assert.match(scrollToTopCss, /@media \(forced-colors: active\)/);
+  assert.match(scrollToTopCss, /@media print\s*\{\s*\.scroll-to-top\s*\{\s*display:\s*none !important;/s);
 });
 
 test("styles.css makes the shared footer responsive without losing navigation targets", () => {
