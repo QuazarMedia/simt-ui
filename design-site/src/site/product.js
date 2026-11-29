@@ -31,7 +31,10 @@ export const budgets = {
   jsGzipBytes: 6144,
   libraryPreviewJsGzipBytes: 4096,
   libraryPreviewCssGzipBytes: 6144,
-  libraryRuntimeBytes: 32768,
+  // Every web package source file is published for inspection. The shared footer
+  // and scroll-to-top control added 11 890 B to the 31 954 B baseline; this leaves
+  // room for the next component rather than sizing the ceiling to today's total.
+  libraryRuntimeBytes: 48 * 1024,
   libraryNativeAssetsBytes: 1024 * 1024,
   initialFontsBytes: 122880,
   // The index is what an agent reads first; keep it small enough that it always is.

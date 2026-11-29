@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
 import { authority } from '../src/site/authority.js';
@@ -13,6 +14,27 @@ const links = (html) =>
 const canonicalOf = (html) => links(html).find((link) => link.rel === 'canonical')?.href;
 const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)">`))?.[1];
 const graphOf = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+
+test('every document shell renders one shared scroll-to-top control', () => {
+  for (const [file, html] of pages) {
+    assert.equal((html.match(/<button[^>]*data-scroll-to-top[^>]*>/g) ?? []).length, 1, file);
+    const button = html.match(/<button[^>]*data-scroll-to-top[^>]*>[\s\S]*?<\/button>/)?.[0];
+    assert(button?.includes('type="button"'), file);
+    assert(button.includes(' hidden '), file);
+    assert(button.includes('scroll-to-top--end'), file);
+    assert(button.includes('aria-label="Back to top"'), file);
+    assert(button.includes('aria-hidden="true" focusable="false"'), file);
+    assert.doesNotMatch(button, /\son\w+=|\sstyle=/, file);
+    assert(!html.includes('id="back-to-top"'), file);
+  }
+  const client = readFileSync(new URL('../dist/assets/site.js', import.meta.url), 'utf8');
+  assert.match(client, /import \{ initScrollToTop \} from '\/libraries\/web-ui\/runtime\/src\/scroll-to-top\.mjs'/);
+  assert.match(client, /initScrollToTop\(document\.querySelector\('\[data-scroll-to-top\]'\)/);
+  const runtime = readFileSync(new URL('../dist/libraries/web-ui/runtime/src/scroll-to-top.mjs', import.meta.url), 'utf8');
+  assert.equal(runtime, readFileSync(new URL('../../web-ui/src/scroll-to-top.mjs', import.meta.url), 'utf8'));
+  const css = readFileSync(new URL('../dist/styles/site.css', import.meta.url), 'utf8');
+  assert.match(css, /\.scroll-to-top\s*\{[^}]*position:\s*fixed;[^}]*z-index:\s*90;/s);
+});
 
  test('every route has unique canonical metadata and preview fields', () => {
   const titles = new Set();

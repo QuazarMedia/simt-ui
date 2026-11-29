@@ -1,3 +1,5 @@
+import { initScrollToTop } from '/libraries/web-ui/runtime/src/scroll-to-top.mjs';
+
 // Optional progressive enhancements. Reading, navigation and downloads need no JavaScript.
 const rootEl = document.documentElement;
 const toastEl = document.querySelector('[data-design-toast]');
@@ -115,6 +117,7 @@ try {
   if (MOTION_TIERS.has(saved)) initialMotion = saved;
 } catch {}
 if (MOTION_TIERS.size) syncMotionUI(initialMotion);
+initScrollToTop(document.querySelector('[data-scroll-to-top]'), { focusTarget: document.querySelector('.brand') });
 motionInputs.forEach((input) => {
   input.addEventListener('change', () => setMotion(input.value));
   input.disabled = false;
