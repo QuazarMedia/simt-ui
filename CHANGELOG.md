@@ -31,6 +31,8 @@
 - **Shared scroll-to-top control:** `renderScrollToTop()` and `initScrollToTop()` provide hidden-by-default
   semantic markup, configurable visibility thresholds, motion-aware scrolling, focus return, cleanup and
   a separately importable responsive RTL-safe stylesheet.
+- **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
+  styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
 ## simt-font Unreleased
 

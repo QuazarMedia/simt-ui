@@ -18,6 +18,7 @@
   "exports": {
     ".": "./src/index.mjs",
     "./styles.css": "./src/styles.css",
+    "./cards.css": "./src/cards.css",
     "./scroll-to-top.css": "./src/scroll-to-top.css",
     "./bootstrap": "./src/bootstrap.mjs",
     "./storage": "./src/storage.mjs",

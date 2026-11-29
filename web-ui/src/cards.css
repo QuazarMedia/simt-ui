@@ -1,0 +1,97 @@
+.card {
+  position: relative;
+  border-radius: var(--card-radius, var(--radius-lg, 20px));
+}
+
+.card--rim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--card-rim-width, 1px);
+  border-radius: inherit;
+  background: linear-gradient(
+    var(--card-rim-angle, var(--rim-angle, 135deg)),
+    var(--card-rim-from, color-mix(in oklab, var(--ember, #ff8c42) 60%, transparent)),
+    var(--card-rim-to, color-mix(in oklab, var(--violet, #c9a0ff) 36%, transparent)) 55%,
+    transparent
+  );
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.card--accent-top {
+  isolation: isolate;
+  border: var(--card-border-width, 1px) solid var(--card-border, var(--line, rgb(255 255 255 / 12%)));
+  background: var(--card-surface, transparent);
+  box-shadow: var(--card-shadow, none);
+  backdrop-filter: var(--card-backdrop, none);
+}
+
+.card--accent-top::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--card-accent-inset, 18%);
+  z-index: 2;
+  block-size: var(--card-accent-width, 1px);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--card-accent, var(--gold, #ffc766)) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.card--accent-top::after {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--card-glow-top, -70px);
+  inset-inline-end: var(--card-glow-inset, -40px);
+  z-index: 0;
+  inline-size: var(--card-glow-size, 220px);
+  block-size: var(--card-glow-size, 220px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--card-glow, transparent) 0%,
+    transparent var(--card-glow-fade, 72%)
+  );
+  pointer-events: none;
+}
+
+.card--outline {
+  border: var(--card-border-width, 1px) solid var(--card-border, var(--line, rgb(255 255 255 / 12%)));
+  background: var(--card-surface, transparent);
+  box-shadow: var(--card-shadow, none);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--outline:hover {
+    border-color: var(--card-hover-border, var(--card-border, var(--line, rgb(255 255 255 / 12%))));
+  }
+}
+
+:root[data-perf="lite"] .card--accent-top::after {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .card--rim::before,
+  .card--accent-top::before {
+    background: CanvasText;
+  }
+
+  .card--accent-top::after {
+    display: none;
+  }
+
+  .card--accent-top,
+  .card--outline,
+  .card--outline:hover {
+    border-color: CanvasText;
+    background: Canvas;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}

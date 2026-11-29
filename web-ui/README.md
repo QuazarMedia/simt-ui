@@ -214,12 +214,14 @@ Returns a `{get, set, remove}` adapter over `localStorage` that fails closed: re
 
 ## Stylesheet
 
-Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `@simt-dev/web-ui/scroll-to-top.css` separately when using the scroll-to-top control. They contain:
+Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `@simt-dev/web-ui/cards.css` for the standalone card variants and `@simt-dev/web-ui/scroll-to-top.css` when using the scroll-to-top control. They contain:
 
 - **Controls** — `.button` with `--primary`, `--ghost`, `--outline` variants, `--small` / `--large` / `--xl` sizes and an animated `.button--halo`; `.icon-button`.
 - **Site chrome** — `.site-header` (fixed, `.is-scrolled` glass state), `.brand`, `.site-nav` with `aria-current` styling, `.locale-switch` (progressive enhancement: the `<select>` is hidden without JS and a link list is shown instead), and `.site-footer` with responsive link groups and an optional stacked-brand layout.
 - **Sections** — `.marquee` ambient track (loops only in full motion, pauses on hover), `.finale`, `.faq__grid` with animated native `<details>` where `interpolate-size` is supported.
 - **Motion utilities** — `[data-reveal]` entrance transitions, `.stagger` children indexed 1–20 via `--i`, `[data-ambient]` pausing, a global reduced-motion kill switch, and print overrides that force revealed content visible.
+
+`cards.css` adds semantic-neutral `.card` modifiers: `.card--rim` for a masked gradient edge, `.card--accent-top` for a full border with a centered colored top light and optional corner glow, and `.card--outline` for a simple configurable border. All variants keep caller-owned layout and content. Set `--card-radius`, `--card-border`, `--card-border-width`, `--card-surface`, `--card-shadow`, and `--card-hover-border` as needed; rim cards additionally accept `--card-rim-from`, `--card-rim-to`, `--card-rim-angle`, and `--card-rim-width`, while accent-top cards accept `--card-accent`, `--card-accent-inset`, `--card-glow`, and the `--card-glow-*` geometry properties.
 
 Every design token is a CSS custom property with an in-rule fallback (`--space-*`, `--ease-*`, `--radius-*`, `--target-min`, …), so the stylesheet works standalone and can be themed by overriding variables — no token file is required.
 
