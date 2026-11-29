@@ -55,3 +55,13 @@ test("FAQ disclosure and icon motion require full motion outside lite mode", () 
   assert.match(css, /:root\[data-motion="full"\]:not\(\[data-perf="lite"\]\) \.faq-item__icon\s*\{[^}]*transition:\s*rotate var\(--medium, 300ms\)/s);
   assert.match(css, /\.faq-item\[open\] > summary \.faq-item__icon\s*\{[^}]*rotate:\s*45deg;[^}]*background:\s*var\(--ember,/s);
 });
+
+test("styles.css makes the shared footer responsive without losing navigation targets", () => {
+  assert.match(css, /\.site-footer__top\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1\.5fr\) minmax\(0, 3fr\);/s);
+  assert.match(css, /\.site-footer__nav\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/s);
+  assert.match(css, /\.site-footer__nav a\s*\{[^}]*min-height:\s*var\(--target-min, 44px\);/s);
+  assert.match(css, /\.site-footer--stacked-brand \.brand__product\s*\{/);
+  assert.match(css, /@media \(width < 820px\)\s*\{\s*\.site-footer__top\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
+  assert.match(css, /@media \(width < 600px\)\s*\{\s*\.site-footer__nav\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/s);
+  assert.match(css, /@media \(width < 360px\)\s*\{\s*\.site-footer__nav\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
+});
