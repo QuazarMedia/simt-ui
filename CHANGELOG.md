@@ -21,6 +21,17 @@
 - Kept source/history auditing fail-closed while narrowly exempting one reviewed historical generated hook blob from only the personal-path category by its exact SHA-256 digest. No credential, private-key or forbidden-file category is exempt.
 - Documented the remaining release blockers: protect the existing `release` environment, move repository-scoped Central/signing secrets into it, and enable the missing GitHub repository security controls.
 
+## web-ui Unreleased
+
+### Added
+
+- **Static-site footer component:** framework-agnostic `renderFooter()` markup, localized link groups,
+  isolated company names, optional credit and notes, and responsive RTL-safe styles consumed by the
+  Social and ECHO landings.
+- **Shared scroll-to-top control:** `renderScrollToTop()` and `initScrollToTop()` provide hidden-by-default
+  semantic markup, configurable visibility thresholds, motion-aware scrolling, focus return, cleanup and
+  a separately importable responsive RTL-safe stylesheet.
+
 ## simt-font Unreleased
 
 ### Added

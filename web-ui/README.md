@@ -1,14 +1,14 @@
 # @simt-dev/web-ui
 
-Framework-agnostic motion, preference, pointer and static-site primitives for SIMT web products. Consumed as plain ESM source and CSS with zero runtime dependencies — no framework, no build step required.
+Framework-agnostic motion, preference, pointer and static-site primitives for SIMT web products, including semantic static-site components. Consumed as plain ESM source and CSS with zero runtime dependencies — no framework, no build step required.
 
 | | |
 | --- | --- |
 | Package | `@simt-dev/web-ui` on [npm](https://www.npmjs.com/package/@simt-dev/web-ui) |
-| Current version | `0.1.1` |
+| Current version | `0.1.2` |
 | License | Apache-2.0 |
 | Dependencies | None (zero runtime dependencies) |
-| Format | ES modules + one stylesheet, consumed as source |
+| Format | ES modules + standalone stylesheets, consumed as source |
 | Node | `>= 22.20` (for the test runner only; the runtime is browser-only) |
 | Repository | [`QuazarMedia/simt-ui`](https://github.com/QuazarMedia/simt-ui) (`web-ui/`) |
 
@@ -21,7 +21,9 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 - **Pointer scene** — fine-pointer spotlight (`--lx`/`--ly`) and tilt (`--tilt-x`/`--tilt-y`) CSS variables, rAF-batched.
 - **Preference controls** — theme (`dark`/`light`) and motion (`full`/`reduced`) toggles with system fallback and opt-in persistence.
 - **Prepaint bootstrap** — an inline script snippet that applies saved or system preferences before first paint to avoid theme/motion flash.
-- **Stylesheet** — buttons, icon buttons, site header/nav, locale switch, marquee, finale and FAQ components, all with reduced-motion, lite-mode, print and forced-colors behavior.
+- **Static footer** — `renderFooter` builds semantic brand, navigation, company, credit and note markup from localized caller data.
+- **Scroll to top** — `renderScrollToTop` and `initScrollToTop` share accessible, motion-aware return navigation across static sites.
+- **Stylesheets** — shared controls, site chrome and sections in `styles.css`; the standalone scroll-to-top control in `scroll-to-top.css`, all with reduced-motion, lite-mode, print and forced-colors behavior.
 
 ## Install
 
@@ -93,6 +95,52 @@ Class hooks written by the runtime: `.is-revealed`, `.is-offscreen`, `.is-scroll
 ## API reference
 
 ### `@simt-dev/web-ui` (main entry)
+
+#### `renderFooter(options)`
+
+Returns a complete `<footer>` string for a static-site generator. Required: `brand` (trusted caller-authored HTML), `tagline`, `navLabel`, `groups`, and `copyright`. `groups` is an array of `{ title, links }`; each link is `{ href, label, icon? }`. Optional: `company: { href, label }`, `credit: { text, author?: { href, label, rel? } }`, `notes: []`, and `brandLayout: "inline" | "stacked"` (default `"inline"`).
+
+Text and attributes are HTML-escaped, company labels are wrapped in `<bdi>`, and link schemes are limited to HTTP(S), mail and telephone links. Only `brand` and link `icon` values are trusted HTML.
+
+```js
+import { renderFooter } from "@simt-dev/web-ui";
+
+const footer = renderFooter({
+  brand: '<a class="brand" href="/">…</a>',
+  tagline: "Activities on a map.",
+  navLabel: "Footer",
+  groups: [
+    { title: "Product", links: [{ href: "/app", label: "Open the app" }] },
+    { title: "Legal", links: [{ href: "/privacy/", label: "Privacy" }] },
+  ],
+  copyright: "© 2026 Quazar Media",
+  company: { href: "https://simt.space", label: "SimtX" },
+  notes: ["No cookies. No trackers."],
+});
+```
+
+#### `renderScrollToTop({ label, placement })`
+
+Returns a native `<button type="button">` with `data-scroll-to-top`, a localized `aria-label`, a decorative SVG and the `hidden` attribute. `label` is required and escaped; `placement` is `"start"` or `"end"` (default `"end"`) and uses logical inline positioning for RTL.
+
+#### `initScrollToTop(button, options)`
+
+Reveals the button after `threshold` (default `0.2`) of the document's scrollable height. Scroll and resize updates are passive and animation-frame batched; a `ResizeObserver` keeps dynamic content accurate. Activation focuses `focusTarget` with `preventScroll`, then scrolls to the top smoothly unless the system or `data-motion="reduced"` / `"static"` requests instant motion. Short documents stay hidden, missing buttons are safe, repeated initialization is idempotent, and the returned cleanup removes every listener, observer and pending frame.
+
+```js
+import { initScrollToTop, renderScrollToTop } from "@simt-dev/web-ui";
+import "@simt-dev/web-ui/scroll-to-top.css";
+
+document.body.insertAdjacentHTML(
+  "beforeend",
+  renderScrollToTop({ label: "Back to top", placement: "end" }),
+);
+initScrollToTop(document.querySelector("[data-scroll-to-top]"), {
+  focusTarget: document.querySelector(".brand"),
+});
+```
+
+Options: `focusTarget`, `threshold`, `root`, `view`, `document`, `requestFrame`, `cancelFrame`, `Observer` and `media`. Browser dependencies are injectable for tests. The component performs no storage, cookie, analytics or network operations.
 
 #### `initTheme(button, options)`
 
@@ -166,10 +214,10 @@ Returns a `{get, set, remove}` adapter over `localStorage` that fails closed: re
 
 ## Stylesheet
 
-Import `@simt-dev/web-ui/styles.css` once. It contains:
+Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `@simt-dev/web-ui/scroll-to-top.css` separately when using the scroll-to-top control. They contain:
 
 - **Controls** — `.button` with `--primary`, `--ghost`, `--outline` variants, `--small` / `--large` / `--xl` sizes and an animated `.button--halo`; `.icon-button`.
-- **Site chrome** — `.site-header` (fixed, `.is-scrolled` glass state), `.brand`, `.site-nav` with `aria-current` styling, `.locale-switch` (progressive enhancement: the `<select>` is hidden without JS and a link list is shown instead).
+- **Site chrome** — `.site-header` (fixed, `.is-scrolled` glass state), `.brand`, `.site-nav` with `aria-current` styling, `.locale-switch` (progressive enhancement: the `<select>` is hidden without JS and a link list is shown instead), and `.site-footer` with responsive link groups and an optional stacked-brand layout.
 - **Sections** — `.marquee` ambient track (loops only in full motion, pauses on hover), `.finale`, `.faq__grid` with animated native `<details>` where `interpolate-size` is supported.
 - **Motion utilities** — `[data-reveal]` entrance transitions, `.stagger` children indexed 1–20 via `--i`, `[data-ambient]` pausing, a global reduced-motion kill switch, and print overrides that force revealed content visible.
 
