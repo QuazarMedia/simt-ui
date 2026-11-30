@@ -12,13 +12,15 @@
           "dark": "deepSpace",
           "light": "daylight"
         }
-      }
+      },
+      "mark": "/images/simt-web-ui-mark.svg"
     },
     {
       "id": "app-ui",
       "packageDirectory": "../app-ui",
       "kind": "native",
-      "published": true
+      "published": true,
+      "mark": "/images/simt-app-ui-mark.svg"
     }
   ]
 }

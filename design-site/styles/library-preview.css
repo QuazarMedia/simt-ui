@@ -145,10 +145,13 @@ code {
 }
 .preview-brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 10px;
   font-size: 1.05rem;
   text-decoration: none;
+}
+.preview-brand-mark {
+  flex: none;
 }
 .preview-brand span,
 .preview-performance,

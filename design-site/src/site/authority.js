@@ -2,7 +2,7 @@
 export const authority = Object.freeze({
   name: 'SIMT Design',
   origin: 'https://design.simt.app',
-  logo: '/images/simt_logo_500.webp',
+  logo: '/images/simt-design-mark.svg',
   parent: 'https://simt.space/cosmos',
   tagline: 'The design contract for every SIMT product.',
   description:
