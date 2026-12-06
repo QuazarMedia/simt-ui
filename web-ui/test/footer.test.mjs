@@ -12,7 +12,7 @@ const options = {
       title: "Product",
       links: [
         { href: "/app", label: "Open the app" },
-        { href: "https://simt.app", label: "SIMT App", icon: '<span class="icon">→</span>' },
+        { href: "https://simt.space", label: "SIMT App", icon: '<span class="icon">→</span>' },
       ],
     },
   ],
