@@ -114,7 +114,7 @@ const footer = renderFooter({
     { title: "Legal", links: [{ href: "/privacy/", label: "Privacy" }] },
   ],
   copyright: "© 2026 Quazar Media",
-  company: { href: "https://simt.space", label: "SimtX" },
+  company: { href: "https://simtx.saidelimam.com", label: "SimtX" },
   notes: ["No cookies. No trackers."],
 });
 ```

@@ -17,7 +17,7 @@ const options = {
     },
   ],
   copyright: "© 2026 Quazar Media",
-  company: { href: "https://simt.space", label: "SimtX" },
+  company: { href: "https://simtx.saidelimam.com", label: "SimtX" },
   credit: {
     text: "Designed and built by",
     author: { href: "https://saidelimam.com", label: "Said Elimam", rel: "author" },
@@ -34,7 +34,7 @@ describe("renderFooter", () => {
     assert.match(html, /<ul role="list">/);
     assert.match(html, /href="\/app">Open the app<\/a>/);
     assert.match(html, /<span class="icon">→<\/span>/);
-    assert.match(html, /© 2026 Quazar Media · <a href="https:\/\/simt\.space"><bdi>SimtX<\/bdi><\/a>/);
+    assert.match(html, /© 2026 Quazar Media · <a href="https:\/\/simtx\.saidelimam\.com"><bdi>SimtX<\/bdi><\/a>/);
     assert.match(html, /rel="author">Said Elimam<\/a>/);
     assert.equal((html.match(/class="site-footer__note"/g) ?? []).length, 2);
   });
