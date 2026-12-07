@@ -23,6 +23,7 @@ import argparse
 import base64
 import subprocess
 import sys
+import tempfile
 import unicodedata
 from pathlib import Path
 
@@ -34,13 +35,10 @@ COMMAS = set(",;\u060c\u061b\u201a\u201e")
 
 # glyph -> (Regular dx, Bold dx, class)
 PROPOSALS = {
-    # the weights disagree: the Regular's 9-unit inside hug is mirrored
-    # correctly, so it stays; the Bold moves back to the same hug
-    "[": (0, 8.5, "accident"), "]": (0, -8.5, "accident"),
-    # the weights disagree: centring both. The Bold ink is too wide to hug the
-    # way the Regular does without a redraw.
-    "\u00ab": (-8, -1.5, "accident"), "\u00bb": (8, 1.5, "accident"),
-    "\u2039": (-8, -0.5, "accident"), "\u203a": (8, 0.5, "accident"),
+    # the brackets and both guillemet pairs used to be listed here as
+    # `accident`; their air was matched in the sources, so the sheet now draws
+    # them without a ghost: 49/40 and 44/35 (the same nine-unit hug), and the
+    # guillemets centred at 31/31, 17/17, 37/37 and 24/24.
     # consistent across weights but leaning: approve to centre, or leave
     "{": (-15, -16, "optical"), "}": (15, 16, "optical"),
     '"': (10, 11, "optical"), "'": (5, 5.5, "optical"),
@@ -92,6 +90,8 @@ def table(data: dict[str, dict[str, dict]]) -> None:
               f"{b['advance']:8d} {b['x0']:4d}/{b['advance']-b['x1']:<4d} {b['off']:+6.1f}")
     print()
     for kind, label in BANDS:
+        if not any(k == kind for _, _, k in PROPOSALS.values()):
+            continue
         print(label)
         for ch, (rdx, bdx, k) in PROPOSALS.items():
             if k != kind:
@@ -104,9 +104,9 @@ def table(data: dict[str, dict[str, dict]]) -> None:
 
 
 SHEET_GROUPS = (
-    ("a", "square brackets — Regular hugs 9 inside, Bold hugs 8 outside", ["[", "]"]),
-    ("a", "guillemets « » — Regular hugs 16 inside, Bold 3", ["\u00ab", "\u00bb"]),
-    ("a", "guillemets ‹ › — Regular hugs 16, Bold ~0", ["\u2039", "\u203a"]),
+    ("a", "square brackets — the same 9-unit hug in both weights", ["[", "]"]),
+    ("a", "guillemets « » — centred in both weights", ["\u00ab", "\u00bb"]),
+    ("a", "guillemets ‹ › — centred in both weights", ["\u2039", "\u203a"]),
     ("b", "braces — lean 15-16 right in both", ["{", "}"]),
     ("b", "straight quote and apostrophe — lean 10 and 5 left in both", ['"', "'"]),
     ("b", "ampersand — 19 left / 34 right in both", ["&"]),
@@ -146,6 +146,10 @@ def sheet(data: dict[str, dict[str, dict]], out_png: Path) -> None:
         for s in MASTERS)
     blocks = []
     for band, title, chars in SHEET_GROUPS:
+        if band == "a":
+            r, b = data["Regular"][chars[0]], data["Bold"][chars[0]]
+            title = (f"{title} \u2014 {r['x0']}/{r['advance'] - r['x1']}, "
+                     f"{b['x0']}/{b['advance'] - b['x1']}")
         rows = []
         for style in MASTERS:
             boxes, labels = [], []
@@ -170,7 +174,7 @@ h3{{font-size:11.5px;margin:0 0 4px;font-weight:600}}
 p{{margin:0 0 6px;max-width:1830px;color:#555}}
 .grid{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 24px;padding-top:6px}}
 .grp{{border-top:2px solid #ccc;padding-top:7px}}
-.grp.a{{border-color:#c0392b}} .grp.a h3{{color:#c0392b}}
+.grp.a{{border-color:#0f6b4f}} .grp.a h3{{color:#0f6b4f}}
 .grp.b{{border-color:#a08a2b}} .grp.b h3{{color:#8a7a2b}}
 .grp.c{{border-color:#1f5c8b}} .grp.c h3{{color:#1f5c8b}}
 .wr{{display:flex;flex-direction:column;gap:1px;padding:1px 0}}
@@ -182,7 +186,7 @@ p{{margin:0 0 6px;max-width:1830px;color:#555}}
 <h1>Simt Font — punctuation ink against advance, both weights</h1>
 <p>All 21 glyphs more than 4 units off centre, drawn in their advance boxes. Numbers read <b>advance · left/right air · shift</b>
 in font units; the faint copy is where the ink lands after the shift, which is idealised — the grid rounds it, so a pair lands ±0.5 apart.
-<b style="color:#c0392b">Red: the weights disagree</b>, so one of them is wrong. <b style="color:#8a7a2b">Ochre: both lean the same way</b>,
+<b style="color:#0f6b4f">Green: the air now agrees between weights</b> (square brackets and both guillemet pairs, matched in this build). <b style="color:#8a7a2b">Ochre: both lean the same way</b>,
 so it is probably optical — centring optional. <b style="color:#1f5c8b">Blue: no shift can fix it</b>; the Bold comma's tail already
 starts at x=6, and the Arabic marks need a decision.</p>
 <div class="grid">{"".join(blocks)}</div>
@@ -190,7 +194,7 @@ starts at x=6, and the Arabic marks need a decision.</p>
 listed (! # % ( ) * - . / : ? @ \\ _ ¡ § ¶ · ¿ ؟ – — • … and the Arabic question mark); the 21 above are the ones at or beyond 4 units.
 Outside the punctuation categories, $ −6/−8, ¢ +4/+4.5, € −5/−5.5 and ™ +17/+18 are also off. No font file was changed.</p>
 """
-    html_path = Path("/tmp/simt-punctuation.html")
+    html_path = Path(tempfile.mkdtemp(prefix="simt-punctuation-")) / "page.html"
     html_path.write_text(html)
     chrome = Path("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     if not chrome.exists():

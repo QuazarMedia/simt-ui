@@ -1394,6 +1394,16 @@ def g_parenright(P):
     return g_paren(P, "parenright", 0x29, True)
 
 
+# The bracket hugs the text it encloses by nine units more than the air outside
+# it: 49/40 in the Regular's 270 advance, 43.5/34.5 in the Bold's 289 (44/35
+# once the outline is rounded to integer units). The hug
+# belongs to the design, not to the stroke: drawn from a fixed stem, the Bold's
+# thicker stroke pushed the whole mark 8.5 units left and swapped the hug to the
+# outside. The air is set from the middle of the advance instead, and the mirror
+# gives the right bracket the other sign.
+BRACKET_HUG = 9
+
+
 def g_bracket(P, name="bracketleft", uni=0x5B, flip=False):
     b = B(P)
     xs = 90
@@ -1401,6 +1411,7 @@ def g_bracket(P, name="bracketleft", uni=0x5B, flip=False):
     b.hbar(xs, 230, CAP + 30 - b.H / 2)
     b.hbar(xs, 230, -150 + b.H / 2)
     g = b.glyph(name, uni, 270)
+    g.contours = shift(centre_ink(g.contours, g.adv), BRACKET_HUG / 2)
     if flip:
         g.contours = mirror_x(g.contours, g.adv / 2)
     return g
@@ -1487,6 +1498,10 @@ def g_guil(P, name="guillemotleft", uni=0xAB, flip=False):
         p = b.path((x + 190, 430)).L((x + 30, 260)).L((x + 190, 90))
         b.stroke(p, w)
     g = b.glyph(name, uni, 500)
+    # Drawn from a left margin, the chevrons carried 8 units of their air on one
+    # side in the Regular and 1.5 in the Bold. The advance is fixed, so the ink is
+    # centred in it and both weights put the same air on both sides.
+    g.contours = centre_ink(g.contours, g.adv)
     if flip:
         g.contours = mirror_x(g.contours, g.adv / 2)
     return g
@@ -1784,6 +1799,7 @@ def g_guilsingl(P, name, uni, flip=False):
     p = b.path((350, 430)).L((100, 260)).L((350, 90))
     b.stroke(p, b.W * 0.9)
     g = b.glyph(name, uni, 400)
+    g.contours = centre_ink(g.contours, g.adv)
     if flip:
         g.contours = mirror_x(g.contours, g.adv / 2)
     return g

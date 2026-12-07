@@ -22,7 +22,7 @@ MODULE = Path(__file__).resolve().parent.parent
 FAMILY = "Simt Font"
 AUTHOR = "Said Elimam"
 AUTHOR_URL = "https://saidelimam.com"
-VERSION = "1.000"
+VERSION = "1.100"
 COPYRIGHT = (
     "Copyright 2026 The Simt Font Project Authors "
     "(https://github.com/QuazarMedia/simt-ui); Said Elimam"

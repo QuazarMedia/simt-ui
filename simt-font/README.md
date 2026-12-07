@@ -1,6 +1,6 @@
 # Simt Font
 
-Project release **0.3.0** · Font software version **1.000**
+Project release **0.4.0** · Font software version **1.100**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
@@ -43,6 +43,23 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## What's new in 0.4.0
+
+- Set the project release to `0.4.0` and the font software version to `1.100`.
+- Redraw the combining accents as `.wide` copies that keep the advance of the
+  glyph they attach to, so composites stop growing their width; check the
+  advance of all eight accents in both weights.
+- Centre the ellipsis (`712 / 789`) and check that its three dots step evenly.
+- Centre `<` and `>` in their advances and give the operator block one advance
+  (`+ \u2212 = \u00d7 \u00f7 < >`, `560 / 599`), so arithmetic and comparisons tabulate.
+- Give the square brackets and both guillemet pairs one air rule across the two
+  weights: a nine-unit inside hug for `[ ]`, centred ink for `\u00ab \u00bb \u2039 \u203a`.
+- Add the punctuation centring report and four specimen sheets under
+  `documentation/previews/`: punctuation against advance, `\u00a7` in running text,
+  the angle-bracket advance decision, and the bracket/guillemet before-and-after.
+- Grow the design regression suite to 309 checks; every sheet above is generated
+  from the sources by a script in `scripts/`.
 
 ## What's new in 0.3.0
 

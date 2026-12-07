@@ -15,12 +15,19 @@ import base64
 import struct
 import subprocess
 import sys
+import tempfile
 import zlib
 from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = str(ROOT)
+WORK = Path(tempfile.mkdtemp(prefix="simt-section-sign-"))
+
+
+def work(name):
+    """A path inside this run's scratch dir: the pages and crops live and die here."""
+    return str(WORK / name)
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 SANS = "Helvetica, Arial, sans-serif"
 SIZES = (14, 15, 16, 44)
@@ -155,12 +162,12 @@ for i, (style, size) in enumerate(ISO):
                f'font-family:{fam};font-size:{size}px;line-height:1;color:#111;'
                f'-webkit-font-smoothing:antialiased">\u00a7</div>')
     geo[(style, size)] = (x, 20, x + 70, 80)
-Path("/tmp/legal/f2iso.html").write_text(
+Path(work("f2iso.html")).write_text(
     f'<!doctype html><meta charset="utf-8"><style>{FONTS}body{{margin:0;background:#fff}}</style>{"".join(css)}')
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                "--window-size=1000,110", "--virtual-time-budget=3000", "--screenshot=/tmp/legal/f2iso.png",
-                "file:///tmp/legal/f2iso.html"], check=True)
-iw, ih, ibpp, ipx = read_png("/tmp/legal/f2iso.png")
+                "--window-size=1000,110", "--virtual-time-budget=3000", f"--screenshot={work('f2iso.png')}",
+                f"file://{work('f2iso.html')}"], check=True)
+iw, ih, ibpp, ipx = read_png(work("f2iso.png"))
 st = {k: glyph_stats(ipx, iw, ibpp, *v) for k, v in geo.items()}
 for size in SIZES:
     print(size, "px: " + " | ".join(
@@ -174,12 +181,12 @@ for i, txt in enumerate(EX):
     css.append(f'<div style="position:absolute;left:{20 + i * 200}px;top:20px;width:190px;height:26px;'
                f'font-family:PR;font-size:14px;line-height:1;color:#111;'
                f'-webkit-font-smoothing:antialiased;white-space:nowrap">{txt}</div>')
-Path("/tmp/legal/f2ex.html").write_text(
+Path(work("f2ex.html")).write_text(
     f'<!doctype html><meta charset="utf-8"><style>{FONTS}body{{margin:0;background:#fff}}</style>{"".join(css)}')
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                "--window-size=460,70", "--virtual-time-budget=3000", "--screenshot=/tmp/legal/f2ex.png",
-                "file:///tmp/legal/f2ex.html"], check=True)
-ew, eh, ebpp, epx = read_png("/tmp/legal/f2ex.png")
+                "--window-size=460,70", "--virtual-time-budget=3000", f"--screenshot={work('f2ex.png')}",
+                f"file://{work('f2ex.html')}"], check=True)
+ew, eh, ebpp, epx = read_png(work("f2ex.png"))
 ex_imgs, ex_sizes = [], []
 for i in range(2):
     x0, y0, x1, y1 = 20 + i * 200, 20, 20 + i * 200 + 190, 46
@@ -187,7 +194,7 @@ for i in range(2):
     bx0 = min(p[0] for p in pts) - 2; bx1 = max(p[0] for p in pts) + 2
     by0 = min(p[1] for p in pts) - 2; by1 = max(p[1] for p in pts) + 2
     sw, sh, spx = up(epx, ew, ebpp, bx0, by0, bx1 + 1, by1 + 1, 8)
-    path = f"/tmp/legal/ex_{i}.png"
+    path = work(f"ex_{i}.png")
     write_png(path, sw, sh, spx)
     ex_imgs.append(b64(path)); ex_sizes.append((sw, sh))
 print("exhibit", ex_sizes)
@@ -201,15 +208,15 @@ for i, (style, size) in enumerate(CTX):
     css.append(f'<div style="position:absolute;left:20px;top:{16 + i * 34}px;width:470px;height:26px;'
                f'font-family:{fam};font-size:{size}px;line-height:1;color:#111;'
                f'-webkit-font-smoothing:antialiased;white-space:nowrap">{TEXT}</div>')
-Path("/tmp/legal/f2ctx.html").write_text(
+Path(work("f2ctx.html")).write_text(
     f'<!doctype html><meta charset="utf-8"><style>{FONTS}body{{margin:0;background:#fff}}</style>{"".join(css)}')
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                "--window-size=560,280", "--virtual-time-budget=3000", "--screenshot=/tmp/legal/f2ctx.png",
-                "file:///tmp/legal/f2ctx.html"], check=True)
-cw, ch, cbpp, cpx = read_png("/tmp/legal/f2ctx.png")
+                "--window-size=560,280", "--virtual-time-budget=3000", f"--screenshot={work('f2ctx.png')}",
+                f"file://{work('f2ctx.html')}"], check=True)
+cw, ch, cbpp, cpx = read_png(work("f2ctx.png"))
 strips = {}
 for i, (style, size) in enumerate(CTX):
-    p = f"/tmp/legal/f2c_{style[0]}_{size}.png"
+    p = work(f"f2c_{style[0]}_{size}.png")
     sw, sh, spx = up(cpx, cw, cbpp, 20, 16 + i * 34, 220, 42 + i * 34, 3)
     write_png(p, sw, sh, spx)
     strips[(style, size)] = b64(p)
@@ -304,8 +311,8 @@ parser.add_argument("--sheet", type=Path,
                     default=ROOT / "documentation" / "previews" / "simt-section-sign-running-text.png")
 args = parser.parse_args()
 args.sheet.parent.mkdir(parents=True, exist_ok=True)
-Path("/tmp/simt-section-sign.html").write_text(html)
+Path(work("page.html")).write_text(html)
 subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
                 "--window-size=1900,1270", "--virtual-time-budget=5000", f"--screenshot={args.sheet}",
-                "file:///tmp/simt-section-sign.html"], check=True)
+                f"file://{work('page.html')}"], check=True)
 print(f"wrote {args.sheet}")

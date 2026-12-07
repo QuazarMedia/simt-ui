@@ -19,7 +19,7 @@ from geom import draw_contours, bbox, Contour, poly
 import latin
 from latin import Glyph, X, CAP, ASC, DESC
 
-VERSION = "1.000"
+VERSION = "1.100"
 FAMILY = "Simt Font"
 PS_FAMILY = "SimtFont"
 AUTHOR = "Said Elimam"

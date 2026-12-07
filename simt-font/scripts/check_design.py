@@ -233,6 +233,10 @@ CENTRED_ADVANCES = (
     ("divide", 0xF7, 560, 599),
     ("figure one", 0x31, 590, 631),
     ("Arabic-Indic six", 0x666, 590, 590),
+    ("guillemet", 0xAB, 500, 535),
+    ("guillemet", 0xBB, 500, 535),
+    ("single guillemet", 0x2039, 400, 428),
+    ("single guillemet", 0x203A, 400, 428),
 )
 
 
@@ -244,6 +248,23 @@ def check_ink_centring(font, glyphset, style):
     # change them and a redraw cannot drift back.
     for label, cp, regular, bold in CENTRED_ADVANCES:
         check_centred(font, glyphset, style, cp, regular if style == "Regular" else bold, label)
+
+
+def check_bracket_hug(font, glyphset, style):
+    """The square bracket keeps the same hug in both weights.
+
+    The Regular's 270 advance gives 49/40; the Bold's thicker stem had pushed
+    the mark 8.5 units left, so its 289 gave 35/43 and the hug moved to the
+    outside. Nine units of hug, on the inside, wherever the advance lands.
+    """
+    for cp, label, side in ((0x5B, "bracketleft", 1), (0x5D, "bracketright", -1)):
+        x0, _, x1, _, adv = metrics(font, glyphset, cp)
+        outside, inside = (x0, adv - x1) if side > 0 else (adv - x1, x0)
+        check(
+            f"{style} U+{cp:04X} {label} hugs nine units inside",
+            abs((outside - inside) - 9) <= 1,
+            f"air {outside}/{inside} in advance {adv}, hug {outside - inside:+.1f}, expected +9",
+        )
 
 
 def check_ellipsis_dots(font, glyphset, style):
@@ -651,6 +672,7 @@ def main():
         check_advance_box(font, glyphset, style)
         check_acute_joins(font, glyphset, style)
         check_ink_centring(font, glyphset, style)
+        check_bracket_hug(font, glyphset, style)
         check_ellipsis_dots(font, glyphset, style)
         check_accent_advances(font, glyphset, style)
         check_attached_anchors(font, glyphset, style)
