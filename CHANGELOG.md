@@ -34,6 +34,18 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.4.0 — 2026-12-07
+
+### Changed
+
+- Font software version `1.100` (project release `0.4.0`): the square brackets take a nine-unit inside hug in both weights (`49/40` and `44/35`), and both guillemet pairs are centred in their advances (`« »` at `31/31` and `17/17`, `‹ ›` at `37/37` and `24/24`), so each mark follows one air rule across Regular and Bold instead of hugging from opposite sides.
+- Combining accents redrawn as `.wide` copies that keep the advance of the glyph they attach to, so composites no longer grow their width; the ellipsis centred at `712/789` with its three dots checked to step evenly; `<` and `>` centred in one advance for the operator block (`+ − = × ÷ < >`, `560/599`).
+
+### Added
+
+- `simt-font/scripts/report_punctuation.py` and four generated specimen sheets in `simt-font/documentation/previews/`: punctuation against advance, `§` in running text, the angle-bracket advance decision and the bracket/guillemet before-and-after (`bracket_air_sheet.py`, `bracket_advance_sheet.py`).
+- Design regression checks for accent advances, ellipsis dot spacing, operator advances, the bracket hug and guillemet centring — 309 in total.
+
 ## simt-font Unreleased
 
 ### Added

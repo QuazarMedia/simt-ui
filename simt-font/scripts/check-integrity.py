@@ -22,7 +22,10 @@ MODULE = Path(__file__).resolve().parent.parent
 FAMILY = "Simt Font"
 AUTHOR = "Said Elimam"
 AUTHOR_URL = "https://saidelimam.com"
-VERSION = "1.100"
+# The version has one owner, sources/build.py: reading it here is what stops a
+# release that bumps the font but not the books from passing this check.
+VERSION = re.search(r'^VERSION = "([^"]+)"', (MODULE / "sources" / "build.py").read_text(),
+                    re.M).group(1)
 COPYRIGHT = (
     "Copyright 2026 The Simt Font Project Authors "
     "(https://github.com/QuazarMedia/simt-ui); Said Elimam"

@@ -26,7 +26,7 @@ The independently generated public SIMT Design site is canonical at
 https://design.simt.app.
 
 Simt Font, a Latin and Arabic typeface by Said Elimam, is in simt-font/.
-Project release 0.3.0 uses font software version 1.000 and is licensed under
+Project release 0.4.0 uses font software version 1.100 and is licensed under
 the SIL Open Font License, Version 1.1 (simt-font/OFL.txt). The committed
 binaries are generated from the parametric sources; see simt-font/NOTICE.
 
