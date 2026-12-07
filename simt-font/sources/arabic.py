@@ -7,7 +7,7 @@ Wedges rise to the LEFT (the Arabic reading direction), mirroring Latin.
 """
 import math
 from geom import Path, stroke, ring, poly, diag, Contour, shift, mirror_x, bbox
-from latin import Glyph, B, X, CAP
+from latin import Glyph, B, X, CAP, centre_ink
 
 ARS = 1.16     # Arabic optical scale: drawn small, scaled up to match Latin
 CAPA = CAP / ARS   # alef / lam land on the Latin cap height after scaling
@@ -887,8 +887,7 @@ def arabic_digits(P):
         a = A(P)
         fn(a)
         if center:
-            x0, _, x1, _ = bbox(a.c)
-            a.c = shift(a.c, cx - (x0 + x1) / 2, 0)
+            a.c = centre_ink(a.c, FW)
         gl.append(a.glyph(name, FW, FW / 2, uni=uni))
     cx = FW / 2
 
@@ -923,9 +922,12 @@ def arabic_digits(P):
     g("uni0665", 0x665, lambda a: a.ring(cx, 220, 70, 120))
 
     def six(a):
+        # the stem sits right of centre and the arm runs left of it, so the built
+        # ink sat 15 (Regular) / 5 (Bold) units left of the box and is centred:
+        # air 136/136 and 126/126 in the 590 advance, which does not move
         a.wedge_stem(cx + 90, 0, H)
         a.c += poly((cx - 150, H - a.Wa), (cx + 90, H - a.Wa), (cx + 90, H), (cx - 150, H - a.k * 0.4))
-    g("uni0666", 0x666, six)
+    g("uni0666", 0x666, six, center=True)
 
     def seven(a):
         a.c += diag((cx - 170, H), (cx - 20, 0), a.Wa)

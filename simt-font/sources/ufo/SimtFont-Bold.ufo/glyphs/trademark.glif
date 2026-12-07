@@ -19,25 +19,25 @@
       <point x="313" y="404" type="line"/>
       <point x="313" y="180" type="line"/>
       <point x="352" y="180" type="line"/>
-      <point x="352" y="404" type="line"/>
+      <point x="352" y="376" type="line"/>
     </contour>
     <contour>
-      <point x="518" y="404" type="line"/>
+      <point x="518" y="376" type="line"/>
       <point x="518" y="180" type="line"/>
       <point x="557" y="180" type="line"/>
       <point x="557" y="404" type="line"/>
     </contour>
     <contour>
-      <point x="319" y="404" type="line"/>
-      <point x="413" y="218" type="line"/>
-      <point x="457" y="218" type="line"/>
-      <point x="363" y="404" type="line"/>
+      <point x="313" y="378" type="line"/>
+      <point x="415" y="218" type="line"/>
+      <point x="454" y="218" type="line"/>
+      <point x="352" y="378" type="line"/>
     </contour>
     <contour>
-      <point x="507" y="404" type="line"/>
-      <point x="413" y="218" type="line"/>
-      <point x="457" y="218" type="line"/>
-      <point x="551" y="404" type="line"/>
+      <point x="518" y="378" type="line"/>
+      <point x="415" y="218" type="line"/>
+      <point x="454" y="218" type="line"/>
+      <point x="557" y="378" type="line"/>
     </contour>
   </outline>
 </glyph>

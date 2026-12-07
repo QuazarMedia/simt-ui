@@ -121,7 +121,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
             for comp in gl.components:
                 comp.flags |= OVERLAP_COMPOUND
                 break
-        elif gl.numberOfContours > 1:
+        elif gl.numberOfContours > 1 or by[name].overlap:
             gl.flags[0] |= OVERLAP_SIMPLE
 
     metrics = {}
@@ -208,8 +208,9 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     meta.data = {"dlng": "Latn, Arab", "slng": "Latn, Arab"}
     fb.font["meta"] = meta
 
-    fea = features(glyphs, arabic_fea)
+    fea = features(glyphs, arabic_fea, P["W"])
     addOpenTypeFeaturesFromString(fb.font, fea)
+    fix_mark_mark_anchors(fb.font)
     if "ltag" in fb.font:
         del fb.font["ltag"]
     os.makedirs(out_dir, exist_ok=True)
@@ -218,7 +219,25 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     return path, fea
 
 
-def features(glyphs, arabic_fea):
+def fix_mark_mark_anchors(font):
+    """Put each mark's drawn top on its mark-over-mark anchor.
+
+    feaLib compiles `pos mark X <anchor 0 top> mark @M` with a zero Y on the
+    lower mark's anchor, so a stacked accent attached at the baseline instead of
+    above the mark below it. The top is what the source means, and it is exact
+    for this weight (the same constants are not, Bold's marks are taller).
+    """
+    glyf = font["glyf"]
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        if lookup.LookupType != 6:
+            continue
+        for sub in lookup.SubTable:
+            for i, record in enumerate(sub.Mark1Array.MarkRecord):
+                name = sub.Mark1Coverage.glyphs[i]
+                record.MarkAnchor.YCoordinate = glyf[name].yMax
+
+
+def features(glyphs, arabic_fea, W):
     names = {g.name for g in glyphs}
     kern = latin_kerning(names)
     head = """languagesystem DFLT dflt;
@@ -227,18 +246,19 @@ languagesystem arab dflt;
 languagesystem arab URD;
 languagesystem arab FAR;
 """
-    return head + kern + latin_marks(glyphs) + arabic_fea
+    return head + kern + latin_marks(glyphs, W) + arabic_fea
 
 
+# Where a stacked mark attaches above a mark: the drawn top of the mark below.
 LATIN_MARK_ANCHORS = {
-    "acutecomb": 150, "gravecomb": 150, "circumflexcomb": 140,
-    "tildecomb": 120, "macroncomb": 130, "brevecomb": 150,
-    "dotaccentcomb": 150, "dieresiscomb": 150, "ringcomb": 185,
+    "acutecomb": 150, "gravecomb": 150, "circumflexcomb": 172,
+    "tildecomb": 120, "macroncomb": 121, "brevecomb": 150,
+    "dotaccentcomb": 150, "dieresiscomb": 97, "ringcomb": 185,
     "hungarumlautcomb": 155, "caroncomb": 170,
 }
 
 
-def latin_marks(glyphs):
+def latin_marks(glyphs, W):
     lines = [
         f"markClass {name} <anchor 0 0> @MC_top;"
         for name in LATIN_MARK_ANCHORS
@@ -253,7 +273,9 @@ def latin_marks(glyphs):
         width = bb[2] - bb[0]
         x = (bb[0] + bb[2]) / 2
         if g.name in ("I", "L", "l", "r", "f"):
-            x = bb[0] + width * 0.08
+            # the stem's own centre, the same place the composer puts a mark on
+            # these letters, so an attached mark and a precomposed one agree
+            x = bb[0] + W / 2
         elif g.name in ("J", "j"):
             x = bb[2] - width * 0.08
         lines.append(

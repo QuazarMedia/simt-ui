@@ -180,6 +180,14 @@
       <string>tilde</string>
       <string>hungarumlaut</string>
       <string>caroncomb.alt</string>
+      <string>acutecomb.wide</string>
+      <string>gravecomb.wide</string>
+      <string>circumflexcomb.wide</string>
+      <string>dieresiscomb.wide</string>
+      <string>macroncomb.wide</string>
+      <string>caroncomb.wide</string>
+      <string>ogonekcomb.wide</string>
+      <string>caroncomb.alt.wide</string>
       <string>Agrave</string>
       <string>Aacute</string>
       <string>Acircumflex</string>

@@ -1,8 +1,13 @@
 """Simt Sextant: Latin glyphs."""
 import math
-from geom import Path, stroke, ring, poly, rect, diag, disc, Contour, shift, mirror_x, bbox
+from geom import (Path, stroke, ring, poly, rect, diag, disc, Contour, shift,
+                  mirror_x, bbox, diag_quad, band_on_stem, band_hidden, inside_quad,
+                  ink_left_at, TUCK)
 
 X, CAP, ASC, DESC, OV = 500, 700, 730, -210, 12
+# One advance for the operator block (+ - = x / < >), so comparisons and
+# arithmetic tabulate together. Bold's 599 is this times its scale.
+OPS_ADV = 560
 
 LATIN_CORE_CODEPOINTS = frozenset(range(0x20, 0x7F)) | frozenset((
     0x00A2, 0x00A3, 0x00A5, 0x00A7, 0x00A9, 0x00AE, 0x00B0, 0x00B6, 0x00D7, 0x00F7,
@@ -33,11 +38,13 @@ LATIN_CORE_CODEPOINTS = frozenset(range(0x20, 0x7F)) | frozenset((
 
 class Glyph:
     def __init__(self, name, uni=None, adv=0, contours=None, components=None,
-                 kind="base", anchors=None):
+                 kind="base", anchors=None, overlap=False):
         self.name = name
         self.uni = uni if isinstance(uni, (list, tuple)) else ([uni] if uni else [])
         self.adv = adv
         self.contours = contours or []
+        # A contour that doubles back on itself must be hinted as overlapping.
+        self.overlap = overlap
         self.components = components or []  # (name, dx, dy)
         self.kind = kind
         self.anchors = anchors or {}
@@ -148,6 +155,51 @@ class B:
         return Glyph(name, uni, round(adv * self.sx), self.c, **kw)
 
 
+def fit_advance(b, lsb, rsb, name, uni):
+    """Put the ink at `lsb` and set the advance so the right bearing is `rsb`.
+
+    Advances used to be taken from the path spine, which lost half a stroke on
+    each side: the drawing was right but the box was narrow. Deriving the box
+    from the drawn ink keeps both weights honest, because Bold thickens the
+    stroke without moving the design coordinates.
+    """
+    x0, _, x1, _ = bbox(b.c)
+    b.c = shift(b.c, lsb - x0)
+    return b.glyph(name, uni, (lsb + (x1 - x0) + rsb) / b.sx)
+
+
+def centre_ink(contours, advance):
+    """Shift drawn ink so its box is centred in `advance`, which does not change.
+
+    The box keeps its width and the ink moves inside it, which is what a symbol
+    drawn off its own margins needs; `centre()` and the angle brackets both use
+    this so the rule has one owner.
+    """
+    x0, _, x1, _ = bbox(contours)
+    return shift(contours, (advance - (x1 - x0)) / 2 - x0)
+
+
+def centre(b, advance, name, uni):
+    """Centre the drawn ink in a fixed advance."""
+    b.c = centre_ink(b.c, advance)
+    return b.glyph(name, uni, advance / b.sx)
+
+
+def rescue_bleed(b, advance, margin=0):
+    """Pull ink that has escaped its advance back inside it.
+
+    `advance` is in font units. Ink over the left edge is shifted in (the
+    glyph moves, the box does not); ink over the right edge grows the advance.
+    """
+    x0, _, x1, _ = bbox(b.c)
+    if x0 < margin:
+        b.c = shift(b.c, margin - x0)
+        x1 += margin - x0
+    if x1 > advance - margin:
+        advance = x1 + margin
+    return advance
+
+
 def _scaled_contours(contours, sx, sy, dx=0, dy=0):
     return [
         Contour([(x * sx + dx, y * sy + dy, on) for x, y, on in c.pts], c.hole)
@@ -223,7 +275,6 @@ def g_r(P):
     W = b.W / b.sx
     xl = 58 + W / 2
     b.stem(xl, 0, X, "R")
-    arch(b, xl, None, end_down=False, end_x=xl + 250) if False else None
     # short arch
     xe = xl + W / 2
     x0 = xe + (0.8 * b.W / 2 - 5) / b.sx
@@ -339,7 +390,7 @@ def g_d(P, name="d", uni=0x64, desc=False):
     else:
         b.stem(xs, 0, ASC, "R")
     bowl_side(b, xs, None, 0, X, rxo, "L")
-    return b.glyph(name, uni, xs + W / 2 + 58)
+    return fit_advance(b, 40, 58, name, uni)
 
 
 def g_q(P):
@@ -372,9 +423,11 @@ def g_g(P):
     cx = bowl_side(b, xs, None, 0, X, rxo, "L")
     yb = DESC + b.W / 2
     p = b.path((xs, 200)).L((xs, DESC + 150)).C((xs, yb + 40), (xs - 50, yb), (cx + 20, yb))
-    p.C((cx - 120, yb), (cx - 190, yb + 30), (cx - 205, yb + 80))
+    # the tail stops level with the bowl's left side, so g keeps d's advance
+    tail = (40 + b.W / 2) / b.sx
+    p.C((cx - 120, yb), (tail + 8 / b.sx, yb + 30), (tail, yb + 80))
     b.stroke(p)
-    return b.glyph("g", 0x67, xs + W / 2 + 58)
+    return fit_advance(b, 40, 58, "g", 0x67)
 
 
 def g_o(P):
@@ -418,7 +471,7 @@ def g_a(P):
     p2 = b.path((x_end, ybar)).L((210, ybar)).C((115, ybar), (55, 250), (55, 160))
     p2.C((55, 65), (120, yb), (210, yb)).C((290, yb), (330, yb + 10), (xs - W * 0.2, yb + 30))
     b.stroke(p2, b.W * 0.94)
-    return b.glyph("a", 0x61, xs + W / 2 + 56)
+    return fit_advance(b, 40, 40, "a", 0x61)
 
 
 def s_path(b, x0, x1, y0, y1, ov=OV):
@@ -441,8 +494,8 @@ def s_path(b, x0, x1, y0, y1, ov=OV):
 
 def g_s(P):
     b = B(P)
-    b.stroke(s_path(b, 42, 412, 0, X))
-    return b.glyph("s", 0x73, 412 + 42)
+    b.c = stroke(s_path(b, 42, 412, 0, X), b.W)
+    return fit_advance(b, 28, 30, "s", 0x73)
 
 
 def g_v(P, name="v", uni=0x76, y_extend=False):
@@ -468,7 +521,7 @@ def g_w(P):
     b.diag((xs[2], X - 20), (xs[1], 0))
     b.diag((xs[2], X - 20), (xs[3], 0))
     b.diag((xs[4], X), (xs[3], 0))
-    return b.glyph("w", 0x77, xs[4] + 56)
+    return fit_advance(b, 35, 35, "w", 0x77)
 
 
 def g_x(P):
@@ -476,7 +529,7 @@ def g_x(P):
     x0, x1 = 60, 440
     b.diag((x0, X), (x1, 0))
     b.diag((x1, X), (x0, 0))
-    return b.glyph("x", 0x78, x1 + 60)
+    return fit_advance(b, 35, 35, "x", 0x78)
 
 
 def g_z(P):
@@ -494,19 +547,43 @@ def g_k(P):
     xs = 58 + W / 2
     b.stem(xs, 0, ASC, "R")
     xe = xs + W / 2
-    b.diag((xe + 20 / b.sx, 150), (430, X))
-    b.diag((xe + 120, 255), (450, 0))
-    return b.glyph("k", 0x6B, 450 + b.W * 0.55 / b.sx + 26)
+    sx = b.sx
+
+    # arm: one continuous band on the diagonal's own two edges, started on the
+    # stem instead of cut off flat at y=150, which left a stem-wide stub hanging
+    # under the arm (its horizontal cut is wider than the stem, so a flat cut
+    # could never hide inside it)
+    arm = diag_quad(((xe + 20 / sx) * sx, 150), (430 * sx, X), b.W)
+    b.c += poly(*band_on_stem(arm, xe * sx - TUCK))
+    # leg: the same band and line, top cut moved up its own line to where it sits
+    # inside the arm, so no corner leaks out under the arm
+    leg = band_hidden(diag_quad(((xe + 120) * sx, 255), (450 * sx, 0), b.W), arm, TUCK)
+    assert inside_quad(leg[0], arm) and inside_quad(leg[1], arm), "k leg cut escapes the arm"
+    b.c += poly(*leg)
+    return fit_advance(b, 58, 40, "k", 0x6B)
 
 
 # ---------------------------------------------------------------- uppercase
+
+def stem_diag(b, p, q):
+    """Diagonal from p to q with its horizontal end cuts exactly stem-width.
+
+    `diag` widens each cut for a steep stroke, so where a diagonal joins a stem
+    its corner pokes out past the stem or leaves a sliver beside it. Capitals
+    whose diagonal runs out of a stem take this cut instead, which sits flush
+    inside the stem's width.
+    """
+    hw = b.W / b.sx / 2
+    (x0, y0), (x1, y1) = p, q
+    return [(x0 - hw, y0), (x0 + hw, y0), (x1 + hw, y1), (x1 - hw, y1)]
+
 
 def g_H(P):
     b = B(P)
     W = b.W / b.sx
     xl, xr = 70 + W / 2, 70 + W / 2 + 440
-    b.stem(xl, 0, CAP)
-    b.stem(xr, 0, CAP)
+    b.stem(xl, 0, CAP, "R")
+    b.stem(xr, 0, CAP, "R")
     b.hbar(xl, xr, CAP * 0.5)
     return b.glyph("H", 0x48, xr + W / 2 + 70)
 
@@ -515,7 +592,7 @@ def g_I(P):
     b = B(P)
     W = b.W / b.sx
     xc = 70 + W / 2
-    b.stem(xc, 0, CAP)
+    b.stem(xc, 0, CAP, "R")
     return b.glyph("I", 0x49, xc + W / 2 + 70)
 
 
@@ -575,7 +652,7 @@ def g_Q(P):
     cx = 44 + rxo
     b.ring(cx, CAP / 2, rxo, CAP / 2 + OV)
     b.diag((cx + 110, 150), (cx + 300, -110))
-    return b.glyph("Q", 0x51, cx + rxo + 44)
+    return fit_advance(b, 44, 23, "Q", 0x51)
 
 
 def g_C(P):
@@ -643,18 +720,23 @@ def g_P(P, name="P", uni=0x50, R=False):
     sr = xs + W / 2
     x0 = sr + 30
     yt, yb = CAP - b.W * 0.95 / 2, 300
+    junction = 280  # where both of the bowl's horizontal strokes end
     b.hbar(sr - 4 / b.sx, x0 + 10, yt, b.W * 0.95, slit_left=True)
     b.hbar(sr - 4 / b.sx, x0 + 10, yb, b.W * 0.95, slit_left=True)
     xrc = 500 - b.W / 2 / b.sx
     ymid = (yt + yb) / 2
-    p = b.path((x0, yt)).L((280, yt)).C((420, yt), (xrc, yt - 40), (xrc, ymid))
-    p.C((xrc, yb + 40), (420, yb), (280, yb)).L((x0, yb))
+    p = b.path((x0, yt)).L((junction, yt)).C((420, yt), (xrc, yt - 40), (xrc, ymid))
+    p.C((xrc, yb + 40), (420, yb), (junction, yb)).L((x0, yb))
     b.stroke(p, b.W * 0.95)
-    adv = 500 + 50
     if R:
-        b.diag((330, yb), (520, 0))
-        adv = 520 + b.W * 0.6 / b.sx + 40
-    return b.glyph(name, uni, adv)
+        # the leg springs from the bowl's bottom-right junction and slides along
+        # its own line so its horizontal cut clears the bowl's ink
+        bowl = b.c[-1]  # the outline the stroke above just appended
+        q = diag_quad((b.x(junction), yb), (b.x(520), 0), b.W)
+        dx = max(0, ink_left_at(bowl, yb) + TUCK - q[0][0])
+        b.c += shift(poly(*q), dx)
+        return fit_advance(b, 72, 40, name, uni)
+    return b.glyph(name, uni, 500 + 50)
 
 
 def g_R(P):
@@ -688,7 +770,10 @@ def g_J(P):
     b = B(P)
     xc = 400
     yb = -OV + b.W / 2
-    p = b.path((xc, CAP)).L((xc, 230)).C((xc, 90), (330, yb), (230, yb)).C((140, yb), (70, 40), (44, 140))
+    # the hook stops 44 units in, matching I's left sidebearing
+    dx = (44 + b.W / 2) / b.sx - 44
+    p = b.path((xc, CAP)).L((xc, 230)).C((xc, 90), (330, yb), (230, yb))
+    p.C((140, yb), (70 + dx, 40), (44 + dx, 140))
     b.stroke(p)
     return b.glyph("J", 0x4A, xc + b.W / 2 / b.sx + 70)
 
@@ -699,16 +784,18 @@ def g_U(P):
     xl, xr = 70 + W / 2, 70 + W / 2 + 460
     xm = (xl + xr) / 2
     yb = -OV + b.W / 2
-    p = b.path((xl, CAP)).L((xl, 250)).C((xl, 90), (xm - 120, yb), (xm, yb))
-    p.C((xm + 120, yb), (xr, 90), (xr, 250)).L((xr, CAP))
+    b.stem(xl, 240, CAP, "R")
+    b.stem(xr, 240, CAP, "R")
+    p = b.path((xl, 250)).C((xl, 90), (xm - 120, yb), (xm, yb))
+    p.C((xm + 120, yb), (xr, 90), (xr, 250))
     b.stroke(p)
     return b.glyph("U", 0x55, xr + W / 2 + 70)
 
 
 def g_S(P):
     b = B(P)
-    b.stroke(s_path(b, 44, 534, 0, CAP))
-    return b.glyph("S", 0x53, 534 + 44)
+    b.c = stroke(s_path(b, 44, 534, 0, CAP), b.W)
+    return fit_advance(b, 44, 47, "S", 0x53)
 
 
 def g_A(P):
@@ -736,13 +823,15 @@ def g_V(P):
 
 def g_W(P):
     b = B(P)
-    side = 56 + max(0, b.W - 82) * 0.5
+    # outer terminals sit 30 units inside the advance at every weight: the
+    # advance stays 960, the ink is pulled in to fit it
+    side = (30 + b.W / 2) / b.sx
     xs = [side, 270, 480, 690, 960 - side]
     b.diag((xs[0], CAP), (xs[1], 0))
     b.diag((xs[2], CAP - 30), (xs[1], 0))
     b.diag((xs[2], CAP - 30), (xs[3], 0))
     b.diag((xs[4], CAP), (xs[3], 0))
-    return b.glyph("W", 0x57, xs[4] + side)
+    return fit_advance(b, 30, 30, "W", 0x57)
 
 
 def g_X(P):
@@ -751,7 +840,7 @@ def g_X(P):
     x0, x1 = side, 620 - side
     b.diag((x0, CAP), (x1, 0))
     b.diag((x1, CAP), (x0, 0))
-    return b.glyph("X", 0x58, x1 + side)
+    return fit_advance(b, 31, 31, "X", 0x58)
 
 
 def g_Y(P):
@@ -770,7 +859,15 @@ def g_Z(P):
     x0, x1 = 50, 540
     b.hbar(x0 + 10, x1, CAP - b.H / 2)
     b.hbar(x0, x1 + 10, b.H / 2)
-    b.diag((x1 - 70, CAP - b.H), (x0 + 70, b.H))
+    # `diag` cuts its ends horizontally, so the cut is wider than the stroke looks
+    # and stopped short of the bars, leaving their ends sticking out as stubs.
+    # Solve the cut width so each corner lands exactly on a bar end.
+    yt, yb = CAP - b.H, b.H
+    hw = (b.W / 2) / 0.85
+    for _ in range(4):
+        dx, dy = (x1 - hw) - (x0 + hw), yt - yb
+        hw = (b.W / 2) / (abs(dy) / math.hypot(dx, dy))
+    b.diag((x1 - hw, yt), (x0 + hw, yb))
     return b.glyph("Z", 0x5A, x1 + 50)
 
 
@@ -778,9 +875,13 @@ def g_N(P):
     b = B(P)
     W = b.W / b.sx
     xl, xr = 72 + W / 2, 72 + W / 2 + 470
-    b.stem(xl, 0, CAP)
-    b.stem(xr, 0, CAP)
-    b.diag((xl + 30, CAP), (xr - 30, 0))
+    # same shoulder rule as M: the left stem keeps its full wedge with the tall
+    # corner on the outside and the diagonal joins its low inner corner, so N's
+    # two stems match each other and the other caps' peaks
+    low = CAP - b.k / b.sx
+    b.stem(xl, 0, CAP, "L")
+    b.stem(xr, 0, CAP, "R")
+    b.poly(*stem_diag(b, (xl, low), (xr - 30, 0)))
     return b.glyph("N", 0x4E, xr + W / 2 + 72)
 
 
@@ -815,10 +916,15 @@ def g_M(P):
     W = b.W / b.sx
     xl, xr = 72 + W / 2, 72 + W / 2 + 600
     xm = (xl + xr) / 2
-    b.stem(xl, 0, CAP)
-    b.stem(xr, 0, CAP)
-    b.diag((xl + 25, CAP), (xm, 120))
-    b.diag((xr - 25, CAP), (xm, 120))
+    # M is the one place where the two stems face each other, so each stem's
+    # tall corner goes on the outside and its low corner meets the diagonal:
+    # the shoulders then match, both peaks stand at CAP on the outer edges, and
+    # neither join needs a trimmed peak or leaves a notch
+    low = CAP - b.k / b.sx
+    b.stem(xl, 0, CAP, "L")
+    b.stem(xr, 0, CAP, "R")
+    for x0 in (xl, xr):
+        b.poly(*stem_diag(b, (x0, low), (xm, 120)))
     return b.glyph("M", 0x4D, xr + W / 2 + 72)
 
 
@@ -828,9 +934,15 @@ def g_K(P):
     xs = 72 + W / 2
     b.stem(xs, 0, CAP)
     xe = xs + W / 2
-    b.diag((xe + 24 / b.sx, 220), (560, CAP))
-    b.diag((xe + 150, 360), (580, 0))
-    return b.glyph("K", 0x4B, 580 + b.W * 0.55 / b.sx + 30)
+    sx = b.sx
+    # same construction as k: both diagonals keep their own edges and angle, the
+    # arm starts on the stem and the leg's cut hides inside the arm
+    arm = diag_quad(((xe + 24 / sx) * sx, 220), (560 * sx, CAP), b.W)
+    b.c += poly(*band_on_stem(arm, xe * sx - TUCK))
+    leg = band_hidden(diag_quad(((xe + 150) * sx, 360), (580 * sx, 0), b.W), arm, TUCK)
+    assert inside_quad(leg[0], arm) and inside_quad(leg[1], arm), "K leg cut escapes the arm"
+    b.c += poly(*leg)
+    return fit_advance(b, 72, 40, "K", 0x4B)
 
 
 def g_Eth(P):
@@ -856,8 +968,7 @@ def g_Oslash(P):
     b = B(P)
     b.c = g.contours
     b.diag((80, -20), (690, CAP + 20), b.W * 0.9)
-    g.name, g.uni, g.contours = "Oslash", [0x00D8], b.c
-    return g
+    return fit_advance(b, 32, 10, "Oslash", 0x00D8)
 
 
 def g_oslash(P):
@@ -865,8 +976,7 @@ def g_oslash(P):
     b = B(P)
     b.c = g.contours
     b.diag((55, -20), (490, X + 20), b.W * 0.9)
-    g.name, g.uni, g.contours = "oslash", [0x00F8], b.c
-    return g
+    return fit_advance(b, 8, 15, "oslash", 0x00F8)
 
 
 def g_Thorn(P):
@@ -911,8 +1021,7 @@ def g_Hbar(P):
     b.c = g.contours
     b.hbar(50, 210, CAP + 50)
     b.hbar(510, 670, CAP + 50)
-    g.name, g.uni, g.contours = "Hbar", [0x0126], b.c
-    return g
+    return fit_advance(b, 50, 26, "Hbar", 0x0126)
 
 
 def g_hbar(P):
@@ -946,16 +1055,20 @@ def g_lslash(P):
 
 def g_germandbls(P):
     b = B(P)
-    b.stroke(s_path(b, 44, 490, 0, ASC))
-    b.stem(460, 0, 180)
-    return b.glyph("germandbls", 0x00DF, 550)
+    # long-s: a straight stem with its bowl swinging right at the ascender,
+    # closing onto the round s's top
+    p = b.path((44 + b.W / 2, 0)).L((44 + b.W / 2, ASC - 190))
+    p.C((44 + b.W / 2, ASC), (280, ASC), (280, 430))
+    b.stroke(p, b.W)
+    b.stroke(s_path(b, 250, 520, 0, 440))
+    return fit_advance(b, 6, 32, "germandbls", 0x00DF)
 
 
 def g_Germandbls(P):
     b = B(P)
     b.stroke(s_path(b, 44, 534, 0, CAP))
     b.stem(480, 0, 170)
-    return b.glyph("Germandbls", 0x1E9E, 580)
+    return b.glyph("Germandbls", 0x1E9E, rescue_bleed(b, 580 * b.sx, 6) / b.sx)
 
 
 def g_jdotless(P):
@@ -1004,10 +1117,25 @@ def g_zero(P):
 
 def g_one(P):
     b = B(P)
-    xc = 330
+    xc = 399  # design spine; the built ink is centred in the figure box below
     b.stem(xc, 0, FIG, "R")
-    b.diag((xc - 190, 520), (xc - 30, FIG - 30), b.W * 0.9)
-    return b.glyph("one", 0x31, FW)
+    # flag: the arm's top edge is the stem's own shoulder line carried on to the
+    # left, so tip, shoulder and peak make one straight shear with no step; the
+    # arm is held to the same thickness and cut vertically at the tip
+    Wd = b.W / b.sx
+    kd = b.k / b.sx
+    xl = xc - Wd / 2          # stem's left edge
+    x_tip = 150
+    y_top = FIG - kd * (1 + (xl - x_tip) / Wd)
+    b.poly((x_tip, y_top), (x_tip, y_top - 75), (xl, FIG - kd - 75), (xl, FIG - kd))
+    g = b.glyph("one", 0x31, FW)
+    # The flag's shear reaches further left than the stem's right edge, so Bold's
+    # ink sat 8.5 units right of centre (air 160/143). Centring the drawn ink in
+    # the 631 box lands on 152/152 air and leaves Regular's 150/150 alone. The
+    # shift rounds each point 8 or 9 units left, so the extremes sit half a unit
+    # inside the ideal 151.5 / 479.5 and the row is 328 -> 327 units wide.
+    g.contours = centre_ink(g.contours, g.adv)
+    return g
 
 
 def g_two(P):
@@ -1025,18 +1153,39 @@ def g_two(P):
 def g_three(P):
     b = B(P)
     w = b.W * 0.9
-    yt = FIG + OV - w / 2
-    yb = -OV + w / 2
-    top = b.path((100, 560)).C((105, 630), (185, yt), (290, yt)).C((390, yt), (455, 635), (460, 540))
-    top.C((465, 450), (420, 405), (345, 405))
-    b.stroke(top, w)
-    middle = b.path((190, 450)).C((250, 430), (330, 415), (410, 415))
-    b.stroke(middle, w, w_end=b.W * 0.82, taper_from=0.0)
-    bottom = b.path((100, yb)).C((100, 120), (170, 180), (245, 220))
-    bottom.C((365, 325), (455, 275), (455, 200))
-    bottom.C((455, 90), (395, yb), (300, yb))
-    b.stroke(bottom, w)
-    return b.glyph("three", 0x33, FW)
+    top = FIG + OV - w / 2
+    bottom = -OV + w / 2
+    # A 3 is one stroke: the upper arc runs into the waist, the waist turns back
+    # on itself to leave a bar between the counters, and the lower bowl carries
+    # on round to a terminal at the lower left. The junction is where a 3 goes
+    # wrong. Two passes meeting at a hairpin break the tangent, and the stroke's
+    # offset miter grows a spur (the cusp that read as a Ʒ); a return that turns
+    # tighter than half the stroke folds the offset inside out and leaves a
+    # square ledge on the bar's end. So each turn off the bar is a quarter arc
+    # of radius 0.8w, which puts the counter-side fillet at 0.3w and keeps the
+    # bar's own two passes overlapping by a sliver of the stroke, so the bar is
+    # one ribbon thick with a round tip instead of two passes with a hairline.
+    # The one place the ink is not smooth is that tip: the passes' round caps meet
+    # with a sub-unit loop that fills as a ~2-unit chamfer on the underside, which
+    # is below a pixel at any display size and stays as the accepted cost of the
+    # single-stroke construction.
+    gap = w * 0.06
+    waist, tip = 370, 279      # bar just above mid-height, tip near the middle
+    ny, sy = waist + gap / 2, waist - gap / 2
+    wall, r = 464, w * 0.8     # neck wall centreline; turn radius, in ink units
+    rx, ry = r / b.sx, r       # same circle once x is scaled
+    arc = 0.5523               # cubic control distance for a quarter circle
+    p = b.path((100, 560))
+    p.C((106, 634), (188, top), (292, top))
+    p.C((392, top), (wall, 630), (wall, 548))
+    p.L((wall, ny + ry))
+    p.C((wall, ny + ry - arc * ry), (wall - rx + arc * rx, ny), (wall - rx, ny))
+    p.C((tip, ny), (tip, sy), (wall - rx, sy))
+    p.C((wall - rx + arc * rx, sy), (wall, sy - ry + arc * ry), (wall, sy - ry))
+    p.C((wall, 190), (400, bottom), (292, bottom))
+    p.C((200, bottom), (132, 70), (122, 150))
+    b.stroke(p, w)
+    return b.glyph("three", 0x33, FW, overlap=True)
 
 
 def g_four(P):
@@ -1084,8 +1233,18 @@ def g_nine(P):
 
 def g_seven(P):
     b = B(P)
-    b.hbar(85, 505, FIG - b.H / 2)
-    b.diag((470, FIG - b.H), (215, 0))
+    x_bar_end = 505
+    b.hbar(85, x_bar_end, FIG - b.H / 2)
+    # the diagonal's top cut is horizontal, so it has to stop exactly on the
+    # bar's right end: land the cut flush instead of letting its corner poke
+    # out past the bar
+    sx = b.sx
+    p0 = (x_bar_end * sx, FIG - b.H)
+    p1 = (215 * sx, 0)
+    dy = p1[1] - p0[1]
+    hw = (b.W / 2) / (abs(dy) / math.hypot(p1[0] - p0[0], dy))
+    top = ((p0[0] - hw) / sx, FIG - b.H)
+    b.diag(top, (215, 0))
     return b.glyph("seven", 0x37, FW)
 
 
@@ -1120,7 +1279,8 @@ def g_comma(P, name="comma", uni=0x2C, y=0):
     b.dot(x, y)
     xa = b.x(x) - d / 2
     b.c += poly((xa, y + d), (xa + d * 0.5, y + d), (xa - d * 0.15, y - 150), (xa - d * 0.55, y - 150))
-    return b.glyph(name, uni, 120 + d / b.sx)
+    advance = rescue_bleed(b, (120 + d / b.sx) * b.sx, 6)
+    return b.glyph(name, uni, advance / b.sx)
 
 
 def g_colon(P):
@@ -1158,7 +1318,7 @@ def g_question(P):
     p.C((430, 470), (370, 430), (300, 395)).C((260, 375), (245, 340), (245, 300)).L((245, 215))
     b.stroke(p)
     b.dot(245, 0)
-    return b.glyph("question", 0x3F, 490)
+    return fit_advance(b, 20, 19, "question", 0x3F)
 
 
 def g_quotesingle(P):
@@ -1194,7 +1354,7 @@ def g_quoteright(P):
 def g_apostrophemod(P):
     b = B(P)
     b.diag((130, 430), (50, 600), b.W * 0.85)
-    return b.glyph("apostrophemod", 0x02BC, 200)
+    return b.glyph("apostrophemod", 0x02BC, rescue_bleed(b, 200 * b.sx, 6) / b.sx)
 
 
 def g_quoteleft(P):
@@ -1256,7 +1416,7 @@ def g_slash(P, name="slash", uni=0x2F, back=False):
         b.diag((40, CAP + 40), (360, -150))
     else:
         b.diag((40, -150), (360, CAP + 40))
-    return b.glyph(name, uni, 400)
+    return fit_advance(b, 6, 6, name, uni)
 
 
 def g_backslash(P):
@@ -1279,34 +1439,38 @@ def g_plus(P):
     b = B(P)
     b.hbar(70, 490, 300)
     b.stem(280, 90, 510)
-    return b.glyph("plus", 0x2B, 560)
+    return b.glyph("plus", 0x2B, OPS_ADV)
 
 
 def g_minus(P):
     b = B(P)
     b.hbar(70, 490, 300)
-    return b.glyph("minus", 0x2212, 560)
+    return b.glyph("minus", 0x2212, OPS_ADV)
 
 
 def g_equal(P):
     b = B(P)
     b.hbar(70, 490, 390)
     b.hbar(70, 490, 210)
-    return b.glyph("equal", 0x3D, 560)
+    return b.glyph("equal", 0x3D, OPS_ADV)
 
 
 def g_multiply(P):
     b = B(P)
     b.diag((120, 130), (440, 470), b.W * 0.9)
     b.diag((440, 130), (120, 470), b.W * 0.9)
-    return b.glyph("multiply", 0xD7, 560)
+    return b.glyph("multiply", 0xD7, OPS_ADV)
 
 
 def g_less(P, name="less", uni=0x3C, flip=False):
     b = B(P)
     p = b.path((470, 520)).L((100, 300)).L((470, 80))
     b.stroke(p)
-    g = b.glyph(name, uni, 560)
+    g = b.glyph(name, uni, OPS_ADV)
+    # The apex reaches further past the spine than the horizontal end cuts do, so
+    # the ink sat off centre. It moves and the advance does not, which leaves the
+    # sidebearings equal and the tightest in the block: the ink is its widest.
+    g.contours = centre_ink(g.contours, g.adv)
     if flip:
         g.contours = mirror_x(g.contours, g.adv / 2)
     return g
@@ -1357,10 +1521,15 @@ def g_periodcentered(P):
 
 def g_ellipsis(P):
     b = B(P)
-    d = P["dot"]
-    for i in range(3):
-        b.dot(80 + i * 230, 0)
-    return b.glyph("ellipsis", 0x2026, 80 + 2 * 230 + 80 + d / b.sx)
+    d = P["dot"] / b.sx  # the font's dot, design units
+    side, step = 80, 230  # air each side and dot to dot, design units
+    advance = 2 * side + 2 * step + d   # 712 Regular, 789 Bold
+    # The dots are centred in the advance, so both sidebearings come out equal.
+    # The middle is taken from the rounded box, so an odd advance still centres.
+    cx = round(advance * b.sx) / 2 / b.sx
+    for i in (-1, 0, 1):
+        b.dot(cx + i * step, 0)
+    return b.glyph("ellipsis", 0x2026, advance)
 
 
 def g_numbersign(P):
@@ -1407,7 +1576,7 @@ def g_ampersand(P):
     p.C((360, yt), (420, 650), (420, 580)).C((420, 500), (350, 460), (260, 410))
     p.C((130, 340), (60, 280), (60, 190)).C((60, 80), (150, yb), (265, yb)).C((390, yb), (480, 90), (520, 290))
     b.stroke(p)
-    return b.glyph("ampersand", 0x26, 640)
+    return fit_advance(b, 19, 34, "ampersand", 0x26)
 
 
 def g_dollar(P):
@@ -1501,13 +1670,19 @@ def g_cent(P):
 
 def g_sterling(P):
     b = B(P)
-    b.stem(140, 0, CAP)
-    b.hbar(80, 470, CAP - b.H / 2)
-    p = b.path((450, 510)).C((410, 420), (250, 450), (230, 340))
-    p.C((210, 230), (420, 260), (430, 80))
+    W = b.W / b.sx
+    # stem up to where the arm leaves it
+    b.stem(140, 0, 500)
+    # open top arm: rises off the stem, turns over at the cap and stops in an
+    # open terminal pointing down-right
+    p = b.path((140, 500)).C((140, 640), (215, CAP - W / 2), (330, CAP - W / 2))
+    p.C((412, CAP - W / 2), (432, 645), (432, 612))
     b.stroke(p)
-    b.hbar(150, 450, 45)
-    return b.glyph("sterling", 0x00A3, 500)
+    # one crossbar, crossing the stem on both sides
+    b.hbar(60, 470, 410)
+    # foot along the baseline
+    b.hbar(110, 440, 40)
+    return centre(b, 560, "sterling", 0x00A3)
 
 
 def g_yen(P):
@@ -1517,15 +1692,26 @@ def g_yen(P):
     b.stem(300, 0, 330)
     b.hbar(110, 490, 420)
     b.hbar(140, 460, 260)
-    return b.glyph("yen", 0x00A5, 600)
+    return fit_advance(b, 23, 23, "yen", 0x00A5)
 
 
 def g_section(P):
     b = B(P)
-    b.stroke(s_path(b, 80, 470, 30, CAP - 30))
-    b.dot(410, 515, size=P["dot"] * 0.8)
-    b.dot(140, 45, size=P["dot"] * 0.8)
-    return b.glyph("section", 0x00A7, 580)
+    # A section sign is two bowls, not one thick s. The upper bowl opens on the
+    # right, the lower one on the left, and their bands meet in the waist. Each
+    # opening is the ring's radial cut, so the ends read as two distinct
+    # terminals with a white notch beside each: a thickened s, whose ends run
+    # out at the corners, has neither a notch nor a second bowl. The sign stands
+    # from below the baseline to the cap height, because at x-height the two
+    # counters close up and it reads as an s at text sizes. The mouths are 90°,
+    # which keeps the terminals clear down to 14 px; at display sizes the two
+    # bowls read as bowls rather than as the slits of a book face's section sign.
+    W = b.W * 0.92 / b.sx      # a touch under the stem weight, to keep the counters open
+    rox, roy = 195, 205
+    xc = rox + 20
+    b.sector(xc, CAP - roy, rox, roy, 45, 315, wx=W, wy=W)       # upper bowl, open right
+    b.sector(xc, -60 + roy, rox, roy, 45 + 180, 315 + 180, wx=W, wy=W)  # lower bowl, open left
+    return fit_advance(b, 20, 20, "section", 0x00A7)
 
 
 def g_copyright(P):
@@ -1544,13 +1730,18 @@ def g_registered(P):
 
 def g_paragraph(P):
     b = B(P)
-    b.stem(130, -20, CAP + 40)
-    for cy, radius in ((520, 155), (235, 145)):
-        p = b.path((170, cy + 100)).L((460, cy + 100))
-        p.C((460 + radius, cy + 100), (460 + radius, cy - 100), (460, cy - 100))
-        p.L((170, cy - 100))
-        b.stroke(p)
-    return b.glyph("paragraph", 0x00B6, 730)
+    W = b.W / b.sx
+    # two stems from below the baseline to the cap
+    b.stem(160, -20, CAP + 10)
+    b.stem(380, -20, CAP + 10)
+    # one solid bowl: round on the outside, flat where it meets the first stem
+    b.c += disc(b.x(119), 530, W * b.sx, 180)
+    b.poly((119, 350), (201, 350), (201, 710), (119, 710))
+    # cap bar joining the bowl to the second stem
+    b.hbar(160, 421, CAP + 10 - b.H / 2)
+    # the same 43 units of air in both weights: the advance follows the ink, so
+    # the heavier stroke widens the box instead of eating the side bearings
+    return fit_advance(b, 43, 43, "paragraph", 0x00B6)
 
 
 def g_divide(P):
@@ -1616,22 +1807,27 @@ def acc(P, name, uni, fn):
     return g
 
 
+# The marks are drawn to fit the narrowest base they sit on (i, 198 units in
+# Regular): 176 wide, so the composer's 10 units of air each side leave the
+# base's own advance, in precomposed forms and in attached (shaped) marks alike.
+# The strokes keep their weight; only the span is narrowed.
+
 def _acute(b):
-    b.diag((-60, 0), (60, 150), b.W * 0.9)
+    b.diag((-43, 0), (43, 150), b.W * 0.9)
 
 
 def _grave(b):
-    b.diag((60, 0), (-60, 150), b.W * 0.9)
+    b.diag((43, 0), (-43, 150), b.W * 0.9)
 
 
 def _circ(b):
-    p = b.path((-150, 0)).L((0, 140)).L((150, 0))
+    p = b.path((-56, 0)).L((0, 120)).L((56, 0))
     b.stroke(p, b.W * 0.85)
 
 
 def _dier(b):
-    d = b.P["dot"]
-    for x in (-105, 105):
+    d = 60
+    for x in (-58, 58):
         b.poly((x - d / 2 / b.sx, 0), (x + d / 2 / b.sx, d * 0.62),
                (x + d / 2 / b.sx, d * 1.62), (x - d / 2 / b.sx, d))
 
@@ -1659,11 +1855,11 @@ def _dot(b):
 
 
 def _macron(b):
-    b.hbar(-150, 150, 90, b.W * 0.75)
+    b.hbar(-88, 88, 90, b.W * 0.75)
 
 
 def _macronbelow(b):
-    b.hbar(-150, 150, -90, b.W * 0.75)
+    b.hbar(-88, 88, -90, b.W * 0.75)
 
 
 def _breve(b):
@@ -1678,7 +1874,7 @@ def _hungar(b):
 
 
 def _caron(b):
-    b.poly((-160, 0), (0, 170), (160, 0), (0, 90))
+    b.poly((-88, 0), (0, 170), (88, 0), (0, 90))
 
 
 def _comma(b):
@@ -1686,7 +1882,9 @@ def _comma(b):
 
 
 def _ogonek(b):
-    p = b.path((100, 140)).C((110, 20), (50, -100), (-100, -170))
+    # swept tail, drawn 7 units left of centre so its right edge (the edge that
+    # faces the next letter) stays inside the narrow bases' advance
+    p = b.path((55, 140)).C((61, 20), (24, -100), (-69, -170))
     b.stroke(p, b.W * 0.8)
 
 
@@ -1805,6 +2003,26 @@ LATIN_FUNCS = [
 ]
 
 
+# Air the composer leaves between an accent's ink and the advance on each side.
+# The marks are 176 wide, so 10 units of air still fit the i's 198-unit box.
+AIR = 10
+
+
+def _accent_placement(bg, ag, base_char, base, W):
+    """Where the composer puts a mark, as (x, mark bbox).
+
+    Over the stem for I L l r f, 46% across a, the ink's middle otherwise, and
+    never closer to the left edge than AIR.
+    """
+    bx, ax = bbox(bg.contours), bbox(ag.contours)
+    cx = (bx[0] + bx[2]) / 2
+    if base_char == "a":
+        cx = bx[0] + (bx[2] - bx[0]) * 0.46
+    elif base in ("I", "L", "l", "r", "f"):
+        cx = bx[0] + W / 2
+    return max(cx, AIR - ax[0]), ax
+
+
 def build_latin(P):
     glyphs = [f(P) for f in LATIN_FUNCS]
     for name, (u, fn) in ACCENTS.items():
@@ -1817,6 +2035,35 @@ def build_latin(P):
         kind="accent",
     ))
     by = {g.name: g for g in glyphs}
+    # Wide copies, for the bases that can carry them. The drawn marks are narrow
+    # so that i can hold them inside its own advance; A E O and the other wide
+    # letters keep the fuller accent, because the composer only takes a wide copy
+    # when the advance still comes out as the base's own.
+    wide_shapes = {
+        "acutecomb": lambda b: b.diag((-60, 0), (60, 150), b.W * 0.9),
+        "gravecomb": lambda b: b.diag((60, 0), (-60, 150), b.W * 0.9),
+        "circumflexcomb": lambda b: b.stroke(
+            b.path((-150, 0)).L((0, 140)).L((150, 0)), b.W * 0.85),
+        "dieresiscomb": lambda b: [
+            b.poly((x - b.P["dot"] / 2 / b.sx, 0), (x + b.P["dot"] / 2 / b.sx, b.P["dot"] * 0.62),
+                   (x + b.P["dot"] / 2 / b.sx, b.P["dot"] * 1.62), (x - b.P["dot"] / 2 / b.sx, b.P["dot"]))
+            for x in (-105, 105)
+        ],
+        "macroncomb": lambda b: b.hbar(-150, 150, 90, b.W * 0.75),
+        "caroncomb": lambda b: b.poly((-160, 0), (0, 170), (160, 0), (0, 90)),
+        "ogonekcomb": lambda b: b.stroke(
+            b.path((100, 140)).C((110, 20), (50, -100), (-100, -170)), b.W * 0.8),
+    }
+    for name, fn in wide_shapes.items():
+        w = acc(P, name + ".wide", None, fn)
+        glyphs.append(w)
+        by[w.name] = w
+    glyphs.append(Glyph(
+        "caroncomb.alt.wide", None, 0,
+        by["caroncomb.wide"].contours,
+        kind="accent",
+    ))
+    by["caroncomb.alt.wide"] = glyphs[-1]
     comps = []
     bottom_accents = {"cedillacomb", "commaaccentcomb", "ogonekcomb"}
     for cp in sorted(LATIN_CORE_CODEPOINTS):
@@ -1832,19 +2079,20 @@ def build_latin(P):
         component_accent = accent
         if accent == "caroncomb" and base_char in "DdLlTt":
             component_accent = "caroncomb.alt"
-        bg, ag = by[base], by[accent]
-        bx, ax = bbox(bg.contours), bbox(ag.contours)
-        cx = (bx[0] + bx[2]) / 2
-        if base_char == "a":
-            cx = bx[0] + (bx[2] - bx[0]) * 0.46
-        elif base in ("I", "L", "l", "r", "f"):
-            cx = bx[0] + P["W"] / 2
-        cx = max(cx, 30 - ax[0])
+        bg, ag = by[base], by[component_accent]
+        cx, ax = _accent_placement(bg, ag, base_char, base, P["W"])
+        adv = max(bg.adv, round(cx + ax[2] + AIR))
+        wide = by.get(component_accent + ".wide")
+        if wide is not None:
+            wcx, wax = _accent_placement(bg, wide, base_char, base, P["W"])
+            if max(bg.adv, round(wcx + wax[2] + AIR)) <= bg.adv:
+                component_accent, ag, ax, cx = component_accent + ".wide", wide, wax, wcx
+        bx = bbox(bg.contours)
         if accent in bottom_accents:
             dy = 10 if accent == "commaaccentcomb" else 0
         else:
             dy = round(bx[3] + 35)
-        adv = max(bg.adv, round(cx + ax[2] + 30))
+        adv = max(bg.adv, round(cx + ax[2] + AIR))
         comps.append(Glyph(
             _name_for(ch), cp, adv,
             components=[(base, 0, 0), (component_accent, round(cx), dy)],

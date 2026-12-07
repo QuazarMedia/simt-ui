@@ -2,9 +2,9 @@
 <glyph name="caroncomb.alt" format="2">
   <outline>
     <contour>
-      <point x="-171" y="0" type="line"/>
+      <point x="-94" y="0" type="line"/>
       <point x="0" y="90" type="line"/>
-      <point x="171" y="0" type="line"/>
+      <point x="94" y="0" type="line"/>
       <point x="0" y="170" type="line"/>
     </contour>
   </outline>

@@ -1,31 +1,31 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="W" format="2">
-  <advance width="1027"/>
+  <advance width="1032"/>
   <unicode hex="0057"/>
   <outline>
     <contour>
-      <point x="18" y="700" type="line"/>
-      <point x="225" y="0" type="line"/>
-      <point x="353" y="0" type="line"/>
-      <point x="145" y="700" type="line"/>
+      <point x="30" y="700" type="line"/>
+      <point x="228" y="0" type="line"/>
+      <point x="355" y="0" type="line"/>
+      <point x="157" y="700" type="line"/>
     </contour>
     <contour>
-      <point x="449" y="670" type="line"/>
-      <point x="225" y="0" type="line"/>
-      <point x="353" y="0" type="line"/>
-      <point x="578" y="670" type="line"/>
+      <point x="452" y="670" type="line"/>
+      <point x="227" y="0" type="line"/>
+      <point x="356" y="0" type="line"/>
+      <point x="580" y="670" type="line"/>
     </contour>
     <contour>
-      <point x="449" y="670" type="line"/>
-      <point x="674" y="0" type="line"/>
-      <point x="803" y="0" type="line"/>
-      <point x="578" y="670" type="line"/>
+      <point x="452" y="670" type="line"/>
+      <point x="676" y="0" type="line"/>
+      <point x="805" y="0" type="line"/>
+      <point x="580" y="670" type="line"/>
     </contour>
     <contour>
-      <point x="882" y="700" type="line"/>
-      <point x="675" y="0" type="line"/>
-      <point x="802" y="0" type="line"/>
-      <point x="1010" y="700" type="line"/>
+      <point x="875" y="700" type="line"/>
+      <point x="677" y="0" type="line"/>
+      <point x="804" y="0" type="line"/>
+      <point x="1002" y="700" type="line"/>
     </contour>
   </outline>
 </glyph>

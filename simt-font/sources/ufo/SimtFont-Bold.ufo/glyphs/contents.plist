@@ -236,6 +236,8 @@
     <string>acute.glif</string>
     <key>acutecomb</key>
     <string>acutecomb.glif</string>
+    <key>acutecomb.wide</key>
+    <string>acutecomb.wide.glif</string>
     <key>adieresis</key>
     <string>adieresis.glif</string>
     <key>ae</key>
@@ -292,6 +294,10 @@
     <string>caroncomb.glif</string>
     <key>caroncomb.alt</key>
     <string>caroncomb.alt.glif</string>
+    <key>caroncomb.alt.wide</key>
+    <string>caroncomb.alt.wide.glif</string>
+    <key>caroncomb.wide</key>
+    <string>caroncomb.wide.glif</string>
     <key>ccaron</key>
     <string>ccaron.glif</string>
     <key>ccedilla</key>
@@ -308,6 +314,8 @@
     <string>circumflex.glif</string>
     <key>circumflexcomb</key>
     <string>circumflexcomb.glif</string>
+    <key>circumflexcomb.wide</key>
+    <string>circumflexcomb.wide.glif</string>
     <key>colon</key>
     <string>colon.glif</string>
     <key>comma</key>
@@ -328,6 +336,8 @@
     <string>dieresis.glif</string>
     <key>dieresiscomb</key>
     <string>dieresiscomb.glif</string>
+    <key>dieresiscomb.wide</key>
+    <string>dieresiscomb.wide.glif</string>
     <key>divide</key>
     <string>divide.glif</string>
     <key>dollar</key>
@@ -394,6 +404,8 @@
     <string>grave.glif</string>
     <key>gravecomb</key>
     <string>gravecomb.glif</string>
+    <key>gravecomb.wide</key>
+    <string>gravecomb.wide.glif</string>
     <key>greater</key>
     <string>greater.glif</string>
     <key>guillemotleft</key>
@@ -456,6 +468,8 @@
     <string>macronbelowcomb.glif</string>
     <key>macroncomb</key>
     <string>macroncomb.glif</string>
+    <key>macroncomb.wide</key>
+    <string>macroncomb.wide.glif</string>
     <key>minus</key>
     <string>minus.glif</string>
     <key>multiply</key>
@@ -490,6 +504,8 @@
     <string>ogonek.glif</string>
     <key>ogonekcomb</key>
     <string>ogonekcomb.glif</string>
+    <key>ogonekcomb.wide</key>
+    <string>ogonekcomb.wide.glif</string>
     <key>ograve</key>
     <string>ograve.glif</string>
     <key>ohungarumlaut</key>

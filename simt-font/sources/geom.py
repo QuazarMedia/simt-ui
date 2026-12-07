@@ -10,6 +10,10 @@ import math
 
 STEP = 22.0  # sampling step along curves, in font units
 MITER_LIMIT = 1.5
+# How far a band's end sits inside the band it joins, in font units. Every join
+# that would otherwise meet corner to corner is tucked by this much, so rounding
+# the outlines to the grid cannot open a hairline of white between them.
+TUCK = 2.0
 
 
 def _norm(v):
@@ -121,7 +125,6 @@ def stroke(path, w, w_end=None, taper_from=0.0, cap_start="butt", cap_end="butt"
         if f <= taper_from:
             return w
         k = (f - taper_from) / (1 - taper_from)
-        k = k * k * (3 - 2 * k) if False else k
         return w + (w_end - w) * k
 
     left, right = [], []
@@ -176,15 +179,94 @@ def rect(x0, y0, x1, y1):
     return poly((x0, y0), (x1, y0), (x1, y1), (x0, y1))
 
 
-def diag(p0, p1, w):
-    """Straight stroke whose ends are cut horizontally (for diagonals)."""
+def diag_quad(p0, p1, w):
+    """Corners of a straight stroke whose ends are cut horizontally."""
     (x0, y0), (x1, y1) = p0, p1
     dy = y1 - y0
     dx = x1 - x0
-    L = math.hypot(dx, dy)
-    sin = abs(dy) / L
+    sin = abs(dy) / math.hypot(dx, dy)
     hw = (w / 2) / max(sin, 0.2)
-    return poly((x0 - hw, y0), (x0 + hw, y0), (x1 + hw, y1), (x1 - hw, y1))
+    return [(x0 - hw, y0), (x0 + hw, y0), (x1 + hw, y1), (x1 - hw, y1)]
+
+
+def at_x(p, q, x):
+    """Point on the line p-q at abscissa x."""
+    return (x, p[1] + (x - p[0]) / (q[0] - p[0]) * (q[1] - p[1]))
+
+
+def meet(p, q, r, s):
+    """Intersection of line p-q with line r-s."""
+    d = (q[0] - p[0], q[1] - p[1])
+    e = (s[0] - r[0], s[1] - r[1])
+    det = d[0] * e[1] - d[1] * e[0]
+    t = ((r[0] - p[0]) * e[1] - (r[1] - p[1]) * e[0]) / det
+    return (p[0] + t * d[0], p[1] + t * d[1])
+
+
+def band_on_stem(quad, x):
+    """Trim a horizontal-cut band (`diag_quad`) to start on the vertical line x.
+
+    A diagonal's cut is wider than a stem, so it hangs out beside it wherever it
+    ends against one. Running the band's own edges out to the stem's edge keeps
+    the width constant and hides the end inside the stem.
+    """
+    return [at_x(quad[1], quad[2], x), quad[2], quad[3], at_x(quad[0], quad[3], x)]
+
+
+def inside_quad(p, q):
+    """True when point p is inside the convex quad q."""
+    s = 0
+    for i in range(4):
+        a, b = q[i], q[(i + 1) % 4]
+        cross = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        if abs(cross) < 0.5:
+            continue
+        if s == 0:
+            s = 1 if cross > 0 else -1
+        elif (cross > 0) != (s > 0):
+            return False
+    return True
+
+
+def ink_left_at(contour, y):
+    """Leftmost x where the contour's ink crosses ordinate y.
+
+    Raises ValueError when no edge of the contour reaches y, i.e. when the
+    height lies wholly above or below the contour and there is no ink to
+    measure.
+    """
+    pts = contour.pts
+    xs = []
+    for (x0, y0, _), (x1, y1, _) in zip(pts, pts[1:] + pts[:1]):
+        if y0 == y1:  # a flat edge at y is ink: take both ends, don't divide by zero
+            if y == y0:
+                xs.extend((x0, x1))
+        elif min(y0, y1) <= y <= max(y0, y1):
+            xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+    return min(xs)
+
+
+def band_hidden(quad, host, tuck=TUCK):
+    """Re-cut a band's top on its own line, inside the band `host`.
+
+    A diagonal's horizontal cut is wider than a stem, so where a band ends
+    against another band its cut corner can hang out in the white. This keeps
+    the band's width, direction and far end, and moves only the top cut along
+    the band's own centre line to where it sits inside `host`, narrowed on each
+    side by `tuck` font units so the join cannot open.
+    """
+    mid = lambda p, q: ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+    p0, p1 = mid(quad[0], quad[1]), mid(quad[3], quad[2])
+    h0, h1 = mid(host[0], host[1]), mid(host[3], host[2])
+    cx, cy = meet(p0, p1, h0, h1)
+    hw = (quad[1][0] - quad[0][0]) / 2 - tuck
+    return [(cx - hw, cy), (cx + hw, cy), quad[2], quad[3]]
+
+
+def diag(p0, p1, w):
+    """Straight stroke whose ends are cut horizontally (for diagonals)."""
+    return poly(*diag_quad(p0, p1, w))
+
 
 
 def signed_area(pts):

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="k" format="2">
-  <advance width="521"/>
+  <advance width="541"/>
   <unicode hex="006B"/>
   <outline>
     <contour>
@@ -10,16 +10,16 @@
       <point x="140" y="730" type="line"/>
     </contour>
     <contour>
-      <point x="378" y="500" type="line"/>
-      <point x="108" y="150" type="line"/>
-      <point x="212" y="150" type="line"/>
+      <point x="138" y="189" type="line"/>
+      <point x="138" y="54" type="line"/>
       <point x="482" y="500" type="line"/>
+      <point x="378" y="500" type="line"/>
     </contour>
     <contour>
-      <point x="209" y="255" type="line"/>
+      <point x="202" y="268" type="line"/>
       <point x="399" y="0" type="line"/>
       <point x="501" y="0" type="line"/>
-      <point x="311" y="255" type="line"/>
+      <point x="300" y="268" type="line"/>
     </contour>
   </outline>
 </glyph>
