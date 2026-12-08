@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Verify a Simt Font release tag, its documented versions and its binaries.
+
+The tag must name the project release in ``simt-font/NOTICE``, that statement
+must agree with ``VERSION`` in ``sources/build.py``, and an optional
+comparison proves that the released binaries and a fresh rebuild carry the
+same glyph order, metrics, names and OpenType layout. Compiled table order
+depends on the build interpreter, so the released bytes are pinned by
+``checksums.sha256`` and the content is compared here.
+"""
+
+import argparse
+from pathlib import Path
+import re
+import sys
+
+MODULE = Path(__file__).resolve().parents[1]
+RELEASE_STATEMENT = re.compile(
+    r"^Project release ([0-9]+\.[0-9]+\.[0-9]+) uses font software version "
+    r"([0-9]+\.[0-9]+)\.[ \t]*$",
+    re.MULTILINE,
+)
+VERSION_STATEMENT = re.compile(r'^VERSION = "([0-9]+\.[0-9]+)"[ \t]*$', re.MULTILINE)
+STYLES = ("Regular", "Bold")
+OS2_FIELDS = (
+    "sTypoAscender",
+    "sTypoDescender",
+    "sTypoLineGap",
+    "usWinAscent",
+    "usWinDescent",
+    "usWeightClass",
+    "fsSelection",
+    "sxHeight",
+    "sCapHeight",
+    "ulUnicodeRange1",
+    "ulUnicodeRange2",
+    "ulUnicodeRange3",
+    "ulUnicodeRange4",
+)
+failures = []
+
+
+def check(label, ok, detail=""):
+    status = "ok" if ok else "FAIL"
+    print(f"  [{status}] {label}" + (f" — {detail}" if detail else ""))
+    if not ok:
+        failures.append(label)
+    return ok
+
+
+def documented_versions(module_dir):
+    """Return (project release, font software version) or None on a failure."""
+    notice = module_dir / "NOTICE"
+    source = module_dir / "sources" / "build.py"
+    if not check("NOTICE present", notice.is_file(), str(notice)):
+        return None
+    if not check("sources/build.py present", source.is_file(), str(source)):
+        return None
+    statement = RELEASE_STATEMENT.search(notice.read_text())
+    if not check(
+        "NOTICE states the project release and font software version",
+        statement is not None,
+        "" if statement else "expected 'Project release <x.y.z> uses font software version <x.y>.'",
+    ):
+        return None
+    version = VERSION_STATEMENT.search(source.read_text())
+    if not check("sources/build.py declares VERSION", version is not None):
+        return None
+    project, font = statement.group(1), statement.group(2)
+    check(
+        "NOTICE font software version matches VERSION",
+        font == version.group(1),
+        f"NOTICE {font}, VERSION {version.group(1)}",
+    )
+    return project, font
+
+
+def layout_signature(table):
+    """Order-insensitive description of a GSUB or GPOS table."""
+    feature_tags = [record.FeatureTag for record in table.FeatureList.FeatureRecord]
+    lookups = table.LookupList.Lookup
+
+    def lookup_description(index):
+        lookup = lookups[index]
+        subtables = tuple(
+            sorted(
+                (type(subtable).__name__, int(getattr(subtable, "Format", 0)))
+                for subtable in lookup.SubTable
+            )
+        )
+        return lookup.LookupType, lookup.LookupFlag, subtables
+
+    features = [
+        (
+            record.FeatureTag,
+            tuple(sorted(lookup_description(index) for index in record.Feature.LookupListIndex)),
+        )
+        for record in table.FeatureList.FeatureRecord
+    ]
+    scripts = []
+    for record in table.ScriptList.ScriptRecord:
+        languages = []
+        if record.Script.DefaultLangSys is not None:
+            languages.append(
+                ("dflt", tuple(sorted(feature_tags[index] for index in record.Script.DefaultLangSys.FeatureIndex)))
+            )
+        for language in record.Script.LangSysRecord:
+            languages.append(
+                (
+                    language.LangSysTag,
+                    tuple(sorted(feature_tags[index] for index in language.LangSys.FeatureIndex)),
+                )
+            )
+        scripts.append((record.ScriptTag, tuple(sorted(languages))))
+    return {
+        "features": sorted(features),
+        "scripts": sorted(scripts),
+        "lookup_count": table.LookupList.LookupCount,
+    }
+
+
+def font_signature(path):
+    """Everything a consumer can observe, except the outlines and table order."""
+    from fontTools.ttLib import TTFont
+
+    font = TTFont(path, recalcTimestamp=False)
+    try:
+        order = font.getGlyphOrder()
+        hmtx = font["hmtx"]
+        signature = {
+            "glyph_order": order,
+            "advances": [(name, hmtx[name]) for name in order],
+            "cmap": sorted((code, name) for code, name in font.getBestCmap().items()),
+            "names": sorted(
+                (record.nameID, record.platformID, record.platEncID, record.langID, str(record))
+                for record in font["name"].names
+            ),
+            "os2": {field: getattr(font["OS/2"], field) for field in OS2_FIELDS},
+            "hhea": (font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap),
+            "head": (font["head"].unitsPerEm, font["head"].macStyle),
+        }
+        for tag in ("GSUB", "GPOS"):
+            if tag in font:
+                signature[tag] = layout_signature(font[tag].table)
+        return signature
+    finally:
+        font.close()
+
+
+def compare_fonts(released_root, rebuilt_root):
+    """Prove the released binaries carry the same font as a fresh rebuild."""
+    try:
+        import fontTools  # noqa: F401
+    except ImportError:
+        check("fontTools is installed", False, "install simt-font/requirements.txt")
+        return
+    for style in STYLES:
+        rebuilt = rebuilt_root / "ttf" / f"SimtFont-{style}.ttf"
+        if not check(f"rebuilt {style} TTF present", rebuilt.is_file(), str(rebuilt)):
+            continue
+        try:
+            rebuilt_signature = font_signature(rebuilt)
+        except Exception as error:  # noqa: BLE001 - report any font parse failure
+            check(f"rebuilt {style} TTF reads", False, str(error))
+            continue
+        for relative in (
+            Path("ttf") / f"SimtFont-{style}.ttf",
+            Path("webfonts") / f"SimtFont-{style}.woff",
+        ):
+            released = released_root / relative
+            if not check(f"{relative} present", released.is_file(), str(released)):
+                continue
+            try:
+                signature = font_signature(released)
+            except Exception as error:  # noqa: BLE001 - report any font parse failure
+                check(f"{relative} reads", False, str(error))
+                continue
+            differing = sorted(key for key in signature if signature[key] != rebuilt_signature[key])
+            check(
+                f"{relative} matches the rebuilt {style} font",
+                not differing,
+                ", ".join(differing),
+            )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--module-dir",
+        type=Path,
+        default=MODULE,
+        help="the simt-font module directory (default: %(default)s)",
+    )
+    parser.add_argument("--tag-version", required=True, help="the release tag version, for example 0.4.0")
+    parser.add_argument(
+        "--released-root",
+        type=Path,
+        help="the released fonts root that holds ttf/ and webfonts/",
+    )
+    parser.add_argument(
+        "--rebuilt-root",
+        type=Path,
+        help="a freshly built fonts root that holds ttf/ and webfonts/",
+    )
+    args = parser.parse_args()
+
+    print("Simt Font release check")
+    versions = documented_versions(args.module_dir)
+    if versions:
+        project, font = versions
+        check(
+            "tag version matches the project release",
+            project == args.tag_version,
+            f"tag {args.tag_version}, NOTICE {project}, font software {font}",
+        )
+    if args.released_root and args.rebuilt_root:
+        print()
+        compare_fonts(args.released_root, args.rebuilt_root)
+    print()
+    if failures:
+        print(f"FAILED: {len(failures)} check(s): " + "; ".join(failures))
+        return 1
+    print("PASS: the release tag and the font agree")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

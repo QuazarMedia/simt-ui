@@ -230,7 +230,7 @@ jobs:
       - name: Publish to npm with trusted publishing
         if: steps.npm.outputs.published != 'true'
         working-directory: web-ui
-        run:           npm publish --provenance --access public
+        run: npm publish --provenance --access public
 
   simt_font:
     name: simt-font release checks
@@ -242,33 +242,11 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
-      - name: Verify tag against the documented release
+      - name: Verify the release tag
         env:
           TAG_VERSION: ${{ needs.resolve.outputs.version }}
-        run: |
-          set -euo pipefail
-          documented="$(sed -n 's/^Project release \([0-9.][0-9.]*\) uses font software version \([0-9.][0-9.]*\)\.[[:space:]]*$/\1 \2/p' simt-font/NOTICE)"
-          if [ -z "$documented" ]; then
-            echo "::error::simt-font/NOTICE must state 'Project release <version> uses font software version <version>.'"
-            exit 1
-          fi
-          read -r project font <<< "$documented"
-          declared="$(sed -n 's/^VERSION = "\([0-9.][0-9.]*\)"[[:space:]]*$/\1/p' simt-font/sources/build.py)"
-          if [ -z "$declared" ]; then
-            echo "::error::simt-font/sources/build.py must declare VERSION."
-            exit 1
-          fi
-          if [ "$project" != "$TAG_VERSION" ]; then
-            echo "::error::Tag version $TAG_VERSION does not match project release $project in simt-font/NOTICE"
-            exit 1
-          fi
-          if [ "$font" != "$declared" ]; then
-            echo "::error::simt-font/NOTICE says font software version $font, but simt-font/sources/build.py declares VERSION=$declared"
-            exit 1
-          fi
+        run: python3 simt-font/scripts/check_release.py --tag-version "$TAG_VERSION"
 
       - name: Verify released font integrity
         run: python3 simt-font/scripts/check-integrity.py
@@ -283,15 +261,21 @@ jobs:
             cd "$RUNNER_TEMP/simt-font-sources"
             "$RUNNER_TEMP/font-build-venv/bin/python" build.py
           )
+      - name: Verify the released binaries match the rebuild
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_release.py \
+            --tag-version "$TAG_VERSION" \
+            --released-root simt-font/fonts \
+            --rebuilt-root "$RUNNER_TEMP/simt-font-sources/fonts"
+
       - name: Verify released and rebuilt fonts against their sources
         run: |
           set -euo pipefail
           python="$RUNNER_TEMP/font-build-venv/bin/python"
-          # The released binaries and the fresh rebuild must both match the same
-          # editable sources: every outline, advance, codepoint, metadata field
-          # and the OpenType feature source. Compiled table order can differ
-          # between build interpreters, so the bytes are pinned by
-          # checksums.sha256 and the content is verified here.
+          # Every outline, advance, codepoint, metadata field and the OpenType
+          # feature source of both builds must match the editable sources.
           "$python" simt-font/scripts/check_ufo_sources.py \
             --font-dir simt-font/fonts/ttf
           "$python" simt-font/scripts/check_ufo_sources.py \
@@ -331,7 +315,12 @@ jobs:
           fi
           {
             printf '%s\n\n' "$notes"
-            printf 'Published to %s as %s %s.\n' "$TARGET" "$PACKAGE" "$VERSION"
+            if [ "$LIBRARY" = "simt-font" ]; then
+              printf 'Released from %s at tag %s; the TTF and WOFF files are attached.\n' \
+                "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$TAG"
+            else
+              printf 'Published to %s as %s %s.\n' "$TARGET" "$PACKAGE" "$VERSION"
+            fi
           } > release-notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" \

@@ -92,7 +92,8 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     by = {g.name: g for g in glyphs}
 
     fb = FontBuilder(1000, isTTF=True)
-    # Fixed timestamps keep identical source builds byte-for-byte reproducible.
+    # Fixed timestamps keep rebuilds identical on one interpreter; compiled table
+    # order can still change between Python versions for the same font content.
     fb.font["head"].created = BUILD_TIMESTAMP
     fb.font["head"].modified = BUILD_TIMESTAMP
     fb.setupGlyphOrder(order)

@@ -19,7 +19,7 @@ class PublishWorkflowTests(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertRegex(action, r'@[0-9a-f]{40}$')
 
-    def test_both_release_units_have_exact_package_guards(self):
+    def test_all_release_units_have_exact_package_guards(self):
         self.assertIn('package="app.simt:app-ui"', WORKFLOW)
         self.assertIn('package="@simt-dev/web-ui"', WORKFLOW)
         self.assertIn("manifest.name !== '@simt-dev/web-ui'", WORKFLOW)
@@ -29,9 +29,18 @@ class PublishWorkflowTests(unittest.TestCase):
     def test_font_release_is_guarded_by_its_documented_version(self):
         font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
         self.assertIn("if: needs.resolve.outputs.library == 'simt-font'", font_job)
-        self.assertIn('simt-font/NOTICE', font_job)
-        self.assertIn('does not match project release', font_job)
-        self.assertIn('simt-font/sources/build.py declares VERSION=', font_job)
+        self.assertIn(
+            'python3 simt-font/scripts/check_release.py --tag-version "$TAG_VERSION"',
+            font_job,
+        )
+        # The version rule has one executable owner, not an inline shell parser.
+        self.assertNotIn('sed -n', font_job)
+
+    def test_font_release_compares_the_released_binaries_with_the_rebuild(self):
+        font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
+        self.assertIn('--released-root simt-font/fonts', font_job)
+        self.assertIn('--rebuilt-root "$RUNNER_TEMP/simt-font-sources/fonts"', font_job)
+        self.assertIn('simt-font/scripts/check_release.py', font_job)
 
     def test_font_release_checks_both_builds_against_the_sources(self):
         font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
@@ -120,6 +129,7 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn("needs.simt_font.result == 'success'", release_job)
         self.assertIn('gh release upload "$TAG"', release_job)
         self.assertIn('--clobber', release_job)
+        self.assertIn('the TTF and WOFF files are attached', release_job)
         self.assertIn('Missing CHANGELOG.md section', release_job)
         self.assertIn('gh release view', release_job)
         self.assertIn('gh release edit', release_job)
