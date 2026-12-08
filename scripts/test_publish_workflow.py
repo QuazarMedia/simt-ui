@@ -26,6 +26,43 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('manifest.version !== version', WORKFLOW)
         self.assertIn('does not match VERSION_NAME=', WORKFLOW)
 
+    def test_font_release_is_guarded_by_its_documented_version(self):
+        font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
+        self.assertIn("if: needs.resolve.outputs.library == 'simt-font'", font_job)
+        self.assertIn('simt-font/NOTICE', font_job)
+        self.assertIn('does not match project release', font_job)
+        self.assertIn('simt-font/sources/build.py declares VERSION=', font_job)
+
+    def test_font_release_pins_the_released_bytes(self):
+        font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
+        self.assertIn('python3 simt-font/scripts/check-integrity.py', font_job)
+        self.assertIn('python3 -m venv "$RUNNER_TEMP/font-build-venv"', font_job)
+        self.assertIn('pip" install --quiet -r simt-font/requirements.txt', font_job)
+        self.assertEqual(font_job.count('cmp "simt-font/$file"'), 1)
+        for binary in ('fonts/ttf/SimtFont-Regular.ttf', 'fonts/ttf/SimtFont-Bold.ttf',
+                       'fonts/webfonts/SimtFont-Regular.woff', 'fonts/webfonts/SimtFont-Bold.woff'):
+            with self.subTest(binary=binary):
+                self.assertIn(binary, font_job)
+        self.assertIn('simt-font/scripts/check_design.py', font_job)
+
+    def test_release_tag_pattern_accepts_each_library(self):
+        match = re.search(r'\[\[ "\$TAG" =~ \^(.*)\$ \]\]', WORKFLOW)
+        self.assertIsNotNone(match)
+        pattern = re.compile(match.group(1))
+        for tag in ('app-ui-v0.1.0', 'web-ui-v0.1.3', 'simt-font-v0.4.0'):
+            with self.subTest(tag=tag):
+                self.assertIsNotNone(pattern.fullmatch(tag))
+        for tag in ('simt-font-v1.100', 'simt-font-v0.4', 'simt-font-0.4.0', 'app-ui-0.1.0'):
+            with self.subTest(tag=tag):
+                self.assertIsNone(pattern.fullmatch(tag))
+
+    def test_every_release_library_has_a_publish_job(self):
+        libraries = re.findall(r'^            ([a-z0-9][a-z0-9-]*)\)$', WORKFLOW, re.MULTILINE)
+        self.assertEqual(sorted(libraries), ['app-ui', 'simt-font', 'web-ui'])
+        for library in libraries:
+            with self.subTest(library=library):
+                self.assertIn(f"needs.resolve.outputs.library == '{library}'", WORKFLOW)
+
     def test_web_publish_uses_only_workflow_bound_oidc(self):
         web_job = WORKFLOW.split('\n  web_ui:\n', 1)[1].split('\n  release:\n', 1)[0]
         self.assertIn('id-token: write', web_job)
@@ -46,6 +83,7 @@ class PublishWorkflowTests(unittest.TestCase):
             ('app-ui', '0.1.0', 'Maven Central publication'),
             ('web-ui', '0.1.0', 'Published `@simt-dev/web-ui`'),
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
+            ('simt-font', '0.4.0', 'Font software version `1.100`'),
         )
         for library, version, marker in releases:
             with self.subTest(library=library, version=version):
@@ -77,7 +115,10 @@ class PublishWorkflowTests(unittest.TestCase):
 
     def test_github_release_requires_notes_and_updates_existing_releases(self):
         release_job = WORKFLOW.split('\n  release:\n', 1)[1]
-        self.assertIn('needs: [resolve, app_ui, web_ui]', release_job)
+        self.assertIn('needs: [resolve, app_ui, web_ui, simt_font]', release_job)
+        self.assertIn("needs.simt_font.result == 'success'", release_job)
+        self.assertIn('gh release upload "$TAG"', release_job)
+        self.assertIn('--clobber', release_job)
         self.assertIn('Missing CHANGELOG.md section', release_job)
         self.assertIn('gh release view', release_job)
         self.assertIn('gh release edit', release_job)

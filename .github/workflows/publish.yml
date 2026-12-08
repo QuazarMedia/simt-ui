@@ -54,6 +54,10 @@ jobs:
               target="npm"
               package="@simt-dev/web-ui"
               ;;
+            simt-font)
+              target="GitHub Releases"
+              package="Simt Font"
+              ;;
             *)
               echo "::error::Unknown release library '$library'; add its publish job before tagging."
               exit 1
@@ -226,12 +230,77 @@ jobs:
       - name: Publish to npm with trusted publishing
         if: steps.npm.outputs.published != 'true'
         working-directory: web-ui
-        run: npm publish --provenance --access public
+        run:           npm publish --provenance --access public
+
+  simt_font:
+    name: simt-font release checks
+    needs: resolve
+    if: needs.resolve.outputs.library == 'simt-font'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag against the documented release
+        env:
+          TAG_VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          documented="$(sed -n 's/^Project release \([0-9.][0-9.]*\) uses font software version \([0-9.][0-9.]*\)\.[[:space:]]*$/\1 \2/p' simt-font/NOTICE)"
+          if [ -z "$documented" ]; then
+            echo "::error::simt-font/NOTICE must state 'Project release <version> uses font software version <version>.'"
+            exit 1
+          fi
+          read -r project font <<< "$documented"
+          declared="$(sed -n 's/^VERSION = "\([0-9.][0-9.]*\)"[[:space:]]*$/\1/p' simt-font/sources/build.py)"
+          if [ -z "$declared" ]; then
+            echo "::error::simt-font/sources/build.py must declare VERSION."
+            exit 1
+          fi
+          if [ "$project" != "$TAG_VERSION" ]; then
+            echo "::error::Tag version $TAG_VERSION does not match project release $project in simt-font/NOTICE"
+            exit 1
+          fi
+          if [ "$font" != "$declared" ]; then
+            echo "::error::simt-font/NOTICE says font software version $font, but simt-font/sources/build.py declares VERSION=$declared"
+            exit 1
+          fi
+
+      - name: Verify released font integrity
+        run: python3 simt-font/scripts/check-integrity.py
+
+      - name: Rebuild the font from the tagged sources
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/font-build-venv"
+          "$RUNNER_TEMP/font-build-venv/bin/pip" install --quiet -r simt-font/requirements.txt
+          cp -R simt-font/sources "$RUNNER_TEMP/simt-font-sources"
+          (
+            cd "$RUNNER_TEMP/simt-font-sources"
+            "$RUNNER_TEMP/font-build-venv/bin/python" build.py
+          )
+          for file in \
+            fonts/ttf/SimtFont-Regular.ttf fonts/ttf/SimtFont-Bold.ttf \
+            fonts/webfonts/SimtFont-Regular.woff fonts/webfonts/SimtFont-Bold.woff; do
+            cmp "simt-font/$file" "$RUNNER_TEMP/simt-font-sources/$file"
+          done
+          echo "The released binaries rebuild byte-identically from the tagged sources."
+
+      - name: Verify font design regressions
+        run: |
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_ufo_sources.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_design.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
   release:
     name: create GitHub release
-    needs: [resolve, app_ui, web_ui]
-    if: always() && needs.resolve.result == 'success' && (needs.app_ui.result == 'success' || needs.web_ui.result == 'success')
+    needs: [resolve, app_ui, web_ui, simt_font]
+    if: always() && needs.resolve.result == 'success' && (needs.app_ui.result == 'success' || needs.web_ui.result == 'success' || needs.simt_font.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: release
@@ -270,4 +339,13 @@ jobs:
               --title "$TAG" \
               --verify-tag \
               --notes-file release-notes.md
+          fi
+          if [ "$LIBRARY" = "simt-font" ]; then
+            gh release upload "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber \
+              simt-font/fonts/ttf/SimtFont-Regular.ttf \
+              simt-font/fonts/ttf/SimtFont-Bold.ttf \
+              simt-font/fonts/webfonts/SimtFont-Regular.woff \
+              simt-font/fonts/webfonts/SimtFont-Bold.woff
           fi

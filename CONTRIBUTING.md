@@ -49,7 +49,7 @@ Report vulnerabilities through [SECURITY.md](SECURITY.md), not a public issue.
 
 ## Releases
 
-Release tags use `<library>-vMAJOR.MINOR.PATCH`. The tag version must match `VERSION_NAME` for `app-ui` or `web-ui/package.json` for `web-ui`, and the changelog must contain the matching release section. Only maintainers may create release tags or approve the protected `release` environment.
+Release tags use `<library>-vMAJOR.MINOR.PATCH`. The tag version must match `VERSION_NAME` for `app-ui`, `web-ui/package.json` for `web-ui`, or the project release in `simt-font/NOTICE` for `simt-font`, and the changelog must contain the matching release section. Only maintainers may create release tags or approve the protected `release` environment.
 
 The publishing workflow is documented in [README.md](README.md). A successful registry publication is irreversible; reruns resume by recognizing existing versions and updating the GitHub Release. Never use an already-published version for different bytes.
 

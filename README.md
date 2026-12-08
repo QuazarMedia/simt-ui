@@ -8,6 +8,7 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | --- | --- | --- | --- |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.1.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.1.0` | Dependency-free ESM and CSS for static sites |
+| `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.4.0` (font software `1.100`) | Latin and Arabic, Regular and Bold; Google Fonts submission stays a separate workflow |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.4.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
@@ -120,6 +121,7 @@ Tags are namespaced per library: `<library>-vMAJOR.MINOR.PATCH`, for example `ap
 
 - `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release.
 - `web-ui` verifies the exact package name and version, audits source/history, runs the web-ui tests and publishes through npm trusted publishing with OIDC and provenance. The job uses Node 24 and pinned npm 11.21.3, which satisfies npm's trusted-publishing CLI requirement. No npm token is used.
+- `simt-font` is not a registry release. The tag version must match the project release in `simt-font/NOTICE`, which must also agree with the font software version in `simt-font/sources/build.py`. The job verifies the released binaries against `checksums.sha256`, rebuilds all four from the tagged sources and compares them byte for byte, runs the UFO and design checks, and the GitHub Release then carries the TTF and WOFF files.
 - The GitHub Release job runs only after the selected registry publication succeeds. Existing registry versions are treated as already published, and an existing GitHub Release is updated rather than recreated, so reruns can finish after a partial release.
 
 Before tagging, maintainers must configure a protected GitHub `release` environment with required reviewers and these Central Portal secrets:

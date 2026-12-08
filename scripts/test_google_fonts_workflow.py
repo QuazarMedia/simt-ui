@@ -217,7 +217,12 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
                 '(https://github.com/QuazarMedia/simt-ui); Said Elimam"',
                 metadata,
             )
-            self.assertEqual(output.read_text(), "version=1.000\n")
+            declared = re.search(
+                r'^VERSION = "([0-9.]+)"$',
+                (FONT_SOURCES / "build.py").read_text(),
+                re.MULTILINE,
+            ).group(1)
+            self.assertEqual(output.read_text(), f"version={declared}\n")
 
     def test_workflow_packages_fresh_source_builds(self):
         package_job, submit_job = WORKFLOW.split("\n  submit:\n", 1)

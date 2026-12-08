@@ -11,6 +11,7 @@
 ### Changed
 
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.
+- Registered `simt-font` as a third namespaced release library. Its tag must match the project release in `simt-font/NOTICE`, which must agree with `VERSION` in `simt-font/sources/build.py`; the job verifies `checksums.sha256`, rebuilds the four binaries from the tagged sources byte for byte, runs the UFO and design checks, and the GitHub Release carries the TTF and WOFF files.
 - Corrected public installation instructions, artifact names, module boundaries and actual `0.1.0` publication status in the README and app-ui module documentation.
 - Regenerated the SIMT agent hook without a machine-specific fallback path.
 
