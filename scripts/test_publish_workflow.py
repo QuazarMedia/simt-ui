@@ -33,17 +33,18 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('does not match project release', font_job)
         self.assertIn('simt-font/sources/build.py declares VERSION=', font_job)
 
-    def test_font_release_pins_the_released_bytes(self):
+    def test_font_release_checks_both_builds_against_the_sources(self):
         font_job = WORKFLOW.split('\n  simt_font:\n', 1)[1].split('\n  release:\n', 1)[0]
         self.assertIn('python3 simt-font/scripts/check-integrity.py', font_job)
         self.assertIn('python3 -m venv "$RUNNER_TEMP/font-build-venv"', font_job)
         self.assertIn('pip" install --quiet -r simt-font/requirements.txt', font_job)
-        self.assertEqual(font_job.count('cmp "simt-font/$file"'), 1)
-        for binary in ('fonts/ttf/SimtFont-Regular.ttf', 'fonts/ttf/SimtFont-Bold.ttf',
-                       'fonts/webfonts/SimtFont-Regular.woff', 'fonts/webfonts/SimtFont-Bold.woff'):
-            with self.subTest(binary=binary):
-                self.assertIn(binary, font_job)
+        self.assertEqual(font_job.count('simt-font/scripts/check_ufo_sources.py'), 2)
+        self.assertIn('--font-dir simt-font/fonts/ttf', font_job)
+        self.assertIn('--font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"', font_job)
         self.assertIn('simt-font/scripts/check_design.py', font_job)
+        # Compiled table order depends on the build interpreter, so a raw byte
+        # comparison would fail on a different platform for identical fonts.
+        self.assertNotIn('cmp "simt-font/$file"', font_job)
 
     def test_release_tag_pattern_accepts_each_library(self):
         match = re.search(r'\[\[ "\$TAG" =~ \^(.*)\$ \]\]', WORKFLOW)

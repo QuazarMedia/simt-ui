@@ -283,17 +283,22 @@ jobs:
             cd "$RUNNER_TEMP/simt-font-sources"
             "$RUNNER_TEMP/font-build-venv/bin/python" build.py
           )
-          for file in \
-            fonts/ttf/SimtFont-Regular.ttf fonts/ttf/SimtFont-Bold.ttf \
-            fonts/webfonts/SimtFont-Regular.woff fonts/webfonts/SimtFont-Bold.woff; do
-            cmp "simt-font/$file" "$RUNNER_TEMP/simt-font-sources/$file"
-          done
-          echo "The released binaries rebuild byte-identically from the tagged sources."
+      - name: Verify released and rebuilt fonts against their sources
+        run: |
+          set -euo pipefail
+          python="$RUNNER_TEMP/font-build-venv/bin/python"
+          # The released binaries and the fresh rebuild must both match the same
+          # editable sources: every outline, advance, codepoint, metadata field
+          # and the OpenType feature source. Compiled table order can differ
+          # between build interpreters, so the bytes are pinned by
+          # checksums.sha256 and the content is verified here.
+          "$python" simt-font/scripts/check_ufo_sources.py \
+            --font-dir simt-font/fonts/ttf
+          "$python" simt-font/scripts/check_ufo_sources.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
       - name: Verify font design regressions
         run: |
-          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_ufo_sources.py \
-            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
           "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_design.py \
             --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
