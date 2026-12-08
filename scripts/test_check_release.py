@@ -4,6 +4,8 @@ from pathlib import Path
 import contextlib
 import importlib.util
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -108,6 +110,71 @@ class FontComparisonTests(unittest.TestCase):
             any("SimtFont-Regular.ttf matches" in failure for failure in check_release.failures),
             check_release.failures,
         )
+
+    def test_changed_substitution_value_is_reported(self):
+        from fontTools.ttLib import TTFont
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ttf").mkdir()
+            for style in ("Regular", "Bold"):
+                font = TTFont(RELEASED / f"ttf/SimtFont-{style}.ttf")
+                try:
+                    if style == "Regular":
+                        subtable = next(
+                            subtable
+                            for lookup in font["GSUB"].table.LookupList.Lookup
+                            for subtable in lookup.SubTable
+                            if hasattr(subtable, "mapping") and subtable.mapping
+                        )
+                        glyph = next(iter(subtable.mapping))
+                        replacement = "space" if subtable.mapping[glyph] != "space" else ".notdef"
+                        self.assertIn(replacement, font.getGlyphOrder())
+                        subtable.mapping[glyph] = replacement
+                    font.save(root / "ttf" / f"SimtFont-{style}.ttf")
+                finally:
+                    font.close()
+            quiet(check_release.compare_fonts, RELEASED, root)
+        self.assertTrue(
+            any("SimtFont-Regular.ttf matches" in failure for failure in check_release.failures),
+            check_release.failures,
+        )
+
+
+class CommandLineTests(unittest.TestCase):
+    def test_one_sided_comparison_is_rejected(self):
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--tag-version",
+                "0.4.0",
+                "--released-root",
+                str(RELEASED),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("give --released-root and --rebuilt-root together", result.stderr)
+
+    def test_current_tag_passes(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--tag-version", "0.4.0"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASS: the release tag and the font agree", result.stdout)
+
+    def test_wrong_tag_is_rejected(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "--tag-version", "1.100"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("tag version matches the project release", result.stdout)
 
 
 if __name__ == "__main__":

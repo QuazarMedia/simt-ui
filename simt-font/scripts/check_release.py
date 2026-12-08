@@ -4,12 +4,14 @@
 The tag must name the project release in ``simt-font/NOTICE``, that statement
 must agree with ``VERSION`` in ``sources/build.py``, and an optional
 comparison proves that the released binaries and a fresh rebuild carry the
-same glyph order, metrics, names and OpenType layout. Compiled table order
-depends on the build interpreter, so the released bytes are pinned by
-``checksums.sha256`` and the content is compared here.
+same glyph order, metrics, names, class definitions and OpenType layout
+content. Compiled table order depends on the build interpreter, so the
+released bytes are pinned by ``checksums.sha256`` and the content is compared
+here.
 """
 
 import argparse
+import io
 from pathlib import Path
 import re
 import sys
@@ -67,33 +69,47 @@ def documented_versions(module_dir):
     if not check("sources/build.py declares VERSION", version is not None):
         return None
     project, font = statement.group(1), statement.group(2)
-    check(
+    if not check(
         "NOTICE font software version matches VERSION",
         font == version.group(1),
         f"NOTICE {font}, VERSION {version.group(1)}",
-    )
+    ):
+        return None
     return project, font
 
 
-def layout_signature(table):
+def table_xml(table, font):
+    """Canonical XML of one OpenType subtable or table object."""
+    from fontTools.misc.xmlWriter import XMLWriter
+
+    buffer = io.BytesIO()
+    writer = XMLWriter(buffer)
+    writer.begintag("table")
+    writer.newline()
+    table.toXML(writer, font)
+    writer.endtag("table")
+    writer.newline()
+    return buffer.getvalue().decode("utf-8", "replace")
+
+
+def lookup_signature(lookup, font):
+    """Every value a lookup carries, with subtable order removed."""
+    return (
+        lookup.LookupType,
+        lookup.LookupFlag,
+        getattr(lookup, "MarkFilteringSet", None),
+        tuple(sorted(table_xml(subtable, font) for subtable in lookup.SubTable)),
+    )
+
+
+def layout_signature(table, font):
     """Order-insensitive description of a GSUB or GPOS table."""
     feature_tags = [record.FeatureTag for record in table.FeatureList.FeatureRecord]
     lookups = table.LookupList.Lookup
-
-    def lookup_description(index):
-        lookup = lookups[index]
-        subtables = tuple(
-            sorted(
-                (type(subtable).__name__, int(getattr(subtable, "Format", 0)))
-                for subtable in lookup.SubTable
-            )
-        )
-        return lookup.LookupType, lookup.LookupFlag, subtables
-
     features = [
         (
             record.FeatureTag,
-            tuple(sorted(lookup_description(index) for index in record.Feature.LookupListIndex)),
+            tuple(sorted(lookup_signature(lookups[index], font) for index in record.Feature.LookupListIndex)),
         )
         for record in table.FeatureList.FeatureRecord
     ]
@@ -119,6 +135,19 @@ def layout_signature(table):
     }
 
 
+def gdef_signature(font):
+    if "GDEF" not in font:
+        return None
+    table = font["GDEF"].table
+    result = {}
+    for name in ("GlyphClassDef", "MarkAttachClassDef"):
+        definition = getattr(table, name, None)
+        result[name] = sorted(definition.classDefs.items()) if definition is not None else []
+    marks = getattr(table, "MarkGlyphSetsDef", None)
+    result["MarkGlyphSetsDef"] = [sorted(coverage.glyphs) for coverage in marks.Coverage] if marks is not None else []
+    return result
+
+
 def font_signature(path):
     """Everything a consumer can observe, except the outlines and table order."""
     from fontTools.ttLib import TTFont
@@ -138,10 +167,11 @@ def font_signature(path):
             "os2": {field: getattr(font["OS/2"], field) for field in OS2_FIELDS},
             "hhea": (font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap),
             "head": (font["head"].unitsPerEm, font["head"].macStyle),
+            "gdef": gdef_signature(font),
         }
         for tag in ("GSUB", "GPOS"):
             if tag in font:
-                signature[tag] = layout_signature(font[tag].table)
+                signature[tag] = layout_signature(font[tag].table, font)
         return signature
     finally:
         font.close()
@@ -203,7 +233,10 @@ def main():
         help="a freshly built fonts root that holds ttf/ and webfonts/",
     )
     args = parser.parse_args()
+    if (args.released_root is None) != (args.rebuilt_root is None):
+        parser.error("give --released-root and --rebuilt-root together")
 
+    failures.clear()
     print("Simt Font release check")
     versions = documented_versions(args.module_dir)
     if versions:
@@ -213,7 +246,7 @@ def main():
             project == args.tag_version,
             f"tag {args.tag_version}, NOTICE {project}, font software {font}",
         )
-    if args.released_root and args.rebuilt_root:
+    if args.released_root is not None:
         print()
         compare_fonts(args.released_root, args.rebuilt_root)
     print()

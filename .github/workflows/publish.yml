@@ -55,8 +55,7 @@ jobs:
               package="@simt-dev/web-ui"
               ;;
             simt-font)
-              target="GitHub Releases"
-              package="Simt Font"
+              # No registry publication: the release job attaches the binaries.
               ;;
             *)
               echo "::error::Unknown release library '$library'; add its publish job before tagging."
@@ -66,8 +65,8 @@ jobs:
           {
             echo "library=$library"
             echo "version=$version"
-            echo "target=$target"
-            echo "package=$package"
+            echo "target=${target:-}"
+            echo "package=${package:-}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Verify changelog release notes
@@ -326,6 +325,7 @@ jobs:
             gh release edit "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
               --title "$TAG" \
+              --draft=false \
               --notes-file release-notes.md
           else
             gh release create "$TAG" \

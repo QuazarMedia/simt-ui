@@ -133,6 +133,8 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('Missing CHANGELOG.md section', release_job)
         self.assertIn('gh release view', release_job)
         self.assertIn('gh release edit', release_job)
+        # A tag move turns an existing release into a draft; a rerun must publish it.
+        self.assertIn('--draft=false', release_job)
         self.assertIn('gh release create', release_job)
         self.assertIn('--verify-tag', release_job)
 
