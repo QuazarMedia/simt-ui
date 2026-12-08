@@ -32,12 +32,19 @@ OS2_FIELDS = (
     "usWinDescent",
     "usWeightClass",
     "fsSelection",
+    "fsType",
+    "achVendID",
+    "usFirstCharIndex",
+    "usLastCharIndex",
+    "usMaxContext",
     "sxHeight",
     "sCapHeight",
     "ulUnicodeRange1",
     "ulUnicodeRange2",
     "ulUnicodeRange3",
     "ulUnicodeRange4",
+    "ulCodePageRange1",
+    "ulCodePageRange2",
 )
 failures = []
 
@@ -94,10 +101,11 @@ def table_xml(table, font):
 
 def lookup_signature(lookup, font):
     """Every value a lookup carries, with subtable order removed."""
+    mark_set = getattr(lookup, "MarkFilteringSet", None)
     return (
         lookup.LookupType,
         lookup.LookupFlag,
-        getattr(lookup, "MarkFilteringSet", None),
+        -1 if mark_set is None else mark_set,
         tuple(sorted(table_xml(subtable, font) for subtable in lookup.SubTable)),
     )
 
@@ -149,13 +157,20 @@ def gdef_signature(font):
 
 
 def font_signature(path):
-    """Everything a consumer can observe, except the outlines and table order."""
+    """Everything a consumer can observe without rasterising an outline.
+
+    ``check_ufo_sources.py`` compares the outlines themselves; this signature
+    covers the values that shape a line of text, and the table order is
+    irrelevant on purpose.
+    """
     from fontTools.ttLib import TTFont
 
     font = TTFont(path, recalcTimestamp=False)
     try:
         order = font.getGlyphOrder()
         hmtx = font["hmtx"]
+        os2 = font["OS/2"]
+        post = font["post"]
         signature = {
             "glyph_order": order,
             "advances": [(name, hmtx[name]) for name in order],
@@ -164,7 +179,11 @@ def font_signature(path):
                 (record.nameID, record.platformID, record.platEncID, record.langID, str(record))
                 for record in font["name"].names
             ),
-            "os2": {field: getattr(font["OS/2"], field) for field in OS2_FIELDS},
+            "os2": {
+                **{field: getattr(os2, field) for field in OS2_FIELDS},
+                "panose": sorted(vars(os2.panose).items()),
+            },
+            "post": (post.italicAngle, post.underlinePosition, post.underlineThickness, post.isFixedPitch),
             "hhea": (font["hhea"].ascent, font["hhea"].descent, font["hhea"].lineGap),
             "head": (font["head"].unitsPerEm, font["head"].macStyle),
             "gdef": gdef_signature(font),

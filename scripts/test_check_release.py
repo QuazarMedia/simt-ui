@@ -111,6 +111,26 @@ class FontComparisonTests(unittest.TestCase):
             check_release.failures,
         )
 
+    def test_changed_post_value_is_reported(self):
+        from fontTools.ttLib import TTFont
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "ttf").mkdir()
+            for style in ("Regular", "Bold"):
+                font = TTFont(RELEASED / f"ttf/SimtFont-{style}.ttf")
+                try:
+                    if style == "Regular":
+                        font["post"].italicAngle += 5
+                    font.save(root / "ttf" / f"SimtFont-{style}.ttf")
+                finally:
+                    font.close()
+            quiet(check_release.compare_fonts, RELEASED, root)
+        self.assertTrue(
+            any("SimtFont-Regular.ttf matches" in failure for failure in check_release.failures),
+            check_release.failures,
+        )
+
     def test_changed_substitution_value_is_reported(self):
         from fontTools.ttLib import TTFont
 
