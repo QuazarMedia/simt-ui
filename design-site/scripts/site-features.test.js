@@ -232,3 +232,17 @@ test('spineAdvance: the section rail scales to the current stop and the part mar
   assert.match(core, /::view-transition-group\(part-marker\)[^{]*\{\s*animation-duration: var\(--motion-state\);/);
   assert.match(core, /html\[data-motion='reduced'\]::view-transition-group\(part-marker\)\s*\{\s*animation: none !important;/);
 });
+
+test('listReveal: arrivals travel a bent arc, eight at most, inside one feedback duration', () => {
+  const core = builtSheet('site');
+  assert.match(core, /--reveal-travel: calc\(var\(--motion-feedback\) \* 0\.6\);\s*--reveal-step: calc\(var\(--motion-feedback\) \* 0\.4 \/ 7\);/, 'seven steps and one travel make one feedback duration');
+  assert.match(core, /\[data-reveal\]\s*\{[^}]*transition: opacity var\(--reveal-travel\) var\(--ease-emphasis\) var\(--reveal-delay\), translate var\(--reveal-travel\) var\(--ease-emphasis\) var\(--reveal-delay\), transform var\(--reveal-travel\) var\(--ease-standard\) var\(--reveal-delay\);/);
+  assert.match(core, /@starting-style\s*\{\s*\[data-reveal\]\s*\{\s*opacity: 0;\s*translate: -12px 0;\s*transform: translateY\(8px\);/);
+  const find = readFileSync(new URL('../client/find.js', import.meta.url), 'utf8');
+  assert.match(find, /export const REVEAL_LIMIT = 8;/);
+  assert.match(find, /for \(const element of scope\.querySelectorAll\('\[data-reveal\]'\)\)/, 'an earlier arrival is cleared');
+  const tools = readFileSync(new URL('../client/spec-tools.js', import.meta.url), 'utf8');
+  assert.match(tools, /apply\(\{ syncUrl: false, arrive: false \}\);/, 'a filter restored on load does not move');
+  const palette = readFileSync(new URL('../client/palette.js', import.meta.url), 'utf8');
+  assert.match(palette, /reveal\(options\.filter\(\(node, at\) => !listed\.has\(resultKey\(results\[at\]\)\)\), list\);/, 'only results a query adds arrive');
+});

@@ -1,4 +1,4 @@
-import { beacon, normalizeRuleId, wordStart } from './find.js';
+import { beacon, normalizeRuleId, reveal, wordStart } from './find.js';
 import { copyText, notify } from './shared.js';
 
 // Rule filter, change filter, match highlighting, rule navigation and the
@@ -94,16 +94,29 @@ export function init() {
     if (url.href !== location.href) history.replaceState(history.state, '', url);
   };
 
-  const apply = ({ syncUrl = true } = {}) => {
+  // A change the reader made brings rules back with listReveal; restoring a
+  // filter from the address is the page loading, and nothing moves on load.
+  const apply = ({ syncUrl = true, arrive = true } = {}) => {
     const words = terms(state.query);
     const patterns = words.map((word) => wordStart(word));
+    // The reader is looking at the toolbar or, past it, at the first rule still
+    // on screen. Arrivals from there down are the ones in view; this reads the
+    // layout before anything changes, so it costs no extra layout pass.
+    const from = arrive
+      ? bar.getBoundingClientRect().bottom > 0
+        ? bar
+        : (rules.find((rule) => !rule.element.hidden && rule.element.getBoundingClientRect().bottom > 0)?.element ?? bar)
+      : null;
+    const arrivals = [];
     let shown = 0;
     for (const rule of rules) {
       const visible =
         (state.level === 'all' || rule.level === state.level) && (!state.changed || rule.change) && matches(rule, words, patterns);
+      if (visible && rule.element.hidden) arrivals.push(rule.element);
       rule.element.hidden = !visible;
       if (visible) shown += 1;
     }
+    reveal(from ? arrivals.filter((element) => from.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) : [], content);
     const filtering = shown !== rules.length;
     for (const section of sections) {
       const own = [...section.querySelectorAll('.rule[data-level]')];
@@ -202,7 +215,7 @@ export function init() {
   state.level = LEVELS.includes(params.get('level')) ? params.get('level') : 'all';
   state.changed = params.get('changed') === '1' && Boolean(changedButton);
   search.value = state.query;
-  apply({ syncUrl: false });
+  apply({ syncUrl: false, arrive: false });
 
   // Copied links use the page's canonical address, so a link copied from a
   // preview deployment or a local build still points at the publication.

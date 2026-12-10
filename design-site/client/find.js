@@ -27,3 +27,22 @@ export function beacon(element) {
   element.classList.add('is-beacon');
   element.addEventListener('animationend', () => element.classList.remove('is-beacon'), { once: true });
 }
+
+// listReveal (C31): the items a filter or a search has just brought back arrive
+// in order. The first eight are marked with their place in the stagger, and the
+// stylesheet (motion.less) gives the marked ones their arc; anything later is
+// present at once, because nothing below the fold needs to move. Marks left from
+// an earlier arrival in the same list are cleared first, so only this one moves.
+// A mark must land in the same task as the change that shows the item, before
+// anything reads layout, or the browser has no starting style to travel from.
+export const REVEAL_LIMIT = 8;
+export function reveal(arrivals, scope) {
+  for (const element of scope.querySelectorAll('[data-reveal]')) {
+    element.removeAttribute('data-reveal');
+    element.style.removeProperty('--reveal-index');
+  }
+  arrivals.slice(0, REVEAL_LIMIT).forEach((element, index) => {
+    element.setAttribute('data-reveal', '');
+    element.style.setProperty('--reveal-index', String(index));
+  });
+}

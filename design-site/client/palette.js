@@ -1,4 +1,4 @@
-import { beacon, normalizeRuleId, wordStart } from './find.js';
+import { beacon, normalizeRuleId, reveal, wordStart } from './find.js';
 import { copyText, motion, notify, rootEl, theme } from './shared.js';
 
 // The palette's styles are a sheet of their own (styles/sheets/palette.less),
@@ -274,6 +274,10 @@ export async function createPalette({ indexUrl, opener }) {
     showPreview(results[active], currentWords);
   };
 
+  // The results a query adds arrive with listReveal; a result that was already
+  // listed stays where it is, so typing never makes the list flicker.
+  const resultKey = (entry) => `${entry.type}:${entry.id ?? entry.href ?? entry.title}`;
+  let listed = new Set();
   const render = () => {
     const raw = input.value.trim();
     const actionMode = raw.startsWith('>');
@@ -321,6 +325,9 @@ export async function createPalette({ indexUrl, opener }) {
         ),
       );
     }
+    const options = [...list.querySelectorAll('[role="option"]')];
+    reveal(options.filter((node, at) => !listed.has(resultKey(results[at]))), list);
+    listed = new Set(results.map(resultKey));
     status.textContent = results.length ? `${results.length} result${results.length === 1 ? '' : 's'}` : 'No results';
     select(0);
   };
@@ -403,6 +410,7 @@ export async function createPalette({ indexUrl, opener }) {
     rootEl.removeAttribute('data-palette-open');
     if (!focusHandled) (returnFocus?.isConnected ? returnFocus : opener)?.focus({ preventScroll: true });
     focusHandled = false;
+    listed = new Set();
   });
 
   return {
