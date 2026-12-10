@@ -78,8 +78,17 @@ test('the page transition follows the site motion tier from the first frame', ()
   for (const [path, page] of shells) {
     const head = page.match(/<head><meta charset="UTF-8"><script>([\s\S]*?)<\/script>/)?.[1] ?? '';
     assert.match(head, /addEventListener\('pageswap',v\);addEventListener\('pagereveal',v\)/, path);
-    assert.match(head, /if\(r\.dataset\.motion!=='system'\)t\.skipTransition\(\)/, path);
+    // Static skips routeChange; Reduced keeps it as an opacity resolve; a traversal back is typed.
+    assert.match(head, /if\(r\.dataset\.motion=='static'\)\{t\.skipTransition\(\);return\}/, path);
+    assert.match(head, /addEventListener\('unhandledrejection',function\(e\)\{var x=e\.reason;if\(x&&x\.name=='AbortError'&&\/ransition\/\.test\(x\.message\)\)e\.preventDefault\(\)\}\)/, path);
+    assert.match(head, /e\.type=='pagereveal'&&a&&a\.from&&a\.entry\.index<a\.from\.index\)t\.types\.add\('back'\)/, path);
   }
+  const core = readFileSync(new URL('../dist/styles/site.css', import.meta.url), 'utf8');
+  assert.match(core, /::view-transition-old\(root\)\s*\{\s*animation: route-depart var\(--motion-context\) var\(--ease-exit\) both;/);
+  assert.match(core, /::view-transition-new\(root\)\s*\{\s*animation: route-arrive var\(--motion-context\) var\(--ease-emphasis\) both;/);
+  assert.match(core, /html\[data-motion='reduced'\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-feedback\)/);
+  // No tier gates the transition on the reader's preference alone: Reduced has a form of its own.
+  assert.doesNotMatch(core, /prefers-reduced-motion: no-preference\)\s*\{\s*@view-transition/);
 });
 
 test('the agent brief quotes each part its own delivery budget', () => {

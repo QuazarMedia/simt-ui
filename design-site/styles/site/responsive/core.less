@@ -1,17 +1,5 @@
 // Breakpoints for the core sheet, in the order the single stylesheet had them.
-// Optional extra: a cross-page transition between the parts, using only CSS.
-// It is gated on the reader's own preference rather than on the site tier, and
-// it only animates opacity, so it cannot move content across a screen edge that
-// the part's own geometry does not already place.
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 300ms;
-  }
-}
+// The cross-page transition lives in motion.less.
 
 @media (max-width: 1199px) {
   :root {

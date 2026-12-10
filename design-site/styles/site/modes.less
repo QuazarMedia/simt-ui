@@ -31,15 +31,40 @@ html[data-motion='reduced'] *::after {
   transition: none !important;
 }
 // The cross-document view transition belongs to the root, not to any element,
-// so the blankets above never reached it and Static still crossfaded every
-// navigation (C17). Its pseudo-elements are selected through the root instead.
+// so the blankets above never reach it; its pseudo-elements are selected through
+// the root instead. Static has no transition at all: the head script skips it,
+// and this rule holds if a navigation starts before that script has run (C17).
 html[data-motion='static']::view-transition-group(*),
 html[data-motion='static']::view-transition-old(*),
-html[data-motion='static']::view-transition-new(*),
-html[data-motion='reduced']::view-transition-group(*),
-html[data-motion='reduced']::view-transition-old(*),
-html[data-motion='reduced']::view-transition-new(*) {
+html[data-motion='static']::view-transition-new(*) {
   animation: none !important;
+}
+// Reduced keeps routeChange, because the motif defines a Reduced form: both
+// pages resolve in opacity over the feedback duration, with no travel. That holds
+// for the site tier and for System under the reader's own preference.
+@keyframes route-resolve-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes route-resolve-in {
+  from {
+    opacity: 0;
+  }
+}
+html[data-motion='reduced']::view-transition-old(root) {
+  animation: route-resolve-out var(--motion-feedback) var(--ease-standard) both !important;
+}
+html[data-motion='reduced']::view-transition-new(root) {
+  animation: route-resolve-in var(--motion-feedback) var(--ease-standard) both !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='system']::view-transition-old(root) {
+    animation: route-resolve-out var(--motion-feedback) var(--ease-standard) both !important;
+  }
+  html[data-motion='system']::view-transition-new(root) {
+    animation: route-resolve-in var(--motion-feedback) var(--ease-standard) both !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *:not(.filmstrip-progress),

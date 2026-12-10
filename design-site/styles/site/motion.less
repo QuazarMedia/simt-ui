@@ -1,0 +1,67 @@
+// routeChange (C31): the reader is carried from one part to the next inside a
+// frame that holds still. The outgoing page departs upward on the departure
+// curve while the incoming one arrives from below on the arrival curve, both
+// over the context duration and on transform and opacity only (C18). A back
+// navigation runs the same motif in reverse: the head script marks it with the
+// `back` type, read from the Navigation API, so the pages travel the other way.
+//
+// The transition runs on the root snapshot, which is the viewport as the reader
+// saw it, so no group geometry ever interpolates. The header is captured on its
+// own and shown in its new state at once: the reader's frame does not move,
+// fade or flash while the page beneath it changes.
+@view-transition {
+  navigation: auto;
+}
+.design-header {
+  view-transition-name: chrome;
+}
+::view-transition-group(chrome) {
+  animation: none;
+}
+::view-transition-old(chrome) {
+  display: none;
+}
+::view-transition-new(chrome) {
+  animation: none;
+}
+@keyframes route-depart {
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes route-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes route-depart-back {
+  to {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes route-arrive-back {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+}
+// The root snapshot is the viewport on both sides, so its group has nothing to
+// morph; the browser's default would still interpolate its size for 250 ms.
+::view-transition-group(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  animation: route-depart var(--motion-context) var(--ease-exit) both;
+}
+::view-transition-new(root) {
+  animation: route-arrive var(--motion-context) var(--ease-emphasis) both;
+}
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: route-depart-back;
+}
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: route-arrive-back;
+}
