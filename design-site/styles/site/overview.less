@@ -1,0 +1,152 @@
+.principles {
+  padding-block: 64px 96px;
+  border-block-start: 1px solid var(--line);
+}
+.principles h2 {
+  margin-block: 20px 32px;
+}
+.principle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+.principle-grid article {
+  padding-block-start: 24px;
+  border-block-start: 1px solid var(--line);
+}
+.principle-grid article > span {
+  color: var(--violet);
+  font-size: 0.75rem;
+}
+.principle-grid h3 {
+  margin-block: 12px;
+  font-size: 1.25rem;
+}
+.principle-grid p {
+  color: var(--muted);
+}
+.implementation-note {
+  margin-block-start: 32px;
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--violet);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+// One column, top to bottom. Split across two columns, the heading sat in
+// column one while the document links started in column two and the per-part
+// payloads dropped back to column one underneath, so the reader met the list
+// half way across the block and the reading order jumped backwards.
+.downloads {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding: 48px;
+  background: var(--hull);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+}
+.downloads h2 {
+  margin-block: 20px;
+}
+.downloads p:not(.eyebrow) {
+  color: var(--muted);
+  max-inline-size: 62ch;
+}
+.downloads ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.downloads li {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--void) 55%, var(--hull));
+  transition:
+    border-color var(--motion-feedback) var(--ease-standard),
+    background-color var(--motion-feedback) var(--ease-standard),
+    transform var(--motion-feedback) var(--ease-standard);
+}
+.downloads li:hover {
+  border-color: var(--gold);
+  background: var(--hull-raised);
+  transform: translateY(-1px);
+}
+.downloads a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  block-size: 100%;
+  min-block-size: 44px;
+  padding: 16px 18px;
+  color: var(--gold);
+  font-weight: 500;
+  text-decoration: none;
+}
+.downloads a:hover {
+  text-decoration: none;
+}
+.downloads a span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.faq {
+  padding-block: 96px;
+  max-inline-size: 900px;
+  margin-inline: auto;
+}
+.faq h2 {
+  margin-block: 20px 32px;
+}
+.faq details {
+  border-block-start: 1px solid var(--line);
+}
+.faq details:last-child {
+  border-block-end: 1px solid var(--line);
+}
+.faq summary {
+  min-block-size: 56px;
+  padding-block: 16px;
+  cursor: pointer;
+  font-size: 1.125rem;
+}
+.faq details p {
+  color: var(--muted);
+  padding-block: 0 24px;
+  max-inline-size: 70ch;
+}
+.design-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: 40px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--ink);
+  font-size: 1rem;
+  text-decoration: none;
+}
+.design-footer p {
+  margin-block-start: 8px;
+}
+.design-footer > div:last-child {
+  display: grid;
+  gap: 8px;
+}
+.design-footer a:not(.footer-brand) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

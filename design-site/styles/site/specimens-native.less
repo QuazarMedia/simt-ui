@@ -1,0 +1,267 @@
+.mobile-preview {
+  --specimen-fill: var(--gradient-nebula);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 44px;
+  padding: 32px;
+}
+.mobile-preview,
+.watch-preview {
+  --specimen-base: var(--void);
+}
+.phone {
+  position: relative;
+  isolation: isolate;
+  inline-size: 232px;
+  min-inline-size: 232px;
+  border: 1px solid var(--hull-highest);
+  border-radius: 30px;
+  background: var(--gradient-field);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+  padding: 0 16px;
+}
+.phone-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.phone-status {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 8px 10px;
+  font-size: 0.5625rem;
+}
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.125rem;
+}
+.phone-header strong {
+  font:
+    500 0.8125rem 'Space Grotesk',
+    sans-serif;
+}
+.phone-target {
+  display: grid;
+  gap: 4px;
+  margin-block: 20px 8px;
+}
+.phone-target strong {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.live-label {
+  font-size: 0.625rem;
+  color: var(--cyan);
+}
+.phone-instrument {
+  position: relative;
+  inline-size: 204px;
+  margin-inline: -2px;
+}
+.compass-dial {
+  color: var(--muted);
+}
+.instrument-reading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.instrument-reading strong {
+  font:
+    500 2.75rem/1.1 'Space Grotesk',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.instrument-reading strong > span {
+  font-size: 1.5rem;
+}
+.instrument-reading > span {
+  color: var(--muted);
+  font-size: 0.5625rem;
+}
+.phone-metrics {
+  display: flex;
+  gap: 20px;
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+}
+.phone-metrics span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.5625rem;
+}
+.phone-metrics strong {
+  font:
+    500 0.9375rem 'Space Grotesk',
+    sans-serif;
+  color: var(--gold);
+}
+.phone-command {
+  display: grid;
+  gap: 12px;
+  padding-block: 16px;
+}
+.phone-command > span:last-child {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.5625rem;
+}
+.phone-home {
+  margin: 0 auto 10px;
+  inline-size: 72px;
+  block-size: 3px;
+  background: var(--muted);
+  border-radius: 10px;
+}
+.mobile-notes {
+  max-inline-size: 190px;
+}
+.mobile-notes p {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  margin-block: 24px;
+}
+.mobile-notes strong {
+  color: var(--accent-text);
+  font-weight: 400;
+}
+.signal-caption {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 20px;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.watch-preview {
+  --specimen-fill: var(--gradient-nebula);
+  padding: 40px 24px;
+}
+.watch-pair {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.watch-device {
+  flex: none;
+  inline-size: 218px;
+  block-size: 218px;
+  border-radius: 50%;
+  padding: 8px;
+  border: 1px solid var(--hull-highest);
+  background: var(--hull);
+  box-shadow: var(--shadow-float);
+}
+.watch-face {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--void);
+}
+.watch-title {
+  position: absolute;
+  inset: 20px 0 auto;
+  text-align: center;
+  font-size: 0.625rem;
+}
+.watch-instrument {
+  position: absolute;
+  inset: 21px 18px 17px;
+}
+.watch-reading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.watch-reading strong {
+  font:
+    500 1.875rem/1.1 'Space Grotesk',
+    sans-serif;
+}
+.watch-reading > span {
+  font-size: 0.5625rem;
+  color: var(--muted);
+}
+.watch-reading > .watch-qualifier {
+  margin-block-start: 2px;
+  color: var(--cyan);
+}
+.watch-action {
+  position: absolute;
+  inset: auto 48px 17px;
+  background: var(--ember);
+  color: var(--on-action);
+  border-radius: 20px;
+  padding: 5px;
+  text-align: center;
+  font-size: 0.625rem;
+}
+// The panel is an OLED watch face: true black is what that screen is, so the plate
+// is painted from the Watch Ambient profile rather than from the active one and
+// its type follows the theme above it. `#000` used to be typed here, which made it
+// the only colour in the stylesheet that no token owned.
+.ambient-plate {
+  position: absolute;
+  inset: 0;
+  background: var(--watch-ambient-background);
+}
+.ambient-face {
+  color: var(--muted);
+}
+// The face is a themed surface again, so its title takes the profile's faint role
+// rather than the dim anchor. `dim` is published once for the whole site and does
+// not move with the theme, so a title painted from it stayed on its Deep Space
+// value under every other profile -- the last of the three strings the old pin
+// was freezing here.
+.ambient-face .watch-title {
+  color: var(--faint);
+}
+.ambient-reading {
+  position: absolute;
+  inset: 72px 0 auto;
+  text-align: center;
+  font:
+    400 2rem 'Space Grotesk',
+    sans-serif;
+}
+.ambient-qualifier {
+  position: absolute;
+  inset: auto 0 54px;
+  text-align: center;
+  font-size: 0.5625rem;
+}
+.ambient-tick {
+  position: absolute;
+  inset: 46px auto auto 99px;
+  inline-size: 1px;
+  block-size: 10px;
+  background: var(--gold);
+}
+.watch-mode-labels {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-block-start: 24px;
+}
+.watch-mode-labels span {
+  inline-size: 218px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}

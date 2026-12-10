@@ -7,12 +7,15 @@ import { publishedLibraries, webLibraries } from '../src/design/library-previews
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(root, 'dist');
 const STATIC = resolve(root, 'static');
+export const SITE_CLIENT_MODULES = readdirSync(resolve(root, 'client'))
+  .filter((file) => file.endsWith('.js') && file !== 'library-preview.js')
+  .sort();
 
 /**
  * Publish everything that is not generated from src/design/:
  *   static/**            copied verbatim into dist/
  *   styles/site.less  compiled to dist/styles/site.css
- *   client/site.js    copied to dist/assets/site.js
+ *   client/*.js       the site entry and its feature modules, copied to dist/assets/
  *
  * The site envelope (index, 404, robots, sitemap, _redirects, llms.txt,
  * _headers, agent catalogs) is not written here: scripts/site.js generates it
@@ -31,7 +34,10 @@ export async function buildAssets({ check = false } = {}) {
   });
   outputs.set('styles/site.css', rendered.css);
 
-  for (const file of ['site.js']) {
+  // The site client is an entry plus feature modules it imports on demand, so
+  // every module in client/ is published beside it. The library playground has
+  // its own entry and is published below.
+  for (const file of SITE_CLIENT_MODULES) {
     outputs.set(`assets/${file}`, readFileSync(resolve(root, 'client', file), 'utf8'));
   }
 

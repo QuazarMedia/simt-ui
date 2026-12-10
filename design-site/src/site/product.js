@@ -28,7 +28,23 @@ const partSlug = (s) => s.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase
 export const budgets = {
   htmlBytesPerRoute: 81920,
   cssGzipBytes: 20480,
+  // The client is a core every page runs plus feature modules a page loads only
+  // when its markup asks for them. This was one 6 KiB file that every page
+  // downloaded whole, and it stood 17 B under this ceiling: any fix to any
+  // feature broke the build. The core is now the entry and every module it
+  // imports statically, measured together, so the number means what a page
+  // pays before any feature.
   jsGzipBytes: 6144,
+  // The core plus the features one route's HTML loads, summed per route. The
+  // site is a public web page, so P09's 30 KiB applies to it; this holds every
+  // route to half of that, so the site stays a conforming example by a clear
+  // margin rather than by a number sized to today's heaviest page.
+  jsRouteGzipBytes: 15360,
+  // A module loaded on intent rather than on page load, such as the palette.
+  jsLazyModuleGzipBytes: 8192,
+  // The palette's index carries every rule with its acceptance text, and is
+  // fetched on the first search only.
+  searchIndexGzipBytes: 32768,
   libraryPreviewJsGzipBytes: 4096,
   libraryPreviewCssGzipBytes: 6144,
   // Every web package source file is published for inspection. The shared footer

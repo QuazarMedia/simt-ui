@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -265,24 +265,140 @@ function checkEnvelope(outputs) {
   assert(headers.includes('/libraries/*/captures/*.png\n  Content-Type: image/png'), 'native capture content type');
 }
 
+// Every authored stylesheet, not only the entry: site.less is an import index,
+// so a guard that read only that file would pass while checking nothing.
+export function stylesheetSources() {
+  return readdirSync(join(root, 'styles'), { recursive: true })
+    .map(String)
+    .filter((path) => path.endsWith('.less'))
+    .sort()
+    .map((path) => [`styles/${path}`, read(`styles/${path}`)]);
+}
+
+export function logicalPropertyViolations(sources = stylesheetSources()) {
+  const rules = [
+    [/(?:^|[;{\s])(left|right)\s*:/m, 'logical placement'],
+    [/(?:margin|padding|border)-(left|right)\s*:/, 'logical box properties'],
+    [/text-align\s*:\s*(?:left|right)\b/, 'logical text alignment'],
+  ];
+  return sources.flatMap(([path, source]) =>
+    rules.filter(([pattern]) => pattern.test(source)).map(([, rule]) => `${path} must use ${rule}`),
+  );
+}
+
 function checkAssets(outputs) {
-  const stylesheet = read('styles/site.less');
-  assert(!/(?:^|[;{\s])(left|right)\s*:/m.test(stylesheet), 'stylesheet must use logical placement');
-  assert(!/(?:margin|padding|border)-(left|right)\s*:/.test(stylesheet), 'stylesheet must use logical box properties');
-  assert(!/text-align\s*:\s*(?:left|right)\b/.test(stylesheet), 'stylesheet must use logical text alignment');
+  const sources = stylesheetSources();
+  assert(sources.some(([path]) => path === 'styles/site.less'), 'the stylesheet guard must see the site entry');
+  assert(sources.length > 1, 'the stylesheet guard must read the partials as well as the entry');
+  assert.deepEqual(logicalPropertyViolations(sources), [], 'stylesheets must use logical properties (C20)');
   for (const html of [...outputs].filter(([path]) => path.endsWith('.html')).map(([, value]) => value)) {
     for (const [, path] of html.matchAll(/(?:href|src)="(\/(?:assets|styles|images|fonts|libraries)\/[^" ]+)"/g))
       assert(existsSync(join(root, 'dist', path)), `missing self-hosted asset ${path}`);
   }
   const cssGzip = gzipSync(readFileSync(join(root, 'dist/styles/site.css'))).length;
-  const jsGzip = gzipSync(readFileSync(join(root, 'dist/assets/site.js'))).length;
   assert(cssGzip <= budgetOf('cssGzipBytes'), `CSS gzip budget: ${cssGzip}`);
-  assert(jsGzip <= budgetOf('jsGzipBytes'), `JS gzip budget: ${jsGzip}`);
+  checkClientBudgets(outputs);
+  assert.deepEqual(undefinedCustomProperties(), [], 'every custom property a stylesheet reads must be defined');
   const initialFonts = [
     'dist/fonts/space-grotesk-latin-wght-normal.woff2',
     'dist/fonts/source-sans-3-latin-wght-normal.woff2',
   ].reduce((sum, path) => sum + statSync(join(root, path)).size, 0);
   assert(initialFonts <= budgetOf('initialFontsBytes'), `initial font budget: ${initialFonts}`);
+}
+
+// The site client: an entry, the modules it imports statically, the features it
+// imports when a page's markup has their hook, and modules it loads on intent.
+const CLIENT = join(root, 'dist');
+const clientPath = (from, specifier) =>
+  specifier.startsWith('/') ? specifier : join(dirname(from), specifier).replaceAll('\\', '/');
+const clientSource = (path) => readFileSync(join(CLIENT, path), 'utf8');
+const gz = (path) => gzipSync(readFileSync(join(CLIENT, path))).length;
+function staticClosure(path, seen = new Set()) {
+  if (seen.has(path)) return seen;
+  seen.add(path);
+  for (const [, specifier] of clientSource(path).matchAll(/^import\s[^;]*?from\s'([^']+)';/gm))
+    staticClosure(clientPath(path, specifier), seen);
+  return seen;
+}
+export function clientFeatures(entry = '/assets/site.js') {
+  const source = clientSource(entry);
+  const table = source.match(/const FEATURES = \[([\s\S]*?)\];/)?.[1] ?? '';
+  const features = [...table.matchAll(/\['([^']+)', '([^']+)'\]/g)].map(([, hook, module]) => {
+    const test = hook.startsWith('.')
+      ? new RegExp(`class="[^"]*\\b${hook.slice(1)}\\b`)
+      : new RegExp(`\\s${/^\[([a-z-]+)\]$/.exec(hook)?.[1]}[\\s=>]`);
+    return { hook, module: clientPath(entry, module), test };
+  });
+  const lazy = [...source.matchAll(/import\('([^']+)'\)/g)]
+    .map(([, specifier]) => clientPath(entry, specifier))
+    .filter((path) => !features.some((feature) => feature.module === path));
+  return { entry, features, lazy };
+}
+
+function checkClientBudgets(outputs) {
+  const { entry, features, lazy } = clientFeatures();
+  assert(features.length > 0, 'the site client must declare its features');
+  for (const feature of features) assert(/^\/assets\//.test(feature.module) && existsSync(join(CLIENT, feature.module)), `missing feature module ${feature.module}`);
+  const core = staticClosure(entry);
+  const coreBytes = [...core].reduce((sum, path) => sum + gz(path), 0);
+  assert(coreBytes <= budgetOf('jsGzipBytes'), `core JS gzip budget: ${coreBytes}`);
+  for (const path of lazy) {
+    const bytes = [...staticClosure(path)].filter((file) => !core.has(file)).reduce((sum, file) => sum + gz(file), 0);
+    assert(bytes <= budgetOf('jsLazyModuleGzipBytes'), `${path}: lazy module gzip budget: ${bytes}`);
+  }
+  // Every published client module is reachable from the entry, so nothing ships
+  // that no page can run.
+  const reachable = new Set(core);
+  for (const path of [...features.map((feature) => feature.module), ...lazy]) staticClosure(path, reachable);
+  const published = readdirSync(join(CLIENT, 'assets')).filter((file) => file.endsWith('.js') && file !== 'library-preview.js');
+  assert.deepEqual(published.map((file) => `/assets/${file}`).filter((path) => !reachable.has(path)), [], 'unreachable client modules');
+  for (const [path, html] of outputs) {
+    if (!path.endsWith('.html') || !html.includes('src="/assets/site.js"')) continue;
+    const loaded = new Set(core);
+    for (const feature of features) if (feature.test.test(html)) staticClosure(feature.module, loaded);
+    const bytes = [...loaded].reduce((sum, file) => sum + gz(file), 0);
+    assert(bytes <= budgetOf('jsRouteGzipBytes'), `${path}: route JS gzip budget: ${bytes}`);
+  }
+}
+
+// A custom property read with var() and defined nowhere resolves to nothing:
+// the toast's shadow named a token that was never published, so it had none.
+// Properties the generator writes inline are named here, with where they are set.
+const INLINE_PROPERTIES = new Set(['--swatch', '--progress']);
+export function undefinedCustomProperties(sources = stylesheetSources()) {
+  const shared = readFileSync(join(root, '../web-ui/src/scroll-to-top.css'), 'utf8');
+  const all = [...sources.map(([, source]) => source), shared].join('\n');
+  const defined = new Set([...all.matchAll(/(--[a-z0-9-]+)\s*:/g)].map(([, name]) => name));
+  // A read with a fallback, var(--x, value), is optional by design; only a bare
+  // read can resolve to nothing.
+  const used = new Set([...all.matchAll(/var\((--[a-z0-9-]+)\s*\)/g)].map(([, name]) => name));
+  return [...used].filter((name) => !defined.has(name) && !INLINE_PROPERTIES.has(name)).sort();
+}
+
+// The palette's index points into the pages generated beside it. Every link and
+// anchor it names must exist, so a search never lands on a missing rule.
+function checkSearchIndexes(outputs) {
+  const idsOf = new Map();
+  const ids = (file) => {
+    if (!idsOf.has(file)) idsOf.set(file, new Set([...outputs.get(file).matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id)));
+    return idsOf.get(file);
+  };
+  for (const p of products) {
+    const indexPath = `${p.basePath ? `${p.basePath.slice(1)}/` : ''}search.json`;
+    const index = JSON.parse(outputs.get(indexPath) ?? 'null');
+    assert(index, `missing search index ${indexPath}`);
+    assert.equal(index.version, p.version, `${indexPath}: version`);
+    const rules = index.entries.filter((entry) => entry.type === 'rule');
+    assert.equal(rules.length, JSON.parse(outputs.get(indexPath.replace('search.json', 'rules.json'))).ruleCount, `${indexPath}: every rule indexed`);
+    for (const entry of index.entries.filter((item) => item.url)) {
+      const [path, fragment] = entry.url.split('#');
+      const file = path.endsWith('.json') || path.endsWith('.md') || path.endsWith('.css') ? path.slice(1) : `${path === '/' ? '' : `${path.slice(1)}/`}index.html`;
+      assert(outputs.has(file), `${indexPath}: ${entry.url} has no generated document`);
+      if (fragment) assert(ids(file).has(fragment), `${indexPath}: ${entry.url} names a missing anchor`);
+    }
+    const gzipBytes = gzipSync(outputs.get(indexPath)).length;
+    assert(gzipBytes <= budgetOf('searchIndexGzipBytes'), `${indexPath}: search index gzip budget: ${gzipBytes}`);
+  }
 }
 
 function checkBuilt(outputs) {
@@ -310,6 +426,7 @@ export function verify({ built = false } = {}) {
   checkResources(outputs);
   checkRewrites(outputs);
   checkEnvelope(outputs);
+  checkSearchIndexes(outputs);
   if (built) {
     checkBuilt(outputs);
     checkAssets(outputs);

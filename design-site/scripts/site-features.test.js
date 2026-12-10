@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { generatedOutputs } from './build.js';
+import { logicalPropertyViolations, undefinedCustomProperties } from './verify.js';
+import product, { products } from '../src/site/product.js';
+import { previousRelease, ruleChanges, wordDiff } from '../src/site/rule-changes.js';
+
+const outputs = generatedOutputs();
+const html = [...outputs].filter(([path]) => path.endsWith('.html'));
+// Every route the site client runs on: the document shells, not library previews.
+const shells = html.filter(([, page]) => page.includes('src="/assets/site.js"'));
+
+test('a release reports exactly the rules it added and revised, by stable ID', () => {
+  const previous = previousRelease(product, products);
+  assert.equal(previous?.version, '2.3.0');
+  const { since, changes, diffs } = ruleChanges(product, previous);
+  assert.equal(since, '2.3.0');
+  const of = (kind) => [...changes].filter(([, change]) => change === kind).map(([id]) => id).sort();
+  assert.deepEqual(of('new'), ['A14', 'A15', 'C28', 'C32', 'M15', 'M16', 'P12', 'P13', 'W13', 'W14']);
+  assert.deepEqual(of('revised'), ['C22', 'W03']);
+  // C02 names the release's own version; that alone is not a change.
+  assert(!changes.has('C02'));
+  assert.deepEqual(
+    diffs.get('C22').flatMap(({ ops }) => ops.filter((op) => op.type !== 'same').map((op) => `${op.type}:${op.text}`)),
+    ['remove:cosmos/.', 'add:design-spec/.'],
+  );
+  assert.deepEqual(ruleChanges(products.at(-1), null).changes, new Map());
+});
+
+test('the word diff puts a removal before its replacement and trims long context', () => {
+  const ops = wordDiff('one two three four five six seven eight nine ten old end', 'one two three four five six seven eight nine ten new end', 2);
+  assert.deepEqual(
+    ops.map((op) => op.type),
+    ['same', 'remove', 'add', 'same'],
+  );
+  assert.equal(ops[0].text, '… nine ten ');
+  assert.equal(ops[1].text, 'old');
+  assert.equal(ops[2].text, 'new');
+});
+
+test('changed rules carry a badge, and a revision carries its diff', () => {
+  const common = outputs.get('common/index.html');
+  const rule = (id) => common.match(new RegExp(`<li class="rule" id="${id}"[\\s\\S]*?</li>`))?.[0] ?? '';
+  assert.match(rule('c28'), /data-change="new"/);
+  assert.match(rule('c22'), /data-change="revised"/);
+  assert.match(rule('c22'), /<details class="rule-diff">[\s\S]*<del>cosmos\/\.<\/del>[\s\S]*<ins>design-spec\/\.<\/ins>/);
+  assert.doesNotMatch(rule('c02'), /data-change=/);
+  assert.match(common, /data-since="2\.3\.0"/);
+  // The archived release has no predecessor, so it shows no change marks.
+  assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
+});
+
+test('every page can open site-wide search over its own version', () => {
+  assert(shells.length >= 40, `only ${shells.length} document shells`);
+  for (const [path, page] of shells) {
+    const trigger = page.match(/<button[^>]*data-palette-open[^>]*>/)?.[0];
+    assert(trigger, path);
+    assert.match(trigger, /aria-haspopup="dialog"/, path);
+    assert.match(trigger, /aria-keyshortcuts="Meta\+K Control\+K \/"/, path);
+    const index = trigger.match(/data-palette-index="([^"]+)"/)[1];
+    const expected = path.startsWith('v/') ? `/${path.split('/').slice(0, 2).join('/')}/search.json` : '/search.json';
+    assert.equal(index, expected, path);
+    assert(outputs.has(index.slice(1)), `${path}: ${index}`);
+  }
+});
+
+test('copy controls are real buttons, so Enter and Space work', () => {
+  for (const [path, page] of html) {
+    assert.doesNotMatch(page, /<li[^>]*role="button"/, path);
+    for (const [tag] of page.matchAll(/<[a-z]+[^>]*data-copy-token[^>]*>/g)) assert.match(tag, /^<button type="button"/, `${path}: ${tag}`);
+  }
+  assert.equal((outputs.get('index.html').match(/<button type="button" class="light-copy"/g) ?? []).length, 8);
+});
+
+test('the page transition follows the site motion tier from the first frame', () => {
+  for (const [path, page] of shells) {
+    const head = page.match(/<head><meta charset="UTF-8"><script>([\s\S]*?)<\/script>/)?.[1] ?? '';
+    assert.match(head, /addEventListener\('pageswap',v\);addEventListener\('pagereveal',v\)/, path);
+    assert.match(head, /if\(r\.dataset\.motion!=='system'\)t\.skipTransition\(\)/, path);
+  }
+});
+
+test('the agent brief quotes each part its own delivery budget', () => {
+  for (const file of ['simt-design-skill.md', 'v/2.3.0/simt-design-skill.md']) {
+    const brief = outputs.get(file);
+    const row = brief.split('\n').find((line) => line.startsWith('| Delivery budgets'));
+    assert(row, file);
+    assert.match(row, /Web page: Target ≤30KiB gzip initial JavaScript/, file);
+    assert.match(row, /Web app: Target ≤180KiB gzip initial app JavaScript/, file);
+    assert.match(row, /\| P09, A11 \|$/, file);
+    // The documentation site's own budgets are not a product constraint.
+    assert.doesNotMatch(brief, /JS ≤ 6144 B/, file);
+  }
+});
+
+test('stylesheet guards catch an undefined token and a physical property', () => {
+  assert.deepEqual(undefinedCustomProperties([['a.less', '.a { box-shadow: var(--shadow-ambient); }']]), ['--shadow-ambient']);
+  assert.deepEqual(undefinedCustomProperties([['a.less', ':root { --x: 1px; } .a { inset: var(--x); }']]), []);
+  assert.deepEqual(undefinedCustomProperties([['a.less', '.a { inset: var(--y, 0); }']]), []);
+  assert.deepEqual(logicalPropertyViolations([['styles/site/x.less', '.a { margin-left: 4px; }']]), ['styles/site/x.less must use logical box properties']);
+  assert.deepEqual(undefinedCustomProperties(), []);
+  assert.deepEqual(logicalPropertyViolations(), []);
+});

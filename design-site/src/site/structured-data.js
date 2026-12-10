@@ -1,0 +1,184 @@
+// schema.org graphs for each kind of page. They describe the page and the
+// Design version it belongs to; scripts/build.js decides which page gets which.
+
+export function galleryGraph({ canonical, title, description, release, space, families, urlFor, breadcrumb }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: release.updated,
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntity: { '@id': `${canonical}#guide` },
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${canonical}#guide`,
+      name: title,
+      description,
+      datePublished: '2026-07-31',
+      dateModified: release.updated,
+      author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
+      publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
+      isPartOf: { '@id': `${release.base}#system` },
+      hasPart: families.map((family) => ({
+        '@type': 'WebPageElement',
+        name: family.label,
+        url: urlFor(`gallery/${family.id}`),
+      })),
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${release.base}#system`,
+      name: `${space.name} ${release.versionName}`,
+      alternateName: release.versionName,
+      version: release.version,
+      url: release.base,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+        ...breadcrumb.map((name, index) => ({
+          '@type': 'ListItem',
+          position: index + 3,
+          name,
+          item: index === 0 ? urlFor('gallery') : canonical,
+        })),
+        { '@type': 'ListItem', position: breadcrumb.length + 3, name: title, item: canonical },
+      ],
+    },
+  ];
+}
+
+export function libraryGraph({ canonical, title, description, release, space, overview, library, publishedLibraries, urlFor }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: space.updated,
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntity: { '@id': `${canonical}#guide` },
+    },
+    {
+      '@type': overview ? 'CollectionPage' : 'TechArticle',
+      '@id': `${canonical}#guide`,
+      name: title,
+      description,
+      datePublished: space.published,
+      dateModified: space.updated,
+      author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
+      publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntityOfPage: { '@id': `${canonical}#webpage` },
+      ...(overview
+        ? {
+            hasPart: publishedLibraries.map((entry) => ({
+              '@type': 'WebPage',
+              name: entry.metadata.name,
+              url: urlFor(entry.route),
+            })),
+          }
+        : {
+            version: library.metadata.version,
+            proficiencyLevel: 'Implementation reference',
+            hasPart: library.manifest.components.map((component) => ({
+              '@type': 'WebPageElement',
+              name: component.title,
+              url: `${canonical}#component-${component.id}`,
+            })),
+          }),
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${release.base}#system`,
+      name: `${space.name} ${release.versionName}`,
+      alternateName: release.versionName,
+      version: release.version,
+      url: release.base,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+        { '@type': 'ListItem', position: 3, name: 'Libraries', item: urlFor('libraries') },
+        ...(overview
+          ? []
+          : [{ '@type': 'ListItem', position: 4, name: library.metadata.name, item: canonical }]),
+      ],
+    },
+  ];
+}
+
+export function documentGraph({ canonical, title, description, release, space, p, pages, faqs, urlFor }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: release.updated,
+      mainEntity: { '@id': `${canonical}#guide` },
+      isPartOf: { '@id': `${release.base}#system` },
+    },
+    {
+      '@type': 'TechArticle',
+      '@id': `${canonical}#guide`,
+      headline: title,
+      description,
+      version: release.version,
+      datePublished: '2026-07-31',
+      dateModified: release.updated,
+      author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
+      publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
+      inLanguage: 'en',
+      mainEntityOfPage: { '@id': `${canonical}#webpage` },
+      image: `${space.origin}/images/simt-design-system.png`,
+      proficiencyLevel: 'Implementation reference',
+      hasPart: (p ? p.sections : pages).map((x) => ({
+        '@type': 'WebPageElement',
+        name: x.title.replace('\n', ' '),
+        url: p ? `${canonical}#${x.id}` : urlFor(x.slug),
+      })),
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${release.base}#system`,
+      name: `${space.name} ${release.versionName}`,
+      alternateName: release.versionName,
+      version: release.version,
+      url: release.base,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+        ...(p ? [{ '@type': 'ListItem', position: 3, name: p.label, item: canonical }] : []),
+      ],
+    },
+    ...(!p
+      ? [
+          {
+            '@type': 'FAQPage',
+            mainEntity: faqs.map(([name, answer]) => ({
+              '@type': 'Question',
+              name,
+              acceptedAnswer: { '@type': 'Answer', text: answer },
+            })),
+          },
+        ]
+      : []),
+  ];
+}

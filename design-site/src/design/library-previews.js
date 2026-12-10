@@ -1,10 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { esc } from '../site/html.js';
 import { loadNativeLibrary, nativeCoverage, nativeLibraryPage } from './native-library.js';
 
-const esc = (value) =>
-  String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const registry = JSON.parse(readFileSync(resolve(siteRoot, 'libraries.json'), 'utf8'));
 const featureExports = {

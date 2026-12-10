@@ -1,0 +1,341 @@
+.platforms {
+  padding-block: 32px 64px;
+}
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+  margin-block-end: 40px;
+}
+.section-number {
+  color: var(--accent-text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.75rem;
+  min-inline-size: 40px;
+  padding-block-start: 7px;
+}
+.section-heading > div {
+  min-inline-size: 0;
+}
+.section-heading p {
+  color: var(--muted);
+  margin-block-start: 12px;
+}
+.platform-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 64px;
+  align-items: center;
+  padding-block: 64px;
+  border-block-start: 1px solid var(--line);
+}
+.platform-copy h3 {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  line-height: 1.15;
+  margin-block: 20px;
+}
+.platform-copy > p:not(.eyebrow) {
+  color: var(--muted);
+}
+.platform-copy .text-link {
+  margin-block-start: 24px;
+}
+.specimen {
+  margin: 0;
+  min-inline-size: 0;
+}
+// The specimen is each screen's focal surface, so it alone takes the rim light.
+// The rim is painted to the border box, so an opaque padding-box layer must sit
+// between it and any translucent fill or the rim washes across the whole panel.
+.specimen {
+  --specimen-base: var(--hull);
+}
+.specimen > div {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-record);
+  background:
+    var(--specimen-fill, none) padding-box,
+    linear-gradient(var(--specimen-base), var(--specimen-base)) padding-box,
+    var(--gradient-rim) border-box;
+  box-shadow: var(--shadow-float);
+}
+.specimen figcaption {
+  margin-block-start: 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-block-end: 1px solid var(--line);
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+.mini-brand {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.landing-preview-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  min-block-size: 300px;
+}
+.landing-preview-grid > div:first-child {
+  padding: 32px 0 32px 24px;
+  align-self: center;
+  z-index: 1;
+}
+.mini-display {
+  font:
+    500 clamp(1.125rem, 2.4vw, 1.875rem)/1.18 'Space Grotesk',
+    sans-serif;
+  margin-block: 16px;
+}
+.mini-copy {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.landing-preview {
+  --specimen-fill: var(--gradient-field);
+}
+.visual-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background-color: var(--ember);
+  background-image: var(--gradient-action);
+  box-shadow: var(--shadow-action);
+  color: var(--on-action);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.landing-preview .visual-action {
+  margin-block-start: 20px;
+}
+.landing-atlas {
+  position: relative;
+  overflow: hidden;
+  align-self: center;
+  min-block-size: 280px;
+}
+.landing-atlas .atlas-map {
+  inline-size: 540px;
+  max-inline-size: none;
+  block-size: 280px;
+  transform: translateX(var(--atlas-bleed));
+}
+.atlas-label {
+  position: absolute;
+  inset: auto 16px 24px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--hull);
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+.atlas-label > span {
+  color: var(--gold);
+  grid-row: span 2;
+  font-variant-numeric: tabular-nums;
+}
+.atlas-label small {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.mini-horizon {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+.mini-horizon span::before {
+  content: '';
+  display: inline-block;
+  margin-inline-end: 8px;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.app-preview {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) 180px;
+  min-block-size: 385px;
+}
+.mini-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 10px;
+  border-inline-end: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.mini-rail > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mini-rail > span span {
+  font-size: 0.5625rem;
+}
+.mini-rail .rail-selected {
+  color: var(--accent-text);
+}
+.app-field {
+  min-inline-size: 0;
+}
+.mini-context {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+  min-block-size: 69px;
+}
+.mini-context strong {
+  font:
+    500 0.8125rem/1.4 'Space Grotesk',
+    sans-serif;
+}
+.mini-context > span {
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+.app-map {
+  position: relative;
+  overflow: hidden;
+  block-size: 238px;
+}
+.app-map .atlas-map {
+  block-size: 100%;
+  inline-size: 390px;
+  max-inline-size: none;
+  object-fit: cover;
+}
+.map-mode {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--hull);
+  color: var(--ink);
+  font-size: 0.625rem;
+}
+.map-mode span {
+  padding-inline-start: 12px;
+  color: var(--muted);
+}
+.map-caption {
+  position: absolute;
+  inset: auto 12px 8px;
+  font-size: 0.5625rem;
+  color: var(--ink);
+  background: var(--petrol);
+  inline-size: fit-content;
+  padding-inline: 4px;
+}
+.activity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  min-block-size: 78px;
+}
+.activity-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--ember);
+  border-radius: 50%;
+  flex: none;
+}
+.activity-row strong,
+.activity-row small {
+  display: block;
+}
+.activity-row strong {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.activity-row small {
+  color: var(--muted);
+  font-size: 0.625rem;
+}
+.record-arrow {
+  margin-inline-start: auto;
+  color: var(--gold);
+}
+.app-context {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--void);
+}
+// The specimen draws a mock screen, and a mock screen's title is not a heading
+// in this document: it was an h3 sitting ahead of the first real h2. It reads as
+// the display type it is, and the outline now says what the page is about.
+.app-context .app-title {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.app-context p {
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+.app-context > small {
+  color: var(--muted);
+  font-size: 0.625rem;
+  line-height: 1.5;
+}
+.detail-art {
+  position: relative;
+  block-size: 66px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--gradient-field);
+  overflow: hidden;
+}
+.detail-art::after {
+  content: '';
+  position: absolute;
+  inset: 68% 0 auto;
+  block-size: 1px;
+  background: var(--gradient-horizon);
+}
+.detail-fact {
+  display: grid;
+  gap: 3px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+.detail-fact span {
+  color: var(--muted);
+  font-size: 0.625rem;
+}
+.detail-fact strong {
+  color: var(--gold);
+  font-size: 0.625rem;
+  font-weight: 400;
+}

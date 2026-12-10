@@ -1,0 +1,191 @@
+// One sky per hero: a single cached image of the generated edge star layer (C11),
+// with the nebula behind the focal object rather than behind the headline (P01).
+.overview-hero,
+.part-hero {
+  position: relative;
+  isolation: isolate;
+}
+// The sky and the atlas map are anchored to an edge rather than centred, and CSS
+// has no logical spelling for a background position or a translate, so direction
+// enters through a value flip rather than a second rule: :dir(rtl) on the root
+// sets --atlas-bleed, and the narrow-viewport rule below still cancels the
+// transform at equal specificity. Every other placement here is logical (C20).
+:dir(rtl) {
+  --atlas-bleed: 20%;
+}
+// The sky is a generated Deep Space fixture, so it is hidden on every profile
+// that publishes a flat background. `display` rather than `visibility` because
+// the SVG is a 40 KB decode the light theme has no use for.
+.sky {
+  display: var(--atmosphere-sky);
+  position: absolute;
+  inset: 0 calc(var(--page-gutter) * -1);
+  z-index: -1;
+  pointer-events: none;
+  background: url('/sky-hero.svg') right top / cover no-repeat;
+}
+:dir(rtl) .sky {
+  background-position: left top;
+}
+.overview-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-block: 64px 56px;
+}
+// The decorative layers bleed into the page gutter, so their inline extent is
+// the gutter itself rather than a fixed inset that no longer matches the layout.
+// Hard-coded -48px used to push the sky 16px past the viewport between 640 and
+// 1199px, where the gutter is narrower, and gave every page a scrollbar.
+.overview-hero::before,
+.part-hero::before {
+  content: '';
+  position: absolute;
+  inset-block: -12%;
+  inset-inline: calc(var(--page-gutter) * -1) 38%;
+  z-index: -1;
+  background: var(--gradient-nebula);
+  pointer-events: none;
+}
+.part-hero::before {
+  inset-block: -20%;
+  inset-inline: calc(var(--page-gutter) * -1) 44%;
+}
+.hero-copy h1 {
+  margin-block: 24px;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  line-height: 1.03;
+}
+h1 em,
+.mini-display em {
+  color: var(--accent-text);
+  font-style: normal;
+}
+.hero-lede {
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-inline-size: 56ch;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-block-start: 32px;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-block-start: 40px;
+}
+.hero-meta span::before {
+  content: '';
+  display: inline-block;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-inline-end: 8px;
+  vertical-align: middle;
+}
+.hero-art {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+}
+.quasar {
+  position: relative;
+  inline-size: min(100%, 590px);
+}
+.orbit-art {
+  inline-size: 100%;
+}
+// The hero's one ambient motion (C27, P10): the accretion disc revolves once every
+// 64s. It is a bare `rotate` on a single `<g>` so the whole motion stays on the
+// compositor, and `transform-box: view-box` with a viewBox origin puts the pivot on
+// the core rather than on the group's own bounding box. The 18-degree tilt is a
+// declaration here rather than a `transform` attribute so the animation owns one
+// property instead of composing with the attribute. Rotation has no reading
+// direction, so nothing here needs a `:dir()` rule (C20).
+.orbit-disc {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+  rotate: -18deg;
+  animation: revolve 64s linear infinite;
+}
+@keyframes revolve {
+  from {
+    rotate: -18deg;
+  }
+  to {
+    rotate: 342deg;
+  }
+}
+[data-ambient='paused'] .orbit-disc {
+  animation-play-state: paused;
+}
+// The accretion ring is the focal object's boundary, and C27 says light never
+// carries the only boundary. It stays still: the disc revolves behind it, so the
+// motion reads as the object turning rather than as its outline changing.
+// It is an HTML layer so its own geometry needs no SVG coordinate space. The ring
+// is masked with a hard stop at C27's 2px thickness, so the antialiased
+// shoulder lands symmetrically on both edges. A fractional stop
+// (`transparent calc(100% - 2.5px)`) put the ring on half a pixel, which aliased
+// into a faint smudge around the whole circumference.
+// Centred with `inset-inline: 0` plus `margin-inline: auto` (C20). The previous
+// `left: 50%` with `translate: -50% -50%` was two physical percentages that
+// cancelled out, so it happened to stay centred in both directions; the logical
+// spelling needs no offset to keep in sync with the geometry.
+.accretion {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 18%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--gradient-accretion);
+  -webkit-mask: var(--ring-mask-2);
+  mask: var(--ring-mask-2);
+  pointer-events: none;
+}
+.art-note {
+  position: absolute;
+  inset-block-end: 0;
+  color: var(--muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+.status-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.status-strip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.status-indicator {
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: 8px;
+  flex: none;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.status-strip a {
+  color: var(--gold);
+}

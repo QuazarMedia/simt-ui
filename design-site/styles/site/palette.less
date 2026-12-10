@@ -1,0 +1,398 @@
+// Command palette (A14) in the one modal layer (C15). The trigger lives in the
+// header and exists only with scripting, like the theme picker beside it.
+.palette-open {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding-inline: 12px 8px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-control);
+  background: var(--hull);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-feedback) var(--ease-standard),
+    background-color var(--motion-feedback) var(--ease-standard);
+}
+.js .palette-open {
+  display: inline-flex;
+}
+.palette-open:hover,
+.palette-open[aria-expanded='true'] {
+  border-color: var(--gold);
+  background: var(--hull-raised);
+  color: var(--ink);
+}
+.palette-open kbd {
+  margin-inline-start: 18px;
+}
+// A magnifier drawn as the focal aperture: a ring and a short handle.
+.palette-open-icon {
+  position: relative;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+.palette-open-icon::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 11px;
+  inset-inline-start: 11px;
+  inline-size: 6px;
+  block-size: 1.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+  transform-origin: 0 50%;
+}
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 22px;
+  block-size: 22px;
+  padding-inline: 5px;
+  border: 1px solid var(--line);
+  border-block-end-width: 2px;
+  border-radius: 6px;
+  background: var(--void);
+  color: var(--muted);
+  font: 600 0.6875rem / 1 'Space Grotesk', sans-serif;
+}
+
+.palette {
+  position: fixed;
+  inset-block-start: min(12vh, 120px);
+  inline-size: min(880px, calc(100% - 32px));
+  max-inline-size: none;
+  max-block-size: min(680px, calc(100% - 2 * min(12vh, 120px)));
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-overlay);
+  background: var(--hull-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  z-index: var(--layer-modal);
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--motion-state) var(--ease-entrance),
+    translate var(--motion-state) var(--ease-entrance),
+    overlay var(--motion-state) allow-discrete,
+    display var(--motion-state) allow-discrete;
+}
+// Horizon top light, inset from the corners so it never meets the radius (C10).
+.palette::before {
+  content: '';
+  position: absolute;
+  inset: 0 24px auto;
+  block-size: 1px;
+  background: var(--gradient-horizon);
+  pointer-events: none;
+}
+.palette:not([open]) {
+  opacity: 0;
+  translate: 0 -8px;
+}
+@starting-style {
+  .palette[open] {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+.palette::backdrop {
+  background: color-mix(in srgb, var(--void) 72%, transparent);
+}
+.palette-frame {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  max-block-size: inherit;
+}
+.palette-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 0 20px;
+}
+// The palette's mark is the quasar aperture: a solid core inside a ring (C03).
+.palette-aperture {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: radial-gradient(circle, var(--ember) 0 3px, transparent 3.5px);
+  box-shadow: 0 0 12px -2px var(--ember);
+  flex: none;
+}
+.palette-title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.palette-close {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+}
+.palette-close:hover {
+  background: var(--hull-highest);
+}
+.palette-field {
+  padding: 4px 20px 12px;
+  border-block-end: 1px solid var(--line);
+}
+.palette-input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 1.25rem / 1.3 'Space Grotesk', sans-serif;
+}
+.palette-input:focus-visible {
+  outline: none;
+}
+.palette-field:focus-within {
+  border-block-end-color: var(--gold);
+}
+.palette-input::placeholder {
+  color: var(--faint);
+  font-weight: 400;
+}
+.palette-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 0;
+}
+.palette-body:has(.palette-preview:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
+}
+.palette-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.palette-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.palette-group + .palette-group {
+  margin-block-start: 8px;
+}
+.palette-group-label {
+  margin: 0;
+  padding: 10px 12px 6px;
+  color: var(--faint);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.palette-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-block-size: 48px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+.palette-option > :nth-child(n + 3) {
+  justify-self: end;
+}
+.palette-option[aria-selected='true'] {
+  background: var(--hull-highest);
+}
+.palette-option[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--ember);
+}
+.palette-text {
+  display: grid;
+  min-inline-size: 0;
+}
+.palette-name {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette-sub {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.palette mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--gold) 26%, transparent);
+  color: inherit;
+}
+.palette-id {
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--accent-text);
+  font: 600 0.75rem / 1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.palette-id[data-level='must'] {
+  border-color: color-mix(in srgb, var(--ember) 55%, transparent);
+}
+.palette-swatch {
+  justify-self: start;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 1px solid var(--boundary);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.palette-glyph {
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--gold);
+  font-size: 0.875rem;
+}
+.palette-glyph-section::before {
+  content: '§';
+}
+.palette-glyph-page::before {
+  content: '◐';
+}
+.palette-glyph-component::before {
+  content: '▣';
+}
+.palette-glyph-resource::before {
+  content: '↓';
+}
+.palette-glyph-action::before {
+  content: '›';
+}
+.palette-change,
+.palette-current {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.palette-change {
+  border: 1px solid var(--cyan);
+  color: var(--ink);
+}
+.palette-current {
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.palette-empty {
+  padding: 24px 12px;
+  color: var(--muted);
+}
+.palette-empty strong {
+  color: var(--ink);
+}
+.palette-preview {
+  overflow-y: auto;
+  padding: 20px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--hull);
+  font-size: 0.875rem;
+}
+.palette-preview h3 {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+}
+.palette-preview p {
+  color: var(--muted);
+}
+.palette-preview-kicker {
+  margin: 0 0 8px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.palette-preview-acceptance {
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--moss);
+}
+.palette-preview-acceptance strong {
+  color: var(--ink);
+}
+.palette-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 10px 20px;
+  border-block-start: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+.palette-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.palette-status {
+  margin: 0;
+  margin-inline-start: auto;
+}
+@media (max-width: 899px) {
+  .palette-body:has(.palette-preview:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .palette-preview {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .palette {
+    inset-block-start: 8px;
+    max-block-size: calc(100% - 16px);
+    inline-size: calc(100% - 16px);
+  }
+  .palette-foot > span:not(:last-of-type) {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .palette-option[aria-selected='true'] {
+    outline: 2px solid Highlight;
+  }
+  .palette-swatch {
+    forced-color-adjust: none;
+  }
+}

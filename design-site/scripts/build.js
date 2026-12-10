@@ -1,8 +1,13 @@
 import { esc, siteOutputs } from './site.js';
+import { json, longDate, renderSection, renderTable, tableFields, tablesOf } from '../src/site/render.js';
+import { previousRelease, ruleChanges } from '../src/site/rule-changes.js';
+import { SEARCH_INDEX, searchIndex } from '../src/site/search-index.js';
 import { renderScrollToTop } from '../../web-ui/src/index.mjs';
 import { budgetOf, latest, products, versions } from '../src/site/product.js';
 import { majorVersion, versionName } from '../../design-spec/registry.js';
 import { authority as space } from '../src/site/authority.js';
+import { releaseTemplate, specificationSchemas } from '../src/site/schemas.js';
+import { documentGraph, galleryGraph, libraryGraph } from '../src/site/structured-data.js';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,32 +24,6 @@ import {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Everything published lands under dist/, which is the Workers assets directory.
 const DIST = resolve(root, 'dist');
-// Pretty JSON, except that a flat array or object of primitives stays on one
-// line when it fits: one color component or one pair reference per indented
-// line was about a fifth of every machine export an agent has to read.
-const json = (value) =>
-  JSON.stringify(value, null, 2).replace(/([[{])\n\s+([^[\]{}]*?)\n\s*([\]}])/g, (match, open, inner, close) => {
-    const line = `${open}${open === '{' ? ' ' : ''}${inner.replace(/,\n\s+/g, ', ')}${open === '{' ? ' ' : ''}${close}`;
-    return line.length <= 160 ? line : match;
-  }) + '\n';
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-const longDate = (iso) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-};
 export const HERO_SKY = 'sky-hero.svg';
 const sky = '<div class="sky" aria-hidden="true"></div>';
 // Filled by generatedOutputs() from the latest product; tokens.less is written from it as well.
@@ -57,35 +36,35 @@ const THEME_LABELS = {
   watchAmbient: 'Watch ambient',
 };
 const MOTION_GUARD = MOTION_TIERS.map(({ value }) => `m==='${value}'`).join('||');
+// The cross-page transition is CSS-only, so the browser starts it before any
+// module runs. The head script owns it on both sides of a navigation: a site
+// tier other than System skips it (C17), and an aborted transition (a reload,
+// a quick second click) is absorbed instead of reaching the console.
+const PAGE_TRANSITION = "function v(e){var t=e.viewTransition;if(!t)return;[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){if(p)p.catch(function(){})});if(r.dataset.motion!=='system')t.skipTransition()}addEventListener('pageswap',v);addEventListener('pagereveal',v);";
 const GALLERY_SLUG = 'gallery';
+// The published documents, in reading order. The overview lists them and the
+// command palette indexes them from this one table.
+const DOWNLOADS = [
+  ['Resource manifest', 'manifest.json', 'JSON · routes, versions, inheritance'],
+  ['Specification index', 'specification.json', 'JSON · pages, sections, rule IDs'],
+  ['Normative rules', 'rules.json', 'JSON · requirements and acceptance'],
+  ['Typed design tokens', 'tokens.json', 'JSON · exact colors and units'],
+  ['Web token variables', 'tokens.css', 'CSS · copy into a platform theme'],
+  ['Complete plain-text guide', 'specification.md', 'Markdown · readable without scripts'],
+  ['Agent design skill', 'simt-design-skill.md', 'Markdown · the failures generated UI makes'],
+  ['Composited contrast', 'contrast-pairs.json', 'JSON · measured role pairs per theme; fetch when a colour or theme is checked'],
+  ['Specification schema', 'specification.schema.json', 'JSON Schema · structural validation'],
+  ['Release changelog', 'changelog.md', 'Markdown · what each published version changed'],
+  ['Motion motifs', 'motion.json', 'JSON · named choreographies per tier and platform, with the curve parity fixture'],
+  ['Component index', 'components.json', 'JSON · rules, roles, states and native counterparts per component, sliced by platform'],
+  ['Release record template', 'release-template.json', 'JSON · the conformance record a product release fills in'],
+];
 const CONTRAST_FETCH_WHEN = [
   'introducing a colour or gradient',
   'pairing a translucent, blurred or layered surface',
   'checking or changing a theme profile',
 ];
 const NOTE_SIZE = /\{(\w+)\}/g;
-
-const tablesOf = (s) => (s.table === undefined || s.table === null ? [] : Array.isArray(s.table) ? s.table : [s.table]);
-function tableFields(s) {
-  const tables = tablesOf(s);
-  if (tables.length === 1) return { table: tables[0] };
-  if (tables.length === 0) return {};
-  return { tables };
-}
-
-function renderTable(t) {
-  const swatch = (c) =>
-    /^#[0-9A-F]{6}$/i.test(c)
-      ? `<span class="token-swatch" style="--swatch:${c}" aria-hidden="true"></span>`
-      : /^gradient\.[a-z]+$/.test(c)
-        ? `<span class="token-swatch gradient-swatch" style="--swatch:var(--gradient-${c.slice(9)})" aria-hidden="true"></span>`
-        : '';
-  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map((c, i) => `<${i ? 'td' : 'th scope="row"'}>${swatch(c)}${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-}
-
-function renderSection(s, index) {
-  return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map((r) => `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Link to rule ${r.id}">${r.id}</a><span class="level-${r.level}">${r.level.toUpperCase()}</span></div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div></div></li>`).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
-}
 
 export function noteSizes(outputs, baseDir = '') {
   const productFile = (path) => (baseDir ? `${baseDir}/${path}` : path);
@@ -198,7 +177,9 @@ function generateProductOutputs(PRODUCT) {
   const { buildContrastPairs } = spec.contrast;
   const { pages, release, sources, provenance, faqs } = spec;
   const { orbit, specimen, workbench, lightGrammar, observatory } = createSpecimens(spec);
-  const { skillMarkdown } = createSkill(spec, budgetOf());
+  // What this release added or revised against the one before it (C22, C24).
+  const history = ruleChanges(PRODUCT, previousRelease(PRODUCT, products));
+  const { skillMarkdown } = createSkill(spec);
   const { starfieldSVG, starfieldTokens, starfieldAlgorithm, starfieldFixture } = spec.starfield;
   const heroSky = () =>
     starfieldSVG('design.hero', 1440, 760, {
@@ -276,7 +257,7 @@ function generateProductOutputs(PRODUCT) {
   }
 
   function navigation(slug, versionSlug = slug) {
-    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><label class="version-picker"><select data-version-select aria-label="Specification version">${versions
+    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /"><span class="palette-open-icon" aria-hidden="true"></span><span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><label class="version-picker"><select data-version-select aria-label="Specification version">${versions
       .map(
         (v) =>
           `<option value="${versionHref(v, versionSlug)}"${v === release.version ? ' selected' : ''}>${esc(versionName(v))} ${v}${v === latest ? ' (latest)' : ''}</option>`,
@@ -301,7 +282,18 @@ function generateProductOutputs(PRODUCT) {
   }
 
   function downloads() {
-    return `<section class="downloads" id="implementation" aria-labelledby="downloads-title"><div><p class="eyebrow">BUILT FOR IMPLEMENTATION</p><h2 id="downloads-title">Human-readable. Machine-ready.</h2><p>Every page and every rule is generated from one source. Load the common contract, then the platform you are building.</p></div><ul><li><a href="${PRODUCT_BASE}/manifest.json">Resource manifest <span>JSON · routes, versions, inheritance</span></a></li><li><a href="${PRODUCT_BASE}/specification.json">Specification index <span>JSON · pages, sections, rule IDs</span></a></li><li><a href="${PRODUCT_BASE}/rules.json">Normative rules <span>JSON · requirements and acceptance</span></a></li><li><a href="${PRODUCT_BASE}/tokens.json">Typed design tokens <span>JSON · exact colors and units</span></a></li><li><a href="${PRODUCT_BASE}/tokens.css">Web token variables <span>CSS · copy into a platform theme</span></a></li><li><a href="${PRODUCT_BASE}/specification.md">Complete plain-text guide <span>Markdown · readable without scripts</span></a></li><li><a href="${PRODUCT_BASE}/simt-design-skill.md">Agent design skill <span>Markdown · the failures generated UI makes</span></a></li><li><a href="${PRODUCT_BASE}/contrast-pairs.json">Composited contrast <span>JSON · measured role pairs per theme; fetch when a colour or theme is checked</span></a></li><li><a href="${PRODUCT_BASE}/specification.schema.json">Specification schema <span>JSON Schema · structural validation</span></a></li><li><a href="${PRODUCT_BASE}/changelog.md">Release changelog <span>Markdown · what each published version changed</span></a></li><li><a href="${PRODUCT_BASE}/motion.json">Motion motifs <span>JSON · named choreographies per tier and platform, with the curve parity fixture</span></a></li><li><a href="${PRODUCT_BASE}/components.json">Component index <span>JSON · rules, roles, states and native counterparts per component, sliced by platform</span></a></li></ul><ul class="part-payloads">${partPayloadNote()}</ul></section>`;
+    return `<section class="downloads" id="implementation" aria-labelledby="downloads-title"><div><p class="eyebrow">BUILT FOR IMPLEMENTATION</p><h2 id="downloads-title">Human-readable. Machine-ready.</h2><p>Every page and every rule is generated from one source. Load the common contract, then the platform you are building.</p></div><ul>${DOWNLOADS.map(([title, path, text]) => `<li><a href="${PRODUCT_BASE}/${path}">${title} <span>${text}</span></a></li>`).join('')}</ul><ul class="part-payloads">${partPayloadNote()}</ul></section>`;
+  }
+
+  // One line under each part's status: how many of its rules this release
+  // added or revised, linking to the filter that shows exactly those.
+  function changeSummary(p) {
+    if (!history.since) return '';
+    const counts = { new: 0, revised: 0 };
+    for (const section of p.sections) for (const r of section.rules) if (history.changes.has(r.id)) counts[history.changes.get(r.id)] += 1;
+    if (!counts.new && !counts.revised) return ` <span class="change-summary">No rule in this part changed since ${history.since}.</span>`;
+    const said = [counts.new && `${counts.new} new`, counts.revised && `${counts.revised} revised`].filter(Boolean).join(', ');
+    return ` <a class="change-summary" href="${pathFor(p.slug)}?changed=1">${said} since ${history.since}</a>`;
   }
 
   function overview() {
@@ -335,8 +327,8 @@ function generateProductOutputs(PRODUCT) {
         : []),
     ];
     return `<main id="main-content"><div class="breadcrumb"><a href="${pathFor('')}">Design</a><span aria-hidden="true">/</span><span>${esc(p.label)}</span></div><section class="part-hero">${sky}<div><p class="eyebrow">${p.number} / ${esc(p.label.toUpperCase())}</p><h1>${esc(p.title).replace('\n', '<br>')}</h1><p class="hero-lede">${esc(p.intro)}</p><p class="signature">${esc(p.signature)}</p></div><figure class="specimen specimen-${p.specimen}">${specimen(p.specimen)}<figcaption>Design specimen · illustrative data · static composition</figcaption></figure></section>
-  <div class="status-strip"><span class="status-indicator" aria-hidden="true"></span><p><strong>${esc(release.status)} · ${esc(versionTitle)}</strong> ${p.slug === 'common' ? 'Inherited by all four platform parts.' : `Inherits the <a href="${PRODUCT_BASE}/common">common foundations</a>.`} Conformance is recorded rule by rule in a release record.</p></div>
-  <div class="spec-layout"><nav class="local-nav" aria-label="On this page"><p>ON THIS PAGE</p><ol>${contents.map((s, i) => `<li><a href="#${s.id}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</a></li>`).join('')}</ol><a class="local-export" href="${PRODUCT_BASE}/${p.slug}.md">This part as Markdown ↗</a></nav><article class="spec-content" aria-label="${esc(p.label)} specification">${p.sections.map(renderSection).join('')}${p.slug === 'common' ? workbench() + starfieldSection() + adaptersSection() + referencesSection() : ''}${PART_ADAPTERS[p.slug] ? `<section class="part-downloads"><p class="eyebrow">BUILD THIS PART</p><h2>Two files, this part only.</h2><p>The common foundations plus the ${esc(p.label)} mapping, with no other platform's geometry, easing or colour notation. Use these when you are building this part; the union of every part is at the canonical URLs.</p><ul><li><a href="${PRODUCT_BASE}/${p.slug}/tokens.json">This part's tokens <span>JSON · scoped to ${esc(p.label)}</span></a></li><li><a href="${PRODUCT_BASE}/${p.slug}/rules.json">This part's rules <span>JSON · common plus ${esc(p.label)}</span></a></li></ul></section>` : ''}<section class="part-release"><p class="eyebrow">CONFORMANCE RECORD</p><h2>From specification to evidence.</h2><p>Record the product build, applicable rule IDs, owner, fixtures, environment and results. Attach visual, accessibility and performance evidence before calling the implementation production-ready.</p><a class="text-link" href="${PRODUCT_BASE}/release-template.json">Download the release record template ↗</a></section></article></div>
+  <div class="status-strip"><span class="status-indicator" aria-hidden="true"></span><p><strong>${esc(release.status)} · ${esc(versionTitle)}</strong> ${p.slug === 'common' ? 'Inherited by all four platform parts.' : `Inherits the <a href="${PRODUCT_BASE}/common">common foundations</a>.`} Conformance is recorded rule by rule in a release record.${changeSummary(p)}</p></div>
+  <div class="spec-layout"><nav class="local-nav" aria-label="On this page"><p>ON THIS PAGE</p><ol>${contents.map((s, i) => `<li><a href="#${s.id}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</a></li>`).join('')}</ol><a class="local-export" href="${PRODUCT_BASE}/${p.slug}.md">This part as Markdown ↗</a></nav><article class="spec-content" aria-label="${esc(p.label)} specification"${history.since ? ` data-since="${history.since}"` : ''}>${p.sections.map((s, i) => renderSection(s, i, history)).join('')}${p.slug === 'common' ? workbench() + starfieldSection() + adaptersSection() + referencesSection() : ''}${PART_ADAPTERS[p.slug] ? `<section class="part-downloads"><p class="eyebrow">BUILD THIS PART</p><h2>Two files, this part only.</h2><p>The common foundations plus the ${esc(p.label)} mapping, with no other platform's geometry, easing or colour notation. Use these when you are building this part; the union of every part is at the canonical URLs.</p><ul><li><a href="${PRODUCT_BASE}/${p.slug}/tokens.json">This part's tokens <span>JSON · scoped to ${esc(p.label)}</span></a></li><li><a href="${PRODUCT_BASE}/${p.slug}/rules.json">This part's rules <span>JSON · common plus ${esc(p.label)}</span></a></li></ul></section>` : ''}<section class="part-release"><p class="eyebrow">CONFORMANCE RECORD</p><h2>From specification to evidence.</h2><p>Record the product build, applicable rule IDs, owner, fixtures, environment and results. Attach visual, accessibility and performance evidence before calling the implementation production-ready.</p><a class="text-link" href="${PRODUCT_BASE}/release-template.json">Download the release record template ↗</a></section></article></div>
   <div class="next-part"><span>Continue through the system</span><a href="${pathFor(next.slug)}">${next.number} / ${esc(next.label)} <span aria-hidden="true">↗</span></a></div></main>`;
   }
 
@@ -362,7 +354,7 @@ function generateProductOutputs(PRODUCT) {
   function pageShell({ title, description, canonical, graph, body, alternate, skip, active, versionPath = active }) {
     return `<!DOCTYPE html>
 <!-- Generated by scripts/build.js. Edit design-spec/ or src/design/, never this file. -->
-<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>(function(){var r=document.documentElement;r.classList.add('js');var s=null,m=null;try{s=localStorage.getItem('simt:design-theme');m=localStorage.getItem('simt:design-motion')}catch(e){}if(${PROFILE_GUARD}){r.dataset.cosmosTheme=s}if(${MOTION_GUARD}){r.dataset.motion=m}})();</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="author" content="SIMT"><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="${canonical}"><link rel="alternate" type="application/atom+xml" title="${esc(space.name)} releases" href="${space.origin}${space.feed}"><link rel="sitemap" type="application/xml" href="/sitemap.xml"><link rel="describedby" type="text/plain" title="Agent discovery" href="${space.origin}/llms.txt"><link rel="describedby" type="text/plain" title="${esc(space.name)}, in full" href="${space.origin}${space.discovery.fullText}"><meta property="og:type" content="article"><meta property="og:site_name" content="${esc(space.name)}"><meta property="og:locale" content="en_US"><meta property="og:url" content="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${space.origin}/images/simt-design-system.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:secure_url" content="${space.origin}/images/simt-design-system.png"><meta property="og:image:alt" content="SIMT Design with Deep Space colors and an orbital instrument"><meta property="article:modified_time" content="${release.updated}T00:00:00Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${space.origin}/images/simt-design-system.png"><meta name="twitter:image:alt" content="SIMT Design with Deep Space colors and an orbital instrument"><meta name="theme-color" content="${chromeColor('deepSpace')}" data-color="${chromeColor('deepSpace')}" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="${chromeColor('daylight')}" data-color="${chromeColor('daylight')}" media="(prefers-color-scheme: light)"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>${alternate}<link rel="stylesheet" href="${PRODUCT.stylesheet}"><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script></head>
+<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>(function(){var r=document.documentElement;r.classList.add('js');var s=null,m=null;try{s=localStorage.getItem('simt:design-theme');m=localStorage.getItem('simt:design-motion')}catch(e){}if(${PROFILE_GUARD}){r.dataset.cosmosTheme=s}if(${MOTION_GUARD}){r.dataset.motion=m}${PAGE_TRANSITION}})();</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="author" content="SIMT"><meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><link rel="canonical" href="${canonical}"><link rel="alternate" type="application/atom+xml" title="${esc(space.name)} releases" href="${space.origin}${space.feed}"><link rel="sitemap" type="application/xml" href="/sitemap.xml"><link rel="describedby" type="text/plain" title="Agent discovery" href="${space.origin}/llms.txt"><link rel="describedby" type="text/plain" title="${esc(space.name)}, in full" href="${space.origin}${space.discovery.fullText}"><meta property="og:type" content="article"><meta property="og:site_name" content="${esc(space.name)}"><meta property="og:locale" content="en_US"><meta property="og:url" content="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:image" content="${space.origin}/images/simt-design-system.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta property="og:image:secure_url" content="${space.origin}/images/simt-design-system.png"><meta property="og:image:alt" content="SIMT Design with Deep Space colors and an orbital instrument"><meta property="article:modified_time" content="${release.updated}T00:00:00Z"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${space.origin}/images/simt-design-system.png"><meta name="twitter:image:alt" content="SIMT Design with Deep Space colors and an orbital instrument"><meta name="theme-color" content="${chromeColor('deepSpace')}" data-color="${chromeColor('deepSpace')}" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="${chromeColor('daylight')}" data-color="${chromeColor('daylight')}" media="(prefers-color-scheme: light)"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>${alternate}<link rel="stylesheet" href="${PRODUCT.stylesheet}"><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')}</script></head>
 <body class="design-page"><a class="skip-link" href="#main-content">${esc(skip)}</a>${navigation(active, versionPath)}${body}<footer class="design-footer"><div><a class="footer-brand" href="${pathFor('')}">SIMT / Design</a><p>You are the center of your universe.</p></div><div><span>Specification ${esc(versionTitle)} · ${release.updated}</span><a href="/v/${release.version}">${esc(versionTitle)} permalink</a><a href="${PRODUCT_BASE}/manifest.json">Agent resources ↗</a><a href="${space.parent}">Legacy reference ↗</a></div></footer>${renderScrollToTop({ label: 'Back to top' })}<div class="design-toast" role="status" aria-live="polite" data-design-toast hidden></div><script type="module" src="/assets/site.js"></script></body></html>\n`;
   }
 
@@ -384,57 +376,7 @@ function generateProductOutputs(PRODUCT) {
 
   function galleryPage(body, { title, description, path, breadcrumb }) {
     const canonical = urlFor(path);
-    const graph = [
-      {
-        '@type': 'WebPage',
-        '@id': `${canonical}#webpage`,
-        url: canonical,
-        name: title,
-        description,
-        inLanguage: 'en',
-        dateModified: release.updated,
-        isPartOf: { '@id': `${release.base}#system` },
-        mainEntity: { '@id': `${canonical}#guide` },
-      },
-      {
-        '@type': 'CollectionPage',
-        '@id': `${canonical}#guide`,
-        name: title,
-        description,
-        datePublished: '2026-07-31',
-        dateModified: release.updated,
-        author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
-        publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
-        isPartOf: { '@id': `${release.base}#system` },
-        hasPart: GALLERY_FAMILIES.map((family) => ({
-          '@type': 'WebPageElement',
-          name: family.label,
-          url: urlFor(`gallery/${family.id}`),
-        })),
-      },
-      {
-        '@type': 'CreativeWork',
-        '@id': `${release.base}#system`,
-        name: `${space.name} ${release.versionName}`,
-        alternateName: release.versionName,
-        version: release.version,
-        url: release.base,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
-          ...breadcrumb.map((name, index) => ({
-            '@type': 'ListItem',
-            position: index + 3,
-            name,
-            item: index === 0 ? urlFor('gallery') : canonical,
-          })),
-          { '@type': 'ListItem', position: breadcrumb.length + 3, name: title, item: canonical },
-        ],
-      },
-    ];
+    const graph = galleryGraph({ canonical, title, description, release, space, families: GALLERY_FAMILIES, urlFor, breadcrumb });
     return pageShell({
       title: `${title} | ${titleVersionName}`,
       description: `${description}${PRODUCT.isLatest ? '' : ` (${space.name} ${versionTitle})`}`,
@@ -457,67 +399,7 @@ function generateProductOutputs(PRODUCT) {
     const description = overview
       ? 'Published SIMT UI libraries with package-owned preview manifests, automatic source coverage, live web playgrounds and native preview catalogs.'
       : library.manifest.description;
-    const graph = [
-      {
-        '@type': 'WebPage',
-        '@id': `${canonical}#webpage`,
-        url: canonical,
-        name: title,
-        description,
-        inLanguage: 'en',
-        dateModified: space.updated,
-        isPartOf: { '@id': `${release.base}#system` },
-        mainEntity: { '@id': `${canonical}#guide` },
-      },
-      {
-        '@type': overview ? 'CollectionPage' : 'TechArticle',
-        '@id': `${canonical}#guide`,
-        name: title,
-        description,
-        datePublished: space.published,
-        dateModified: space.updated,
-        author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
-        publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
-        isPartOf: { '@id': `${release.base}#system` },
-        mainEntityOfPage: { '@id': `${canonical}#webpage` },
-        ...(overview
-          ? {
-              hasPart: publishedLibraries.map((entry) => ({
-                '@type': 'WebPage',
-                name: entry.metadata.name,
-                url: urlFor(entry.route),
-              })),
-            }
-          : {
-              version: library.metadata.version,
-              proficiencyLevel: 'Implementation reference',
-              hasPart: library.manifest.components.map((component) => ({
-                '@type': 'WebPageElement',
-                name: component.title,
-                url: `${canonical}#component-${component.id}`,
-              })),
-            }),
-      },
-      {
-        '@type': 'CreativeWork',
-        '@id': `${release.base}#system`,
-        name: `${space.name} ${release.versionName}`,
-        alternateName: release.versionName,
-        version: release.version,
-        url: release.base,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
-          { '@type': 'ListItem', position: 3, name: 'Libraries', item: urlFor('libraries') },
-          ...(overview
-            ? []
-            : [{ '@type': 'ListItem', position: 4, name: library.metadata.name, item: canonical }]),
-        ],
-      },
-    ];
+    const graph = libraryGraph({ canonical, title, description, release, space, overview, library, publishedLibraries, urlFor });
     return pageShell({
       title,
       description,
@@ -544,67 +426,7 @@ function generateProductOutputs(PRODUCT) {
         : `${baseDescription} (${space.name} ${versionTitle})`
       : `${baseDescription}${PRODUCT.isLatest ? '' : ' Versioned permalink.'}`;
     const canonical = urlFor(p?.slug);
-    const graph = [
-      {
-        '@type': 'WebPage',
-        '@id': `${canonical}#webpage`,
-        url: canonical,
-        name: title,
-        description,
-        inLanguage: 'en',
-        dateModified: release.updated,
-        mainEntity: { '@id': `${canonical}#guide` },
-        isPartOf: { '@id': `${release.base}#system` },
-      },
-      {
-        '@type': 'TechArticle',
-        '@id': `${canonical}#guide`,
-        headline: title,
-        description,
-        version: release.version,
-        datePublished: '2026-07-31',
-        dateModified: release.updated,
-        author: { '@type': 'Organization', name: 'SIMT', url: 'https://simt.space' },
-        publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
-        inLanguage: 'en',
-        mainEntityOfPage: { '@id': `${canonical}#webpage` },
-        image: `${space.origin}/images/simt-design-system.png`,
-        proficiencyLevel: 'Implementation reference',
-        hasPart: (p ? p.sections : pages).map((x) => ({
-          '@type': 'WebPageElement',
-          name: x.title.replace('\n', ' '),
-          url: p ? `${canonical}#${x.id}` : urlFor(x.slug),
-        })),
-      },
-      {
-        '@type': 'CreativeWork',
-        '@id': `${release.base}#system`,
-        name: `${space.name} ${release.versionName}`,
-        alternateName: release.versionName,
-        version: release.version,
-        url: release.base,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
-          { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
-          ...(p ? [{ '@type': 'ListItem', position: 3, name: p.label, item: canonical }] : []),
-        ],
-      },
-      ...(!p
-        ? [
-            {
-              '@type': 'FAQPage',
-              mainEntity: faqs.map(([name, answer]) => ({
-                '@type': 'Question',
-                name,
-                acceptedAnswer: { '@type': 'Answer', text: answer },
-              })),
-            },
-          ]
-        : []),
-    ];
+    const graph = documentGraph({ canonical, title, description, release, space, p, pages, faqs, urlFor });
     return pageShell({
       title,
       description,
@@ -755,176 +577,12 @@ function generateProductOutputs(PRODUCT) {
     implementationStatus: release.implementationStatus,
     provenance,
   };
-  const ruleDef = {
-    type: 'object',
-    additionalProperties: false,
-    required: ['id', 'title', 'level', 'requirement', 'acceptance'],
-    properties: {
-      id: { type: 'string', pattern: '^[CPAMW][0-9]{2}$' },
-      title: { type: 'string', minLength: 1 },
-      level: { enum: ['must', 'should', 'may'] },
-      requirement: { type: 'string', minLength: 1 },
-      acceptance: { type: 'string', minLength: 1 },
-    },
-  };
-  const draft = 'https://json-schema.org/draft/2020-12/schema';
-  const schema = {
-    $schema: draft,
-    $id: `${release.base}/specification.schema.json`,
-    title: 'Design specification index',
-    description:
-      'The map of the Design specification: pages, sections and the rule IDs in each. Rule prose lives in rules.json and tokens in tokens.json; both are listed in resources.',
-    type: 'object',
-    required: [
-      'version',
-      'majorVersion',
-      'versionName',
-      'updated',
-      'status',
-      'implementationStatus',
-      'releaseNotes',
-      'resources',
-      'ruleCount',
-      'metrics',
-      'budgets',
-      'pages',
-      'sources',
-      'provenance',
-    ],
-    properties: {
-      version: { type: 'string', pattern: '^\\d+\\.\\d+\\.\\d+$' },
-      majorVersion: { const: release.majorVersion },
-      versionName: { const: release.versionName },
-      updated: { type: 'string', format: 'date' },
-      status: { const: release.status },
-      normativeLanguage: { type: 'object' },
-      resources: {
-        type: 'object',
-        required: ['rules', 'tokens'],
-        additionalProperties: { type: 'string', format: 'uri' },
-      },
-      ruleCount: { type: 'integer', minimum: 1 },
-      pages: {
-        type: 'array',
-        minItems: pages.length,
-        maxItems: pages.length,
-        items: {
-          type: 'object',
-          required: ['slug', 'label', 'description', 'url', 'ruleCount', 'sections'],
-          properties: {
-            slug: { enum: pages.map((p) => p.slug) },
-            sections: {
-              type: 'array',
-              minItems: 1,
-              items: {
-                type: 'object',
-                required: ['id', 'title', 'url', 'ruleIds'],
-                properties: {
-                  id: { type: 'string', pattern: '^[a-z][a-z0-9-]*$' },
-                  ruleIds: {
-                    type: 'array',
-                    minItems: 1,
-                    items: { $ref: `${release.base}/rules.schema.json#/$defs/ruleId` },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
-      metrics: { type: 'object' },
-      releaseNotes: {
-        type: 'object',
-        required: ['document', 'current', 'versions', 'count'],
-        properties: {
-          document: { type: 'string', format: 'uri' },
-          current: { type: 'string' },
-          versions: { type: 'array', minItems: 1, items: { type: 'string' } },
-          count: { type: 'integer', minimum: 1 },
-        },
-      },
-      budgets: { type: 'object', additionalProperties: { type: 'integer', minimum: 1 } },
-      sources: { type: 'array' },
-      provenance: { type: 'array' },
-    },
-  };
-  const ruleScopes = [
-    { id: null, sections: ruleSections },
-    ...pages
-      .filter((p) => PART_ADAPTERS[p.slug])
-      .map((p) => ({
-        id: p.slug,
-        sections: ruleSections.filter((s) => s.platform === 'common' || s.platform === p.slug),
-      })),
-  ];
-  const rulesSchema = {
-    $schema: draft,
-    $id: `${release.base}/rules.schema.json`,
-    title: 'Design rules',
-    description: 'Every normative Design rule with its acceptance criterion, grouped by platform section.',
-    type: 'object',
-    required: ['version', 'majorVersion', 'versionName', 'updated', 'status', 'ruleCount', 'sections'],
-    properties: {
-      version: { type: 'string', pattern: '^\\d+\\.\\d+\\.\\d+$' },
-      majorVersion: { const: release.majorVersion },
-      versionName: { const: release.versionName },
-      updated: { type: 'string', format: 'date' },
-      status: { const: release.status },
-      normativeLanguage: { type: 'object' },
-      ruleCount: { type: 'integer', minimum: 1 },
-      platform: {
-        type: 'object',
-        required: ['id', 'label'],
-        properties: {
-          id: { enum: ruleScopes.filter((scope) => scope.id).map((scope) => scope.id) },
-          label: { type: 'string', minLength: 1 },
-        },
-      },
-      sections: {
-        type: 'array',
-        items: {
-          type: 'object',
-          required: ['id', 'title', 'platform', 'url', 'rules'],
-          properties: {
-            id: { type: 'string', pattern: '^[a-z][a-z0-9-]*$' },
-            platform: { enum: pages.map((p) => p.slug) },
-            table: { type: 'object' },
-            tables: { type: 'array', minItems: 1, items: { type: 'object' } },
-            rules: {
-              type: 'array',
-              minItems: 1,
-              items: {
-                type: 'object',
-                required: ruleDef.required,
-                properties: { ...ruleDef.properties, url: { type: 'string', format: 'uri' } },
-              },
-            },
-          },
-        },
-      },
-    },
-    oneOf: ruleScopes.map(({ id, sections }) => ({
-      ...(id ? { required: ['platform'] } : { not: { required: ['platform'] } }),
-      properties: {
-        ...(id ? { platform: { type: 'object', properties: { id: { const: id } } } } : {}),
-        sections: {
-          type: 'array',
-          minItems: sections.length,
-          maxItems: sections.length,
-          allOf: sections.map((section) => ({
-            contains: {
-              type: 'object',
-              required: ['id', 'platform'],
-              properties: { id: { const: section.id }, platform: { const: section.platform } },
-            },
-            minContains: 1,
-            maxContains: 1,
-          })),
-        },
-      },
-    })),
-    $defs: { ruleId: { type: 'string', pattern: '^[CPAMW][0-9]{2}$' } },
-  };
+  const { schema, rulesSchema } = specificationSchemas({
+    release,
+    pages,
+    ruleSections,
+    partSlugs: Object.keys(PART_ADAPTERS),
+  });
   function contrastPairPointer() {
     return {
       $ref: `${release.base}/contrast-pairs.json`,
@@ -1045,31 +703,7 @@ function generateProductOutputs(PRODUCT) {
     index.tokens = entry.tokens;
     index.rules = entry.rules;
   }
-  const template = {
-    specificationVersion: release.version,
-    specificationMajorVersion: release.majorVersion,
-    specificationVersionName: release.versionName,
-    product: '',
-    build: '',
-    owner: '',
-    platform: '',
-    status: 'pending',
-    environment: {
-      device: '',
-      browserOrOS: '',
-      viewportOrWindow: '',
-      locale: '',
-      input: '',
-      motion: '',
-      theme: '',
-      network: '',
-    },
-    applicableRuleIds: [],
-    evidence: { screenshots: [], accessibility: [], performance: [], stateJourneys: [] },
-    contractDependencies: [],
-    exceptions: [],
-    acceptanceDate: null,
-  };
+  const template = releaseTemplate(release);
   const literal = [
     [productFile('index.html'), document()],
     [productFile('tokens.css'), css],
@@ -1251,6 +885,26 @@ function generateProductOutputs(PRODUCT) {
     `# ${space.name} ${versionTitle}\n\n${release.scope}\n\n${release.implementationStatus}\n\n## What changed in ${release.version}\n\nThe ${currentNotes.length} changes in this release are listed in [changelog.md](${release.base}/changelog.md), which carries every published release newest first.\n\n${pages.map((p) => partMarkdown.get(p.slug)).join('\n---\n\n')}\n${referenceTail()}\n## Repository provenance\n\n${provenance.map((p) => `- ${p.repository}: ${p.paths.join(', ')}. Observed: ${p.observed} Target: ${p.direction}`).join('\n')}\n`,
   );
   put(productFile('changelog.md'), changelogMarkdown(sizes, release));
+  // Compact rather than pretty: a browser fetches it, and only on first search.
+  put(
+    productFile(SEARCH_INDEX),
+    `${JSON.stringify(
+      searchIndex({
+        release,
+        pages,
+        pathFor,
+        colors: spec.tokens.colors,
+        cssRoleAliases: spec.tokens.cssRoleAliases,
+        gradients,
+        galleryFamilies: GALLERY_FAMILIES,
+        componentsForFamily,
+        resources: DOWNLOADS,
+        changes: history.changes,
+        since: history.since,
+        basePath: PRODUCT_BASE,
+      }),
+    )}\n`,
+  );
   return { outputs, ruleCount: rules.ruleCount };
 }
 

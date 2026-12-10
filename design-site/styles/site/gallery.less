@@ -1,0 +1,337 @@
+// The gallery is the one part of the site whose job is to be looked at rather
+// than read, so it gets a real grid instead of prose width. Everything below is
+// static: the drawings are SVG, the state matrix is a table, and the filmstrip
+// is four stills. That is deliberate — a card has to explain itself with
+// scripting off, in the Static tier, and under every theme, so playback only
+// ever repeats something the page already shows.
+.gallery-hero {
+  padding-block: 32px 48px;
+  max-inline-size: 78ch;
+}
+.gallery-hero h1 {
+  margin-block: 16px;
+}
+.gallery-hero p:not(.eyebrow) {
+  color: var(--muted);
+}
+// The tier picker reaches the gallery as well as the workbench. Without a
+// measure of its own it would stretch to the 78ch column the hero copy is held
+// to, and a radio group that wide reads as a row of options rather than a
+// choice between three behaviours.
+.gallery-tier {
+  margin-block-start: 24px;
+  max-inline-size: 34ch;
+}
+.gallery-hero code,
+.gallery-family code,
+.gallery-card code,
+.gallery-legend code {
+  font-family: 'Source Sans 3', monospace;
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+}
+.gallery-families {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 64px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  overflow: hidden;
+}
+.gallery-family a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-block-size: 96px;
+  padding: 20px;
+  background: var(--hull);
+  color: var(--ink);
+  text-decoration: none;
+}
+.gallery-family a:hover {
+  background: var(--hull-raised);
+}
+.gallery-family strong {
+  font:
+    500 1.125rem 'Space Grotesk',
+    sans-serif;
+}
+.gallery-family span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.gallery-legend {
+  padding-block: 32px 64px;
+  border-block-start: 1px solid var(--line);
+  max-inline-size: 78ch;
+}
+.gallery-legend h2 {
+  margin-block-end: 16px;
+}
+.gallery-legend li + li {
+  margin-block-start: 8px;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding-block-end: 32px;
+}
+.gallery-card {
+  padding: 24px;
+  background: var(--hull);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  gap: 24px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+.gallery-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.gallery-card-head h3 {
+  font-size: 1.375rem;
+}
+.gallery-card-rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.gallery-card-rules a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.gallery-card-rules code {
+  margin-inline-end: 0;
+}
+// A card draws one drawing per declared state, which is anywhere from one to nine,
+// so the grid fills its row instead of assuming a fixed column count.
+.gallery-states {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.gallery-state {
+  margin: 0;
+}
+.gallery-drawing {
+  inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--void);
+}
+.gallery-state figcaption {
+  margin-block-start: 8px;
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+.gallery-anatomy {
+  margin-block-start: 24px;
+}
+.gallery-anatomy .eyebrow {
+  margin-block-end: 8px;
+}
+.gallery-anatomy ul {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.gallery-anatomy li {
+  overflow-wrap: anywhere;
+}
+// The wrapper exists because the matrix overflows, so it is a scroll container
+// and has to be one a keyboard can reach: the spec tables get tabindex, a role
+// and a name, and this is the same kind of container for the same reason.
+.gallery-matrix-wrap {
+  overflow-x: auto;
+}
+.gallery-matrix {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.gallery-matrix caption {
+  padding-block-end: 12px;
+  color: var(--faint);
+  font-size: 0.75rem;
+  text-align: start;
+}
+.gallery-matrix th,
+.gallery-matrix td {
+  padding: 10px 12px;
+  border-block-start: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.gallery-matrix thead th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.gallery-matrix tbody th {
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.gallery-matrix tbody td {
+  color: var(--muted);
+}
+.gallery-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  max-inline-size: 72ch;
+}
+.gallery-card-foot {
+  display: grid;
+  gap: 6px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.gallery-card-foot strong {
+  color: var(--ink);
+  font-weight: 500;
+  margin-inline-end: 6px;
+}
+.gallery-back {
+  padding-block-end: 64px;
+}
+
+// The filmstrip is four moments of one transition, laid out left to right so it
+// reads as a sequence rather than four unrelated pictures. Playback walks the
+// frames rather than replacing them, so nothing the reader can already see is
+// taken away.
+//
+// A frame is never dimmed, and that is a measured decision rather than a taste.
+// Opacity on a frame moves its own words: they are painted on the action fill,
+// so the alpha carries the label and the surface under it towards the strip's
+// background at the same time and the pair collapses. In Daylight that label
+// measures 4.64:1 unfaded and 3.87:1 at .85, so no dim is available to it at
+// all — and the figure captions want the frame's surface faded too, which the
+// frame's opacity cannot do on its own. The run therefore spends opacity on the
+// progress bar, which carries no words, and checkFilmstripLegibility()
+// composites both pairs on every profile so this cannot be undone by a lower
+// number.
+.filmstrip {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--hull-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.filmstrip-frames {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.filmstrip-frame {
+  margin: 0;
+  position: relative;
+}
+.filmstrip-frame .gallery-drawing {
+  border-radius: 0;
+}
+// The wrapper carries the motif's spend; the drawing inside it never moves.
+.filmstrip-still {
+  block-size: 100%;
+}
+.filmstrip-progress {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: var(--gradient-horizon);
+  opacity: 1;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress));
+}
+[dir='rtl'] .filmstrip-progress {
+  transform-origin: 100% 50%;
+}
+.filmstrip-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.gallery-play[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+// A control that cannot run has to keep answering. The button ships disabled and
+// the client swaps it for aria-disabled under the Static tier, which keeps it in
+// the tab order and reachable by name: the stylesheet comment above says a motif
+// that cannot run is stated by the control, and a control the keyboard skips is
+// not stating anything. The note it points at is hidden until the tier needs it.
+.gallery-play[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.gallery-static-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.gallery-status {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  min-block-size: 1.25em;
+}
+// Playing state. The current frame is the one the transition has reached, and
+// the run is marked on the strip rather than on the page so a reader can see
+// which card is animating without anything moving elsewhere.
+// What a run fades is the progress bar, and only the progress bar: it is the one
+// element in a frame that carries no words. The sequence is read from which frame
+// is current, and at rest each bar already shows its own share of the run
+// because that share is in the markup.
+.filmstrip[data-playing] .filmstrip-progress {
+  opacity: 0.35;
+}
+.filmstrip[data-playing] .filmstrip-frame[data-current] .filmstrip-progress {
+  opacity: 1;
+}
+
+// The tiers are CSS as well as script, because the tier can change while the
+// page is open. A run is a crossfade in every tier that has one: the frame the
+// run has reached and the one it is leaving both change opacity across the
+// feedback duration, which is what a crossfade is, and C18 allows opacity. The
+// transition is declared on the frame because the frame is what the script marks
+// and the frame is what changes — declaring it on the drawing put it on a child
+// whose opacity never moves, which is why the control claimed a crossfade and
+// none appeared. It is not scoped to a tier, because scoping it to Reduced made
+// the reduced run the smoother of the two, which is backwards: the tiers are
+// meant to differ in what they spend, and until the model has a spatial
+// component they can only differ by spending less of the same thing. Static
+// leaves the strip at its resting state with the control disabled — a motif that
+// cannot run is stated by the control, not by a frame that silently sits there.
+.filmstrip .filmstrip-progress {
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+html[data-motion='static'] .filmstrip .gallery-play {
+  pointer-events: none;
+}

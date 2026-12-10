@@ -1,8 +1,8 @@
 import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
+import { esc } from '../src/site/html.js';
 
-export const esc = (value) =>
-  String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+export { esc };
 const xml = (value) => esc(value).replaceAll("'", '&apos;');
 
 export const sitePaths = [

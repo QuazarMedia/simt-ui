@@ -1,0 +1,196 @@
+// Opaque chrome: no scroll handlers, no required blur.
+// Focusing anything inside this header scrolled the page up, by 490 pixels on
+// Chromium and 236 on WebKit, and it did so on every focusable: the theme
+// select, the brand link, the download link. The cause is not the select and not
+// the script. The document reserves scroll-padding above every scroll-into-view
+// target so an anchor jump clears the sticky header, and focusing a control
+// counts as one. That target is the header's own descendant, so the reservation
+// is applied twice: the header is already holding the space, and the browser
+// then scrolls upward to create it again, which is why every focus landed on
+// the same offset regardless of which control took it.
+//
+// The reservation is an element's scroll-margin ADDED to its container's
+// scroll-padding, so cancelling it is a negative margin of the same size. This
+// states no number of its own: it reads the reservation the document published,
+// so the two cannot drift apart. The header is the only thing that knows its own
+// height, so it publishes the measurement once, at :root, rather than each of
+// these declarations carrying a fallback -- two fallbacks are two answers, and
+// the number in a comment is a third. 113px is the measured height at 768, 1199
+// and 1440; below 640px the header is static and needs no reservation, which is
+// why the rule is scoped to the sticky range by living here.
+.design-header * {
+  scroll-margin-block-start: calc(-1 * var(--anchor-reserved));
+}
+.design-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--layer-chrome);
+  background: color-mix(in srgb, var(--void) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid var(--line);
+}
+.design-header::after {
+  content: '';
+  position: absolute;
+  inset: auto 8% -1px;
+  block-size: 1px;
+  background: var(--gradient-horizon);
+  opacity: 0.7;
+  pointer-events: none;
+}
+@keyframes design-read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='reduced']):not([data-motion='static']) .design-header::after {
+      inset: auto 0 0;
+      block-size: 2px;
+      background-color: var(--accent-text);
+      background-image: var(--gradient-horizon);
+      opacity: 1;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      animation: design-read-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    [dir='rtl'] .design-header::after {
+      transform-origin: 100% 50%;
+    }
+  }
+}
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  min-block-size: 64px;
+  inline-size: min(1440px, calc(100% - 64px));
+  margin-inline: auto;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-inline-start: auto;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  text-decoration: none;
+  font-size: 1rem;
+}
+.brand b {
+  margin-inline-start: 8px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--line);
+  font-weight: 400;
+  color: var(--muted);
+}
+.brand img {
+  flex: none;
+}
+.version-label {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+}
+.js .version-label {
+  display: none;
+}
+.version-picker {
+  display: none;
+}
+.js .version-picker {
+  display: inline-flex;
+}
+.version-picker select,
+.theme-picker select {
+  min-block-size: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-control);
+  background: var(--hull);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-feedback) var(--ease-standard),
+    background-color var(--motion-feedback) var(--ease-standard);
+}
+.version-picker select:hover,
+.theme-picker select:hover {
+  border-color: var(--gold);
+  background: var(--hull-raised);
+}
+.header-download {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--hull) 70%, transparent);
+  font-size: 0.8125rem;
+  color: var(--gold);
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    border-color var(--motion-feedback) var(--ease-standard),
+    background-color var(--motion-feedback) var(--ease-standard);
+}
+.header-download:hover {
+  border-color: var(--gold);
+  background: var(--hull-raised);
+}
+// The profile control appears only with JavaScript, since without it the media
+// query is the only selector and a picker would be a control that does nothing.
+.theme-picker {
+  display: none;
+}
+.js .theme-picker {
+  display: inline-flex;
+}
+.platform-nav {
+  display: flex;
+  gap: 8px;
+  max-inline-size: 1320px;
+  margin-inline: auto;
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.platform-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 10px 16px;
+  border-block-end: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.platform-nav a span {
+  color: var(--faint);
+  font-size: 0.6875rem;
+}
+.platform-nav a:hover {
+  color: var(--ink);
+  background: var(--hull);
+}
+.platform-nav a[aria-current] {
+  color: var(--ink);
+  border-block-end-color: var(--ember);
+}
+.platform-nav a:focus-visible {
+  outline-offset: -4px;
+}

@@ -1,0 +1,127 @@
+:lang(ar) {
+  font-family: 'El Messiri', sans-serif;
+  line-height: 1.6;
+}
+:lang(ar) h1,
+:lang(ar) h2,
+:lang(ar) h3,
+:lang(ar) .button {
+  font-family: 'El Messiri', sans-serif;
+  line-height: 1.6;
+}
+:lang(ar) .eyebrow {
+  letter-spacing: 0;
+}
+// Two blankets freeze every animation and transition under a reduced or static
+// tier and under the reader's own preference. The filmstrip frame is exempt from
+// both, and the exemption is the tier's definition rather than a loosening: a
+// blanket that reached the frame made Reduced indistinguishable from Static,
+// which is a different tier with a different promise. It is scoped to one
+// element and one property — an opacity fade on a run the reader started — so
+// everything ambient and decorative stays frozen.
+// Pseudo-elements are named too: `*` does not match them, so the busy mark
+// (`.button[aria-busy]::after`) kept spinning under an explicit Static tier.
+html[data-motion='static'] *,
+html[data-motion='static'] *::before,
+html[data-motion='static'] *::after,
+html[data-motion='reduced'] *:not(.filmstrip-progress),
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+// The cross-document view transition belongs to the root, not to any element,
+// so the blankets above never reached it and Static still crossfaded every
+// navigation (C17). Its pseudo-elements are selected through the root instead.
+html[data-motion='static']::view-transition-group(*),
+html[data-motion='static']::view-transition-old(*),
+html[data-motion='static']::view-transition-new(*),
+html[data-motion='reduced']::view-transition-group(*),
+html[data-motion='reduced']::view-transition-old(*),
+html[data-motion='reduced']::view-transition-new(*) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *:not(.filmstrip-progress),
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+  }
+  .button,
+  .specimen > div,
+  .clear-field input,
+  .mode-demo,
+  .watch-device,
+  .watch-face {
+    border: 1px solid ButtonText;
+  }
+  .platform-nav a[aria-current] {
+    border-block-end: 3px solid Highlight;
+  }
+  .acceptance {
+    border-inline-start-color: CanvasText;
+  }
+  .hero-art,
+  .detail-art,
+  .sky,
+  .phone-sky,
+  .overview-hero::before,
+  .part-hero::before,
+  .light-sample {
+    display: none;
+  }
+  .visual-action {
+    border: 1px solid ButtonText;
+  }
+}
+@media print {
+  html {
+    color-scheme: light;
+  }
+  body {
+    color: #241a14;
+    background: white;
+    font-size: 11pt;
+  }
+  main,
+  .design-footer {
+    inline-size: 100%;
+  }
+  .design-header,
+  .local-nav,
+  .hero-art,
+  .workbench,
+  .next-part,
+  .skip-link,
+  .sky,
+  .overview-hero::before,
+  .part-hero::before {
+    display: none;
+  }
+  .spec-layout {
+    display: block;
+  }
+  .rule {
+    break-inside: avoid;
+  }
+  p,
+  td,
+  th,
+  .rule-body > p,
+  .acceptance p {
+    color: #241a14 !important;
+  }
+  .acceptance {
+    background: #fff6ec;
+  }
+  a {
+    color: #52443c !important;
+  }
+}

@@ -1,0 +1,296 @@
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('/fonts/source-sans-3-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/el-messiri-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'El Messiri';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/el-messiri-arabic-600-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+* {
+  box-sizing: border-box;
+}
+// color-scheme comes from the active profile rather than being fixed here, so a
+// visitor's scrollbar, form controls and canvas follow the theme.
+html {
+  background: var(--void);
+  scroll-padding-block-start: var(--anchor-reserved);
+}
+body {
+  margin: 0;
+  overflow-wrap: break-word;
+  color: var(--ink);
+  font:
+    400 18px/1.6 'Source Sans 3',
+    system-ui,
+    sans-serif;
+  background-color: var(--void);
+  background-image: var(--gradient-field);
+  background-position: 50% 0;
+  background-size: 100% 1200px;
+  background-repeat: no-repeat;
+}
+code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--hull-raised);
+  color: var(--ink);
+  font:
+    0.875em/1.4 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+img,
+svg {
+  display: block;
+  max-inline-size: 100%;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+::selection {
+  background: var(--gold);
+  color: var(--on-action);
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+.brand,
+.button,
+.mini-brand {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin-block: 0;
+}
+h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.18;
+}
+h3 {
+  line-height: 1.3;
+}
+// The gutter is a token because the decorative layers bleed into it: they used
+// to hard-code -48px, which is wider than the 32px gutter below 1200px and
+// pushed the hero background past the viewport on every page.
+:root {
+  --anchor-reserved: 113px;
+  --page-gutter: 48px;
+  --atlas-bleed: -20%;
+  --ring-mask-1: radial-gradient(closest-side, #0000 calc(100% - 1px), #000 calc(100% - 1px));
+  --ring-mask-2: radial-gradient(closest-side, #0000 calc(100% - 2px), #000 calc(100% - 2px));
+}
+main,
+.design-footer {
+  inline-size: min(1320px, calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+}
+main > * {
+  min-inline-size: 0;
+}
+.skip-link {
+  position: fixed;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 100;
+  padding: 12px 20px;
+  background: var(--gold);
+  color: var(--on-action);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+// An accent used as text takes `accent-text`, never the accent fill. One accent
+// cannot be both: Deep Space Ember on Void is 15:1 as a fill and reads as small
+// muted text, while Daylight's Ember on its own background is 4.6:1 as a fill
+// but only 3.9:1 as text, so each profile publishes the step its surfaces need
+// (C05, C06). In Deep Space the role is Ember Soft, so this is a wash there and
+// a fix on a light background.
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+}
+// The mark that opens a section label is the brand signature, so it is the
+// spectrum token whose stated job is exactly that (C27). Horizon is the wrong
+// token here for two reasons, and the second is the one that matters: horizon
+// is for a 1-2 px light line, and a leading mark reads as an icon rather than
+// as a rule of light, so a page full of them was a page full of light lines
+// pretending to be a mark. Corona and accretion would be worse: they belong to
+// the single focal object, and a section label is not one. The spectrum is also
+// the honest choice for the profiles that run no horizon: astronomy and watch
+// ambient resolve it to no gradient, and the mark disappears rather than
+// borrowing a profile's light (C27). The line stays 1 px and 28px, so it reads
+// as a signature rather than as a rule.
+.eyebrow::before {
+  content: '';
+  flex: none;
+  inline-size: 28px;
+  block-size: 1px;
+  background: var(--gradient-spectrum);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--gold);
+  font-size: 1rem;
+  text-decoration-thickness: 1px;
+}
+.text-link:hover {
+  color: var(--ink);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-block-size: 48px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    background var(--motion-feedback) var(--ease-standard),
+    box-shadow var(--motion-feedback) var(--ease-standard),
+    filter var(--motion-feedback) var(--ease-standard);
+}
+// The primary action keeps the action gradient in every state (C12, C27). An
+// earlier hover swapped the gradient for the flat ember-soft anchor, and because
+// the button transitions the background shorthand the browser dropped the
+// opaque gradient on the first frame while it faded a transparent colour in
+// behind it, so the fill flashed dark for the length of the transition. The
+// tonal lift is brightness instead: it keeps the published gradient and
+// interpolates, so no state passes through transparency.
+// The fill is declared as color and image separately, never as the background
+// shorthand, because a profile that does not run the action gradient resolves it
+// to `none`: in the shorthand that would take the color with it and leave the
+// action transparent, whereas here the flat role color remains underneath.
+// The label takes `on-action`, not the page background. In Deep Space and
+// Daylight the two are the same value, which is why writing `var(--void)` here
+// looked correct: in astronomy the background is near-black and in watch
+// ambient it is pure black, so `var(--void)` put a black label on a dark Ember
+// fill and the control disappeared. C06 asks for exactly this test.
+.button-primary {
+  color: var(--on-action);
+  background-color: var(--ember);
+  background-image: var(--gradient-action);
+  box-shadow: var(--shadow-action);
+}
+.button-primary:hover {
+  filter: brightness(1.08);
+}
+.button-primary:active {
+  filter: brightness(0.94);
+  box-shadow: none;
+}
+.button-secondary {
+  color: var(--ink);
+  background: var(--hull);
+  border-color: var(--boundary);
+}
+.button-secondary:hover {
+  background: var(--hull-raised);
+}
+.button[aria-disabled='true'] {
+  cursor: progress;
+}
+.button:disabled {
+  background: var(--hull-raised);
+  border-color: var(--boundary);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.button[data-loading-button]::after {
+  content: '';
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+.button[aria-busy='true']::after {
+  border-color: currentColor;
+  border-inline-end-color: transparent;
+  animation: busy 0.8s linear infinite;
+}
+@keyframes busy {
+  to {
+    transform: rotate(360deg);
+  }
+}

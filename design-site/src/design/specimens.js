@@ -162,12 +162,14 @@ function specimen(kind) {
   return { common, 'web-page': webPage, 'web-app': webApp, 'mobile-app': mobile, 'watch-app': watch }[kind]();
 }
 
-// A live index of the light grammar: each sample paints its own token.
+// A live index of the light grammar: each sample paints its own token. Each
+// entry stays a list item and copies through a real button, so Enter and Space
+// work and the list keeps its count for a screen reader.
 function lightGrammar() {
   return `<ul class="light-grammar" aria-label="Design gradient tokens">${gradients
     .map(
       (g) =>
-        `<li data-light="${g.name}" data-copy-token="var(--gradient-${g.name})" tabindex="0" role="button" aria-label="Copy --gradient-${g.name}: ${g.job}"><span class="light-sample" aria-hidden="true"><i></i></span><div class="light-meta"><strong>${g.name}</strong><code>--gradient-${g.name}</code></div><p>${g.job}</p></li>`,
+        `<li data-light="${g.name}"><button type="button" class="light-copy" data-copy-token="var(--gradient-${g.name})" aria-label="Copy --gradient-${g.name}: ${g.job}"><span class="light-sample" aria-hidden="true"><i></i></span><span class="light-meta"><strong>${g.name}</strong><code>--gradient-${g.name}</code></span><span class="light-job">${g.job}</span></button></li>`,
     )
     .join('')}</ul>`;
 }

@@ -52,7 +52,7 @@ const PROFILE_PURPOSE = {
 
 export const skillRuleIds = FAILURES.map(([id]) => id);
 
-export function createSkill(spec, budgets) {
+export function createSkill(spec) {
   const { release, pages } = spec;
   const versionTitle = `${release.versionName} ${release.version}`;
   const {
@@ -103,7 +103,11 @@ const easingNames = (part) => Object.keys(platformAdapters[part].easing).join(',
 
 function numbers() {
   const v = metrics.webVitals;
-  const d = budgets;
+  // Delivery budgets belong to each platform part. They were once read from
+  // this documentation site's own budgets, which told agents that a SIMT web
+  // app had 6 KiB of JavaScript instead of the 180 KiB A11 allows. Each part's
+  // rule is quoted instead, so the numbers come from the specification itself.
+  const target = (id) => `${cite(id).requirement.split('. ')[0]}.`;
   const n = metrics.native;
   return `| Constraint | Value | Rule |
 | --- | --- | --- |
@@ -116,7 +120,7 @@ function numbers() {
 | State-change motifs | ${motionMotifs.length}, one job each; animate a state change by naming the motif whose job it is, and a change with no motif does not animate | C31 |
 | Component index | ${componentRegistry.length} components, sliced by platform part; a component names the rules, roles, states and motif it uses, and no treatment is restated there | C12 |
 | Field web vitals (p${v.percentile}) | LCP ≤ ${v.lcpMs} ms, INP ≤ ${v.inpMs} ms, CLS ≤ ${v.cls} | C23 |
-| Document budgets per route | HTML ≤ ${d.htmlBytesPerRoute} B, CSS ≤ ${d.cssGzipBytes} B gzip, JS ≤ ${d.jsGzipBytes} B gzip, first fonts ≤ ${d.initialFontsBytes} B | C23 |
+| Delivery budgets, per part | Web page: ${target('P09')} Web app: ${target('A11')} | P09, A11 |
 | Native frame deadlines | ${n.frameDeadline120HzMs} ms at 120 Hz, ${n.frameDeadline90HzMs} ms at 90 Hz, ${n.frameDeadline60HzMs} ms at 60 Hz, ≤ ${n.allowedJankPercent}% jank | M12 |
 | Contrast | 4.5:1 normal text, 3:1 large text, essential boundaries, focus and graphical objects | C05 |
 | Light | ${gradients.length} gradients (${gradients.map((g) => g.name).join(', ')}) and ${shadows.length} shadows; at most one corona, one accretion ring and one nebula per screen | C27 |
