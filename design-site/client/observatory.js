@@ -39,6 +39,7 @@ function initDial(observatory) {
   const targetValue = observatory.querySelector('[data-lab-target-val]');
   const turnBadge = observatory.querySelector('[data-lab-turn]');
   const targetButtons = [...observatory.querySelectorAll('[data-lab-target-set]')];
+  const readout = observatory.querySelector('.lab-dial-readout');
   if (!range || !needle || !targetMark || !arc) return;
   let heading = Number(range.value);
   let target = Number(targetButtons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.labTargetSet ?? 110);
@@ -57,7 +58,7 @@ function initDial(observatory) {
     const abs = Math.abs(delta);
     const locked = abs <= 2;
     if (instrument) instrument.dataset.locked = String(locked);
-    range.setAttribute('aria-valuetext', `Heading ${padDeg(heading)}, ${locked ? 'aligned on target' : `turn ${abs} degrees ${delta > 0 ? 'clockwise' : 'counter-clockwise'}`}`);
+    range.setAttribute('aria-valuetext', `Heading ${padDeg(heading)}, ${locked ? 'aligned on target' : `turn ${abs} degrees ${delta > 0 ? 'clockwise' : 'counter-clockwise'}`}${staleLabel ? ', stale reading' : ''}`);
     if (locked) {
       turnBadge.textContent = abs === 0 ? 'Aligned on target' : 'Aligned · detent';
       arc.setAttribute('d', '');
@@ -74,17 +75,42 @@ function initDial(observatory) {
       arcGradient.setAttribute('y2', ey);
     }
   };
+  // dataStale (C31): the heading is a live reading, and a live reading ages.
+  // After 30 s without input it is no longer fresh, so it dims (an opacity step,
+  // observatory.less) and one label is inserted beside it, never faded in, so a
+  // stale reading is never briefly readable as a fresh one. It never pulses:
+  // a stale value has not become urgent. Any input refreshes it.
+  const STALE_AFTER = 30_000;
+  let staleLabel = null;
+  let staleTimer = 0;
+  const goStale = () => {
+    staleLabel = Object.assign(document.createElement('small'), { className: 'lab-stale', textContent: 'Stale · 30 s' });
+    readout?.append(staleLabel);
+    readout?.setAttribute('data-stale', '');
+    render();
+  };
+  const refresh = () => {
+    clearTimeout(staleTimer);
+    staleTimer = setTimeout(goStale, STALE_AFTER);
+    if (!staleLabel) return;
+    staleLabel.remove();
+    staleLabel = null;
+    readout?.removeAttribute('data-stale');
+  };
   range.addEventListener('input', () => {
     heading = Number(range.value);
+    refresh();
     render();
   });
   for (const button of targetButtons) {
     button.addEventListener('click', () => {
       target = Number(button.dataset.labTargetSet);
       for (const other of targetButtons) other.setAttribute('aria-pressed', String(other === button));
+      refresh();
       render();
     });
   }
+  refresh();
   render();
 }
 

@@ -89,6 +89,15 @@ html[data-motion='static']::view-transition-new(*) {
 html[data-motion='reduced'] .is-acquired::after {
   animation: target-acquired-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
 }
+// instrumentDetent under Reduced: the lock resolves in opacity, with no scale.
+@keyframes design-detent-resolve {
+  from {
+    opacity: 0.4;
+  }
+}
+html[data-motion='reduced'] .lab-instrument[data-locked='true'] [data-lab-target] circle:first-child {
+  animation: design-detent-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
+}
 // The part marker places itself under Reduced: spineAdvance has no travel there.
 html[data-motion='reduced']::view-transition-group(part-marker) {
   animation: none !important;
@@ -100,6 +109,9 @@ html[data-motion='reduced']::view-transition-new(root) {
   animation: route-resolve-in var(--motion-feedback) var(--ease-standard) both !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .lab-instrument[data-locked='true'] [data-lab-target] circle:first-child {
+    animation: design-detent-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
+  }
   html[data-motion='system'] .is-acquired::after {
     animation: target-acquired-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
   }

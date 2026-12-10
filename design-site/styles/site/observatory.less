@@ -103,12 +103,16 @@
   font-weight: 600;
   white-space: nowrap;
 }
+// instrumentDetent (C31): the reticle locks onto the target once per crossing,
+// with the published pulse, 1.0 to 1.06 and back over the feedback duration; an
+// earlier 1.12 overshot it. Under Reduced the lock is an opacity resolve with
+// no scale (modes.less); under Static the locked state is simply present.
 @keyframes design-detent {
   0% {
     transform: scale(1);
   }
   45% {
-    transform: scale(1.12);
+    transform: scale(1.06);
   }
   100% {
     transform: scale(1);
@@ -158,6 +162,25 @@
 .lab-dial-readout b {
   color: var(--gold);
   font-weight: 600;
+}
+// dataStale: the dim is an opacity step on the reading, once, over the feedback
+// duration; the label beside it is inserted by the script, not animated. The
+// step is 0.75 because the reading stays essential text: dimmed over the dial's
+// void it keeps 4.5:1 in every profile (4.9:1 at its lowest, Astronomy red),
+// where 0.6 fell to 3.5:1. The label, not the dim, is what says it is stale.
+.lab-dial-readout strong {
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+.lab-dial-readout[data-stale] strong {
+  opacity: 0.75;
+}
+.lab-stale {
+  margin-block-start: 4px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .lab-controls {
   display: grid;

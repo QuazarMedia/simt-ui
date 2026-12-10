@@ -300,3 +300,17 @@ test('horizonSweep: the reading band is scroll-linked in every tier and drawn in
   assert.match(core, /border: 1px solid var\(--gold, var\(--ink\)\);/);
   assert.match(builtSheet('part'), /\.local-nav ol::after\s*\{\s*background: var\(--ember, var\(--ink\)\);/);
 });
+
+test('dataStale and instrumentDetent: the heading ages once, quietly, and the lock pulses to the published scale', () => {
+  const sheet = builtSheet('overview');
+  assert.match(sheet, /\.lab-dial-readout strong\s*\{\s*transition: opacity var\(--motion-feedback\) var\(--ease-standard\);/);
+  assert.match(sheet, /\.lab-dial-readout\[data-stale\] strong\s*\{\s*opacity: 0\.75;/);
+  assert.match(sheet, /@keyframes design-detent\s*\{\s*0%\s*\{\s*transform: scale\(1\);\s*\}\s*45%\s*\{\s*transform: scale\(1\.06\);/);
+  assert.match(builtSheet('site'), /html\[data-motion='reduced'\] \.lab-instrument\[data-locked='true'\] \[data-lab-target\] circle:first-child\s*\{\s*animation: design-detent-resolve/);
+  const source = readFileSync(new URL('../client/observatory.js', import.meta.url), 'utf8');
+  assert.match(source, /const STALE_AFTER = 30_000;/);
+  assert.match(source, /textContent: 'Stale · 30 s'/);
+  assert.match(source, /\$\{staleLabel \? ', stale reading' : ''\}/);
+  // Never a pulse or a repeat: the timer arms only on a fresh reading.
+  assert.doesNotMatch(source, /setInterval/);
+});
