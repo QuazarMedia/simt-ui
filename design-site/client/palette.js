@@ -1,6 +1,17 @@
 import { beacon, normalizeRuleId, wordStart } from './find.js';
 import { copyText, motion, notify, rootEl, theme } from './shared.js';
 
+// The palette's styles are a sheet of their own (styles/sheets/palette.less),
+// fetched with this module on intent rather than paid for by every page. The
+// module settles once the sheet has loaded or failed, so the dialog never opens
+// unstyled, and a failed sheet still leaves a working native dialog.
+await new Promise((resolve) => {
+  const sheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/styles/palette.css' });
+  sheet.addEventListener('load', resolve, { once: true });
+  sheet.addEventListener('error', resolve, { once: true });
+  document.head.append(sheet);
+});
+
 // The command palette (A14) in one native modal layer (C15): a visible title, a
 // Close action, Escape, an inert background and focus returned on close. The
 // index is fetched once; filtering is local and instant. Results are built with

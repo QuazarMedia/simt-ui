@@ -3,6 +3,7 @@ import { resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import less from 'less';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
+import { CORE_SHEET, STYLE_SHEETS } from '../src/site/stylesheets.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(root, 'dist');
@@ -14,7 +15,8 @@ export const SITE_CLIENT_MODULES = readdirSync(resolve(root, 'client'))
 /**
  * Publish everything that is not generated from src/design/:
  *   static/**            copied verbatim into dist/
- *   styles/site.less  compiled to dist/styles/site.css
+ *   styles/site.less  compiled to dist/styles/site.css (the core)
+ *   styles/sheets/*   compiled to dist/styles/{name}.css (feature sheets)
  *   client/*.js       the site entry and its feature modules, copied to dist/assets/
  *
  * The site envelope (index, 404, robots, sitemap, _redirects, llms.txt,
@@ -24,15 +26,22 @@ export const SITE_CLIENT_MODULES = readdirSync(resolve(root, 'client'))
 export async function buildAssets({ check = false } = {}) {
   const outputs = new Map();
 
-  // Less is compiled here rather than by a bundler: the stylesheet is one file
-  // with no JS, and the Worker serves static assets only.
-  const entry = resolve(root, 'styles/site.less');
-  const rendered = await less.render(readFileSync(entry, 'utf8'), {
-    filename: entry,
-    paths: [resolve(root, 'styles')],
-    javascriptEnabled: true,
-  });
-  outputs.set('styles/site.css', rendered.css);
+  // Less is compiled here rather than by a bundler: each sheet is one file with
+  // no JS, and the Worker serves static assets only. The core and every feature
+  // sheet in the table are compiled the same way.
+  const sheets = [
+    [CORE_SHEET, 'styles/site.less'],
+    ...STYLE_SHEETS.map(({ name }) => [name, `styles/sheets/${name}.less`]),
+  ];
+  for (const [name, source] of sheets) {
+    const entry = resolve(root, source);
+    const rendered = await less.render(readFileSync(entry, 'utf8'), {
+      filename: entry,
+      paths: [resolve(root, 'styles')],
+      javascriptEnabled: true,
+    });
+    outputs.set(`styles/${name}.css`, rendered.css);
+  }
 
   // The site client is an entry plus feature modules it imports on demand, so
   // every module in client/ is published beside it. The library playground has

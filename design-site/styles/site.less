@@ -1,23 +1,28 @@
-// SIMT Design site stylesheet. Order is the cascade: each partial may rely on
-// the ones above it, and `responsive` and `modes` come last because they
-// override everything before them. Every partial is held to the logical-property
-// guard in scripts/verify.js, which reads the whole styles/ tree.
-@import './tokens.less';
-@import './library.less';
-@import (inline) '../../web-ui/src/scroll-to-top.css';
+// SIMT Design site: the core stylesheet. Every route loads it; a route adds the
+// feature sheets in styles/sheets/ that its body asks for (src/site/stylesheets.js),
+// so a feature can grow without every other route paying for it.
+//
+// Two cascade layers. `site` holds every authored rule, the core's and each
+// feature sheet's, so specificity and document order decide between them exactly
+// as they did when this was one file. `modes` holds the overrides that must win
+// whatever a feature declares: the motion tiers, forced colours, print and the
+// Arabic type setting. Declaring the order here, before any rule, fixes it for
+// every sheet a page loads afterwards.
+@layer site, modes;
 
-@import './site/base.less';
-@import './site/chrome.less';
-@import './site/hero.less';
-@import './site/grammar.less';
-@import './site/specimens-web.less';
-@import './site/specimens-native.less';
-@import './site/overview.less';
-@import './site/spec.less';
-@import './site/workbench.less';
-@import './site/gallery.less';
-@import './site/observatory.less';
-@import './site/tools.less';
-@import './site/palette.less';
-@import './site/responsive.less';
-@import './site/modes.less';
+@layer site {
+  @import './tokens.less';
+  @import './library.less';
+  @import (inline) '../../web-ui/src/scroll-to-top.css';
+
+  @import './site/base.less';
+  @import './site/chrome.less';
+  @import './site/structure.less';
+  @import './site/controls.less';
+  @import './site/top-light.less';
+  @import './site/responsive/core.less';
+}
+
+@layer modes {
+  @import './site/modes.less';
+}

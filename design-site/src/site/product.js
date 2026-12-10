@@ -27,7 +27,16 @@ const partSlug = (s) => s.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase
  */
 export const budgets = {
   htmlBytesPerRoute: 81920,
-  cssGzipBytes: 20480,
+  // The styles are a core every route loads plus feature sheets a route links
+  // when its body holds the feature (src/site/stylesheets.js). One 18 KB sheet
+  // used to carry every feature to every route, 2.5 KB under the old 20 KiB
+  // ceiling, so any visual work broke it. That ceiling now holds each route's
+  // linked total instead of the one file, which keeps the same limit on what a
+  // reader downloads while a feature grows only against its own budget. The core
+  // keeps the published name, cssGzipBytes, with a budget of its own.
+  cssGzipBytes: 10240,
+  cssSheetGzipBytes: 8192,
+  cssRouteGzipBytes: 20480,
   // The client is a core every page runs plus feature modules a page loads only
   // when its markup asks for them. This was one 6 KiB file that every page
   // downloaded whole, and it stood 17 B under this ceiling: any fix to any

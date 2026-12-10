@@ -1,0 +1,114 @@
+// Page structure every route shares: the breadcrumb above a page's title and
+// the footer below it.
+// Open reference documents with stable anchors and a local index.
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-block: 24px 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+.breadcrumb > span {
+  align-self: center;
+}
+.design-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  padding-block: 40px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--ink);
+  font-size: 1rem;
+  text-decoration: none;
+}
+.design-footer p {
+  margin-block-start: 8px;
+}
+.design-footer > div:last-child {
+  display: grid;
+  gap: 8px;
+}
+.design-footer a:not(.footer-brand) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+// Data tables: the specification's and the gallery's.
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+caption {
+  text-align: start;
+  color: var(--ink);
+  font:
+    500 1rem 'Space Grotesk',
+    sans-serif;
+  padding: 12px 16px 20px;
+}
+th,
+td {
+  text-align: start;
+  vertical-align: top;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--line);
+}
+thead th {
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+tbody th {
+  color: var(--ink);
+  font-weight: 500;
+}
+td {
+  color: var(--muted);
+}
+
+// Page heads: the lede, the actions and the status dot the overview, the parts
+// and the library pages share.
+.hero-lede {
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1.5;
+  max-inline-size: 56ch;
+}
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-block-start: 32px;
+}
+.status-indicator {
+  inline-size: 6px;
+  block-size: 6px;
+  margin-block-start: 8px;
+  flex: none;
+  background: var(--gold);
+  border-radius: 50%;
+}
+.implementation-note {
+  margin-block-start: 32px;
+  padding-inline-start: 20px;
+  border-inline-start: 2px solid var(--violet);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}

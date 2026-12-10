@@ -1,0 +1,125 @@
+// Breakpoints for the overview sheet, in the order the single stylesheet had them.
+@media (max-width: 1199px) {
+  .overview-hero::before {
+    inset-inline: -32px;
+  }
+  .platform-feature {
+    gap: 32px;
+  }
+  .downloads {
+    padding: 32px;
+    gap: 32px;
+  }
+  .downloads ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .light-grammar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .overview-hero {
+    grid-template-columns: 1.1fr 0.9fr;
+    padding-block: 48px;
+  }
+  .hero-copy h1 {
+    font-size: 3.5rem;
+  }
+  .hero-art {
+    align-self: start;
+    margin-block-start: 20px;
+  }
+  .art-note {
+    display: none;
+  }
+  .identity-intro {
+    gap: 32px;
+  }
+  .platform-feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .platform-copy {
+    max-inline-size: 62ch;
+  }
+  .platform-copy h3 {
+    font-size: 2.25rem;
+  }
+  .observatory-head,
+  .observatory-grid,
+  .downloads ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .overview-hero {
+    display: block;
+    padding-block: 40px 32px;
+  }
+  .overview-hero::before {
+    inset: 40% -20px -10%;
+  }
+  .light-showcase {
+    padding-block: 16px 56px;
+  }
+  .light-copy {
+    padding: 16px;
+  }
+  .light-sample {
+    block-size: 96px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.75rem, 12vw, 3.5rem);
+  }
+  .hero-meta {
+    margin-block-start: 24px;
+    gap: 8px 16px;
+    font-size: 0.75rem;
+  }
+  .hero-art {
+    margin: 16px auto 0;
+    max-inline-size: 300px;
+  }
+  .identity-intro {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 56px;
+    gap: 24px;
+  }
+  .identity-intro > .eyebrow {
+    grid-column: auto;
+  }
+  .foundation-preview {
+    padding: 24px;
+  }
+  .grammar-row {
+    gap: 16px;
+  }
+  .grammar-token {
+    display: none;
+  }
+  .platform-feature {
+    padding-block: 40px;
+    gap: 24px;
+  }
+  .platform-copy h3 {
+    font-size: 2rem;
+  }
+  .principles {
+    padding-block: 40px 56px;
+  }
+  .principle-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .downloads {
+    padding: 24px;
+    gap: 24px;
+  }
+  .faq {
+    padding-block: 56px;
+  }
+  .faq summary {
+    font-size: 1rem;
+  }
+}

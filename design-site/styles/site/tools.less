@@ -173,39 +173,3 @@
   border-radius: var(--radius-record);
   animation: rule-beacon 1.2s var(--ease-standard) 1;
 }
-
-// Accessible floating feedback toast. The live region stays in the tree; idle,
-// it is transparent and inert rather than hidden, so the next message is heard.
-.design-toast {
-  position: fixed;
-  inset-block-end: 24px;
-  inset-inline-end: 24px;
-  z-index: var(--layer-feedback);
-  padding: 10px 16px;
-  border: 1px solid var(--gold);
-  border-radius: var(--radius-control);
-  background: var(--hull-raised);
-  color: var(--ink);
-  font-size: 0.875rem;
-  box-shadow: var(--shadow-float);
-  transition:
-    opacity var(--motion-feedback) var(--ease-standard),
-    translate var(--motion-feedback) var(--ease-standard);
-}
-.design-toast[data-state='idle'] {
-  opacity: 0;
-  translate: 0 6px;
-  pointer-events: none;
-}
-
-// Gallery family card elevation
-.gallery-families a {
-  transition:
-    border-color var(--motion-feedback) var(--ease-standard),
-    background-color var(--motion-feedback) var(--ease-standard),
-    transform var(--motion-feedback) var(--ease-standard);
-}
-.gallery-families a:hover {
-  border-color: var(--gold);
-  transform: translateY(-2px);
-}

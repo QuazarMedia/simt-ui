@@ -1,0 +1,20 @@
+// The horizon top light a panel may carry (C10, C27). Panels on every route
+// draw it, so it lives in the core rather than with the overview's grammar.
+// Inset from the corners so it never meets a radius at full intensity (C10).
+.foundation-preview::before,
+.downloads::before,
+.workbench::before,
+.specimen > div::before,
+.app-context::before {
+  content: '';
+  position: absolute;
+  inset: -1px 24px auto;
+  block-size: 1px;
+  background: var(--gradient-horizon);
+  pointer-events: none;
+  z-index: 1;
+}
+.app-context::before {
+  inset-block-start: 0;
+  inset-inline: 12px;
+}

@@ -1,0 +1,118 @@
+// Breakpoints for the part sheet, in the order the single stylesheet had them.
+@media (max-width: 1199px) {
+  .part-hero {
+    gap: 32px;
+  }
+  .spec-layout {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .part-hero .watch-pair {
+    flex-direction: column;
+    align-items: center;
+  }
+  .part-hero .ambient-device,
+  .part-hero .watch-mode-labels span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .part-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .part-hero h1 {
+    font-size: 3rem;
+  }
+  .part-hero .specimen {
+    max-inline-size: 700px;
+  }
+  .part-hero .app-preview {
+    grid-template-columns: 80px minmax(0, 1fr) 190px;
+  }
+  .part-hero .watch-pair {
+    flex-direction: row;
+  }
+  .part-hero .ambient-device,
+  .part-hero .watch-mode-labels span:last-child {
+    display: block;
+  }
+  .spec-layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 32px;
+  }
+  .local-nav {
+    position: static;
+    max-block-size: none;
+    padding-block-end: 24px;
+    border-block-end: 1px solid var(--line);
+  }
+  .local-nav ol {
+    display: flex;
+    overflow-x: auto;
+    gap: 24px;
+  }
+  .local-nav li {
+    flex: none;
+    max-inline-size: 160px;
+  }
+  .rule {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .part-hero::before {
+    inset: 40% -20px -10%;
+  }
+  .part-hero .app-preview {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .part-hero .watch-pair {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .part-hero {
+    padding-block: 24px 40px;
+    gap: 32px;
+  }
+  .part-hero h1 {
+    font-size: clamp(2rem, 9vw, 2.75rem);
+  }
+  .part-hero .hero-lede {
+    font-size: 1.0625rem;
+  }
+  .rule {
+    display: block;
+    padding-block: 24px;
+  }
+  .rule-marker {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    margin-block-end: 8px;
+  }
+  .acceptance {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 16px;
+  }
+  .spec-section .section-heading h2 {
+    font-size: 1.5rem;
+  }
+  .workbench {
+    padding: 24px;
+  }
+  .next-part {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block-end: 40px;
+  }
+  .next-part a {
+    font-size: 1.25rem;
+  }
+}

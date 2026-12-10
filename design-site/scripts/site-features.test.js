@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
 import { logicalPropertyViolations, undefinedCustomProperties } from './verify.js';
 import product, { products } from '../src/site/product.js';
 import { previousRelease, ruleChanges, wordDiff } from '../src/site/rule-changes.js';
+import { STYLE_SHEETS, sheetsFor } from '../src/site/stylesheets.js';
 
 const outputs = generatedOutputs();
 const html = [...outputs].filter(([path]) => path.endsWith('.html'));
@@ -128,4 +130,42 @@ test('the common part opens with its own summary, not the overview specimen', ()
   assert.equal(levels, rules);
   for (const [, id] of hero.matchAll(/<a href="#([\w-]+)">/g)) assert(common.includes(`id="${id}"`), `#${id} resolves`);
   assert(hero.includes('href="/common?changed=1"'));
+});
+
+const linkedSheets = (page) => [...page.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
+
+test('each route links the core and only the feature sheets its body holds', () => {
+  assert.deepEqual(linkedSheets(outputs.get('index.html')), ['site', 'stage', 'overview']);
+  assert.deepEqual(linkedSheets(outputs.get('common/index.html')), ['site', 'stage', 'part']);
+  assert.deepEqual(linkedSheets(outputs.get('v/2.3.0/watch-app/index.html')), ['site', 'stage', 'part']);
+  assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'gallery']);
+  assert.deepEqual(linkedSheets(outputs.get('libraries/index.html')), ['site']);
+  // The palette's sheet arrives with the palette, on intent, never with a page.
+  for (const [path, page] of shells) assert(!linkedSheets(page).includes('palette'), path);
+  assert.deepEqual(sheetsFor('<main class="spec-content">'), ['part']);
+  assert.deepEqual(sheetsFor('<p class="spec-contents">'), []);
+});
+
+test('every stylesheet keeps its rules inside the declared cascade layers', () => {
+  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name)]) {
+    const css = readFileSync(new URL(`../dist/styles/${name}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert(css.trimStart().startsWith('@layer site, modes;'), `${name}.css declares the layer order first`);
+    const heads = [];
+    let depth = 0;
+    let head = '';
+    for (const ch of css) {
+      if (ch === '{') {
+        if (depth === 0) heads.push(head.trim());
+        depth += 1;
+        head = '';
+      } else if (ch === '}') {
+        depth -= 1;
+        head = '';
+      } else if (ch === ';' && depth === 0) {
+        heads.push(head.trim());
+        head = '';
+      } else if (depth === 0) head += ch;
+    }
+    assert.deepEqual(heads.filter((statement) => !statement.startsWith('@layer')), [], `${name}.css has no unlayered rule`);
+  }
 });

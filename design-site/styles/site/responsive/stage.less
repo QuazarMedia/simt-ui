@@ -1,0 +1,129 @@
+// Breakpoints for the stage sheet, in the order the single stylesheet had them.
+@media (max-width: 1199px) {
+  .app-preview {
+    grid-template-columns: 48px minmax(0, 1fr) 150px;
+  }
+  .mini-rail > span span {
+    display: none;
+  }
+  .mobile-notes {
+    display: none;
+  }
+  .watch-pair {
+    gap: 16px;
+  }
+  .watch-device {
+    inline-size: 196px;
+    block-size: 196px;
+  }
+  .watch-mode-labels span {
+    inline-size: 196px;
+  }
+  .watch-preview {
+    padding-inline: 12px;
+  }
+}
+
+@media (max-width: 899px) {
+  .mobile-preview {
+    gap: 48px;
+  }
+  .mobile-notes {
+    display: block;
+  }
+  .watch-device {
+    inline-size: 218px;
+    block-size: 218px;
+  }
+  .watch-mode-labels span {
+    inline-size: 218px;
+  }
+}
+
+@media (max-width: 639px) {
+  // Stacked heroes put the narrative first, so the sky only shows where the art sits.
+  .sky {
+    -webkit-mask: linear-gradient(transparent 42%, #000 72%);
+    mask: linear-gradient(transparent 42%, #000 72%);
+  }
+  .status-strip {
+    gap: 12px;
+    font-size: 0.8125rem;
+  }
+  .section-heading {
+    gap: 16px;
+    margin-block-end: 24px;
+  }
+  .section-number {
+    min-inline-size: 32px;
+  }
+  .mini-header {
+    padding: 16px;
+  }
+  .mini-header > span:last-child {
+    display: none;
+  }
+  .landing-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landing-preview-grid > div:first-child {
+    padding: 24px;
+  }
+  .mini-display {
+    font-size: 1.75rem;
+  }
+  .landing-atlas {
+    min-block-size: 220px;
+  }
+  .landing-atlas .atlas-map {
+    inline-size: 100%;
+    block-size: 220px;
+    transform: none;
+  }
+  .mini-horizon {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .mini-horizon span::before {
+    display: none;
+  }
+  .app-preview {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .mini-rail {
+    padding-inline: 12px;
+  }
+  .app-context {
+    grid-column: 2;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+  .detail-art {
+    display: none;
+  }
+  .app-context > .visual-action {
+    align-self: start;
+  }
+  .app-map .atlas-map {
+    inline-size: 100%;
+  }
+  .mobile-preview {
+    padding: 24px 16px;
+  }
+  .mobile-notes {
+    display: none;
+  }
+  .watch-preview {
+    padding: 32px 16px;
+  }
+  .watch-pair {
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .watch-mode-labels {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+}

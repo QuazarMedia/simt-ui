@@ -62,29 +62,7 @@
 .demo-status {
   min-block-size: 3em;
 }
-.mode-demo {
-  display: grid;
-  gap: 4px;
-  margin: 20px 0 0;
-  padding: 16px;
-  border: 1px solid var(--boundary);
-  border-radius: 8px;
-}
-.mode-demo legend {
-  padding-inline: 8px;
-  font-size: 0.875rem;
-}
-.mode-demo .pill-row {
-  margin-block: 4px 8px;
-}
-.mode-demo-hint {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-}
-// The part page's own download block and the overview's payload list are the same
-// list: the same two links with a note under each, so one rule serves both. A
+// The payload list this block shares with the overview lives in payloads.less. A
 // section's divider is declared on the section that draws it rather than set on a
 // shared rule and cancelled on the next line.
 .part-release {
@@ -99,52 +77,10 @@
 .part-downloads p:not(.eyebrow) {
   color: var(--muted);
 }
-.part-downloads ul,
-.part-payloads {
-  list-style: none;
-  padding: 0;
-  margin-block: 24px 0;
-  display: grid;
-  gap: 12px;
-}
 .part-downloads a {
   display: inline-flex;
   align-items: center;
   min-block-size: 44px;
-}
-.part-downloads a,
-.part-payloads a {
-  color: var(--gold);
-  text-decoration: none;
-}
-.part-downloads a span,
-.part-payloads span {
-  color: var(--muted);
-}
-.downloads > ul.part-payloads {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-block-start: 28px;
-  border-block-start: 1px solid var(--line);
-  margin-block-start: 0;
-}
-.downloads > ul.part-payloads li {
-  padding: 16px 18px;
-  color: var(--muted);
-}
-.downloads > ul.part-payloads a {
-  display: inline;
-  padding: 0;
-  block-size: auto;
-  min-block-size: 0;
-}
-.downloads > ul.part-payloads a:hover {
-  text-decoration: underline;
-}
-.downloads > ul.part-payloads span {
-  display: block;
-  margin-block-start: 6px;
-  font-size: 0.8125rem;
-  line-height: 1.45;
 }
 .part-release h2 {
   font-size: 1.75rem;
@@ -178,18 +114,4 @@
     500 1.5rem 'Space Grotesk',
     sans-serif;
   text-decoration: none;
-}
-
-// Only the gallery needs this, so it lives with the gallery rather than in the
-// reset: the Play control carries the motif name for a screen reader and hides it
-// from the page, which is the one place a visible label would say nothing.
-.visually-hidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

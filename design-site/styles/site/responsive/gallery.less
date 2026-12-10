@@ -1,0 +1,21 @@
+// Breakpoints for the gallery sheet, in the order the single stylesheet had them.
+@media (max-width: 1199px) {
+  .gallery-families {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  // A card is already narrow here, so the drawing and the anatomy stack, and
+  // the filmstrip goes to two frames a row rather than four thumbnails too
+  // small to read the state they are meant to show.
+  .gallery-families {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gallery-states {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filmstrip-frames {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

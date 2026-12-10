@@ -29,31 +29,6 @@
   background: var(--hull);
   align-self: center;
 }
-// Top light: inset from the corners so it never meets a radius at full intensity (C10).
-.foundation-preview::before,
-.downloads::before,
-.workbench::before,
-.specimen > div::before,
-.app-context::before {
-  content: '';
-  position: absolute;
-  inset: -1px 24px auto;
-  block-size: 1px;
-  background: var(--gradient-horizon);
-  pointer-events: none;
-  z-index: 1;
-}
-.app-context::before {
-  inset-block-start: 0;
-  inset-inline: 12px;
-}
-.preview-kicker {
-  color: var(--muted);
-  font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.5;
-}
 .grammar-row {
   display: flex;
   align-items: center;

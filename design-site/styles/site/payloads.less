@@ -1,0 +1,45 @@
+// The part page's download block and the overview's payload list are the same
+// list: the same two links with a note under each, so one rule serves both, and
+// it lives in the stage sheet that the overview and every part load.
+.part-downloads ul,
+.part-payloads {
+  list-style: none;
+  padding: 0;
+  margin-block: 24px 0;
+  display: grid;
+  gap: 12px;
+}
+.part-downloads a,
+.part-payloads a {
+  color: var(--gold);
+  text-decoration: none;
+}
+.part-downloads a span,
+.part-payloads span {
+  color: var(--muted);
+}
+.downloads > ul.part-payloads {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block-start: 28px;
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 0;
+}
+.downloads > ul.part-payloads li {
+  padding: 16px 18px;
+  color: var(--muted);
+}
+.downloads > ul.part-payloads a {
+  display: inline;
+  padding: 0;
+  block-size: auto;
+  min-block-size: 0;
+}
+.downloads > ul.part-payloads a:hover {
+  text-decoration: underline;
+}
+.downloads > ul.part-payloads span {
+  display: block;
+  margin-block-start: 6px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

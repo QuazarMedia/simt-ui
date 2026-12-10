@@ -25,13 +25,6 @@
 .principle-grid p {
   color: var(--muted);
 }
-.implementation-note {
-  margin-block-start: 32px;
-  padding-inline-start: 20px;
-  border-inline-start: 2px solid var(--violet);
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
 // One column, top to bottom. Split across two columns, the heading sat in
 // column one while the document links started in column two and the per-part
 // payloads dropped back to column one underneath, so the reader met the list
@@ -119,34 +112,4 @@
   color: var(--muted);
   padding-block: 0 24px;
   max-inline-size: 70ch;
-}
-.design-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 40px;
-  padding-block: 40px;
-  border-block-start: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.footer-brand {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  font-family: 'Space Grotesk', sans-serif;
-  color: var(--ink);
-  font-size: 1rem;
-  text-decoration: none;
-}
-.design-footer p {
-  margin-block-start: 8px;
-}
-.design-footer > div:last-child {
-  display: grid;
-  gap: 8px;
-}
-.design-footer a:not(.footer-brand) {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
 }

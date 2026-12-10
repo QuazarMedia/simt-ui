@@ -7,6 +7,7 @@ import { build, generatedOutputs } from './build.js';
 import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, budgetOf, latest, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
+import { CORE_SHEET, STYLE_SHEETS, sheetPath, sheetsFor } from '../src/site/stylesheets.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -295,8 +296,7 @@ function checkAssets(outputs) {
     for (const [, path] of html.matchAll(/(?:href|src)="(\/(?:assets|styles|images|fonts|libraries)\/[^" ]+)"/g))
       assert(existsSync(join(root, 'dist', path)), `missing self-hosted asset ${path}`);
   }
-  const cssGzip = gzipSync(readFileSync(join(root, 'dist/styles/site.css'))).length;
-  assert(cssGzip <= budgetOf('cssGzipBytes'), `CSS gzip budget: ${cssGzip}`);
+  checkStyleBudgets(outputs);
   checkClientBudgets(outputs);
   assert.deepEqual(undefinedCustomProperties(), [], 'every custom property a stylesheet reads must be defined');
   const initialFonts = [
@@ -358,6 +358,31 @@ function checkClientBudgets(outputs) {
     for (const feature of features) if (feature.test.test(html)) staticClosure(feature.module, loaded);
     const bytes = [...loaded].reduce((sum, file) => sum + gz(file), 0);
     assert(bytes <= budgetOf('jsRouteGzipBytes'), `${path}: route JS gzip budget: ${bytes}`);
+  }
+}
+
+// The styles take the client's shape: a core every route loads and feature sheets
+// a route links when its body holds the feature (src/site/stylesheets.js). The
+// core, each sheet and each route's linked total have budgets of their own, and a
+// sheet that no route links and no module fetches fails, so nothing ships unused.
+function checkStyleBudgets(outputs) {
+  const bytes = new Map([CORE_SHEET, ...STYLE_SHEETS.map(({ name }) => name)].map((name) => [name, gzipSync(readFileSync(join(root, 'dist', sheetPath(name)))).length]));
+  assert(bytes.get(CORE_SHEET) <= budgetOf('cssGzipBytes'), `core CSS gzip budget: ${bytes.get(CORE_SHEET)}`);
+  for (const { name } of STYLE_SHEETS) assert(bytes.get(name) <= budgetOf('cssSheetGzipBytes'), `${name}.css: sheet CSS gzip budget: ${bytes.get(name)}`);
+  const linked = new Set();
+  for (const [path, html] of outputs) {
+    if (!path.endsWith('.html') || !html.includes('src="/assets/site.js"')) continue;
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
+    assert.equal(sheets[0], CORE_SHEET, `${path}: the core sheet loads first`);
+    assert.deepEqual(sheets.slice(1), sheetsFor(html), `${path}: links exactly the sheets its body asks for`);
+    for (const name of sheets) linked.add(name);
+    const total = sheets.reduce((sum, name) => sum + bytes.get(name), 0);
+    assert(total <= budgetOf('cssRouteGzipBytes'), `${path}: route CSS gzip budget: ${total}`);
+  }
+  const client = readdirSync(join(root, 'client')).map((file) => readFileSync(join(root, 'client', file), 'utf8')).join('\n');
+  for (const { name, lazy } of STYLE_SHEETS) {
+    if (lazy) assert(client.includes(`'${sheetPath(name)}'`), `${name}.css: no client module fetches this sheet`);
+    else assert(linked.has(name), `${name}.css: no route links this sheet`);
   }
 }
 

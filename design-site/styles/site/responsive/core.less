@@ -1,0 +1,123 @@
+// Breakpoints for the core sheet, in the order the single stylesheet had them.
+// Optional extra: a cross-page transition between the parts, using only CSS.
+// It is gated on the reader's own preference rather than on the site tier, and
+// it only animates opacity, so it cannot move content across a screen edge that
+// the part's own geometry does not already place.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --page-gutter: 32px;
+  }
+  main,
+  .design-footer {
+    inline-size: calc(100% - 64px);
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-lede {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-width: 639px) {
+  body {
+    font-size: 1rem;
+  }
+  .design-header {
+    position: static;
+  }
+  :root {
+    --page-gutter: 20px;
+  }
+  main,
+  .design-footer {
+    inline-size: calc(100% - 40px);
+  }
+  .header-inner {
+    inline-size: calc(100% - 32px);
+    gap: 8px 12px;
+    min-block-size: 60px;
+    padding-block: 8px;
+  }
+  .header-controls {
+    gap: 6px;
+  }
+  .version-label {
+    display: none;
+  }
+  .header-download {
+    padding-inline: 10px;
+  }
+  // With scripting the header is two tidy rows: the brand and search, then the
+  // two pickers sharing the width. It used to wrap into three ragged rows and
+  // take 211px, a quarter of a phone screen, before any content (C01). The
+  // plain-text link leaves the header here; the palette, the part pages and
+  // the downloads all still offer it.
+  .js .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .js .header-controls {
+    display: contents;
+  }
+  .js .brand {
+    grid-column: 1 / 3;
+  }
+  .js .palette-open {
+    grid-column: 3;
+    grid-row: 1;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .js .palette-open-label,
+  .js .palette-open kbd,
+  .js .header-download {
+    display: none;
+  }
+  .js .version-picker,
+  .js .theme-picker {
+    grid-row: 2;
+    min-inline-size: 0;
+  }
+  .js .theme-picker {
+    grid-column: 2 / 4;
+  }
+  .js .version-picker select,
+  .js .theme-picker select {
+    inline-size: 100%;
+  }
+  .brand b {
+    padding-inline-start: 10px;
+    margin-inline-start: 4px;
+  }
+  .platform-nav {
+    padding-inline: 12px;
+    gap: 0;
+  }
+  .platform-nav a {
+    padding-inline: 12px;
+  }
+  .hero-actions {
+    margin-block-start: 24px;
+    gap: 12px;
+  }
+  .design-footer {
+    flex-direction: column;
+    gap: 24px;
+  }
+  th,
+  td {
+    padding: 12px;
+  }
+}
