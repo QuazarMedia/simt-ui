@@ -1,6 +1,6 @@
 # Review 0001 — SIMT Design spec and site review
 
-Status: **in progress**: every site row is closed or in progress; S02–S04 wait on the 2.5.0 specification release.
+Status: **in progress**: every site row is closed; S02–S04 wait on the 2.5.0 specification release.
 
 Verdict: **APPROVE WITH RESIDUAL RISK** (ADR-008). The site now conforms to the rules it publishes, and every defect found is fixed or explicitly accepted (D21). Not reviewed: assistive-technology output, forced-colors rendering of the new highlight and badges, Safari and Firefox, hardware keyboard shortcuts, the palette's offline failure path, field performance, and the root cause of D21 (§6).
 
@@ -52,8 +52,8 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 | U02 | Release history on the page: badges, word diffs, a "changed since" filter | P1 | spec | M | `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js` | — | Complete | `557cfcb` |
 | U03 | Reviewer tools: citations, Copy checklist, empty-state handoff | P2 | site | M | `design-site/client/spec-tools.js` | U01 | Complete | `557cfcb` |
 | U04 | Reading aids: arrival beacon and `j`/`k` rule stepping | P2 | a11y | S | `design-site/client/spec-tools.js`, `design-site/client/find.js` | — | Complete | `557cfcb` |
-| U05 | One preference, two patterns: motion is radios in the gallery and pills elsewhere | P2 | site | S | `design-site/src/design/specimens.js`, `design-site/src/design/gallery.js` | — | Queued | — |
-| U06 | The `/common` hero repeats the overview's grammar specimen | P2 | site | M | `design-site/scripts/build.js`, `design-site/styles/site/hero.less` | U02 | Queued | — |
+| U05 | One preference, two patterns: motion is radios in the gallery and pills elsewhere | P2 | site | S | `design-site/src/design/specimens.js`, `design-site/client/site.js`, `design-site/styles/site/workbench.less`, `design-site/styles/site/gallery.less` | — | Complete | `ef59fe5` |
+| U06 | The `/common` hero repeats the overview's grammar specimen | P2 | site | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/styles/site/hero.less` | U02 | Complete | `ef59fe5` |
 | S01 | The agent brief cites the site's own budgets as product limits | P0 | spec | S | `design-site/src/design/skill.js` | — | Fixed | `557cfcb` |
 | S02 | Delivery budgets exist only in prose | P2 | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
 | S03 | C02's acceptance line names the version number | P2 | spec-2.5.0 | S | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
@@ -383,9 +383,9 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 
 **Accept.** Every motion control on the site is a `[data-set-motion]` pill group with the same three tiers, no `input[name="motion"]` remains, and choosing a tier in one control updates every other on the page.
 
-**Files.** `design-site/src/design/specimens.js`, `design-site/src/design/gallery.js`, `design-site/client/site.js`
+**Files.** `design-site/src/design/specimens.js`, `design-site/client/site.js`, `design-site/styles/site/workbench.less`, `design-site/styles/site/gallery.less`
 
-**Verify.** `npm --prefix design-site run test:site`. In the browser on `/gallery`: choose Static, and the observatory pills and the palette action agree after navigating to `/`.
+**Verify.** `npm --prefix design-site run test:site` ("the motion tier is one pill pattern wherever a reader can choose it"). In the browser on `/gallery/actions`: three enabled pills, System pressed, no `input[name="motion"]`.
 
 ### U06 — The `/common` hero repeats the overview's grammar specimen
 
@@ -395,9 +395,9 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 
 **Accept.** The `/common` hero figure contains no text shared with the overview's grammar specimen. Its counts equal the rules on the page, and its links resolve.
 
-**Files.** `design-site/scripts/build.js`, `design-site/styles/site/hero.less`
+**Files.** `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/styles/site/hero.less`
 
-**Verify.** `npm --prefix design-site run test:site`, then the link audit over `dist/`.
+**Verify.** `npm --prefix design-site run test:site` ("the common part opens with its own summary, not the overview specimen": counts equal the page's rules, every spine link resolves). In the browser at 1366×900 and 375×812: no overflow, every spine stop 44 px tall. `/common` HTML is 81,159 of 81,920 B.
 
 ### S01 — The agent brief cites the site's own budgets as product limits
 
@@ -472,7 +472,7 @@ So this was never a rescue. The problems sat one level above "does it work":
 | --- | --- | --- |
 | Overview | `/` | A strong narrative: hero, observatory, grammar, light, four platforms, production contract, downloads, FAQ. It is long (about 14 screens at 1366×900), but each section earns its place. |
 | Parts | `/common`, `/web-page`, `/web-app`, `/mobile-app`, `/watch-app` | Clear: a sticky local navigation, numbered sections, and rule cards with a level and an acceptance panel. The `/common` hero restated the overview (U06). |
-| Gallery | `/gallery`, `/gallery/{family}` ×6 | A good idea: cards rendered from registry entries. Two patterns exist for one preference (U05). |
+| Gallery | `/gallery`, `/gallery/{family}` ×6 | A good idea: cards rendered from registry entries. Two patterns existed for one preference (U05). |
 | Libraries | `/libraries`, `/libraries/web-ui`, `/libraries/app-ui`, preview | Solid and owned by each package. |
 | Versions | `/v/2.3.0/*`, `/v/2.4.0/*` | Worked, but nothing on the page said what changed (U02), and switching dropped the reader's place (D14). |
 | Machine surfaces | `*.json`, `*.md`, `llms*.txt`, `.well-known/*` | Excellent, well beyond most design systems. One brief cited the wrong budgets (S01). |
@@ -525,7 +525,7 @@ The visual layer, which makes interaction feel alive within C17, C27 and C31, is
 | Command | Result on the reviewed tree |
 | --- | --- |
 | `npm --prefix design-site run check` | `build.js --check`: 140 generated files verified. `build-assets.js --check`: 152 assets verified. `verify.js --built`: 42 routes (2 versioned), 90 rules, 140 deterministic outputs verified. `node --test` over five files: 37 tests, 37 pass, 0 fail, 0 skipped. |
-| `npm --prefix design-site run test:site` | 8 tests, 8 pass. |
+| `npm --prefix design-site run test:site` | 8 tests, 8 pass at `557cfcb`; 10 of 10 at `ef59fe5`. |
 | Internal link audit of `design-site/dist` (scratch script, not committed) | 44 HTML files, 1,820 internal links, no problems. This includes every `#anchor` and every `?changed=1` link. |
 | `simt check` | 0 `FILE-LINES` failures under `design-site/`, against three before. |
 | `simt plan lint --doc 0001-simt-design-spec-and-site-review` | 0 errors, 0 warnings. |
