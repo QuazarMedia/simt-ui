@@ -155,21 +155,35 @@
   white-space: nowrap;
 }
 
-// A deep-linked or searched-for rule gets one aperture beacon: a ring that
-// settles, never a loop (C03, C17). The tier blankets in modes.less remove it.
-@keyframes rule-beacon {
-  from {
-    box-shadow:
-      0 0 0 1px var(--gold),
-      0 0 0 10px color-mix(in srgb, var(--gold) 18%, transparent);
+// A deep-linked or searched-for rule is acquired: targetAcquired (C31), once and
+// never a loop (C03). Its ring scales past its resting size and settles back
+// while its opacity resolves, over the state duration, on transform and opacity
+// only. find.js removes the class when the animation ends and skips it under
+// Static; the tier blankets in modes.less remove it under Reduced.
+@keyframes target-acquired {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
   }
-  to {
-    box-shadow:
-      0 0 0 1px transparent,
-      0 0 0 0 transparent;
+  55% {
+    opacity: 1;
+    transform: scale(1.012);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
   }
 }
 .rule.is-beacon {
+  position: relative;
+}
+.rule.is-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 4px -12px;
+  border: 1px solid var(--gold);
   border-radius: var(--radius-record);
-  animation: rule-beacon 1.2s var(--ease-standard) 1;
+  pointer-events: none;
+  opacity: 0;
+  animation: target-acquired var(--motion-state) var(--ease-emphasis) 1;
 }

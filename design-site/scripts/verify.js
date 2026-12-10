@@ -287,11 +287,48 @@ export function logicalPropertyViolations(sources = stylesheetSources()) {
   );
 }
 
+// Transitional UI animates transform and opacity only (C18), and a state change
+// spends only the properties its motif lists, which for every published motif is
+// those two (C31). Colour, shadow, filter and geometry changes therefore snap. A
+// dialog may also hand display and overlay to the transition, which is how it
+// animates out of the top layer; those two are discrete and never interpolate.
+const MOTION_PROPERTIES = new Set(['transform', 'translate', 'scale', 'rotate', 'opacity']);
+const DISCRETE_PROPERTIES = new Set(['display', 'overlay', 'none']);
+const topLevelCommas = (value) => {
+  const parts = [];
+  let depth = 0;
+  let part = '';
+  for (const ch of value) {
+    if (ch === '(') depth += 1;
+    if (ch === ')') depth -= 1;
+    if (ch === ',' && depth === 0) {
+      parts.push(part);
+      part = '';
+    } else part += ch;
+  }
+  return [...parts, part].map((item) => item.trim()).filter(Boolean);
+};
+export function motionPropertyViolations(sources = stylesheetSources()) {
+  const found = [];
+  for (const [path, raw] of sources) {
+    const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, kind, value] of source.matchAll(/(?<![\w-])(transition(?:-property)?)\s*:\s*([^;]+);/g)) {
+      const names = kind === 'transition' ? topLevelCommas(value).map((item) => item.split(/\s+/)[0]) : topLevelCommas(value);
+      for (const name of names) if (!MOTION_PROPERTIES.has(name) && !DISCRETE_PROPERTIES.has(name)) found.push(`${path}: transition on ${name}`);
+    }
+    for (const [, name, body] of source.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
+      for (const [, property] of body.matchAll(/([a-z-]+)\s*:/g)) if (!MOTION_PROPERTIES.has(property)) found.push(`${path}: @keyframes ${name} animates ${property}`);
+    }
+  }
+  return found;
+}
+
 function checkAssets(outputs) {
   const sources = stylesheetSources();
   assert(sources.some(([path]) => path === 'styles/site.less'), 'the stylesheet guard must see the site entry');
   assert(sources.length > 1, 'the stylesheet guard must read the partials as well as the entry');
   assert.deepEqual(logicalPropertyViolations(sources), [], 'stylesheets must use logical properties (C20)');
+  assert.deepEqual(motionPropertyViolations(sources), [], 'transitions and keyframes animate transform and opacity only (C18, C31)');
   for (const html of [...outputs].filter(([path]) => path.endsWith('.html')).map(([, value]) => value)) {
     for (const [, path] of html.matchAll(/(?:href|src)="(\/(?:assets|styles|images|fonts|libraries)\/[^" ]+)"/g))
       assert(existsSync(join(root, 'dist', path)), `missing self-hosted asset ${path}`);

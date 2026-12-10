@@ -225,18 +225,14 @@ main > * {
   font-weight: 600;
   line-height: 1.35;
   text-decoration: none;
-  transition:
-    background var(--motion-feedback) var(--ease-standard),
-    box-shadow var(--motion-feedback) var(--ease-standard),
-    filter var(--motion-feedback) var(--ease-standard);
 }
 // The primary action keeps the action gradient in every state (C12, C27). An
 // earlier hover swapped the gradient for the flat ember-soft anchor, and because
-// the button transitions the background shorthand the browser dropped the
+// the button transitioned the background shorthand the browser dropped the
 // opaque gradient on the first frame while it faded a transparent colour in
 // behind it, so the fill flashed dark for the length of the transition. The
-// tonal lift is brightness instead: it keeps the published gradient and
-// interpolates, so no state passes through transparency.
+// tonal lift is brightness instead, and it snaps: a hover has no motif, so it
+// does not animate (C31), and no state ever passes through transparency.
 // The fill is declared as color and image separately, never as the background
 // shorthand, because a profile that does not run the action gradient resolves it
 // to `none`: in the shorthand that would take the color with it and leave the

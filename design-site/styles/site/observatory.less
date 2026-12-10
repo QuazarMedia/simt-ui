@@ -221,9 +221,8 @@
     linear-gradient(var(--hull), var(--hull)) padding-box,
     var(--gradient-rim) border-box;
   box-shadow: var(--shadow-float);
+  // Radius and density are geometry, so they snap; the audition is the motion.
   transition:
-    border-radius var(--motion-state) var(--ease-standard),
-    padding var(--motion-state) var(--ease-standard),
     transform var(--motion-state) var(--ease-emphasis),
     opacity var(--motion-feedback) var(--ease-standard);
 }

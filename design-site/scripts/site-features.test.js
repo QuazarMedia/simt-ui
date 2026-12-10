@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
-import { logicalPropertyViolations, undefinedCustomProperties } from './verify.js';
+import { logicalPropertyViolations, motionPropertyViolations, undefinedCustomProperties } from './verify.js';
 import product, { products } from '../src/site/product.js';
 import { previousRelease, ruleChanges, wordDiff } from '../src/site/rule-changes.js';
 import { STYLE_SHEETS, sheetsFor } from '../src/site/stylesheets.js';
@@ -102,6 +102,18 @@ test('stylesheet guards catch an undefined token and a physical property', () =>
   assert.deepEqual(logicalPropertyViolations([['styles/site/x.less', '.a { margin-left: 4px; }']]), ['styles/site/x.less must use logical box properties']);
   assert.deepEqual(undefinedCustomProperties(), []);
   assert.deepEqual(logicalPropertyViolations(), []);
+});
+
+test('transitions and keyframes spend only transform and opacity (C18, C31)', () => {
+  const check = (source) => motionPropertyViolations([['x.less', source]]);
+  assert.deepEqual(check('.a { transition: background-color 150ms var(--ease-standard); }'), ['x.less: transition on background-color']);
+  assert.deepEqual(check('.a { transition-property: opacity, padding; }'), ['x.less: transition on padding']);
+  assert.deepEqual(check('@keyframes glow { from { box-shadow: 0 0 4px gold; } to { opacity: 0; } }'), ['x.less: @keyframes glow animates box-shadow']);
+  // Easing functions carry commas of their own; a dialog may hand display and overlay to the transition.
+  assert.deepEqual(check('.a { transition: opacity 150ms cubic-bezier(0.2, 0, 0.2, 1), translate 300ms var(--ease-exit); }'), []);
+  assert.deepEqual(check('.a { transition: display 300ms allow-discrete, overlay 300ms allow-discrete, opacity 300ms; }'), []);
+  assert.deepEqual(check('// transition: color 1s;\n.a { transition: none; }'), []);
+  assert.deepEqual(motionPropertyViolations(), []);
 });
 
 test('the motion tier is one pill pattern wherever a reader can choose it', () => {
