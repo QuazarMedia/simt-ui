@@ -1,5 +1,5 @@
 import { initScrollToTop } from '/libraries/web-ui/runtime/src/scroll-to-top.mjs';
-import { copyText, motion, notify, rootEl, theme } from './shared.js';
+import { acquire, copyText, motion, notify, rootEl, theme } from './shared.js';
 
 // The core every page runs. Reading, navigation and downloads need no
 // JavaScript; this file adds the shared controls, and each heavier feature is a
@@ -44,6 +44,22 @@ for (const pill of motionPills) {
     notify(`Motion tier: ${pill.textContent.trim()}`);
   });
 }
+
+// A choice the reader makes is acquired (targetAcquired): the pill a click has
+// just turned from unpressed to pressed, whichever control it belongs to. The
+// state before the click is read on the way down and compared on the way up,
+// after the control's own handler, so a load, a restore or a pill that was
+// already pressed never moves; the pressed fill and aria-pressed carry the
+// selection, and the ring only says that it changed.
+let pressing = null;
+document.addEventListener('click', (event) => {
+  const pill = event.target.closest?.('.pill[aria-pressed]');
+  pressing = pill && pill.getAttribute('aria-pressed') !== 'true' ? pill : null;
+}, { capture: true });
+document.addEventListener('click', () => {
+  if (pressing?.getAttribute('aria-pressed') === 'true') acquire(pressing);
+  pressing = null;
+});
 
 // Version switcher. Rule and section ids are stable across versions (C22), so
 // the reader keeps their place and their filter when they change version.

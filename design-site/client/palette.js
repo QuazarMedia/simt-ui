@@ -1,5 +1,5 @@
-import { beacon, normalizeRuleId, reveal, wordStart } from './find.js';
-import { copyText, motion, notify, rootEl, theme } from './shared.js';
+import { normalizeRuleId, reveal, wordStart } from './find.js';
+import { acquire, copyText, motion, notify, rootEl, theme } from './shared.js';
 
 // The palette's styles are a sheet of their own (styles/sheets/palette.less),
 // fetched with this module on intent rather than paid for by every page. The
@@ -347,7 +347,7 @@ export async function createPalette({ indexUrl, opener }) {
       const node = document.getElementById(decodeURIComponent(target.hash.slice(1)));
       if (location.hash === target.hash) {
         node?.scrollIntoView({ block: 'start' });
-        beacon(node);
+        acquire(node);
       } else location.hash = target.hash;
       // Focus follows the reader to the destination instead of returning to
       // the trigger in the header (C19).

@@ -38,6 +38,47 @@
   background: color-mix(in srgb, var(--ember) 18%, var(--hull-raised));
   color: var(--ink);
 }
+// targetAcquired (C31): the thing the reader was tracking is now the thing they
+// have. A ring scales past its resting size and settles back while its opacity
+// resolves, once, over the state duration on the arrival curve, on transform and
+// opacity only. It rests invisible, so the selection itself is always carried by
+// the pressed fill and aria-pressed, never by the ring (C27). find.js adds and
+// removes the class; Reduced resolves the ring in place over 150 ms
+// (modes.less) and Static never adds it. Each surface sets its own offset,
+// radius and overshoot; a pill is small, so it overshoots further.
+@keyframes target-acquired {
+  0% {
+    opacity: 0;
+    transform: scale(var(--acquire-from));
+  }
+  55% {
+    opacity: 1;
+    transform: scale(var(--acquire-peak));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.pill {
+  position: relative;
+  --acquire-inset: -4px;
+  --acquire-from: 0.9;
+  --acquire-peak: 1.08;
+}
+.is-acquired {
+  position: relative;
+}
+.is-acquired::after {
+  content: '';
+  position: absolute;
+  inset: var(--acquire-inset, -4px);
+  border: 1px solid var(--gold);
+  border-radius: var(--acquire-radius, inherit);
+  pointer-events: none;
+  opacity: 0;
+  animation: target-acquired var(--motion-state) var(--ease-emphasis) 1;
+}
 .mode-demo {
   display: grid;
   gap: 4px;

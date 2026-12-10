@@ -155,35 +155,32 @@
   white-space: nowrap;
 }
 
-// A deep-linked or searched-for rule is acquired: targetAcquired (C31), once and
-// never a loop (C03). Its ring scales past its resting size and settles back
-// while its opacity resolves, over the state duration, on transform and opacity
-// only. find.js removes the class when the animation ends and skips it under
-// Static; the tier blankets in modes.less remove it under Reduced.
-@keyframes target-acquired {
-  0% {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.012);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1);
-  }
+// An acquired rule's ring sits just outside the rule, on the record radius, and
+// barely overshoots: the rule is wide, and a small scale travels far. While the
+// rule is the address's target it keeps a rim as the page's focal surface (C27).
+// The rim is static, the rule's one raised surface: the rim gradient where the
+// profile runs it, and the flat boundary role where it does not (Daylight,
+// Astronomy red, watch ambient), drawn behind the rule's own content.
+.rule {
+  --acquire-inset: 4px -12px;
+  --acquire-radius: var(--radius-record);
+  --acquire-from: 0.97;
+  --acquire-peak: 1.012;
 }
-.rule.is-beacon {
+.rule:target {
   position: relative;
+  isolation: isolate;
 }
-.rule.is-beacon::after {
+.rule:target::before {
   content: '';
   position: absolute;
   inset: 4px -12px;
-  border: 1px solid var(--gold);
+  z-index: -1;
+  border: 1px solid transparent;
   border-radius: var(--radius-record);
+  background:
+    linear-gradient(var(--hull), var(--hull)) padding-box,
+    var(--gradient-rim) border-box,
+    linear-gradient(var(--boundary), var(--boundary)) border-box;
   pointer-events: none;
-  opacity: 0;
-  animation: target-acquired var(--motion-state) var(--ease-emphasis) 1;
 }

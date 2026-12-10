@@ -76,6 +76,19 @@ export const motion = {
 };
 prefersStill.addEventListener('change', () => motionListeners.forEach((fn) => fn(motion.choice)));
 
+// targetAcquired (C31): a deep-linked or searched-for rule, or a choice the
+// reader just made, is acquired once and never in a loop (C03). Its ring scales
+// past rest and settles while its opacity resolves (controls.less); under Static
+// it settles at once, which for a ring that rests invisible is no ring at all.
+export function acquire(element) {
+  if (!element) return;
+  element.classList.remove('is-acquired');
+  if (motion.effective === 'static') return;
+  void element.offsetWidth;
+  element.classList.add('is-acquired');
+  element.addEventListener('animationend', () => element.classList.remove('is-acquired'), { once: true });
+}
+
 // Theme profile (C06): an explicit choice persists and wins over the system,
 // including a choice that happens to equal the current system theme; only
 // "Follow system" removes it. An earlier version dropped an explicit Deep Space

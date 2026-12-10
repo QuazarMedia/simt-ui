@@ -246,3 +246,18 @@ test('listReveal: arrivals travel a bent arc, eight at most, inside one feedback
   const palette = readFileSync(new URL('../client/palette.js', import.meta.url), 'utf8');
   assert.match(palette, /reveal\(options\.filter\(\(node, at\) => !listed\.has\(resultKey\(results\[at\]\)\)\), list\);/, 'only results a query adds arrive');
 });
+
+test('targetAcquired: a pressed choice or a reached rule locks on once, per tier', () => {
+  const core = builtSheet('site');
+  assert.match(core, /@keyframes target-acquired\s*\{\s*0%\s*\{\s*opacity: 0;\s*transform: scale\(var\(--acquire-from\)\);/);
+  assert.match(core, /\.is-acquired::after\s*\{[^}]*opacity: 0;\s*animation: target-acquired var\(--motion-state\) var\(--ease-emphasis\) 1;/);
+  assert.match(core, /html\[data-motion='reduced'\] \.is-acquired::after\s*\{\s*animation: target-acquired-resolve var\(--motion-feedback\) var\(--ease-standard\) 1 !important;/);
+  const site = readFileSync(new URL('../client/site.js', import.meta.url), 'utf8');
+  // Only a pill a click turned from unpressed to pressed is acquired: never a load, a restore or a re-click.
+  assert.match(site, /pressing = pill && pill\.getAttribute\('aria-pressed'\) !== 'true' \? pill : null;\n\}, \{ capture: true \}\);/);
+  assert.match(site, /if \(pressing\?\.getAttribute\('aria-pressed'\) === 'true'\) acquire\(pressing\);/);
+  const shared = readFileSync(new URL('../client/shared.js', import.meta.url), 'utf8');
+  assert.match(shared, /export function acquire\(element\) \{[\s\S]*?if \(motion\.effective === 'static'\) return;/);
+  // The reached rule keeps a static rim: the gradient where the profile runs it, the flat boundary role where it does not.
+  assert.match(builtSheet('part'), /\.rule:target::before\s*\{[^}]*background: linear-gradient\(var\(--hull\), var\(--hull\)\) padding-box, var\(--gradient-rim\) border-box, linear-gradient\(var\(--boundary\), var\(--boundary\)\) border-box;/);
+});

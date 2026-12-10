@@ -62,6 +62,19 @@ html[data-motion='static']::view-transition-new(*) {
     opacity: 0;
   }
 }
+// targetAcquired under Reduced: the ring is already at rest, and only its
+// opacity resolves, over the feedback duration.
+@keyframes target-acquired-resolve {
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+html[data-motion='reduced'] .is-acquired::after {
+  animation: target-acquired-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
+}
 // The part marker places itself under Reduced: spineAdvance has no travel there.
 html[data-motion='reduced']::view-transition-group(part-marker) {
   animation: none !important;
@@ -73,6 +86,9 @@ html[data-motion='reduced']::view-transition-new(root) {
   animation: route-resolve-in var(--motion-feedback) var(--ease-standard) both !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-motion='system'] .is-acquired::after {
+    animation: target-acquired-resolve var(--motion-feedback) var(--ease-standard) 1 !important;
+  }
   html[data-motion='system']::view-transition-group(part-marker) {
     animation: none !important;
   }

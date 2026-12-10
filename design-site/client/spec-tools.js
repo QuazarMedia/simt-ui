@@ -1,5 +1,5 @@
-import { beacon, normalizeRuleId, reveal, wordStart } from './find.js';
-import { copyText, notify } from './shared.js';
+import { normalizeRuleId, reveal, wordStart } from './find.js';
+import { acquire, copyText, notify } from './shared.js';
 
 // Rule filter, change filter, match highlighting, rule navigation and the
 // scroll-spy on a specification part. Everything here enhances static HTML that
@@ -255,12 +255,12 @@ export function init() {
     });
   }
 
-  // Deep links land on a rule with a single beacon (C03), never a loop.
+  // Deep links land on a rule that is acquired once (C03), never in a loop.
   const target = () => {
     const element = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
     if (element?.matches('.rule')) {
       if (element.hidden) reset();
-      beacon(element);
+      acquire(element);
     }
   };
   window.addEventListener('hashchange', target);
@@ -281,7 +281,7 @@ export function init() {
     const anchor = next.element.querySelector('.rule-marker a');
     anchor?.focus({ preventScroll: true });
     next.element.scrollIntoView({ block: 'start' });
-    beacon(next.element);
+    acquire(next.element);
     notify(`${next.id} · ${visible.indexOf(next) + 1} of ${visible.length}`);
   });
 
