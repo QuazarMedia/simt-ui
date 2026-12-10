@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
-import { logicalPropertyViolations, motionPropertyViolations, undefinedCustomProperties } from './verify.js';
+import { logicalPropertyViolations, motionPropertyViolations, stylesheetSources, undefinedCustomProperties } from './verify.js';
 import product, { products } from '../src/site/product.js';
 import { previousRelease, ruleChanges, wordDiff } from '../src/site/rule-changes.js';
 import { STYLE_SHEETS, sheetsFor } from '../src/site/stylesheets.js';
@@ -180,4 +180,17 @@ test('every stylesheet keeps its rules inside the declared cascade layers', () =
     }
     assert.deepEqual(heads.filter((statement) => !statement.startsWith('@layer')), [], `${name}.css has no unlayered rule`);
   }
+});
+
+test('the header is the one blur region, at most 12px, over the highest surface (C10)', () => {
+  const blurs = [];
+  for (const [path, raw] of stylesheetSources().filter(([path]) => path.startsWith('styles/site/'))) {
+    const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [, selector, radius] of source.matchAll(/([^{};/]+)\{[^{}]*?(?<!-webkit-)backdrop-filter:\s*blur\((\d+)px\)/g)) blurs.push([path, selector.trim(), Number(radius)]);
+  }
+  assert.deepEqual(blurs, [['styles/site/chrome.less', '.design-header', 12]]);
+  const chrome = stylesheetSources().find(([path]) => path === 'styles/site/chrome.less')[1];
+  assert.match(chrome, /\.design-header \{[^}]*background: color-mix\(in srgb, var\(--hull-highest, var\(--hull\)\) 90%, transparent\)/);
+  // The library's scroll-to-top brings a blur of its own; the site takes it away.
+  assert.match(chrome, /\.scroll-to-top \{[^}]*\bbackdrop-filter: none;/);
 });

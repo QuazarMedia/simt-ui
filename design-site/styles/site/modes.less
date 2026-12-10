@@ -54,6 +54,13 @@ html[data-motion='reduced']::view-transition-new(*) {
   :focus-visible {
     outline: 3px solid Highlight;
   }
+  // Forced colours keep a background's alpha, so the 90% header would let the
+  // page show through a system colour that promises a solid surface.
+  .design-header {
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .button,
   .specimen > div,
   .clear-field input,

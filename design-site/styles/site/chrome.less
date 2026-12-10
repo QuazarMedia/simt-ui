@@ -21,14 +21,43 @@
 .design-header * {
   scroll-margin-block-start: calc(-1 * var(--anchor-reserved));
 }
+// The header is the one blur region a screen has, and it sits over the sky, so
+// C10 sets all three of its numbers: at most 12px of blur on the web, at least
+// 88% opacity, and the highest surface role rather than the page background.
+// Watch ambient leaves the highest role unset, so it falls back to the hull,
+// which there is black. Where the blur cannot run, or the reader asks for less
+// transparency, the header is the opaque surface itself rather than a 90% layer
+// with nothing behind it to soften.
 .design-header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--layer-chrome);
-  background: color-mix(in srgb, var(--void) 86%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--hull-highest, var(--hull)) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-block-end: 1px solid var(--line);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .design-header {
+    background: var(--hull-highest, var(--hull));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .design-header {
+    background: var(--hull-highest, var(--hull));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+// The scroll-to-top control comes from the web library with a blur of its own,
+// which made a second blur region on every screen it appeared on (C10). On the
+// site it takes the opaque highest surface instead, and its state changes snap
+// like every other control's (C18, C31); only its press travels.
+.scroll-to-top {
+  --scroll-top-background: var(--hull-highest, var(--hull));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: transform var(--motion-feedback) var(--ease-standard);
 }
 .design-header::after {
   content: '';
