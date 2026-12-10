@@ -38,6 +38,24 @@
   background: color-mix(in srgb, var(--ember) 18%, var(--hull-raised));
   color: var(--ink);
 }
+// Contact: a press answers in the frame it lands. The control sinks 1 px and
+// gives 2% of its size, and the primary action also drops its shadow
+// (base.less). None of it animates: a press has no published motif (plan 0002
+// proposes contactPress for 2.5.0), and C31 animates only a change that names
+// one, so the press is instant, as native controls are, in every tier.
+// It is written in the individual transform properties, so it never meets a
+// transition another rule sets on `transform`, and depth survives forced
+// colours, which swap paint but not geometry. The library's scroll-to-top keeps
+// the press its own stylesheet gives it.
+:where(button, .button, .pill, .header-download, .gallery-family a, .text-link):not(.scroll-to-top, :disabled, [aria-disabled='true']):active {
+  translate: 0 1px;
+  scale: 0.98;
+}
+// An option is pressed in place: its list arrives on `translate` (listReveal),
+// so a press there gives size, not position.
+.palette-option:active {
+  scale: 0.99;
+}
 // targetAcquired (C31): the thing the reader was tracking is now the thing they
 // have. A ring scales past its resting size and settles back while its opacity
 // resolves, once, over the state duration on the arrival curve, on transform and

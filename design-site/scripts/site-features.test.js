@@ -326,3 +326,22 @@ test('the root field is one fixed layer, and the overview keeps one nebula (C27)
   assert.match(overview, /\.lab-dial-stage\s*\{[^}]*background-image: var\(--gradient-field\);/);
   assert.doesNotMatch(overview.match(/\.lab-dial-stage\s*\{[^}]*\}/)[0], /gradient-nebula/);
 });
+
+test('contact: every control presses within the frame, and no press is animated', () => {
+  const core = builtSheet('site');
+  assert.match(core, /:where\(button, \.button, \.pill, \.header-download, \.gallery-family a, \.text-link\):not\(\.scroll-to-top, :disabled, \[aria-disabled='true'\]\):active\s*\{\s*translate: 0 1px;\s*scale: 0\.98;/);
+  assert.match(core, /\.palette-option:active\s*\{\s*scale: 0\.99;/);
+  assert.match(core, /\.button-primary:active\s*\{[^}]*box-shadow: none;/, 'the primary action drops its shadow on press');
+  // The press is written in scale and translate; a transition on either would animate it. Only the arrivals
+  // (listReveal), the toast and the palette sheet (sheetRise) travel on translate, none of them pressable,
+  // and nothing transitions scale.
+  const travelling = [];
+  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name)]) {
+    for (const [, selector, property] of builtSheet(name).matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
+      assert.equal(property, 'translate', `${name}: ${selector.trim()} transitions scale`);
+      assert.match(selector.trim(), /^(\[data-reveal\]|\.design-toast|\.palette)$/, `${name}: ${selector.trim()} transitions translate`);
+      travelling.push(selector.trim());
+    }
+  }
+  assert.deepEqual(travelling.sort(), ['.design-toast', '.palette', '[data-reveal]']);
+});
