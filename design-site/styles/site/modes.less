@@ -68,6 +68,14 @@ html[data-motion='static']::view-transition-new(*) {
     opacity: 0;
   }
 }
+// The reading band is scroll-linked state, not a tween (horizonSweep, chrome.less),
+// so the blankets above leave it running in every tier.
+@supports (animation-timeline: scroll()) {
+  html[data-motion] .design-header::after {
+    animation: design-read-progress linear both !important;
+    animation-timeline: scroll(root block) !important;
+  }
+}
 // targetAcquired under Reduced: the ring is already at rest, and only its
 // opacity resolves, over the feedback duration.
 @keyframes target-acquired-resolve {

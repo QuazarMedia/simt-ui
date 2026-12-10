@@ -95,6 +95,7 @@
 // once the script marks the spine live. Under Reduced the fill is placed and the
 // stops resolve over 150 ms; under Static both are set together (modes.less).
 // The stop is a shape as well as a colour, and aria-current carries the state.
+// Watch ambient publishes no ember, so its spine is drawn in the text role.
 .local-nav ol {
   position: relative;
 }
@@ -110,7 +111,7 @@
   pointer-events: none;
 }
 .local-nav ol::after {
-  background: var(--ember);
+  background: var(--ember, var(--ink));
   transform-origin: 50% 0;
   transform: scaleY(var(--spine-progress, 0));
 }
@@ -135,7 +136,7 @@
   background: var(--void);
 }
 .local-nav li a::after {
-  background: var(--ember);
+  background: var(--ember, var(--ink));
   opacity: 0;
 }
 .local-nav li a[aria-current='location']::after {

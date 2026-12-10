@@ -73,22 +73,29 @@
     transform: scaleX(1);
   }
 }
+// horizonSweep (C31): the header's band carries the reading's progress across
+// the page without a spinner. It is linked to the scroll position rather than
+// tweened, so there is no travel to take away: every tier shows it at the
+// reading's own position, and the tier blankets leave it running (modes.less).
+// It is a transform on a full-width layer, so the horizon is never repainted.
+// It carries the spectrum, the brand signature, where the profile runs it
+// (Deep Space, Daylight) and resolves to the flat accent elsewhere, or to the
+// text role in watch ambient, which publishes no accent. Without
+// scroll timelines the band is absent, not wrong, and the static horizon stays.
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    :root:not([data-motion='reduced']):not([data-motion='static']) .design-header::after {
-      inset: auto 0 0;
-      block-size: 2px;
-      background-color: var(--accent-text);
-      background-image: var(--gradient-horizon);
-      opacity: 1;
-      transform-origin: 0 50%;
-      transform: scaleX(0);
-      animation: design-read-progress linear both;
-      animation-timeline: scroll(root block);
-    }
-    [dir='rtl'] .design-header::after {
-      transform-origin: 100% 50%;
-    }
+  .design-header::after {
+    inset: auto 0 0;
+    block-size: 2px;
+    background-color: var(--accent-text, var(--ink));
+    background-image: var(--gradient-spectrum);
+    opacity: 1;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: design-read-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  [dir='rtl'] .design-header::after {
+    transform-origin: 100% 50%;
   }
 }
 .header-inner {
@@ -229,7 +236,7 @@
   inline-size: 24px;
   block-size: 3px;
   border-radius: 3px 3px 0 0;
-  background: var(--ember);
+  background: var(--ember, var(--ink));
   view-transition-name: part-marker;
 }
 .platform-nav a:focus-visible {

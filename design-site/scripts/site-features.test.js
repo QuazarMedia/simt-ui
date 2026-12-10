@@ -288,3 +288,15 @@ test('apertureMorph: one anchor per name on each page, named only in the Full ti
     assert.match(family, new RegExp(`<h1 style="--aperture:${name}">`), name);
   }
 });
+
+test('horizonSweep: the reading band is scroll-linked in every tier and drawn in every profile', () => {
+  const core = builtSheet('site');
+  assert.match(core, /@supports \(animation-timeline: scroll\(\)\)\s*\{\s*\.design-header::after\s*\{[^}]*background-color: var\(--accent-text, var\(--ink\)\);\s*background-image: var\(--gradient-spectrum\);[^}]*animation-timeline: scroll\(root block\);/);
+  assert.match(core, /html\[data-motion\] \.design-header::after\s*\{\s*animation: design-read-progress linear both !important;\s*animation-timeline: scroll\(root block\) !important;/, 'the tier blankets leave the band running');
+  assert.doesNotMatch(core, /:root:not\(\[data-motion='reduced'\]\):not\(\[data-motion='static'\]\) \.design-header::after/);
+  // Watch ambient publishes no ember, gold or accent: the motion surfaces fall back to the text role.
+  assert.match(core, /view-transition-name: part-marker;/);
+  assert.match(core, /background: var\(--ember, var\(--ink\)\);\s*view-transition-name: part-marker;/);
+  assert.match(core, /border: 1px solid var\(--gold, var\(--ink\)\);/);
+  assert.match(builtSheet('part'), /\.local-nav ol::after\s*\{\s*background: var\(--ember, var\(--ink\)\);/);
+});
