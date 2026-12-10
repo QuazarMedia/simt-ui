@@ -160,3 +160,32 @@ html:active-view-transition-type(back)::view-transition-old(*.aperture):only-chi
 html:active-view-transition-type(back)::view-transition-new(*.aperture):only-child {
   animation-name: route-arrive-back;
 }
+
+// Rule arrival (P13): in the Full tier a rule card resolves as it enters the
+// viewport, on a view timeline, so the reading position drives it and nothing
+// runs on its own clock. It spends listReveal's opacity and block travel on the
+// arrival curve; the inline travel is left out, because a reader scrolling moves
+// along the block axis and the card arrives with them, not across them.
+// The motif's feedback duration maps to the first 40% of the card's entry, the
+// mapping plan 0002 records for 2.5.0. A card is at rest once 40% of it is in
+// view, and every card is fully in view at the end of the page, so none can be
+// left faint. Content is visible by default: without view timelines, in print,
+// and under Reduced and Static (the tier blankets, modes.less) every rule is
+// present at full opacity. A rule a filter is revealing (data-reveal, listReveal)
+// arrives on that transition instead, so the two never meet.
+@keyframes rule-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen {
+    .rule:not([data-reveal]) {
+      animation: rule-arrive linear both;
+      animation-timing-function: var(--ease-emphasis);
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}

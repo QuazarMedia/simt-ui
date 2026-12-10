@@ -345,3 +345,13 @@ test('contact: every control presses within the frame, and no press is animated'
   }
   assert.deepEqual(travelling.sort(), ['.design-toast', '.palette', '[data-reveal]']);
 });
+
+test('rule arrival: rules resolve on a view timeline in Full only, visible by default everywhere else (P13)', () => {
+  const core = builtSheet('site');
+  assert.match(core, /@keyframes rule-arrive\s*\{\s*from\s*\{\s*opacity: 0;\s*transform: translateY\(16px\);\s*\}\s*\}/);
+  // Gated on support and on screen, so print and engines without view timelines show every rule.
+  assert.match(core, /@supports \(animation-timeline: view\(\)\)\s*\{\s*@media screen\s*\{\s*\.rule:not\(\[data-reveal\]\)\s*\{\s*animation: rule-arrive linear both;\s*animation-timing-function: var\(--ease-emphasis\);\s*animation-timeline: view\(\);\s*animation-range: entry 0% entry 40%;/);
+  // Reduced and Static drop it with every other animation: the blankets name animation: none !important.
+  assert.match(core, /html\[data-motion='static'\] \*[^{]*\{\s*animation: none !important;/);
+  assert.match(core, /html\[data-motion='reduced'\] \*[^{]*\{\s*animation: none !important;/);
+});
