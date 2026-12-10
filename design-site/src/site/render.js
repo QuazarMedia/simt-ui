@@ -80,3 +80,36 @@ export function renderSection(s, index, history = { changes: new Map(), diffs: n
   };
   return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
 }
+
+// The figure that opens the common foundations. It used to repeat the
+// overview's grammar specimen; it now says what this part holds and what this
+// release changed, from the rules themselves. Each section is a stop on the
+// part's context spine and a link to it, so the figure is navigation rather
+// than ornament (C01, C03).
+export function renderPartSummary(p, history, changedHref) {
+  const rules = p.sections.flatMap((s) => s.rules);
+  const levels = ['must', 'should', 'may']
+    .map((level) => [level, rules.filter((r) => r.level === level).length])
+    .filter(([, count]) => count);
+  const counted = (kind) => rules.filter((r) => history.changes.get(r.id) === kind).length;
+  const said = [counted('new') && `${counted('new')} new`, counted('revised') && `${counted('revised')} revised`].filter(Boolean).join(', ');
+  const change = history.since
+    ? said
+      ? `<a class="summary-change" href="${changedHref}">${said} since ${history.since}</a>`
+      : `<span class="summary-change">Unchanged since ${history.since}</span>`
+    : '';
+  const stops = p.sections
+    .map((s, i) => [s, i])
+    .filter(([s]) => s.rules.length)
+    .map(
+      ([s, i]) =>
+        `<li><a href="#${s.id}"><i></i><small>${String(i + 1).padStart(2, '0')}</small>${esc(s.title)}<small>${s.rules.length} ${s.rules.length === 1 ? 'rule' : 'rules'}</small></a></li>`,
+    )
+    .join('');
+  const share = levels.map(([level, count]) => `${count} ${level.toUpperCase()}`).join(', ');
+  return `<figure class="specimen specimen-summary"><div class="part-summary"><p class="eyebrow">THIS PART AT A GLANCE</p><p class="summary-count"><strong>${rules.length}</strong> rules</p><div class="level-bar" role="img" aria-label="${share}">${levels
+    .map(([level, count]) => `<span class="level-${level}" style="flex-grow:${count}"></span>`)
+    .join('')}</div><p class="level-legend">${levels
+    .map(([level, count]) => `<span class="level-${level}">${level.toUpperCase()} <b>${count}</b></span>`)
+    .join('')}</p>${change}<ol class="summary-spine" aria-label="Sections with rules">${stops}</ol></div><figcaption>Generated from this release's rules · every stop is a link</figcaption></figure>`;
+}

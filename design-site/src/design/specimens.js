@@ -7,12 +7,16 @@ export const MOTION_TIERS = [
   { value: 'static', label: 'Static' },
 ];
 
-export function motionPicker() {
-  const options = MOTION_TIERS.map(
-    (tier, index) =>
-      `<label><input type="radio" name="motion" value="${tier.value}"${index === 0 ? ' checked' : ''} disabled> ${tier.label}</label>`,
+// The one motion-tier control. The observatory, the gallery and the workbench all
+// render these pills, so a reader meets one pattern for one preference. They
+// stay disabled until the script that applies the tier has loaded.
+export const motionPills = ({ disabled = true } = {}) =>
+  MOTION_TIERS.map(
+    (t) => `<button type="button" class="pill pill-sm" data-set-motion="${t.value}" aria-pressed="${t.value === 'system'}"${disabled ? ' disabled' : ''}>${t.label}</button>`,
   ).join('');
-  return `<fieldset class="mode-demo"><legend>Motion preference</legend>${options}</fieldset>`;
+
+export function motionPicker() {
+  return `<fieldset class="mode-demo"><legend>Motion tier</legend><div class="pill-row">${motionPills()}</div><p class="mode-demo-hint">System follows your device. Reduced keeps opacity and drops travel. Static applies every final state at once.</p></fieldset>`;
 }
 
 export function workbench() {
@@ -195,7 +199,7 @@ function observatory() {
       <div class="dock-group">
         <span class="dock-label">Motion tier</span>
         <div class="pill-row" data-lab-motion>
-          ${MOTION_TIERS.map((t) => `<button type="button" class="pill" data-set-motion="${t.value}" aria-pressed="false">${t.label}</button>`).join('')}
+          ${motionPills({ disabled: false })}
         </div>
       </div>
       <div class="dock-group">

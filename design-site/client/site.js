@@ -32,18 +32,13 @@ for (const pill of document.querySelectorAll('[data-set-theme]')) {
   });
 }
 
-// Motion tier (C17), shared by the gallery fieldset and the observatory pills.
-const motionInputs = [...document.querySelectorAll('input[name="motion"]')];
+// Motion tier (C17): one pill pattern wherever the tier can be chosen.
 const motionPills = [...document.querySelectorAll('[data-set-motion]')];
 motion.subscribe((tier) => {
-  for (const input of motionInputs) input.checked = input.value === tier;
   for (const pill of motionPills) pill.setAttribute('aria-pressed', String(pill.dataset.setMotion === tier));
 });
-for (const input of motionInputs) {
-  input.disabled = false;
-  input.addEventListener('change', () => motion.set(input.value));
-}
 for (const pill of motionPills) {
+  pill.disabled = false;
   pill.addEventListener('click', () => {
     motion.set(pill.dataset.setMotion);
     notify(`Motion tier: ${pill.textContent.trim()}`);

@@ -101,3 +101,31 @@ test('stylesheet guards catch an undefined token and a physical property', () =>
   assert.deepEqual(undefinedCustomProperties(), []);
   assert.deepEqual(logicalPropertyViolations(), []);
 });
+
+test('the motion tier is one pill pattern wherever a reader can choose it', () => {
+  const pages = shells.filter(([, page]) => page.includes('data-set-motion'));
+  assert(pages.some(([path]) => path === 'index.html'));
+  assert(pages.some(([path]) => path === 'common/index.html'));
+  assert(pages.some(([path]) => path.startsWith('gallery/') && path !== 'gallery/index.html'));
+  for (const [path, page] of pages) {
+    assert(!page.includes('name="motion"'), `${path} still renders motion radios`);
+    for (const group of page.match(/(?:<button[^>]*data-set-motion[^>]*>[^<]*<\/button>)+/g)) {
+      const tiers = [...group.matchAll(/data-set-motion="(\w+)"/g)].map(([, tier]) => tier);
+      assert.deepEqual(tiers, ['system', 'reduced', 'static'], path);
+    }
+  }
+});
+
+test('the common part opens with its own summary, not the overview specimen', () => {
+  const common = outputs.get('common/index.html');
+  const hero = common.match(/<section class="part-hero">[\s\S]*?<\/section>/)[0];
+  assert(hero.includes('specimen-summary'));
+  assert(!hero.includes('specimen-common'));
+  const rules = [...common.matchAll(/<li class="rule[^"]*" id="c\d+"/g)].length;
+  assert(rules > 0);
+  assert(hero.includes(`<strong>${rules}</strong> rules`));
+  const levels = [...hero.matchAll(/class="level-(?:must|should|may)">\w+ <b>(\d+)<\/b>/g)].reduce((sum, [, n]) => sum + Number(n), 0);
+  assert.equal(levels, rules);
+  for (const [, id] of hero.matchAll(/<a href="#([\w-]+)">/g)) assert(common.includes(`id="${id}"`), `#${id} resolves`);
+  assert(hero.includes('href="/common?changed=1"'));
+});
