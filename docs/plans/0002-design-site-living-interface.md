@@ -56,8 +56,8 @@ The specification answers this precisely, and that is what keeps the work from b
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| V01 | Core and feature stylesheets in cascade layers, budgeted per route | site | L | `design-site/styles/site.less`, `design-site/styles/sheets/`, `design-site/styles/site/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/build-assets.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/src/site/product.js`, `design-site/client/palette.js` | — | Queued | — |
-| V02 | Every transition spends only transform and opacity, guarded | site | M | `design-site/styles/site/`, `design-site/scripts/verify.js` | V01 | Queued | — |
+| V01 | Core and feature stylesheets in cascade layers, budgeted per route | site | L | `design-site/styles/site.less`, `design-site/styles/sheets/`, `design-site/styles/site/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/build-assets.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/src/site/product.js`, `design-site/client/palette.js` | — | Complete | `3c4e213` |
+| V02 | Every transition spends only transform and opacity, guarded | site | M | `design-site/styles/site/`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js` | V01 | Complete | `b0bad99` |
 | V03 | The header meets C10: 12px, at least 88% opaque, highest surface | site | S | `design-site/styles/site/chrome.less` | V01 | Queued | — |
 | V04 | `routeChange`: pages depart and arrive, chrome holds still | site | M | `design-site/styles/site/motion.less`, `design-site/scripts/build.js` | V02 | Queued | — |
 | V05 | `spineAdvance`: the reading spine fills as the reader advances | site | M | `design-site/styles/site/spec.less`, `design-site/styles/site/chrome.less`, `design-site/client/spec-tools.js`, `design-site/scripts/build.js` | V02 | Queued | — |
@@ -79,29 +79,29 @@ The styles take the architecture the client already has: a small core every rout
 
 **CSS Modules are not used.** They hash class names through a bundler, and this site has no bundler: it generates HTML from template strings. Its specimen class names are also documented markup that readers copy. The parts CSS Modules would give here, isolation and pay-for-what-you-use, come from three standard pieces instead:
 
-- **Cascade layers.** The core declares `@layer vendor, core, feature, modes;` before any rule. A feature sheet's rules sit in `feature`, and the profile, tier and forced-colour overrides sit in `modes`. The cascade order is the same whatever combination of sheets a route loads, and the tier blankets always win.
-- **A sheet table.** `src/site/stylesheets.js` names each sheet, its partials and the document hook that pulls it in. The generator links a sheet when a page's body holds that sheet's hook. The verifier reads the same table, so a sheet nobody links fails the build.
-- **Budgets at three levels.** These match the client's: the core, each sheet, and each route's total. The route total is anchored to half of P09's 35 KiB, which is the same anchoring as the JavaScript route budget.
+- **Cascade layers.** Every sheet declares `@layer site, modes;` before any rule. Authored rules sit in `site`, and the tier blankets, forced colours, print and `:lang(ar)` overrides sit in `modes`, so the blankets win whatever combination of sheets a route loads. A layer per partial was rejected: a later layer beats a more specific rule in an earlier one, which would have changed rendering wherever a feature rule overrides a core rule by specificity. Within `site`, specificity and document order behave as they did in the one sheet.
+- **A sheet table.** `src/site/stylesheets.js` names each sheet and the class hooks that pull it in; `styles/sheets/<name>.less` lists its partials. The generator links a sheet when a page's body holds one of its hooks as a class token. The verifier reads the same table, so a sheet nobody links, or a lazy sheet no client module fetches, fails the build.
+- **Budgets at three levels.** The core keeps its published name, `cssGzipBytes`, at 10 KiB; each sheet is held to `cssSheetGzipBytes`, 8 KiB; each route's linked total to `cssRouteGzipBytes`, 20 KiB. The old 20 KiB ceiling on the one sheet now holds what a reader downloads per route, so no budget was raised.
 
-Planned sheets:
+Built sheets:
 
 | Sheet | Loads on | Partials |
 | --- | --- | --- |
-| `site.css` (core) | every route | tokens, library, scroll-to-top, base, chrome, controls (pills, motion picker), toast, footer, breadcrumb, the focal-surface frame, modes, and the core's responsive rules |
-| `home.css` | the overview | hero, grammar, overview, observatory |
-| `part.css` | the five parts | part hero and summary, spec, rule tools, workbench |
-| `specimens.css` | the overview and the part heroes | web and native specimens |
+| `site.css` (core) | every route | tokens, library, scroll-to-top, base, chrome (with the palette trigger), structure (breadcrumb, footer, tables, hero lede and actions), controls (pills, motion picker, toast), top light, modes, and the core's breakpoints |
+| `stage.css` | the overview and the part heroes | hero, web and native specimens, payloads |
+| `overview.css` | the overview | grammar, overview, observatory |
+| `part.css` | the parts and their versions | spec, workbench, rule tools |
 | `gallery.css` | the gallery and its families | gallery |
-| `palette.css` | on intent, with `palette.js` | palette |
+| `palette.css` | on intent, fetched by `palette.js` | palette |
 
-`responsive.less` dissolves: each feature's breakpoints move into that feature's partial, so a sheet carries its own media queries.
+`responsive.less` dissolved into `styles/site/responsive/<sheet>.less`, split per selector by the sheet that owns it, in the order the one sheet had them, so each sheet carries its own breakpoints.
 
 **Accept.**
 
 - **Layers.** The core declares the layer order before any rule, and no site sheet has an unlayered rule.
 - **Links.** Every document links the core plus exactly the sheets whose hooks its body holds. No document links `palette.css`; `palette.js` fetches it with the module and opens the dialog once it has loaded.
-- **No rendering change.** On `/`, `/common`, `/web-page`, `/mobile-app`, `/watch-app`, `/gallery`, `/gallery/actions`, `/libraries` and `/404`, the computed style of every element and of each `::before` and `::after` is identical before and after the split. This holds in Deep Space and Daylight, at 1366 px and 375 px.
-- **Budgets.** The core is within `cssCoreGzipBytes`, every sheet within `cssSheetGzipBytes`, and every route's linked total within `cssRouteGzipBytes`. There is no unreachable sheet.
+- **No rendering change.** On `/`, `/common`, `/web-page`, `/web-app`, `/mobile-app`, `/watch-app`, `/gallery`, `/gallery/actions` and `/libraries`, the computed style of every element and of each `::before` and `::after` is identical before and after the split. This holds in Deep Space and Daylight, at 1366 px and 375 px.
+- **Budgets.** The core is within `cssGzipBytes`, every sheet within `cssSheetGzipBytes`, and every route's linked total within `cssRouteGzipBytes`. There is no unreachable sheet.
 
 **Files.** `design-site/styles/site.less`, `design-site/styles/sheets/`, `design-site/styles/site/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/build-assets.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/src/site/product.js`, `design-site/client/palette.js`
 
@@ -118,6 +118,8 @@ Planned sheets:
 - **The guard.** `motionPropertyViolations()` in `verify.js` reads every stylesheet and fails on any `transition`, `transition-property` or keyframe that spends a property other than `transform`, `translate`, `scale`, `rotate` or `opacity`. The only exceptions are the discrete `display` and `overlay` a dialog needs in order to animate out.
 
 **Accept.** The guard returns nothing for the tree. A fixture with `transition: background-color 150ms` fails it.
+
+**Left alone.** `web-ui/src/scroll-to-top.css`, which the core inlines, and `web-ui/src/styles.css` still transition colour. They are the published web library, outside this plan's site lane and outside the guard, which reads `design-site/styles/`.
 
 **Files.** `design-site/styles/site/`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js`
 
@@ -358,4 +360,8 @@ Each was considered for "more alive" and declined against a published rule, so t
 
 ## 6. Budget ledger
 
-Filled as slices land: the gzip bytes of the core, of each sheet and of each route family, against `cssCoreGzipBytes`, `cssSheetGzipBytes` and `cssRouteGzipBytes`.
+Gzip bytes at level 9, against `cssGzipBytes` (core, 10,240), `cssSheetGzipBytes` (8,192) and `cssRouteGzipBytes` (20,480). Before V01 every route paid 17,998 for one sheet.
+
+| After | Core | Stage | Overview | Part | Gallery | Palette | `/` | Parts | Gallery | Libraries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V02 `b0bad99` | 8,495 | 4,055 | 3,298 | 2,870 | 1,541 | 1,922 | 15,848 | 15,420 | 10,036 | 8,495 |
