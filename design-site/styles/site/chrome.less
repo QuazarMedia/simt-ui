@@ -210,9 +210,27 @@
   color: var(--ink);
   background: var(--hull);
 }
+// The parts are a spine too, and the current part's marker is the reader on it.
+// The marker has one size on every tab, so when a navigation carries it to the
+// next part its view-transition group travels on transform alone, over the state
+// duration (motion.less); the header around it holds still. Under Reduced it is
+// placed at once. Forced colours keep the full-width border (modes.less).
+.platform-nav a {
+  position: relative;
+}
 .platform-nav a[aria-current] {
   color: var(--ink);
-  border-block-end-color: var(--ember);
+}
+.platform-nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-start: calc(50% - 12px);
+  inline-size: 24px;
+  block-size: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ember);
+  view-transition-name: part-marker;
 }
 .platform-nav a:focus-visible {
   outline-offset: -4px;

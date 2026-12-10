@@ -272,16 +272,32 @@ export function init() {
     notify(`${next.id} · ${visible.indexOf(next) + 1} of ${visible.length}`);
   });
 
-  // Local navigation scroll-spy.
+  // Local navigation scroll-spy. It also advances the spine (spineAdvance): the
+  // rail's fill is scaled to the current stop's centre, measured on the rail the
+  // stylesheet draws, so the fill ends on the stop even where a title wraps. The
+  // first placement is not animated; the spine goes live on the next frame.
   if (navItems.size) {
     const links = new Map([...navItems].map(([id, item]) => [id, item.querySelector('a')]));
+    const rail = document.querySelector('.local-nav ol');
+    let current = null;
+    const advance = () => {
+      if (!current) return;
+      const inset = Number.parseFloat(getComputedStyle(rail, '::before').insetBlockStart) || 0;
+      const length = rail.clientHeight - 2 * inset;
+      const reach = current.offsetTop + current.offsetHeight / 2 - inset;
+      rail.style.setProperty('--spine-progress', length > 0 ? Math.min(Math.max(reach / length, 0), 1).toFixed(4) : '0');
+      if (!rail.dataset.spine) requestAnimationFrame(() => (rail.dataset.spine = 'live'));
+    };
+    new ResizeObserver(advance).observe(rail);
     const spy = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           for (const link of links.values()) link.removeAttribute('aria-current');
-          links.get(entry.target.id)?.setAttribute('aria-current', 'location');
+          current = links.get(entry.target.id) ?? current;
+          current?.setAttribute('aria-current', 'location');
         }
+        advance();
       },
       { rootMargin: '-20% 0px -65% 0px' },
     );

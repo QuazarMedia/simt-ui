@@ -313,7 +313,8 @@ export function motionPropertyViolations(sources = stylesheetSources()) {
   for (const [path, raw] of sources) {
     const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, kind, value] of source.matchAll(/(?<![\w-])(transition(?:-property)?)\s*:\s*([^;]+);/g)) {
-      const names = kind === 'transition' ? topLevelCommas(value).map((item) => item.split(/\s+/)[0]) : topLevelCommas(value);
+      const list = topLevelCommas(value.replace(/\s*!important\s*$/, ''));
+      const names = kind === 'transition' ? list.map((item) => item.split(/\s+/)[0]) : list;
       for (const name of names) if (!MOTION_PROPERTIES.has(name) && !DISCRETE_PROPERTIES.has(name)) found.push(`${path}: transition on ${name}`);
     }
     for (const [, name, body] of source.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {

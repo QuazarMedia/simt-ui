@@ -85,8 +85,67 @@
 }
 .local-nav li a[aria-current='location'] {
   font-weight: 600;
-  padding-inline-start: 10px;
-  border-inline-start: 2px solid var(--ember);
+}
+// spineAdvance (C31): the section list is a spine with the reader on it. A rail
+// runs through one stop per section, and its fill grows to the current stop as
+// the scroll-spy moves while the outgoing and incoming stops cross-resolve. The
+// fill is a full-length layer scaled on transform, so the rail is never laid out
+// again, and the spy's IntersectionObserver drives it (spec-tools.js), never a
+// scroll listener. The first placement does not animate: the transitions arm
+// once the script marks the spine live. Under Reduced the fill is placed and the
+// stops resolve over 150 ms; under Static both are set together (modes.less).
+// The stop is a shape as well as a colour, and aria-current carries the state.
+.local-nav ol {
+  position: relative;
+}
+.local-nav ol::before,
+.local-nav ol::after {
+  content: '';
+  position: absolute;
+  inset-block: 22px;
+  inset-inline-start: 4px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.local-nav ol::after {
+  background: var(--ember);
+  transform-origin: 50% 0;
+  transform: scaleY(var(--spine-progress, 0));
+}
+.local-nav li a {
+  position: relative;
+  padding-inline-start: 22px;
+}
+.local-nav li a::before,
+.local-nav li a::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 5px);
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.local-nav li a::before {
+  border: 2px solid var(--boundary);
+  background: var(--void);
+}
+.local-nav li a::after {
+  background: var(--ember);
+  opacity: 0;
+}
+.local-nav li a[aria-current='location']::after {
+  opacity: 1;
+}
+.local-nav ol[data-spine='live']::after {
+  transition: transform var(--motion-state) var(--ease-standard);
+}
+.local-nav ol[data-spine='live'] a::after {
+  transition: opacity var(--motion-state) var(--ease-standard);
 }
 .local-nav li a span {
   color: var(--faint);

@@ -12,23 +12,33 @@
 :lang(ar) .eyebrow {
   letter-spacing: 0;
 }
-// Two blankets freeze every animation and transition under a reduced or static
-// tier and under the reader's own preference. The filmstrip frame is exempt from
-// both, and the exemption is the tier's definition rather than a loosening: a
-// blanket that reached the frame made Reduced indistinguishable from Static,
-// which is a different tier with a different promise. It is scoped to one
-// element and one property — an opacity fade on a run the reader started — so
-// everything ambient and decorative stays frozen.
+// The tiers, as C17 defines them. Static freezes every animation and transition.
+// Reduced removes travel but keeps resolution: every motif's Reduced form is an
+// opacity change over the feedback duration, so under Reduced a transition may
+// spend only opacity (and the discrete display and overlay a dialog needs to
+// leave), and the state and context durations collapse to the feedback one.
+// Keyframe animations stop under both; a motif whose Reduced form is a keyframe
+// names its own exception beside its Full form. The reader's own preference
+// under System is Reduced. An earlier blanket froze transitions under Reduced
+// too, which made it Static with one exemption (the filmstrip frame) and left
+// every other motif without the Reduced form the specification gives it.
 // Pseudo-elements are named too: `*` does not match them, so the busy mark
 // (`.button[aria-busy]::after`) kept spinning under an explicit Static tier.
 html[data-motion='static'] *,
 html[data-motion='static'] *::before,
-html[data-motion='static'] *::after,
-html[data-motion='reduced'] *:not(.filmstrip-progress),
+html[data-motion='static'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion='reduced'] {
+  --motion-state: var(--motion-feedback);
+  --motion-context: var(--motion-feedback);
+}
+html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
 html[data-motion='reduced'] *::after {
   animation: none !important;
-  transition: none !important;
+  transition-property: opacity, display, overlay !important;
 }
 // The cross-document view transition belongs to the root, not to any element,
 // so the blankets above never reach it; its pseudo-elements are selected through
@@ -52,6 +62,10 @@ html[data-motion='static']::view-transition-new(*) {
     opacity: 0;
   }
 }
+// The part marker places itself under Reduced: spineAdvance has no travel there.
+html[data-motion='reduced']::view-transition-group(part-marker) {
+  animation: none !important;
+}
 html[data-motion='reduced']::view-transition-old(root) {
   animation: route-resolve-out var(--motion-feedback) var(--ease-standard) both !important;
 }
@@ -59,6 +73,9 @@ html[data-motion='reduced']::view-transition-new(root) {
   animation: route-resolve-in var(--motion-feedback) var(--ease-standard) both !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  html[data-motion='system']::view-transition-group(part-marker) {
+    animation: none !important;
+  }
   html[data-motion='system']::view-transition-old(root) {
     animation: route-resolve-out var(--motion-feedback) var(--ease-standard) both !important;
   }
@@ -67,11 +84,15 @@ html[data-motion='reduced']::view-transition-new(root) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  *:not(.filmstrip-progress),
+  html[data-motion='system'] {
+    --motion-state: var(--motion-feedback);
+    --motion-context: var(--motion-feedback);
+  }
+  *,
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    transition-property: opacity, display, overlay !important;
     scroll-behavior: auto !important;
   }
 }

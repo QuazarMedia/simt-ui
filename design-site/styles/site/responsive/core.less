@@ -24,6 +24,11 @@
   .design-header {
     position: static;
   }
+  // The header scrolls away here, so the marker may start off screen; it is
+  // placed with the arriving page rather than flown in from outside the view.
+  .platform-nav a[aria-current]::after {
+    view-transition-name: none;
+  }
   :root {
     --page-gutter: 20px;
   }

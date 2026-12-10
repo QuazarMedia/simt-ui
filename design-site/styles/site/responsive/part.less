@@ -52,6 +52,11 @@
     overflow-x: auto;
     gap: 24px;
   }
+  // The list runs across the page here, so the stops stay and the rail goes.
+  .local-nav ol::before,
+  .local-nav ol::after {
+    display: none;
+  }
   .local-nav li {
     flex: none;
     max-inline-size: 160px;

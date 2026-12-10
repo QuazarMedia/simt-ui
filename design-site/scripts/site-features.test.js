@@ -122,6 +122,8 @@ test('transitions and keyframes spend only transform and opacity (C18, C31)', ()
   assert.deepEqual(check('.a { transition: opacity 150ms cubic-bezier(0.2, 0, 0.2, 1), translate 300ms var(--ease-exit); }'), []);
   assert.deepEqual(check('.a { transition: display 300ms allow-discrete, overlay 300ms allow-discrete, opacity 300ms; }'), []);
   assert.deepEqual(check('// transition: color 1s;\n.a { transition: none; }'), []);
+  assert.deepEqual(check('.a { transition-property: opacity, overlay !important; }'), []);
+  assert.deepEqual(check('.a { transition-property: opacity, color !important; }'), ['x.less: transition on color']);
   assert.deepEqual(motionPropertyViolations(), []);
 });
 
@@ -202,4 +204,31 @@ test('the header is the one blur region, at most 12px, over the highest surface 
   assert.match(chrome, /\.design-header \{[^}]*background: color-mix\(in srgb, var\(--hull-highest, var\(--hull\)\) 90%, transparent\)/);
   // The library's scroll-to-top brings a blur of its own; the site takes it away.
   assert.match(chrome, /\.scroll-to-top \{[^}]*\bbackdrop-filter: none;/);
+});
+
+const builtSheet = (name) => readFileSync(new URL(`../dist/styles/${name}.css`, import.meta.url), 'utf8');
+
+test('Reduced keeps opacity at the feedback duration and Static keeps nothing (C17)', () => {
+  const core = builtSheet('site');
+  assert.match(core, /html\[data-motion='static'\] \*,[^{]*\{\s*animation: none !important;\s*transition: none !important;/);
+  assert.match(core, /html\[data-motion='reduced'\]\s*\{\s*--motion-state: var\(--motion-feedback\);\s*--motion-context: var\(--motion-feedback\);/);
+  assert.match(core, /html\[data-motion='reduced'\] \*,[^{]*\{\s*animation: none !important;\s*transition-property: opacity, display, overlay !important;/);
+  // The reader's own preference under System is the Reduced tier, not Static.
+  assert.match(core, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*html\[data-motion='system'\]\s*\{\s*--motion-state: var\(--motion-feedback\);/);
+  assert.doesNotMatch(core, /filmstrip-progress\)/, 'no element needs an exemption from Reduced');
+});
+
+test('spineAdvance: the section rail scales to the current stop and the part marker travels', () => {
+  const part = builtSheet('part');
+  assert.match(part, /\.local-nav ol::after\s*\{[^}]*transform-origin: 50% 0;\s*transform: scaleY\(var\(--spine-progress, 0\)\);/);
+  // The first placement does not animate; the transitions arm once the spine is live.
+  assert.match(part, /\.local-nav ol\[data-spine='live'\]::after\s*\{\s*transition: transform var\(--motion-state\) var\(--ease-standard\);/);
+  assert.match(part, /\.local-nav ol\[data-spine='live'\] a::after\s*\{\s*transition: opacity var\(--motion-state\)/);
+  const tools = readFileSync(new URL('../client/spec-tools.js', import.meta.url), 'utf8');
+  assert.match(tools, /rail\.style\.setProperty\('--spine-progress'/);
+  assert.doesNotMatch(tools, /addEventListener\('scroll'/, 'the scroll-spy drives the spine, not a scroll listener');
+  const core = builtSheet('site');
+  assert.match(core, /\.platform-nav a\[aria-current\]::after\s*\{[^}]*inline-size: 24px;[^}]*view-transition-name: part-marker;/);
+  assert.match(core, /::view-transition-group\(part-marker\)[^{]*\{\s*animation-duration: var\(--motion-state\);/);
+  assert.match(core, /html\[data-motion='reduced'\]::view-transition-group\(part-marker\)\s*\{\s*animation: none !important;/);
 });

@@ -65,3 +65,13 @@ html:active-view-transition-type(back)::view-transition-old(root) {
 html:active-view-transition-type(back)::view-transition-new(root) {
   animation-name: route-arrive-back;
 }
+
+// spineAdvance across parts: the current part's marker travels from the tab the
+// reader left to the tab they arrived at (chrome.less). Its two images are the
+// same marker, so only the group's travel is seen.
+::view-transition-group(part-marker),
+::view-transition-old(part-marker),
+::view-transition-new(part-marker) {
+  animation-duration: var(--motion-state);
+  animation-timing-function: var(--ease-standard);
+}
