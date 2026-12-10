@@ -314,3 +314,15 @@ test('dataStale and instrumentDetent: the heading ages once, quietly, and the lo
   // Never a pulse or a repeat: the timer arms only on a fresh reading.
   assert.doesNotMatch(source, /setInterval/);
 });
+
+test('the root field is one fixed layer, and the overview keeps one nebula (C27)', () => {
+  const core = builtSheet('site');
+  assert.match(core, /html::before\s*\{\s*content: '';\s*position: fixed;\s*inset: 0;\s*z-index: -1;\s*background-image: var\(--gradient-field\);\s*pointer-events: none;/);
+  assert.match(core, /body\s*\{\s*margin: 0;[^}]*\}/);
+  assert.doesNotMatch(core.match(/body\s*\{\s*margin: 0;[^}]*\}/)[0], /background/, 'the body leaves the layer visible');
+  assert.match(core, /@media print\s*\{[^@]*html::before\s*\{\s*display: none;/);
+  assert.match(core, /@media \(forced-colors: active\)\s*\{[^@]*html::before\s*\{\s*display: none;/);
+  const overview = builtSheet('overview');
+  assert.match(overview, /\.lab-dial-stage\s*\{[^}]*background-image: var\(--gradient-field\);/);
+  assert.doesNotMatch(overview.match(/\.lab-dial-stage\s*\{[^}]*\}/)[0], /gradient-nebula/);
+});

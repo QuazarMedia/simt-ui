@@ -68,11 +68,20 @@ body {
     400 18px/1.6 'Source Sans 3',
     system-ui,
     sans-serif;
-  background-color: var(--void);
+}
+// The field is the root's depth (C27): one fixed layer behind the whole page,
+// so every viewport keeps it, not only the first 1200 px of the document, and
+// scrolling moves content over it without repainting it. The body is left
+// unpainted so the layer shows; the root behind it is the void. Profiles that
+// publish no field (Daylight, Astronomy red, watch ambient) resolve it to none
+// and stay flat. Print and forced colours drop it (modes.less).
+html::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-image: var(--gradient-field);
-  background-position: 50% 0;
-  background-size: 100% 1200px;
-  background-repeat: no-repeat;
+  pointer-events: none;
 }
 code {
   padding: 2px 6px;

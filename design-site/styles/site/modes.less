@@ -143,6 +143,10 @@ html[data-motion='reduced']::view-transition-new(root) {
   :focus-visible {
     outline: 3px solid Highlight;
   }
+  // The root field is light, which forced colours replace with structure.
+  html::before {
+    display: none;
+  }
   // Forced colours keep a background's alpha, so the 90% header would let the
   // page show through a system colour that promises a solid surface.
   .design-header {
@@ -180,6 +184,9 @@ html[data-motion='reduced']::view-transition-new(root) {
 @media print {
   html {
     color-scheme: light;
+  }
+  html::before {
+    display: none;
   }
   body {
     color: #241a14;

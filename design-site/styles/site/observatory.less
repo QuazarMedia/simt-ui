@@ -135,7 +135,10 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   background: var(--void);
-  background-image: var(--gradient-nebula);
+  // The instrument's own screen, so its depth is the field, as on the studio
+  // stage beside it. The overview's one nebula is the hero's (C27): a second
+  // here met it in the same viewport for the first 800 px of scroll.
+  background-image: var(--gradient-field);
 }
 .lab-dial {
   inline-size: min(100%, 260px);
