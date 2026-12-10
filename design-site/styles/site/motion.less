@@ -105,3 +105,58 @@ html:active-view-transition-type(back)::view-transition-new(root) {
     translate: 12px 0;
   }
 }
+
+// apertureMorph (C28): the single focal anchor carries between summary and
+// detail. A platform's specimen on the overview and the same specimen in its
+// part's hero share one name, as do a gallery family's card title and its
+// page's heading, so following either link morphs that one anchor across the
+// frame while routeChange runs around it, and going back reverses it on the
+// departure curve. Every page holds one anchor per name; the others on the
+// overview or the gallery have no counterpart and leave or arrive with the page.
+// The names exist only in the Full tier: under Reduced the anchor is part of the
+// page and resolves with it in opacity, with no travel, and under Static there
+// is no transition at all. The group's size is the morph itself; its snapshots
+// change only in opacity.
+.platform-feature .specimen-web-page,
+.part-hero .specimen-web-page {
+  --aperture: aperture-web-page;
+}
+.platform-feature .specimen-web-app,
+.part-hero .specimen-web-app {
+  --aperture: aperture-web-app;
+}
+.platform-feature .specimen-mobile-app,
+.part-hero .specimen-mobile-app {
+  --aperture: aperture-mobile-app;
+}
+.platform-feature .specimen-watch-app,
+.part-hero .specimen-watch-app {
+  --aperture: aperture-watch-app;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) :is(.platform-feature .specimen, .part-hero .specimen, .gallery-family strong, .gallery-hero h1) {
+    view-transition-name: var(--aperture, none);
+    view-transition-class: aperture;
+  }
+}
+::view-transition-group(*.aperture),
+::view-transition-old(*.aperture),
+::view-transition-new(*.aperture) {
+  animation-duration: var(--motion-state);
+  animation-timing-function: var(--ease-emphasis);
+}
+html:active-view-transition-type(back)::view-transition-group(*.aperture) {
+  animation-timing-function: var(--ease-exit);
+}
+::view-transition-old(*.aperture):only-child {
+  animation: route-depart var(--motion-context) var(--ease-exit) both;
+}
+::view-transition-new(*.aperture):only-child {
+  animation: route-arrive var(--motion-context) var(--ease-emphasis) both;
+}
+html:active-view-transition-type(back)::view-transition-old(*.aperture):only-child {
+  animation-name: route-depart-back;
+}
+html:active-view-transition-type(back)::view-transition-new(*.aperture):only-child {
+  animation-name: route-arrive-back;
+}

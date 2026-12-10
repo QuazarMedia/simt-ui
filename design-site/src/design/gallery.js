@@ -480,7 +480,7 @@ function galleryIndex() {
       const members = componentsForFamily(family.id);
       return `<li class="gallery-family">
       <a href="${releasePath}/gallery/${family.id}">
-        <strong>${family.label}</strong>
+        <strong style="--aperture:family-${family.id}">${family.label}</strong>
         <span>${members.length} ${members.length === 1 ? 'component' : 'components'} · ${family.rules.map((rule) => `<code>${rule}</code>`).join(' ')}</span>
       </a>
     </li>`;
@@ -504,7 +504,7 @@ function galleryFamily(familyId) {
   const family = COMPONENT_FAMILIES.find((candidate) => candidate.id === familyId);
   const members = componentsForFamily(familyId);
   return `<main id="main-content"><div class="breadcrumb"><a href="${releasePath || '/'}">Design</a><span aria-hidden="true">/</span><a href="${releasePath}/gallery">Gallery</a><span aria-hidden="true">/</span><span>${family.label}</span></div>
-  <section class="gallery-hero"><p class="eyebrow">COMPONENT FAMILY</p><h1>${family.label}</h1>
+  <section class="gallery-hero"><p class="eyebrow">COMPONENT FAMILY</p><h1 style="--aperture:family-${family.id}">${family.label}</h1>
   <p>Governed by ${family.rules.map((rule) => `<code>${rule}</code>`).join(' and ')}. ${members.length} ${members.length === 1 ? 'component' : 'components'} in this family, each drawn from its registry entry.</p>
   <div class="gallery-tier">${motionPicker()}</div></section>
   <h2 class="visually-hidden">${family.label} components</h2>

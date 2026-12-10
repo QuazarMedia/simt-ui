@@ -272,3 +272,19 @@ test('sheetRise: the palette arrives and departs on its own curves, scrim and su
   const core = builtSheet('site');
   assert.match(core, /html\[data-motion='static'\] \*::after,\s*html\[data-motion='static'\] \*::backdrop\s*\{/, 'Static reaches the scrim');
 });
+
+test('apertureMorph: one anchor per name on each page, named only in the Full tier', () => {
+  const core = builtSheet('site');
+  assert.match(core, /@media \(prefers-reduced-motion: no-preference\)\s*\{\s*html:not\(\[data-motion='reduced'\]\) :is\(\.platform-feature \.specimen, \.part-hero \.specimen, \.gallery-family strong, \.gallery-hero h1\)\s*\{\s*view-transition-name: var\(--aperture, none\);\s*view-transition-class: aperture;/);
+  assert.match(core, /::view-transition-old\(\*\.aperture\):only-child\s*\{\s*animation: route-depart/, 'an anchor with no counterpart leaves with its page');
+  assert.match(core, /html:active-view-transition-type\(back\)::view-transition-group\(\*\.aperture\)\s*\{\s*animation-timing-function: var\(--ease-exit\);/);
+  const index = outputs.get('gallery/index.html');
+  const names = [...index.matchAll(/style="--aperture:(family-[a-z-]+)"/g)].map(([, name]) => name);
+  assert(names.length >= 2);
+  assert.equal(new Set(names).size, names.length, 'each family card carries its own name');
+  for (const name of names) {
+    const family = outputs.get(`gallery/${name.slice('family-'.length)}/index.html`);
+    assert.equal((family.match(/--aperture:/g) ?? []).length, 1, name);
+    assert.match(family, new RegExp(`<h1 style="--aperture:${name}">`), name);
+  }
+});
