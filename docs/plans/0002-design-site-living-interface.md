@@ -1,6 +1,6 @@
 # Plan 0002 — Design site living interface
 
-Status: **in progress**
+Status: **in progress**. Waves 0–2 are complete (V01–V14). Wave 3 (V15, V16) waits for the decision to open the 2.5.0 specification release.
 
 ## 1. Scope
 
@@ -58,18 +58,18 @@ The specification answers this precisely, and that is what keeps the work from b
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | V01 | Core and feature stylesheets in cascade layers, budgeted per route | site | L | `design-site/styles/site.less`, `design-site/styles/sheets/`, `design-site/styles/site/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/build-assets.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/src/site/product.js`, `design-site/client/palette.js` | — | Complete | `3c4e213` |
 | V02 | Every transition spends only transform and opacity, guarded | site | M | `design-site/styles/site/`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js` | V01 | Complete | `b0bad99` |
-| V03 | The header meets C10: 12px, at least 88% opaque, highest surface | site | S | `design-site/styles/site/chrome.less` | V01 | Queued | — |
-| V04 | `routeChange`: pages depart and arrive, chrome holds still | site | M | `design-site/styles/site/motion.less`, `design-site/scripts/build.js` | V02 | Queued | — |
-| V05 | `spineAdvance`: the reading spine fills as the reader advances | site | M | `design-site/styles/site/spec.less`, `design-site/styles/site/chrome.less`, `design-site/client/spec-tools.js`, `design-site/scripts/build.js` | V02 | Queued | — |
-| V06 | `listReveal`: filtered rules and palette results arrive in order | site | M | `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/client/spec-tools.js`, `design-site/client/palette.js` | V02 | Queued | — |
-| V07 | `targetAcquired`: selections and arrivals lock on | site | S | `design-site/styles/site/controls.less`, `design-site/styles/site/tools.less`, `design-site/client/site.js`, `design-site/client/find.js` | V02 | Queued | — |
-| V08 | `sheetRise`: the palette rises from its anchor and departs on its own curve | site | S | `design-site/styles/site/palette.less` | V01 | Queued | — |
-| V09 | `apertureMorph`: a platform's specimen carries into its part | site | M | `design-site/styles/site/motion.less`, `design-site/scripts/build.js` | V04 | Queued | — |
-| V10 | `horizonSweep`: the reading horizon, named and tier-correct | site | S | `design-site/styles/site/chrome.less` | V03 | Queued | — |
-| V11 | `dataStale` and `instrumentDetent`: the observatory reads honestly | site | S | `design-site/client/observatory.js`, `design-site/styles/site/observatory.less` | V02 | Queued | — |
-| V12 | The root field and one nebula per screen, per profile | site | S | `design-site/styles/site/base.less` | V01 | Queued | — |
-| V13 | Contact: instant press depth and opacity light layers | site | M | `design-site/styles/site/controls.less`, `design-site/styles/site/base.less` | V02 | Queued | — |
-| V14 | Scroll-driven rule arrival (P13) | site | S | `design-site/styles/site/motion.less` | V06 | Queued | — |
+| V03 | The header meets C10: 12px, at least 88% opaque, highest surface | site | S | `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js` | V01 | Complete | `b988714` |
+| V04 | `routeChange`: pages depart and arrive, chrome holds still | site | M | `design-site/styles/site/motion.less`, `design-site/styles/site/modes.less`, `design-site/styles/site.less`, `design-site/styles/site/responsive/core.less`, `design-site/scripts/build.js`, `design-site/scripts/site-features.test.js` | V02 | Complete | `35526f8` |
+| V05 | `spineAdvance`: the reading spine fills as the reader advances | site | M | `design-site/styles/site/spec.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/motion.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/responsive/core.less`, `design-site/styles/site/responsive/part.less`, `design-site/client/spec-tools.js`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js` | V02 | Complete | `9bed047` |
+| V06 | `listReveal`: filtered rules and palette results arrive in order | site | M | `design-site/styles/site/motion.less`, `design-site/client/find.js`, `design-site/client/spec-tools.js`, `design-site/client/palette.js`, `design-site/scripts/site-features.test.js` | V02 | Complete | `d00752c` |
+| V07 | `targetAcquired`: selections and arrivals lock on | site | S | `design-site/styles/site/controls.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/modes.less`, `design-site/client/shared.js`, `design-site/client/site.js`, `design-site/client/find.js`, `design-site/client/palette.js`, `design-site/client/spec-tools.js`, `design-site/scripts/site-features.test.js` | V02 | Complete | `f242aef` |
+| V08 | `sheetRise`: the palette rises from its anchor and departs on its own curve | site | S | `design-site/styles/site/palette.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js` | V01 | Complete | `7c015c5` |
+| V09 | `apertureMorph`: a platform's specimen carries into its part | site | M | `design-site/styles/site/motion.less`, `design-site/src/design/gallery.js`, `design-site/scripts/site-features.test.js` | V04 | Complete | `b995421` |
+| V10 | `horizonSweep`: the reading horizon, named and tier-correct | site | S | `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/spec.less`, `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js` | V03 | Complete | `0f1f64a` |
+| V11 | `dataStale` and `instrumentDetent`: the observatory reads honestly | site | S | `design-site/client/observatory.js`, `design-site/styles/site/observatory.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js` | V02 | Complete | `6fb2d2a` |
+| V12 | The root field and one nebula per screen, per profile | site | S | `design-site/styles/site/base.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/observatory.less`, `design-site/scripts/site-features.test.js` | V01 | Complete | `a824900` |
+| V13 | Contact: instant press depth on every control | site | M | `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js` | V02 | Complete | `f6a8ad0` |
+| V14 | Scroll-driven rule arrival (P13) | site | S | `design-site/styles/site/motion.less`, `design-site/scripts/site-features.test.js` | V06 | Complete | `691c269` |
 | V15 | Propose `contactPress`: a motif for a press that lands | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
 | V16 | Propose `profileShift`: a motif for a profile change | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
 
@@ -119,7 +119,7 @@ Built sheets:
 
 **Accept.** The guard returns nothing for the tree. A fixture with `transition: background-color 150ms` fails it.
 
-**Left alone.** `web-ui/src/scroll-to-top.css`, which the core inlines, and `web-ui/src/styles.css` still transition colour. They are the published web library, outside this plan's site lane and outside the guard, which reads `design-site/styles/`.
+**Left alone.** `web-ui/src/scroll-to-top.css`, which the core inlines, and `web-ui/src/styles.css` still transition colour. They are the published web library, outside this plan's site lane and outside the guard, which reads `design-site/styles/`. On the site, V03 overrides the scroll-to-top's blur and narrows its transition to `transform`; the library file itself is unchanged.
 
 **Files.** `design-site/styles/site/`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js`
 
@@ -127,182 +127,203 @@ Built sheets:
 
 ### V03 — The header meets C10: 12px, at least 88% opaque, highest surface
 
-**Change.** The sticky header takes `--hull-highest` at 90%, behind a 12px backdrop blur. It is the one blur region on any screen. Where `backdrop-filter` is unsupported, under forced colours, and under Save-Data, it falls back to the opaque surface. The horizon line stays at the bottom edge.
+**Change.** The sticky header takes `--hull-highest` at 90% behind a 12px backdrop blur, falling back to `--hull` where a profile publishes no highest surface, as watch ambient does. It is the one blur region on any screen: the library's scroll-to-top, which blurred too, is given the opaque highest surface on the site. Where `backdrop-filter` is unsupported, under `prefers-reduced-transparency: reduce` and under forced colours, the header is opaque. The horizon line stays at the bottom edge.
+
+**Built.** Reduced transparency replaced Save-Data as the opaque fallback. Save-Data is about bytes, and a blur costs none; the reader who asks for less transparency is the one the fallback protects.
 
 **Accept.** On every route the header's computed `backdrop-filter` is at most `blur(12px)`, and its background alpha is at least 0.88 on the highest surface role. With `backdrop-filter` disabled, the header is opaque and every control stays legible. No other element on a page has a `backdrop-filter`.
 
-**Files.** `design-site/styles/site/chrome.less`
+**Files.** `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js`
 
-**Verify.** `npm --prefix design-site run check`. In the browser, the header's computed styles in Deep Space, Daylight and Astronomy red, and a count of elements with a non-`none` `backdrop-filter` (one) on `/` with the palette open.
+**Verify.** `npm --prefix design-site run test:site` ("the header is the one blur region, at most 12px, over the highest surface (C10)"). In the browser, the header's computed styles in Deep Space, Daylight and Astronomy red, and a count of elements with a non-`none` `backdrop-filter` (one) on `/` with the palette open.
 
 ### V04 — `routeChange`: pages depart and arrive, chrome holds still
 
 **Change.** The cross-document view transition becomes the published `routeChange` motif, replacing a 300 ms crossfade:
 
-- **Full.** The outgoing `main` departs over the context duration (500 ms) on the departure curve, fading and lifting 12 px. The incoming `main` arrives on the arrival curve from 16 px below.
-- **Chrome.** The header and the part navigation carry a `view-transition-name`, so they hold still instead of crossfading. The reader's frame never moves.
-- **Reduced.** Opacity only, over 150 ms, with no travel. Today Reduced skips the transition entirely, which the motif does not ask for.
-- **Static.** The head script skips the transition, as it does today.
+- **Full.** The outgoing page departs over the context duration (500 ms) on the departure curve, fading and lifting 12 px. The incoming page arrives on the arrival curve from 16 px below.
+- **Chrome.** The header, which holds the part navigation, carries `view-transition-name: chrome`; its group and snapshots have no animation, so it holds still. The reader's frame never moves.
+- **Back.** The head script adds the `back` type when the navigation returns to an earlier history entry, and the `-back` keyframes reverse the travel.
+- **Reduced.** Opacity only, over 150 ms, with no travel. Before this slice Reduced skipped the transition entirely, which the motif does not ask for. System under the OS reduce setting does the same.
+- **Static.** The head script skips the transition.
 
-**Accept.** Under Full, `::view-transition-old(main)` runs 500 ms on `--ease-exit` and `::view-transition-new(main)` runs 500 ms on an arrival curve. The header's group has no animation. Under Reduced, both run at most 150 ms on `opacity` only. Under Static, there is no transition and no console error.
+**Built.** The page is the `root` snapshot rather than a named `main`. A named `main` morphs its box between two pages of different heights, which is a size animation rather than a departure and an arrival. The head script also absorbs the transition's promise rejections and the `AbortError` Chromium raises when it skips a transition, so a skip never reaches the console.
 
-**Files.** `design-site/styles/site/motion.less`, `design-site/scripts/build.js`
+**Accept.** Under Full, `::view-transition-old(root)` runs 500 ms on `--ease-exit` and `::view-transition-new(root)` runs 500 ms on the arrival curve. The header's group has no animation. Under Reduced, both run 150 ms on `opacity` only. Under Static, there is no transition and no console error.
 
-**Verify.** `npm --prefix design-site run test:site` ("the page transition follows the site motion tier…", extended so Reduced keeps the transition and Static skips it). Then a browser navigation under each tier, reading `document.getAnimations()` during `pagereveal`.
+**Residual.** Headless Chromium skips some cross-document transitions before `pagereveal`, in the build before this slice too. The page then arrives at once, with no error.
+
+**Files.** `design-site/styles/site/motion.less`, `design-site/styles/site/modes.less`, `design-site/styles/site.less`, `design-site/styles/site/responsive/core.less`, `design-site/scripts/build.js`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run test:site` ("the page transition follows the site motion tier from the first frame"). Then a browser navigation under each tier, reading `document.getAnimations()` during `pagereveal`.
 
 ### V05 — `spineAdvance`: the reading spine fills as the reader advances
 
 **Change.** Two spines show where the reader is, each advancing on the published motif:
 
-- **Within a part.** The "On this page" list gets a connector line. Its fill scales on `transform: scaleY()` to the current section as the scroll-spy moves, and the outgoing and incoming items cross-resolve in opacity.
-- **Across parts.** The current part in the platform navigation carries a marker with a `view-transition-name`. When the reader moves from Common to Web page, the marker travels from one tab to the next, so the platform list reads as a spine with the reader on it.
+- **Within a part.** The "On this page" list gets a rail with a stop per section. Its fill scales on `transform: scaleY()` to the current stop as the scroll-spy moves, and the stop's dot resolves in opacity. The fill ends on the stop's centre, read from the rail's own inset.
+- **Across parts.** The current part in the platform navigation carries a 24 px marker with a `view-transition-name`. When the reader moves from Common to Web page, the marker travels from one tab to the next on transform, over the state duration, so the platform list reads as a spine with the reader on it.
+
+**Built.** This slice set the Reduced tier model the later slices use. Reduced keeps `opacity`, `display` and `overlay` transitions at the feedback duration and drops every animation. A motif whose Reduced form is a keyframe names its own exception in `modes.less`. The filmstrip's exemption went with the old model. The motion guard strips `!important` before it reads a declaration. Below 900 px the rail is hidden. Below 640 px the marker carries no name, because the navigation scrolls there.
 
 **Accept.**
 
-- **Full.** The connector grows over 300 ms on `--ease-standard`, and the steps cross-resolve.
-- **Reduced.** The connector is placed at its final length, and the steps cross-resolve in opacity over 150 ms.
-- **Static.** The connector and the step are set together.
+- **Full.** The fill grows over 300 ms on `--ease-standard`, and the stop resolves.
+- **Reduced.** The fill and the marker are placed at once, and the stop resolves in opacity over 150 ms.
+- **Static.** The fill and the stop are set together.
 - **Assistive technology.** The current link's `aria-current` is unchanged by the visual.
 
-**Files.** `design-site/styles/site/spec.less`, `design-site/styles/site/chrome.less`, `design-site/client/spec-tools.js`, `design-site/scripts/build.js`
+**Files.** `design-site/styles/site/spec.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/motion.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/responsive/core.less`, `design-site/styles/site/responsive/part.less`, `design-site/client/spec-tools.js`, `design-site/scripts/verify.js`, `design-site/scripts/site-features.test.js`
 
-**Verify.** `npm --prefix design-site run test:site`. In the browser on `/common`, scroll from section 1 to section 5: the connector's computed transform reaches `scaleY(0.5)` for 5 of 10, the motion tier is respected, and no `scroll` listener is added (the existing `IntersectionObserver` drives it).
+**Verify.** `npm --prefix design-site run test:site` ("spineAdvance: …", "Reduced keeps opacity at the feedback duration and Static keeps nothing (C17)"). In the browser on `/common`, scroll to the fifth of 14 sections: the fill's computed transform is `scaleY(0.3077)` and ends 0 px from that stop's centre in every tier. No `scroll` listener is added (the existing `IntersectionObserver` and a `ResizeObserver` drive it). At 375 px no route overflows.
 
 ### V06 — `listReveal`: filtered rules and palette results arrive in order
 
-**Change.** When a filter changes, the rules that come back into view arrive along a short arc. The vertical offset and the horizontal offset use different curves, so the path bends. Each arrival is offset from the one above it, and the whole set lands within the 150 ms feedback budget. The palette's results do the same on each new query. Only the first eight in view move, because nothing below the fold needs to.
+**Change.** When a filter changes, the rules that come back into view arrive along a short arc. The inline offset (12 px, `translate`) runs on the arrival curve and the block offset (8 px, `transform`) on the standard curve, so the path bends. Each arrival starts 8.6 ms after the one above it and travels for 90 ms, so a set of eight lands within the 150 ms feedback budget. The palette's results do the same on each new query, for results not already listed since it opened. Only the first eight move.
 
-The mechanism is `@starting-style` on items marked `data-reveal` by the code that just showed them. Nothing animates on page load, and nothing runs after the last item.
+The mechanism is `@starting-style` on items marked `data-reveal` by the code that just showed them. Nothing animates on page load, including the filter restored from the URL, and nothing runs after the last item.
+
+**Built.** Arrivals count from the reading position: from the toolbar while it is on screen, otherwise from the first rule in view. The first build marked rules below the fold while nothing in view moved. The shared `reveal()` lives in `find.js`, which both the filter and the palette already load.
 
 **Accept.**
 
-- **Full.** Stagger × count ≤ 150 ms, and `transform` and `opacity` only.
-- **Reduced.** Opacity only, staggered, within 150 ms.
+- **Full.** Stagger × count ≤ 150 ms, and `transform`, `translate` and `opacity` only.
+- **Reduced.** Opacity only, within 150 ms.
 - **Static.** Present at once, in final order.
 - **Find in page.** Find-in-page and keyboard focus reach an arriving item immediately.
 
-**Files.** `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/client/spec-tools.js`, `design-site/client/palette.js`
+**Files.** `design-site/styles/site/motion.less`, `design-site/client/find.js`, `design-site/client/spec-tools.js`, `design-site/client/palette.js`, `design-site/scripts/site-features.test.js`
 
-**Verify.** `npm --prefix design-site run test:site`. In the browser: `/common`, type "motion", and read `getAnimations()` on the visible rules (≤ 8 transitions, last end ≤ 150 ms).
+**Verify.** `npm --prefix design-site run test:site` ("listReveal: …"). In the browser: open the palette and type a query (8 arrivals, last end at 150 ms); on `/common`, filter for "motion" and read every marked rule settle at opacity 1.
 
 ### V07 — `targetAcquired`: selections and arrivals lock on
 
 **Change.**
 
-- **Selection.** Selecting a profile, a motion tier, a rule level or a direction pill locks on. A ring scales past its resting size and settles while its opacity resolves, over 300 ms on the arrival curve. Selection is still carried by the pill's fill and `aria-pressed`, never by the ring alone (C27).
-- **Arrival.** A deep-linked or searched-for rule is acquired the same way. The 1.2 s `box-shadow` beacon becomes the motif's ring on a pseudo-element. The rule then keeps the rim border as the page's focal surface for as long as it is the `:target`. That is the rim's job in C27, and it is static.
+- **Selection.** Pressing a profile, motion tier, rule level or direction pill that was not already pressed locks on. A 1 px gold ring scales from 0.9 past its resting size to 1.08 and settles while its opacity resolves, over 300 ms on the arrival curve. Selection is still carried by the pill's fill and `aria-pressed`, never by the ring alone (C27).
+- **Arrival.** A deep-linked or searched-for rule is acquired the same way, from 0.97 to 1.012. The 1.2 s `box-shadow` beacon is gone. The rule keeps the rim border as the page's focal surface for as long as it is the `:target`. That is the rim's job in C27, and it is static.
 
-Nothing is acquired at page load, because the motif's trigger is a change the reader caused.
+Nothing is acquired at page load or on a re-press, because the motif's trigger is a change the reader caused.
+
+**Built.** `acquire()` lives in `client/shared.js`, in the core, and replaces `find.js`'s `beacon`. Importing `find.js` into the core took the core client to 7,162 of 6,144 bytes. The rim is `.rule:target::before` in `tools.less`. Reduced resolves the ring in place in opacity over 150 ms (`modes.less`). Under Static `acquire()` returns before adding the class.
 
 **Accept.**
 
 - **Full.** 300 ms, `transform` and `opacity` only.
 - **Reduced.** Opacity only, 150 ms, with the ring already at rest.
-- **Static.** The ring settles at once.
+- **Static.** No ring.
 - **Light per profile.** The resting rim resolves to the flat role colour in Daylight, Astronomy red and watch ambient (C27).
 
-**Files.** `design-site/styles/site/controls.less`, `design-site/styles/site/tools.less`, `design-site/client/site.js`, `design-site/client/find.js`
+**Files.** `design-site/styles/site/controls.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/modes.less`, `design-site/client/shared.js`, `design-site/client/site.js`, `design-site/client/find.js`, `design-site/client/palette.js`, `design-site/client/spec-tools.js`, `design-site/scripts/site-features.test.js`
 
-**Verify.** `npm --prefix design-site run test:site`. In the browser: choose Daylight from the observatory pills and read the ring's animation; open `/common#c22` and read the beacon's animation and the rim at rest.
+**Verify.** `npm --prefix design-site run test:site` ("targetAcquired: …"). In the browser: press Astronomy in the observatory and read the ring's animation; open `/common#c22` and read the ring and the rim at rest.
 
 ### V08 — `sheetRise`: the palette rises from its anchor and departs on its own curve
 
 **Change.** The palette is a sheet anchored to the top edge:
 
-- **Open.** Its scrim and surface travel together over 300 ms on the arrival curve.
-- **Close.** They leave on the departure curve. Today both directions use the entrance curve.
-- **Close control.** It resolves with the surface, never after it.
+- **Open.** Its scrim and surface travel together over 300 ms on the arrival curve, the surface from 16 px above.
+- **Close.** They leave on the departure curve. Before this slice both directions used the entrance curve, and the scrim popped.
+- **Close control.** It sits inside the surface and resolves with it, never after it.
 
 The exit animates through `transition-behavior: allow-discrete` on `display` and `overlay`, which is the one discrete exception V02's guard allows.
 
+**Built.** Static still faded the scrim, because no tier blanket matched `::backdrop`; the Static and Reduced blankets now name it. The transition lists `opacity`, `display` and `overlay` first, in the order the Reduced blanket keeps them: a narrowed `transition-property` pairs with the declared timings by position, and in the other order the dialog closed at once under Reduced.
+
 **Accept.**
 
-- **Full.** Open uses the arrival curve, close uses `--ease-exit`, and both take 300 ms.
-- **Reduced.** The scrim resolves over 150 ms, and the surface is at its resting offset.
+- **Full.** Open uses the arrival curve, close uses `--ease-exit`, and both take 300 ms. The dialog stays displayed until it has left.
+- **Reduced.** The scrim and the surface resolve in opacity over 150 ms in both directions, and the surface is at its resting offset.
 - **Static.** It is presented at rest, still dismissible, and Escape returns focus to the opener.
 
-**Files.** `design-site/styles/site/palette.less`
+**Files.** `design-site/styles/site/palette.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js`
 
-**Verify.** In the browser: open and close the palette under each tier, reading the computed `transition` of `dialog` and `::backdrop`.
+**Verify.** `npm --prefix design-site run test:site` ("sheetRise: …"). In the browser: open and close the palette under each tier, reading the running transitions of the `dialog` and its `::backdrop`.
 
 ### V09 — `apertureMorph`: a platform's specimen carries into its part
 
-**Change.** The overview presents each platform with its specimen, and each part opens with the same specimen. Following "Open web app specification" now carries that specimen into the part's hero as the single focal anchor (C28), while the rest of the page runs `routeChange` around it.
+**Change.** The overview presents each platform with its specimen, and each part opens with the same specimen. Following a platform's link now carries that specimen into the part's hero as the single focal anchor (C28), while the rest of the page runs `routeChange` around it. A gallery family card's title carries into its family page's heading the same way. Going back reverses the morph on the departure curve.
 
-- **Naming.** The head script names the anchor on `pageswap` only for the figure whose link was followed, so exactly one element per page carries the name.
-- **Return.** Going back reverses the morph on the departure curve.
-- **Gallery.** A gallery family card does the same with its family's hero.
+**Built.** The names are static rather than set by the head script on `pageswap`. Each overview specimen has its own name (`aperture-web-page` and so on), and so does each family card, through an inline `--aperture` custom property. The part hero and the family heading carry the matching name. All of them share the `aperture` view-transition class. An anchor with no counterpart on the other page departs or arrives with the page. This costs the head script no bytes, which matters because `/v/2.4.0/common` had 33 bytes of HTML budget left, and it works in both directions without script. The names exist only in the Full tier.
 
-**Accept.** One `aperture` name per document at swap time. Under Full the group runs 300 ms; under Reduced, an opacity cross-resolve over 150 ms; under Static, nothing. The specimen is interactive the moment the page is revealed.
+**Accept.** Each page holds one anchor per name. Under Full the matched group runs 300 ms on the arrival curve, and on the departure curve going back. Under Reduced no anchor is named, and the page resolves in opacity with everything else. Under Static there is no transition. The specimen is interactive the moment the page is revealed.
 
-**Files.** `design-site/styles/site/motion.less`, `design-site/scripts/build.js`
+**Files.** `design-site/styles/site/motion.less`, `design-site/src/design/gallery.js`, `design-site/scripts/site-features.test.js`
 
-**Verify.** `npm --prefix design-site run test:site` (the head script names at most one anchor). In the browser: `/` → `/web-app` and back, reading `::view-transition-group(aperture)`.
+**Verify.** `npm --prefix design-site run test:site` ("apertureMorph: …"). In the browser: `/` → `/web-app` and back, and `/gallery` → `/gallery/actions` and back, reading the `aperture` groups during `pagereveal` in each tier.
 
 ### V10 — `horizonSweep`: the reading horizon, named and tier-correct
 
-**Observed.** The header's reading-progress band is switched off under Reduced and Static. That removes information: the motif says Reduced and Static place the band at its final position. A scroll-linked band has no tween to remove, because it is always at the reading's position.
+**Observed.** The header's reading-progress band was switched off under Reduced and Static. That removed information: the motif says Reduced and Static place the band at its final position. A scroll-linked band has no tween to remove, because it is always at the reading's position.
 
-**Change.** The band shows in every tier, on the scroll timeline where supported. Where scroll timelines are unsupported, it is hidden rather than wrong. Its head carries the spectrum, the brand signature, in Deep Space and Daylight, and resolves to the flat accent elsewhere.
+**Change.** The band shows in every tier, on the scroll timeline where supported; the tier blankets name it as their exception. Where scroll timelines are unsupported, it is absent rather than wrong. It carries the spectrum, the brand signature, in Deep Space and Daylight, and resolves to the flat accent elsewhere.
+
+**Built.** Watch ambient publishes no ember, gold or accent, so the band, the reading spine, the part marker and the acquired ring were transparent there. Each now falls back to `--ink`.
 
 **Accept.** Under Full, Reduced and Static, the band's `transform` equals the scroll fraction. No `scroll` listener exists. Removing the band changes no available task.
 
-**Files.** `design-site/styles/site/chrome.less`
+**Files.** `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/spec.less`, `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js`
 
-**Verify.** In the browser: scroll `/common` to 50% under each tier and read the band's computed transform.
+**Verify.** `npm --prefix design-site run test:site` ("horizonSweep: …"). In the browser: scroll `/common` partway under each tier and profile and compare the band's `scaleX` with the scroll fraction (both 0.315 in all four).
 
 ### V11 — `dataStale` and `instrumentDetent`: the observatory reads honestly
 
 **Change.**
 
-- **`dataStale`.** The observatory's heading reading is a simulated live reading. After 30 s without input, it dims over 150 ms and gains a "Stale · 30 s" label, the one new element. Any input refreshes it. That gives the last unreached motif a real surface.
-- **`instrumentDetent`.** The detent keyframe uses the published curve, 1.0 → 1.06 → 1.0 over the feedback duration, instead of today's 1.12.
+- **`dataStale`.** The observatory's heading reading is a simulated live reading. After 30 s without input, it dims over 150 ms and gains a "Stale · 30 s" label. The label is inserted, not faded in, and is the one new element. Any input refreshes it. That gives the last unreached motif a real surface.
+- **`instrumentDetent`.** The detent keyframe uses the published pulse, 1.0 → 1.06 → 1.0 over the feedback duration, instead of 1.12. Under Reduced the lock resolves in opacity with no scale.
 
-**Accept.** `dataStale` animates `opacity` only and runs once. Under Static the reading is presented dimmed with its label. The dial's `aria-valuetext` gains "stale" while stale. The detent peaks at `scale(1.06)` and runs 150 ms.
+**Built.** The dim is 0.75, not 0.6. The reading stays essential text, and at 0.6 it fell to 3.46:1 over the dial in Astronomy red. At 0.75 its lowest contrast is 4.92:1, in Astronomy red; it is 10.46:1 in Deep Space, 7.23:1 in Daylight and 5.72:1 in watch ambient. The label, not the dim, says that the reading is stale.
 
-**Files.** `design-site/client/observatory.js`, `design-site/styles/site/observatory.less`
+**Accept.** `dataStale` animates `opacity` only and runs once, never on an interval. Under Static the reading is presented dimmed with its label. The heading's `aria-valuetext` gains "stale reading" while stale. The detent peaks at `scale(1.06)` and runs 150 ms.
 
-**Verify.** `npm --prefix design-site run test:site`. In the browser on `/`, leave the dial idle and read the label and the opacity.
+**Files.** `design-site/client/observatory.js`, `design-site/styles/site/observatory.less`, `design-site/styles/site/modes.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run test:site` ("dataStale and instrumentDetent: …"). In the browser on `/` with a fake clock: fresh at 29 s, stale at 30 s with the label and value text, and refreshed by input, under each tier.
 
 ### V12 — The root field and one nebula per screen, per profile
 
-**Observed.** The root paints a flat `--void`. Yet the profile publishes `--gradient-field`, whose one job is root depth. The five profiles differ in colour but not in atmosphere.
+**Observed.** The body painted `--gradient-field` over the first 1200 px of the document and flat `--void` below it, so long parts lost their depth after the first screen. On `/`, the hero's nebula and the observatory dial stage's nebula met in one viewport from 500 to 800 px of scroll, though C27 gives the nebula one atmospheric field.
 
-**Change.** The root takes `--gradient-field` over `--void` on a fixed layer, so scrolling never repaints it. Deep Space gets its warm radial depth. Daylight, Astronomy red and watch ambient resolve the token to none and stay flat, which is what C27 asks. The overview's nebulae are audited so that no viewport position shows two.
+**Change.** The field moves to one fixed layer behind the page (`html::before`), so every viewport keeps its depth and scrolling moves content over it without repainting it. The body is left unpainted so the layer shows. Deep Space gets its warm radial depth. Daylight, Astronomy red and watch ambient resolve the token to `none` and stay flat, which is what C27 asks. Print and forced colours drop the layer. The dial stage is the instrument's own screen, so it takes the field, as the studio stage beside it already did.
 
-**Accept.** In Deep Space the root's computed `background-image` is the field gradient; in the other profiles it is `none`. At every 100 px scroll step of `/` and `/common` at 1366×900, at most one nebula intersects the viewport.
+**Accept.** In Deep Space the root layer's computed `background-image` is the field gradient; in the other profiles it is `none`. At every 100 px scroll step of `/`, `/common` and `/web-app` at 1366×900, at most one site nebula intersects the viewport. Specimens and token swatches depict other surfaces and are not counted.
 
-**Files.** `design-site/styles/site/base.less`
+**Files.** `design-site/styles/site/base.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/observatory.less`, `design-site/scripts/site-features.test.js`
 
-**Verify.** In the browser: a scripted scroll that counts nebula-painted elements intersecting the viewport at each step.
+**Verify.** `npm --prefix design-site run test:site` ("the root field is one fixed layer, …"). In the browser: a scripted scroll that counts nebula-painted elements intersecting the viewport at each step, in each profile.
 
-### V13 — Contact: instant press depth and static light per state
+### V13 — Contact: instant press depth on every control
 
 **Change.** Every control answers contact within the frame it is touched:
 
-- **Buttons and pills.** They sink 1 px and scale to 0.98 on `:active`.
-- **The primary action.** It drops its action shadow on press.
-- **Cards and links.** Gallery cards, platform features and palette options gain a hover and press state they lack today.
+- **Buttons, pills, header controls, gallery family cards and text links.** They sink 1 px and give 2% of their size on `:active`.
+- **The primary action.** It also drops its action shadow on press.
+- **Palette options.** They give 1% of their size and do not move, because their list arrives on `translate` (V06). Their hover is the pointer selection they already had.
 
 These changes are instant, not animated. A press has no published motif (V15 proposes one), and C31 says a change with no motif does not animate. Instant contact is what native controls do, and it is the most responsive answer possible.
 
-**Accept.** Every `button`, `.pill`, `.gallery-card` and `[role="option"]` has a distinct `:active` state. None has a `transition` on the property its press changes. Forced colours keep a visible pressed state.
+**Built.** The press is written in the individual `scale` and `translate` properties, never `transform`, so it never meets a transition another rule sets on `transform`. Depth also survives forced colours, which swap paint but not geometry. Gallery component cards (`.gallery-card`) and platform features are articles, not controls; the links and buttons inside them take the press. The library's scroll-to-top keeps the press its own stylesheet gives it.
 
-**Files.** `design-site/styles/site/controls.less`, `design-site/styles/site/base.less`
+**Accept.** Every `button`, `.pill`, family card link and `[role="option"]` has a distinct `:active` state. No stylesheet transitions `scale`, and only the arrivals, the toast and the palette sheet transition `translate`, none of them pressable. Forced colours keep a visible pressed state.
 
-**Verify.** `npm --prefix design-site run test:site` (V02's guard). In the browser, the computed `:active` transform per control.
+**Files.** `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run test:site` ("contact: …"). In the browser, with the mouse held on each control, its computed `scale` and `translate` and the transitions on them, under Full, Static and forced colours.
 
 ### V14 — Scroll-driven rule arrival (P13)
 
-**Change.** In Full tier, each rule card arrives as it enters the viewport, on `animation-timeline: view()`. It uses `listReveal`'s properties and arrival curve, over the first 40% of its entry range. Without scroll timelines, and under Reduced, Static and print, every rule is present at full opacity from the start. Find-in-page and anchors land on visible content.
+**Change.** In the Full tier, each rule card arrives as it enters the viewport, on `animation-timeline: view()`. It spends `listReveal`'s opacity and block travel (16 px) on the arrival curve, over the first 40% of its entry range. Without scroll timelines, in print, and under Reduced and Static, every rule is present at full opacity from the start. Find-in-page and anchors land on visible content.
 
-**Open question for 2.5.0.** P13 and C31 do not say how a motif's duration maps onto a scroll range. This slice maps `listReveal`'s feedback duration to the entry range and records that choice for V15's release.
+**Built.** The inline travel is left out: a reader scrolling moves along the block axis, and the card arrives with them rather than across them. A rule a filter is revealing (`data-reveal`) arrives on V06's transition instead, so the two never meet. Every card is fully in view at the end of the page, so none can be left faint.
 
-**Accept.** With `animation-timeline` disabled, or under Reduced or Static, no rule's computed opacity is below 1 at any scroll position. In Full the only animated properties are `transform` and `opacity`.
+**Open question for 2.5.0.** P13 and C31 do not say how a motif's duration maps onto a scroll range. This slice maps `listReveal`'s feedback duration to the first 40% of the entry range and records that choice for V15's release.
 
-**Files.** `design-site/styles/site/motion.less`
+**Accept.** With `animation-timeline` unsupported, or under Reduced or Static, no rule's computed opacity is below 1 at any scroll position. In Full the only animated properties are `transform` and `opacity`, and no rule with 45% or more of itself in view is below opacity 1.
 
-**Verify.** In the browser: toggle tiers and read every rule's computed opacity at the top of `/common`.
+**Files.** `design-site/styles/site/motion.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run test:site` ("rule arrival: …"). In the browser: scroll `/common` in 300 px steps under each tier, reading every rule's computed opacity and animated properties, then at `#c27` and under print.
 
 ### V15 — Propose `contactPress`: a motif for a press that lands
 
@@ -365,3 +386,6 @@ Gzip bytes at level 9, against `cssGzipBytes` (core, 10,240), `cssSheetGzipBytes
 | After | Core | Stage | Overview | Part | Gallery | Palette | `/` | Parts | Gallery | Libraries |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V02 `b0bad99` | 8,495 | 4,055 | 3,298 | 2,870 | 1,541 | 1,922 | 15,848 | 15,420 | 10,036 | 8,495 |
+| V14 `691c269` | 9,674 | 4,055 | 3,333 | 3,090 | 1,541 | 1,966 | 17,062 | 16,819 | 11,215 | 9,674 |
+
+After V14 the client stands at 4,780 of `jsGzipBytes` 6,144 for the core (`site.js` 3,036, `shared.js` 1,744), 11,385 of `jsRouteGzipBytes` 15,360 on a part, and 6,081 of `jsLazyModuleGzipBytes` 8,192 for the palette. `/v/2.4.0/common` is 81,887 of `htmlBytesPerRoute` 81,920 bytes. V04's head script took that margin to 33 bytes, which is why V09 names its anchors in CSS rather than in that script.
