@@ -17,11 +17,23 @@
   z-index: var(--layer-modal);
   opacity: 1;
   translate: 0 0;
+  // sheetRise (C31): the palette is a sheet anchored to the top edge. Its scrim
+  // and surface travel together over the state duration, arriving on the arrival
+  // curve and leaving on the departure curve; a transition takes the timing of
+  // the state it moves to, so the closed state names the departure. The close
+  // control is part of the surface, so it resolves with it, never after it.
+  // display and overlay are handed to the transition so the closing sheet stays
+  // in the top layer until it has left (the one discrete exception, verify.js).
+  // They are listed right after opacity, in the order the Reduced tier keeps
+  // (modes.less), because a narrowed property list pairs with the declared
+  // timings by position. Reduced keeps the opacity at 150 ms with the surface at
+  // rest; Static presents it at rest, still a dismissible dialog that returns
+  // focus to its opener.
   transition:
-    opacity var(--motion-state) var(--ease-entrance),
-    translate var(--motion-state) var(--ease-entrance),
+    opacity var(--motion-state) var(--ease-emphasis),
+    display var(--motion-state) allow-discrete,
     overlay var(--motion-state) allow-discrete,
-    display var(--motion-state) allow-discrete;
+    translate var(--motion-state) var(--ease-emphasis);
 }
 // Horizon top light, inset from the corners so it never meets the radius (C10).
 .palette::before {
@@ -34,16 +46,31 @@
 }
 .palette:not([open]) {
   opacity: 0;
-  translate: 0 -8px;
+  translate: 0 -16px;
+  transition-timing-function: var(--ease-exit);
 }
 @starting-style {
   .palette[open] {
     opacity: 0;
-    translate: 0 -8px;
+    translate: 0 -16px;
   }
 }
 .palette::backdrop {
   background: color-mix(in srgb, var(--void) 72%, transparent);
+  opacity: 1;
+  transition:
+    opacity var(--motion-state) var(--ease-emphasis),
+    display var(--motion-state) allow-discrete,
+    overlay var(--motion-state) allow-discrete;
+}
+.palette:not([open])::backdrop {
+  opacity: 0;
+  transition-timing-function: var(--ease-exit);
+}
+@starting-style {
+  .palette[open]::backdrop {
+    opacity: 0;
+  }
 }
 .palette-frame {
   display: grid;

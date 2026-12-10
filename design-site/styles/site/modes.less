@@ -23,10 +23,15 @@
 // too, which made it Static with one exemption (the filmstrip frame) and left
 // every other motif without the Reduced form the specification gives it.
 // Pseudo-elements are named too: `*` does not match them, so the busy mark
-// (`.button[aria-busy]::after`) kept spinning under an explicit Static tier.
+// (`.button[aria-busy]::after`) kept spinning under an explicit Static tier, and
+// the palette's scrim (`::backdrop`) kept fading. Under Reduced the kept list is
+// opacity, display, overlay, in that order: a narrowed list pairs with the
+// declared timings by position, so a transition that hands display and overlay
+// to a dialog declares them right after opacity (palette.less).
 html[data-motion='static'] *,
 html[data-motion='static'] *::before,
-html[data-motion='static'] *::after {
+html[data-motion='static'] *::after,
+html[data-motion='static'] *::backdrop {
   animation: none !important;
   transition: none !important;
 }
@@ -36,7 +41,8 @@ html[data-motion='reduced'] {
 }
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
-html[data-motion='reduced'] *::after {
+html[data-motion='reduced'] *::after,
+html[data-motion='reduced'] *::backdrop {
   animation: none !important;
   transition-property: opacity, display, overlay !important;
 }
@@ -106,7 +112,8 @@ html[data-motion='reduced']::view-transition-new(root) {
   }
   *,
   *::before,
-  *::after {
+  *::after,
+  *::backdrop {
     animation: none !important;
     transition-property: opacity, display, overlay !important;
     scroll-behavior: auto !important;

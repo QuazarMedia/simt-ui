@@ -261,3 +261,14 @@ test('targetAcquired: a pressed choice or a reached rule locks on once, per tier
   // The reached rule keeps a static rim: the gradient where the profile runs it, the flat boundary role where it does not.
   assert.match(builtSheet('part'), /\.rule:target::before\s*\{[^}]*background: linear-gradient\(var\(--hull\), var\(--hull\)\) padding-box, var\(--gradient-rim\) border-box, linear-gradient\(var\(--boundary\), var\(--boundary\)\) border-box;/);
 });
+
+test('sheetRise: the palette arrives and departs on its own curves, scrim and surface together', () => {
+  const palette = builtSheet('palette');
+  // Opacity, display and overlay come first, the order the Reduced tier keeps, so a narrowed list pairs with the right timings.
+  assert.match(palette, /\.palette\s*\{[^}]*transition: opacity var\(--motion-state\) var\(--ease-emphasis\), display var\(--motion-state\) allow-discrete, overlay var\(--motion-state\) allow-discrete, translate var\(--motion-state\) var\(--ease-emphasis\);/);
+  assert.match(palette, /\.palette:not\(\[open\]\)\s*\{\s*opacity: 0;\s*translate: 0 -16px;\s*transition-timing-function: var\(--ease-exit\);/);
+  assert.match(palette, /\.palette::backdrop\s*\{[^}]*transition: opacity var\(--motion-state\) var\(--ease-emphasis\), display var\(--motion-state\) allow-discrete, overlay var\(--motion-state\) allow-discrete;/);
+  assert.match(palette, /\.palette:not\(\[open\]\)::backdrop\s*\{\s*opacity: 0;\s*transition-timing-function: var\(--ease-exit\);/);
+  const core = builtSheet('site');
+  assert.match(core, /html\[data-motion='static'\] \*::after,\s*html\[data-motion='static'\] \*::backdrop\s*\{/, 'Static reaches the scrim');
+});
