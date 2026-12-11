@@ -68,10 +68,13 @@ export const formFactors = [
   },
   {
     // Ten feet away, with a remote. Focus is the cursor, so it is drawn larger,
-    // and depth does not follow a pointer nobody is holding.
+    // and depth does not follow a pointer nobody is holding. Width alone cannot
+    // tell a wall from a wide desk, so the class also needs a window with no fine
+    // pointer: a 1920 px window driven by a mouse is still a desktop.
     name: 'wall',
     label: 'TV and wall',
     width: [1600, null],
+    pointer: 'coarse',
     inputs: ['remote', 'voice', 'pointer'],
     panes: 3,
     target: { value: 64, unit: 'css-px' },
@@ -80,9 +83,15 @@ export const formFactors = [
   },
 ];
 
-/** The form factor a window of this width falls in. */
-export function formFactorFor(width) {
-  return formFactors.find(({ width: [min, max] }) => width >= min && (max === null || width <= max));
+/**
+ * The form factor a window of this width falls in. A class that names a pointer
+ * is reached only without a fine one; a fine-pointer window that wide keeps the
+ * class below it.
+ */
+export function formFactorFor(width, { finePointer = false } = {}) {
+  // Classes tile the widths in order, so the last reachable one starting at or
+  // under this width is the window's.
+  return formFactors.filter(({ width: [min], pointer }) => min <= width && (pointer === undefined || !finePointer)).at(-1);
 }
 
 // What lowers a budget. A tier removes travel (C17), so Reduced and Static keep

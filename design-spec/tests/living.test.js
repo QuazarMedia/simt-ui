@@ -109,6 +109,11 @@ test('form factors tile every width, keep M08’s edges and only lower a budget 
   assert.equal(formFactorFor(599).name, 'compact');
   assert.equal(formFactorFor(600).name, 'medium');
   assert.equal(formFactorFor(840).name, 'expanded');
+  // Wall is a width and a remote: a wide window with a mouse stays a desktop.
+  assert.equal(formFactorFor(1920).name, 'wall');
+  assert.equal(formFactorFor(1920, { finePointer: true }).name, 'large');
+  assert.equal(formFactorFor(1400, { finePointer: true }).name, 'large');
+  assert.equal(formFactorFor(200, { finePointer: true }).name, 'watch');
   const targets = current.tokens.metrics.targets;
   for (const entry of formFactors) {
     const floor = entry.target.unit === 'dp' ? targets.android.value : targets.web.value;

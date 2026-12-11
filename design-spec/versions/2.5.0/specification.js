@@ -359,7 +359,7 @@ const added = {
   C39: rule(
     'C39',
     'Wrist to wall',
-    'Lay out by the window’s form factor, read from its available width and never from the device model: watch, phone, foldable, tablet, desktop and wall. Each class publishes the inputs it must serve, its target size, its type steps and its panes, and a screen serves every input its class lists, including rotary on the wrist and remote focus on the wall. On the web, display, instrument, title and body sizes are fluid between the phone and desktop classes, so type grows with the window instead of jumping at an edge.',
+    'Lay out by the window’s form factor, read from its available width and never from the device model: watch, phone, foldable, tablet, desktop and wall. Wall also needs a window without a fine pointer, because a desktop window as wide is still a desk. Each class publishes the inputs it must serve, its target size, its type steps and its panes, and a screen serves every input its class lists, including rotary on the wrist and remote focus on the wall. On the web, display, instrument, title and body sizes are fluid between the phone and desktop classes, so type grows with the window instead of jumping at an edge.',
     'A screen resized across every class edge keeps its reading order, task and focus. Each class’s targets meet its published size, a wall focus ring reads at ten feet, and fluid type never falls under the phone class’s minimum or over the desktop class’s maximum (C08).',
   ),
   C40: rule(
