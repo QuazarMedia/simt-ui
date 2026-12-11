@@ -451,8 +451,11 @@ function checkSearchIndexes(outputs) {
     const index = JSON.parse(outputs.get(indexPath) ?? 'null');
     assert(index, `missing search index ${indexPath}`);
     assert.equal(index.version, p.version, `${indexPath}: version`);
-    const rules = index.entries.filter((entry) => entry.type === 'rule');
+    const rules = index.entries.filter((entry) => entry.type === 'rule' && entry.level !== 'retired');
     assert.equal(rules.length, JSON.parse(outputs.get(indexPath.replace('search.json', 'rules.json'))).ruleCount, `${indexPath}: every rule indexed`);
+    // A retired ID is indexed at its tombstone, so a search for it still lands (C22).
+    const stones = index.entries.filter((entry) => entry.level === 'retired').map((entry) => entry.id);
+    assert.deepEqual(stones.toSorted(), Object.keys(p.spec.release.retired ?? {}).toSorted(), `${indexPath}: every retired rule indexed`);
     for (const entry of index.entries.filter((item) => item.url)) {
       const [path, fragment] = entry.url.split('#');
       const file = path.endsWith('.json') || path.endsWith('.md') || path.endsWith('.css') ? path.slice(1) : `${path === '/' ? '' : `${path.slice(1)}/`}index.html`;

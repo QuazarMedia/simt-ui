@@ -1,6 +1,6 @@
 import { esc, siteOutputs } from './site.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tableFields, tablesOf } from '../src/site/render.js';
-import { changeTally, previousRelease, ruleChanges } from '../src/site/rule-changes.js';
+import { changeTally, previousRelease, ruleChanges, tombstonesAfter, tombstonesOf } from '../src/site/rule-changes.js';
 import { SEARCH_INDEX, searchIndex } from '../src/site/search-index.js';
 import { sheetPath, sheetsFor } from '../src/site/stylesheets.js';
 import { renderScrollToTop } from '../../web-ui/src/index.mjs';
@@ -185,7 +185,7 @@ function generateProductOutputs(PRODUCT) {
   const { pages, release, sources, provenance, faqs } = spec;
   const { orbit, specimen, workbench, lightGrammar, observatory } = createSpecimens(spec);
   // What this release added or revised against the one before it (C22, C24).
-  const history = ruleChanges(PRODUCT, previousRelease(PRODUCT, products));
+  const history = { ...ruleChanges(PRODUCT, previousRelease(PRODUCT, products)), tombstones: tombstonesOf(spec.release) };
   const { skillMarkdown } = createSkill(spec);
   const { starfieldSVG, starfieldTokens, starfieldAlgorithm, starfieldFixture } = spec.starfield;
   const heroSky = () =>
@@ -296,7 +296,8 @@ function generateProductOutputs(PRODUCT) {
   // added or revised, linking to the filter that shows exactly those.
   function changeSummary(p) {
     if (!history.since) return '';
-    const said = changeTally(p.sections.flatMap((section) => section.rules), history.changes);
+    const rules = p.sections.flatMap((section) => section.rules);
+    const said = changeTally([...rules, ...tombstonesAfter(rules, history.tombstones)], history.changes);
     if (!said) return ` <span class="change-summary">No rule in this part changed since ${history.since}.</span>`;
     return ` <a class="change-summary" href="${pathFor(p.slug)}?changed=1">${said} since ${history.since}</a>`;
   }
@@ -451,7 +452,7 @@ function generateProductOutputs(PRODUCT) {
     return `# ${p.label} — ${space.name} ${versionTitle}\n\nStatus: ${release.status}. Updated: ${release.updated}.\n\nCanonical: ${urlFor(p.slug)}\n\n${p.intro}\n\n${p.slug === 'common' ? 'Inherited by all four platform parts.' : `Inherits [Common foundations](${urlFor('common')}).`}\n\n${p.sections
       .map(
         (s) =>
-          `## ${s.title}\n\nSection: ${urlFor(p.slug)}#${s.id}\n\n${s.summary}\n\n${s.rules.map((r) => `### ${r.id} — ${r.title} [${r.level.toUpperCase()}]\n\n${r.requirement}\n\nAcceptance: ${r.acceptance}\n\nRule: ${urlFor(p.slug)}#${r.id.toLowerCase()}\n`).join('\n')}\n${tablesOf(
+          `## ${s.title}\n\nSection: ${urlFor(p.slug)}#${s.id}\n\n${s.summary}\n\n${s.rules.map((r) => `### ${r.id} — ${r.title} [${r.level.toUpperCase()}]\n\n${r.requirement}\n\nAcceptance: ${r.acceptance}\n\nRule: ${urlFor(p.slug)}#${r.id.toLowerCase()}\n${tombstonesAfter([r], history.tombstones).map((t) => `\n### ${t.id} — ${t.title} [RETIRED]\n\nRetired in ${t.retiredIn} into ${t.into}. ${t.reason}\n\nRule: ${urlFor(p.slug)}#${t.id.toLowerCase()}\n`).join('')}`).join('\n')}\n${tablesOf(
             s,
           )
             .map(
@@ -908,6 +909,7 @@ function generateProductOutputs(PRODUCT) {
         componentsForFamily,
         resources: DOWNLOADS,
         changes: history.changes,
+        tombstones: history.tombstones,
         since: history.since,
         basePath: PRODUCT_BASE,
       }),

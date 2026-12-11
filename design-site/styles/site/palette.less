@@ -276,6 +276,13 @@
   border: 1px solid var(--cyan);
   color: var(--ink);
 }
+// A retired rule (R01) is the one change with nothing left to read: the
+// boundary, dashed.
+.palette-change[data-change='retired'] {
+  border-color: var(--boundary);
+  border-style: dashed;
+  color: var(--muted);
+}
 .palette-current {
   border: 1px solid var(--line);
   color: var(--muted);

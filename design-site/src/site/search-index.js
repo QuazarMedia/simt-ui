@@ -17,6 +17,7 @@ export function searchIndex({
   componentsForFamily,
   resources,
   changes,
+  tombstones,
   since,
   basePath,
 }) {
@@ -44,6 +45,20 @@ export function searchIndex({
           text: rule.requirement,
           acceptance: rule.acceptance,
         });
+        // A retired ID still finds its address, which names its successor (C22).
+        for (const stone of tombstones?.get(rule.id) ?? [])
+          entries.push({
+            type: 'rule',
+            id: stone.id,
+            title: stone.title,
+            url: `${pathFor(page.slug)}#${stone.id.toLowerCase()}`,
+            part: page.label,
+            section: section.title,
+            level: 'retired',
+            ...(changes.has(stone.id) ? { change: changes.get(stone.id) } : {}),
+            text: `Retired in ${stone.retiredIn} into ${stone.into}. ${stone.reason}`,
+            acceptance: `Follow ${stone.into}.`,
+          });
       }
     }
   }

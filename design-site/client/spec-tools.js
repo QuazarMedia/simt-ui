@@ -16,6 +16,15 @@ export function init() {
     text: element.textContent.toLowerCase(),
   }));
   if (!rules.length) return;
+  // A tombstone keeps a retired rule's address (C22). It is not a rule to count,
+  // step or copy, so it shows with no filter, or when its ID, its words or the
+  // changed view asks for it.
+  const tombstones = [...content.querySelectorAll('.tombstone')].map((element) => ({
+    element,
+    id: element.id.toUpperCase(),
+    change: element.dataset.change ?? '',
+    text: element.textContent.toLowerCase(),
+  }));
   const sections = [...content.querySelectorAll('.spec-section')];
   const extras = [...content.children].filter((node) => node.matches('section') && !node.querySelector('.rule'));
   const changedCount = rules.filter((rule) => rule.change).length;
@@ -118,8 +127,14 @@ export function init() {
     }
     reveal(from ? arrivals.filter((element) => from.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) : [], content);
     const filtering = shown !== rules.length;
+    let stones = 0;
+    for (const stone of tombstones) {
+      stone.element.hidden =
+        filtering && !(state.level === 'all' && (!state.changed || stone.change) && matches(stone, words, patterns));
+      if (!stone.element.hidden) stones += 1;
+    }
     for (const section of sections) {
-      const own = [...section.querySelectorAll('.rule[data-level]')];
+      const own = [...section.querySelectorAll('.rule[data-level], .tombstone')];
       if (!own.length) continue;
       section.hidden = own.every((rule) => rule.hidden);
       navItems.get(section.id)?.toggleAttribute('data-filtered-out', section.hidden);
@@ -128,8 +143,8 @@ export function init() {
     // filter is active rather than standing under a count of zero.
     for (const extra of extras) extra.hidden = filtering;
     for (const [id, item] of navItems) if (extras.some((extra) => extra.id === id)) item.toggleAttribute('data-filtered-out', filtering);
-    empty.hidden = shown !== 0;
-    if (shown === 0) {
+    empty.hidden = shown + stones !== 0;
+    if (shown + stones === 0) {
       // A rule ID from another part, or words this part never uses, may still
       // be one keystroke away in the rest of the specification.
       const query = state.query.trim();

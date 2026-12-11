@@ -57,6 +57,27 @@ export function specificationSchemas({ release, pages, ruleSections, partSlugs }
             },
           }
         : {}),
+      // Every rule a release has retired, with the rule that now holds its
+      // requirement (C22, R01). The record is cumulative.
+      ...(release.retired
+        ? {
+            retired: {
+              type: 'object',
+              propertyNames: { pattern: '^[CPAMW][0-9]{2}$' },
+              additionalProperties: {
+                type: 'object',
+                required: ['title', 'into', 'retiredIn', 'reason'],
+                additionalProperties: false,
+                properties: {
+                  title: { type: 'string', minLength: 1 },
+                  into: { type: 'string', pattern: '^[CPAMW][0-9]{2}$' },
+                  retiredIn: { type: 'string', pattern: '^\\d+\\.\\d+\\.\\d+$' },
+                  reason: { type: 'string', minLength: 1 },
+                },
+              },
+            },
+          }
+        : {}),
       normativeLanguage: { type: 'object' },
       resources: {
         type: 'object',

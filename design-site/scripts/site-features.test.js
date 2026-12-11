@@ -32,21 +32,27 @@ test('a release reports exactly the rules it added and revised, by stable ID', (
   assert.deepEqual(ruleChanges(products.at(-1), null).changes, new Map());
 
   // 2.5.0 declares the kind of each rewrite (S04): C02 lost its version number
-  // and kept its meaning (S03), and P13 gained a requirement.
+  // and kept its meaning (S03), P13 gained a requirement, and three rules were
+  // retired into the rules that now hold them (R01).
   const previous = previousRelease(product, products);
   assert.equal(previous?.version, '2.4.0');
   const { since, changes } = ruleChanges(product, previous);
   assert.equal(since, '2.4.0');
   assert.deepEqual(of(changes, 'new'), []);
-  assert.deepEqual(of(changes, 'revised'), ['P13']);
+  assert.deepEqual(of(changes, 'revised'), ['C22', 'C31', 'M13', 'P05', 'P13']);
   assert.deepEqual(of(changes, 'reworded'), ['C02']);
+  assert.deepEqual(of(changes, 'retired'), ['C28', 'M16', 'P12']);
 });
 
 test('a release that keeps a revisions record must declare every rewrite', () => {
   const previous = previousRelease(product, products);
   const declaring = (revisions) => ({ ...product, spec: { ...product.spec, release: { ...product.spec.release, revisions } } });
-  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, P13/);
-  assert.throws(() => ruleChanges(declaring({ C02: 'editorial', P13: 'normative', C01: 'editorial' }), previous), /C01/);
+  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, C22, C31, M13, P05, P13/);
+  assert.throws(() => ruleChanges(declaring({ ...product.spec.release.revisions, C01: 'editorial' }), previous), /C01/);
+  // A rule that leaves without a tombstone is a broken address (C22, R01).
+  const { C28: _kept, ...retired } = product.spec.release.retired;
+  const dropping = { ...product, spec: { ...product.spec, release: { ...product.spec.release, retired } } };
+  assert.throws(() => ruleChanges(dropping, previous), /drops C28, which 2\.4\.0 publishes, without retiring it/);
 });
 
 test('the word diff puts a removal before its replacement and trims long context', () => {
@@ -73,10 +79,9 @@ test('changed rules carry a badge, and a revision carries its diff', () => {
   const common = ruleIn('common/index.html');
   assert.match(common('c02'), /data-change="reworded">Reworded<span class="visually-hidden"> since 2\.4\.0/);
   assert.match(common('c02'), /<details class="rule-diff">/);
-  assert.doesNotMatch(common('c28'), /data-change=/);
   assert.match(ruleIn('web-page/index.html')('p13'), /data-change="revised">Revised</);
   assert.match(outputs.get('common/index.html'), /data-since="2\.4\.0"/);
-  assert.match(outputs.get('common/index.html'), /1 reworded since 2\.4\.0/);
+  assert.match(outputs.get('common/index.html'), /2 revised, 1 reworded, 1 retired since 2\.4\.0/);
   // The archived release has no predecessor, so it shows no change marks.
   assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
 });
@@ -292,7 +297,7 @@ test('targetAcquired: a pressed choice or a reached rule locks on once, per tier
   const shared = readFileSync(new URL('../client/shared.js', import.meta.url), 'utf8');
   assert.match(shared, /export function acquire\(element\) \{[\s\S]*?if \(motion\.effective === 'static'\) return;/);
   // The reached rule keeps a static rim: the gradient where the profile runs it, the flat boundary role where it does not.
-  assert.match(builtSheet('part'), /\.rule:target::before\s*\{[^}]*background: linear-gradient\(var\(--hull\), var\(--hull\)\) padding-box, var\(--gradient-rim\) border-box, linear-gradient\(var\(--boundary\), var\(--boundary\)\) border-box;/);
+  assert.match(builtSheet('part'), /:is\(\.rule, \.tombstone\):target::before\s*\{[^}]*background: linear-gradient\(var\(--hull\), var\(--hull\)\) padding-box, var\(--gradient-rim\) border-box, linear-gradient\(var\(--boundary\), var\(--boundary\)\) border-box;/);
 });
 
 test('sheetRise: the palette arrives and departs on its own curves, scrim and surface together', () => {

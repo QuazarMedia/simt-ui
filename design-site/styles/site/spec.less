@@ -182,14 +182,26 @@
   margin: 0;
   padding: 0;
 }
-.rule {
+.rule,
+.tombstone {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 24px;
   padding-block: 24px;
 }
-.rule + .rule {
+:is(.rule, .tombstone) + :is(.rule, .tombstone) {
   border-block-start: 1px solid var(--line);
+}
+// A tombstone holds a retired rule's address after the rule that absorbed it
+// (C22, R01): a rule's geometry, quieter type and a dashed rail, so it never
+// reads as a rule a reader still has to meet.
+.tombstone .rule-body {
+  padding-inline-start: 16px;
+  border-inline-start: 1px dashed var(--boundary);
+}
+.tombstone h3 {
+  color: var(--muted);
+  font-size: 1.0625rem;
 }
 .rule-marker {
   display: flex;

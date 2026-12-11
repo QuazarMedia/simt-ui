@@ -1,5 +1,5 @@
 import { esc } from './html.js';
-import { changeLabel, changeTally } from './rule-changes.js';
+import { changeLabel, changeTally, tombstonesAfter } from './rule-changes.js';
 
 // Pure renderers shared by the page generator. Nothing here reads the product
 // or the filesystem; every input arrives as an argument.
@@ -76,11 +76,16 @@ function renderChange(rule, { changes, diffs, since }) {
   return { badge, detail };
 }
 
+// A retired rule's address, kept after the rule that now holds its requirement
+// (C22, R01). It carries no level: it is not a rule a reader has to meet.
+const tombstone = (t, changes) =>
+  `<li class="tombstone" id="${t.id.toLowerCase()}"${changes.get(t.id) ? ' data-change="retired"' : ''}><div class="rule-marker"><a href="#${t.id.toLowerCase()}" aria-label="Rule ${t.id}">${t.id}</a><b>RETIRED</b></div><div class="rule-body"><h3>${esc(t.title)}</h3><p>Retired in ${t.retiredIn} into <a href="#${t.into.toLowerCase()}">${t.into}</a>. ${esc(t.reason)}</p></div></li>`;
+
 export function renderSection(s, index, history = { changes: new Map(), diffs: new Map(), since: null }) {
   const rule = (r) => {
     const { badge, detail } = renderChange(r, history);
     const change = history.changes.get(r.id);
-    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div>${detail}</div></li>`;
+    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div>${detail}</div></li>${tombstonesAfter([r], history.tombstones).map((t) => tombstone(t, history.changes)).join('')}`;
   };
   return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
 }
@@ -95,7 +100,7 @@ export function renderPartSummary(p, history, changedHref) {
   const levels = ['must', 'should', 'may']
     .map((level) => [level, rules.filter((r) => r.level === level).length])
     .filter(([, count]) => count);
-  const said = changeTally(rules, history.changes);
+  const said = changeTally([...rules, ...tombstonesAfter(rules, history.tombstones)], history.changes);
   const change = history.since
     ? said
       ? `<a class="summary-change" href="${changedHref}">${said} since ${history.since}</a>`

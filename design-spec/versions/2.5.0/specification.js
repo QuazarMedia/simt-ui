@@ -11,7 +11,7 @@ import { metrics } from './tokens.js';
 // this module is the delta: the rules it rewrites, the table it extends and the
 // release record. Everything not named below is 2.4.0's, byte for byte, because
 // it is 2.4.0's object.
-export { releasePath, sources, provenance, faqs, STATE_TREATMENTS } from '../2.4.0/specification.js';
+export { releasePath, sources, provenance, STATE_TREATMENTS } from '../2.4.0/specification.js';
 
 const before = new Map(
   published.pages.flatMap((page) => page.sections.flatMap((section) => section.rules.map((rule) => [rule.id, rule]))),
@@ -28,11 +28,86 @@ const deliveryBudget = {
 };
 
 const P13 = before.get('P13');
+// One FAQ answer cited C28 and the release before this one.
+export const faqs = published.faqs.map(([question, answer]) => [
+  question,
+  answer.replace('(including v2.4.0 spatial continuity under C28, ', '(including the motifs under C31, '),
+]);
+if (faqs.some(([, answer]) => /\b(C28|P12|M16)\b/.test(answer))) throw new Error('A 2.5.0 FAQ answer cites a retired rule.');
+
+const [C22, C31] = [before.get('C22'), before.get('C31')];
+
+// Rules this release retires (R01). A retired rule leaves the rule set, keeps its
+// address as a tombstone after the rule that now holds its requirement, and its
+// ID is never issued again (C22). The record is cumulative: a later release
+// carries these entries forward, so a tombstone outlives the release that made it.
+// Each successor is in the same part, so the tombstone and its successor share
+// a page.
+export const retired = {
+  C28: {
+    title: before.get('C28').title,
+    into: 'C31',
+    retiredIn: '2.5.0',
+    reason:
+      'It specified one motif, apertureMorph, as a rule. motion.json publishes that motif with its properties, duration and tiers, and C31 now carries its two general clauses for every motif.',
+  },
+  P12: {
+    title: before.get('P12').title,
+    into: 'P05',
+    retiredIn: '2.5.0',
+    reason: 'It restated P05 for live specimens. P05 now covers the atlas and every live figure on a public page.',
+  },
+  M16: {
+    title: before.get('M16').title,
+    into: 'M13',
+    retiredIn: '2.5.0',
+    reason:
+      'It was the third statement on mobile of caching static drawing and allocating nothing per frame. M13 now holds it once, with the shader fallback.',
+  },
+};
 
 // Every rule this release rewrites, keyed by ID. `kind` is the release record's
 // answer to the question a reviewer asks of a revised rule (S04): did the
 // requirement move, or only its words?
 const edits = {
+  // C22 said IDs are stable and not what retiring one means. 2.3.0 freed C28 and
+  // 2.4.0 issued it again with another meaning; this closes that door.
+  C22: {
+    kind: 'normative',
+    requirement: C22.requirement.replace(
+      'Stable rule IDs and section URLs are public contracts, and each part publishes',
+      'Stable rule IDs and section URLs are public contracts: a retired rule keeps its address as a tombstone that names the rule now holding its requirement, and its ID is never issued again. Each part publishes',
+    ),
+    acceptance: `${C22.acceptance} Every retired ID resolves to its tombstone and appears in no later rule set.`,
+  },
+  // C28's two general clauses bind every motif, not only apertureMorph.
+  C31: {
+    kind: 'normative',
+    requirement: C31.requirement.replace(
+      'A change with no motif does not animate.',
+      'A change with no motif does not animate. No motif blocks input: a person can act or go back mid-transition, and the change settles at once without trapping focus.',
+    ),
+    acceptance: C31.acceptance.replace(
+      'A port reproduces',
+      'A navigation morphs at most one focal anchor (apertureMorph). A port reproduces',
+    ),
+  },
+  P05: {
+    kind: 'normative',
+    title: 'Atlas and live figures',
+    requirement:
+      "Draw the hero atlas and every live specimen (a dial, a theme or token studio) as inline SVG or a pre-rendered image with native HTML controls, hydrated on interaction or visibility, never with a canvas runtime or a heavy bundle on first load. Pair the atlas with a nearby text list of representative records. If a figure is interactive, native buttons select a record and show a labeled detail region, and the same selection shows in the text and the figure; map controls must have real meaning. Resolve every surface through the active profile's custom properties and label illustrative data (C21).",
+    acceptance:
+      'With JavaScript disabled or in reduced motion, every figure remains a complete labeled diagram with its summary. Selection is visible by label and shape. Controls meet 44px targets and full keyboard and touch operation, with CLS = 0 and INP ≤200ms in every supported profile. Decorative geography is marked schematic; exact private coordinates never enter the illustration.',
+  },
+  M13: {
+    kind: 'normative',
+    title: 'Lifecycle, memory & drawing',
+    requirement:
+      'Cache static drawing (dial geometry, star layers (C11) and gradients) with Modifier.drawWithCache or a render node, compose with stable models, and allocate no Path, Paint or Brush per frame. Subscribe to sensor presentation only for the active lifecycle; release hidden map and media resources. Reduce cosmetic work first under battery saver or thermal pressure: an optional Full-tier AGSL shader for the focal nebula caps its cadence, suspends off screen and falls back to the static gradient (C17). Persistent recording follows its explicit service contract and does not depend on a visible composable.',
+    acceptance:
+      'Repeated tool and sheet navigation does not grow retained allocations. A GPU trace of a 30-second compass rotation shows no per-frame Path or Paint allocation and no recomposition of the static ring (graphicsLayer rotationZ only), and battery saver shows the static fallback. Background/foreground and process death preserve only the intended durable state. Red/Reduced/Static do not affect saved data or task availability.',
+  },
   C02: {
     kind: 'editorial',
     // The acceptance line named the release number, so C02 read as revised in
@@ -68,6 +143,18 @@ for (const [id, { kind, ...fields }] of Object.entries(edits)) {
   if (kind !== undefined) revisions[id] = kind;
 }
 
+for (const [id, { into }] of Object.entries(retired)) {
+  if (!before.has(id)) throw new Error(`2.5.0 retires ${id}, which 2.4.0 does not publish.`);
+  if (!before.has(into) || into in retired) throw new Error(`2.5.0 retires ${id} into ${into}, which is not a rule it keeps.`);
+  if (id[0] !== into[0]) throw new Error(`2.5.0 retires ${id} into ${into}, in another part: a tombstone shares its successor's page.`);
+  if (edits[into]?.kind !== 'normative') throw new Error(`${into} absorbs ${id}, so its requirement moved and it must be revised as normative.`);
+}
+
+// A retired ID names its successor wherever the release lists rules: the
+// component index and the registry it is generated from.
+const successor = (id) => retired[id]?.into ?? id;
+export const currentRuleId = successor;
+
 // The motif table reads every motif in this release's motion.json. A row 2.4.0
 // already published is kept as it was; an added motif's duration cell is read off
 // a published row with the same role, so the column keeps one vocabulary.
@@ -93,7 +180,13 @@ const motifTable = (table) => {
     ),
   };
 };
-const reviseTable = (table) => (table?.caption === MOTIF_TABLE ? motifTable(table) : table);
+const COMPONENT_TABLE = 'Component index';
+const componentTable = (table) => ({
+  ...table,
+  rows: table.rows.map(([name, ids]) => [name, [...new Set(ids.split(', ').map(successor))].join(', ')]),
+});
+const reviseTable = (table) =>
+  table?.caption === MOTIF_TABLE ? motifTable(table) : table?.caption === COMPONENT_TABLE ? componentTable(table) : table;
 const reviseRule = (rule) => {
   if (!(rule.id in edits)) return rule;
   const fields = { ...edits[rule.id] };
@@ -105,7 +198,7 @@ export const pages = published.pages.map((page) => ({
   ...page,
   sections: page.sections.map((section) => ({
     ...section,
-    rules: section.rules.map(reviseRule),
+    rules: section.rules.filter((rule) => !(rule.id in retired)).map(reviseRule),
     table: Array.isArray(section.table) ? section.table.map(reviseTable) : reviseTable(section.table),
   })),
 }));
@@ -120,7 +213,10 @@ export const release = {
   implementationStatus:
     'The web product and the mobile product are built on the 2.4.0 rules this release keeps, and adopt its two motifs in their own releases. Conformance is recorded rule by rule in a release record; examples use illustrative data.',
   revisions,
+  retired,
   notes: [
+    'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
+    'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
     'Adds the contactPress motif: a press sinks its control in the frame it lands and the release returns over the feedback duration. The primary, secondary and destructive actions name it in place of targetAcquired, which stays with the target marker and the watch action capsule.',
     'Adds the profileShift motif: a theme profile change cross-resolves from the root in opacity, over the state duration in Full and within the feedback duration in Reduced, and applies at once in Static. A clipped circular reveal is not offered, because C18 rules out clip-path.',
     'Publishes the delivery budgets as numbers in metrics.delivery. P09 and A11 render their budget sentence from them, and its wording is unchanged.',

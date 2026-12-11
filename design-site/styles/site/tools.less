@@ -174,11 +174,11 @@
   --acquire-from: 0.97;
   --acquire-peak: 1.012;
 }
-.rule:target {
+:is(.rule, .tombstone):target {
   position: relative;
   isolation: isolate;
 }
-.rule:target::before {
+:is(.rule, .tombstone):target::before {
   content: '';
   position: absolute;
   inset: 4px -12px;

@@ -34,8 +34,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 
 | ID | Slice | Priority | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | this commit |
-| R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/client/palette.js`, `design-site/styles/site/tools.less`, `design-site/scripts/site-features.test.js` | E01 | Queued | — |
+| E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | `a7a717e` |
+| R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | this commit |
 | R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Queued | — |
 | R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | R02 | Queued | — |
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Queued | — |
@@ -82,9 +82,19 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 
 **Accept.** `/common#c28`, `/web-page#p12` and `/mobile-app#m16` resolve to a tombstone that links its successor. No component cites a retired rule. Removing a rule from 2.5.0 without a `retired` entry fails the build. Nothing a retired rule required is lost: each clause is found in its successor.
 
-**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/client/palette.js`, `design-site/styles/site/tools.less`, `design-site/scripts/site-features.test.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js`
 
 **Verify.** `npm --prefix design-spec run check` (`release.test.js`) and `npm --prefix design-site run check` (the tombstone and detector tests). In the browser, open each tombstone address and search the palette for C28.
+
+**Built.**
+- **The release record.** `release.retired` is cumulative and carries each rule's title, successor, release and reason. The 2.5.0 module refuses a retirement into another part, into a retired rule, or into a rule not revised as normative.
+- **What the release rewrites around them.** The component registry and the generated component index map each retired ID to its successor. The one FAQ answer that cited C28 cites C31.
+- **The site.**
+  - The tombstone follows its successor in the page, the Markdown and the palette index.
+  - Each part's summary counts it ("2 revised, 1 reworded, 1 retired since 2.4.0").
+  - The rule filter shows it for its own ID, its words or the changed view, and otherwise steps it aside without counting it as a rule.
+  - `verify.js` indexes retired IDs separately from the rule count.
+- **The change detector** refuses a release that drops a rule it does not retire, and a retirement of a rule that never left.
 
 ### R02 — Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section
 
