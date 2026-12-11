@@ -9,6 +9,10 @@
 //   rises toward white, and every text and accent role clears 5.6:1 on every
 //   surface (C34). 2.4.0's header surface was lilac on a peach page.
 // - shadows: the Daylight action underglow follows the new action fill.
+// - gradients: Daylight runs the nebula at half strength (L02, C27), so a
+//   gradient may carry a `strength` per profile. gradientCSS scales each stop's
+//   alpha by it, and the token document publishes it beside the profiles.
+// - The pin note below counts the gradients a light profile leaves out.
 // - metrics.delivery: the delivery budgets as numbers (S02).
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
@@ -68,7 +72,10 @@ export const gradients = [
       ['ember', 0, 1],
     ],
     job: 'One atmospheric field per screen, behind the focal object or a section entry; never behind reading text.',
-    profiles: ['deepSpace'],
+    profiles: ['deepSpace', 'daylight'],
+    // At full strength its violet core takes Daylight's accent text to 4.07:1.
+    // At half, every text and accent role clears 5:1 on every stop (C05).
+    strength: { daylight: 0.5 },
   },
   {
     name: 'corona',
@@ -193,9 +200,10 @@ function profileAnchor(profile, name) {
   return (role && themeProfiles[profile][role]) || anchor[name];
 }
 
-export function gradientCSS({ geometry: g, stops }, profile = 'deepSpace') {
+export function gradientCSS({ geometry: g, stops, strength }, profile = 'deepSpace') {
+  const scale = strength?.[profile] ?? 1;
   const list = stops
-    .map(([name, alpha, position]) => `${cssColor(profileAnchor(profile, name), alpha)} ${pct(position)}`)
+    .map(([name, alpha, position]) => `${cssColor(profileAnchor(profile, name), alpha * scale)} ${pct(position)}`)
     .join(', ');
   if (g.kind === 'radial')
     return `radial-gradient(${pct(g.radius[0])} ${pct(g.radius[1])} at ${pct(g.at[0])} ${pct(g.at[1])}, ${list})`;
@@ -247,7 +255,12 @@ export const tokens = {
         $value: g.stops.map(([name, alpha, position]) => ({ color: dtcgColor(name, alpha), position })),
         $description: g.job,
         $extensions: {
-          'app.simt.cosmos': { geometry: g.geometry, anchors: g.stops.map(([name]) => name), profiles: g.profiles },
+          'app.simt.cosmos': {
+            geometry: g.geometry,
+            anchors: g.stops.map(([name]) => name),
+            profiles: g.profiles,
+            ...(g.strength ? { strength: g.strength } : {}),
+          },
         },
       },
     ]),
@@ -834,8 +847,8 @@ export const atmosphere = { deepSpace: 'block', daylight: 'none', astronomy: 'no
 // Reference plates and illustrations that must show Deep Space whatever the
 // visitor has selected.
 //
-// - `.light-sample` paints all eight gradients, six of which a light profile
-//   resolves to `none`, so without the pin six of its eight chips render as
+// - `.light-sample` paints all eight gradients, five of which a light profile
+//   resolves to `none`, so without the pin five of its eight chips render as
 //   empty boxes. The pin is on the chip and not on the section: a chip is a
 //   picture of a gradient, and freezing the plate it sits on would freeze the
 //   heading, the caption and the surface the reader is reading them on.

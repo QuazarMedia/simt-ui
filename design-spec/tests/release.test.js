@@ -35,6 +35,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     C31: 'normative',
     P05: 'normative',
     M13: 'normative',
+    C27: 'normative',
     P10: 'editorial',
     C32: 'editorial',
     C02: 'editorial',
@@ -209,9 +210,24 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
   const [before, after] = await Promise.all([import('../versions/2.4.0/tokens.js'), import('../versions/2.5.0/tokens.js')]);
   assert.deepEqual(Object.keys(after).toSorted(), Object.keys(before).toSorted());
   const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
+  // The nebula is the one gradient whose profiles changed (L02); every other
+  // gradient, and every 2.4.0 profile's paint, is what 2.4.0 published.
+  const plain = (g) => (g.name === 'nebula' ? { ...without(g, 'strength'), profiles: ['deepSpace'] } : g);
   for (const name of Object.keys(before)) {
     const [a, b] = [before[name], after[name]];
-    if (typeof a === 'function') assert.equal(String(b), String(a), `${name} keeps its 2.4.0 code`);
+    if (name === 'gradientCSS')
+      // Daylight's own colours changed in L01, so its paint is compared there.
+      for (const [i, g] of before.gradients.entries())
+        for (const profile of g.profiles.filter((name) => name !== 'daylight'))
+          assert.equal(b(after.gradients[i], profile), a(g, profile), `${g.name} in ${profile}`);
+    else if (typeof a === 'function') assert.equal(String(b), String(a), `${name} keeps its 2.4.0 code`);
+    else if (name === 'gradients') assert.deepEqual(b.map(plain), a);
+    else if (name === 'tokens') {
+      const nebula = structuredClone(b.gradient.nebula);
+      delete nebula.$extensions['app.simt.cosmos'].strength;
+      nebula.$extensions['app.simt.cosmos'].profiles = ['deepSpace'];
+      assert.deepEqual({ ...b, gradient: { ...b.gradient, nebula } }, a);
+    }
     else if (name === 'themeProfiles' || name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
     else if (name === 'metrics') assert.deepEqual(without(b, 'delivery'), a);
     else if (name === 'shadows')
@@ -221,4 +237,28 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
       );
     else assert.deepEqual(b, a, name);
   }
+});
+
+test('Daylight runs the nebula at a strength its text survives (L02)', () => {
+  const { contrastRatio } = current.contrast;
+  const { srgbChannels } = current.color;
+  const { gradients, themeProfiles, cssRoleAliases, themeCSS, tokens } = current.tokens;
+  const nebula = gradients.find((g) => g.name === 'nebula');
+  assert.deepEqual(nebula.profiles, ['deepSpace', 'daylight']);
+  const daylight = themeProfiles.daylight;
+  const hex = (channels) => `#${channels.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
+  const ROLES = ['text', 'muted', 'faint', 'accentText', 'social', 'identity', 'precision', 'live', 'outdoors', 'danger', 'success'];
+  let floor = Infinity;
+  for (const [anchor, alpha] of nebula.stops) {
+    const a = alpha * nebula.strength.daylight;
+    const [fg, bg] = [daylight[cssRoleAliases[anchor]], daylight.background].map(srgbChannels);
+    const stop = hex(fg.map((v, i) => v * a + bg[i] * (1 - a)));
+    for (const role of ROLES) floor = Math.min(floor, contrastRatio(daylight[role], stop));
+  }
+  assert(floor >= 5, `weakest text on a Daylight nebula stop is ${floor.toFixed(2)}:1`);
+  assert.match(themeCSS(), /data-cosmos-theme="daylight"\][^}]*--gradient-nebula: radial-gradient\([^;]*rgba\(110, 64, 176, 0\.13\) 0%/);
+  assert.deepEqual(tokens.gradient.nebula.$extensions['app.simt.cosmos'].strength, { daylight: 0.5 });
+  const c27 = rules(current).get('C27');
+  assert.match(c27.requirement, /Daylight keeps horizon, spectrum and the nebula at half its stop alpha/);
+  assert.doesNotMatch(c27.requirement, /Daylight keeps horizon and spectrum,/);
 });

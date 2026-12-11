@@ -1,6 +1,6 @@
 import * as published from '../2.4.0/specification.js';
 import { EASING_PURPOSES, motionMotifs } from './motion.js';
-import { metrics, themeProfiles } from './tokens.js';
+import { gradients, metrics, themeProfiles } from './tokens.js';
 import { themeProfiles as publishedProfiles } from '../2.4.0/tokens.js';
 
 // SIMT Design 2.5.0: the 2.4.0 specification, read from the frozen edition, and
@@ -71,6 +71,18 @@ export const retired = {
 // answer to the question a reviewer asks of a revised rule (S04): did the
 // requirement move, or only its words?
 const edits = {
+  // Daylight kept only lines, so the hero's focal object and every specimen sat
+  // on a flat page. It now runs the nebula at half strength (L02).
+  C27: {
+    kind: 'normative',
+    requirement: before
+      .get('C27')
+      .requirement.replace(
+        'Deep Space uses the whole grammar, Daylight keeps horizon and spectrum, and astronomy red and watch ambient use none.',
+        'Deep Space uses the whole grammar. Daylight keeps horizon, spectrum and the nebula at half its stop alpha, so on a light page it reads as a dawn haze; astronomy red and watch ambient use none.',
+      ),
+    acceptance: `${before.get('C27').acceptance} In Daylight every text and accent role clears 4.5:1 on each nebula stop composited over the background.`,
+  },
   // C22 said IDs are stable and not what retiring one means. 2.3.0 freed C28 and
   // 2.4.0 issued it again with another meaning; this closes that door.
   C22: {
@@ -205,8 +217,24 @@ const componentTable = (table) => ({
   ...table,
   rows: table.rows.map(([name, ids]) => [name, [...new Set(ids.split(', ').map(successor))].join(', ')]),
 });
+// The gradient registry and the atmosphere table were generated from 2.4.0's
+// gradients; their Profiles column and Daylight row follow this release's (L02).
+const strengthLabel = (g) => g.profiles.map((name) => (g.strength?.[name] ? `${name} (half strength)` : name)).join(', ');
+const gradientTable = (table) => ({
+  ...table,
+  rows: table.rows.map((row) => {
+    const g = gradients.find((candidate) => `gradient.${candidate.name}` === row[0]);
+    return [...row.slice(0, -1), strengthLabel(g)];
+  }),
+});
+const atmosphereTable = (table) => ({
+  ...table,
+  rows: table.rows.map((row) => (row[0] === 'Daylight' ? ['Daylight', 'Flat background; one half-strength nebula behind the focal object', ...row.slice(2)] : row)),
+});
 const reviseTable = (table) =>
-  table?.caption === MOTIF_TABLE ? motifTable(table) : table?.caption === COMPONENT_TABLE ? componentTable(table) : table;
+  ({ [MOTIF_TABLE]: motifTable, [COMPONENT_TABLE]: componentTable, 'Gradient registry': gradientTable, 'Atmosphere by surface': atmosphereTable })[
+    table?.caption
+  ]?.(table) ?? table;
 const reviseRule = (rule) => {
   if (!(rule.id in edits)) return rule;
   const fields = { ...edits[rule.id] };
@@ -328,6 +356,7 @@ export const release = {
   notes: [
     'Re-tunes Daylight (C34). The page is a near-white warm paper, reading and header surfaces are white, and raised takes the page’s own hue; 2.4.0 put a lilac header on a peach page. Text and accents are a step deeper, so the weakest accent pair rises from 4.55:1 to 5.66:1, and the action fill is a step lighter, so its dark label rises from 4.64:1 to 5.10:1. No role is added or removed.',
     daylightMigration,
+    'Daylight runs the nebula (C27), at half its stop alpha, so the hero’s focal object and the specimens sit in a dawn haze rather than on a flat page; every text and accent role clears 5:1 over its core. A gradient may now publish a strength per profile beside its profiles.',
     'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
     'Adds A16, Undo before confirm: a reversible action completes at once and offers Undo for at least six seconds, and confirmation is kept for what cannot be undone. P10 cites C27 for the hero’s ambient motion instead of restating it, and C32 states its duties one at a time; both are editorial.',
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',

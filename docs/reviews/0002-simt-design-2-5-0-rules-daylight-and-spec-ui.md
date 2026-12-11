@@ -38,8 +38,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | `e92200a` |
 | R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | `df60a15` |
 | R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | `1ec6a92` |
-| L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | this commit |
-| L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less` | L01 | Queued | — |
+| L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | `5473920` |
+| L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js` | L01 | Fixed | this commit |
 | E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Queued | — |
 | E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Queued | — |
 
@@ -192,13 +192,19 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 
 **Observed.** C27 lets Daylight keep only the horizon and the spectrum, so the hero's focal object and every specimen field sit on a flat page. The nebula's stops are brand anchors at 26% alpha or less (violet, rose, ember). On a light page they read as a dawn haze, not a bruise. C27's only constraint is that the nebula is never behind reading text, and that holds on a light page as on a dark one.
 
-**Change.** C27 (normative): Daylight keeps the horizon, the spectrum and the nebula. The gradient registry adds Daylight to the nebula's profiles.
+**Change.** C27 (normative): Daylight keeps the horizon, the spectrum and the nebula, at half its stop alpha. The gradient registry adds Daylight to the nebula's profiles.
 
 **Accept.** In Daylight, `--gradient-nebula` resolves to the published gradient, not `none`. The hero and specimens show it, and nothing it lies under is reading text.
 
-**Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`
+**Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js`
 
 **Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`. A Daylight screenshot of `/`.
+
+**Built.**
+- **Measured first.** At full strength, the nebula's violet core composited on the Daylight page takes accent text to 4.07:1 and faint to 4.31:1, under C05. The site's hero nebula lies behind the hero copy, so that would have failed on the overview. At half strength the weakest text or accent role on any stop measures 5.03:1.
+- **Strength is a token, not a stylesheet override.** A gradient may carry `strength` per profile, the same way a shadow carries a per-profile override. `gradientCSS` scales each stop's alpha by it, and the token document publishes it beside `profiles`, so a native consumer reads the same half strength. The 2.5.0 token header names this as its fourth difference, and the token-copy test checks that every gradient other than the nebula, and every profile other than Daylight, paints exactly as 2.4.0 did.
+- **The tables follow.** The gradient registry's Profiles column and the atmosphere table's Daylight row were generated from 2.4.0's gradients. Both are now revised from 2.5.0's: "deepSpace, daylight (half strength)" and "Flat background; one half-strength nebula behind the focal object".
+- **What a reader sees.** The overview hero and the native specimens sit in a faint violet-to-rose haze. The orbit art, the compass and every label stay legible, and the browser reported no console errors.
 
 ### E02 — Rule references become links, and code reads as code
 
