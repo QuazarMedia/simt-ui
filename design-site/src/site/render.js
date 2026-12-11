@@ -99,13 +99,22 @@ function renderChange(rule, { changes, diffs, since }) {
 const tombstone = (t, changes, cite) =>
   `<li class="tombstone" id="${t.id.toLowerCase()}"${changes.get(t.id) ? ' data-change="retired"' : ''}><div class="rule-marker"><a href="#${t.id.toLowerCase()}" aria-label="Rule ${t.id}">${t.id}</a><b>RETIRED</b></div><div class="rule-body"><h3>${esc(t.title)}</h3><p>Retired in ${t.retiredIn} into <a href="#${t.into.toLowerCase()}">${t.into}</a>. ${prose(t.reason, cite)}</p></div></li>`;
 
+// What a section asks of a reader, said under its heading (E03): "3 rules: 2
+// must, 1 should", or "all must" when every rule shares a level.
+export function sectionCount(rules) {
+  if (!rules.length) return '';
+  const levels = ['must', 'should', 'may'].map((level) => [level, rules.filter((r) => r.level === level).length]).filter(([, n]) => n);
+  const said = levels.length === 1 ? `all ${levels[0][0]}` : levels.map(([level, n]) => `${n} ${level}`).join(', ');
+  return `${rules.length} ${rules.length === 1 ? 'rule' : 'rules'}: ${rules.length === 1 ? levels[0][0] : said}`;
+}
+
 export function renderSection(s, index, history = { changes: new Map(), diffs: new Map(), since: null }, cite = () => null) {
   const rule = (r) => {
     const { badge, detail } = renderChange(r, history);
     const change = history.changes.get(r.id);
     return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${prose(r.requirement, cite)}</p><div class="acceptance"><span>Acceptance</span><p>${prose(r.acceptance, cite)}</p></div>${detail}</div></li>${tombstonesAfter([r], history.tombstones).map((t) => tombstone(t, history.changes, cite)).join('')}`;
   };
-  return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
+  return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p>${s.rules.length ? `<p class="section-count">${sectionCount(s.rules)}</p>` : ''}</div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
 }
 
 // The figure that opens the common foundations. It used to repeat the

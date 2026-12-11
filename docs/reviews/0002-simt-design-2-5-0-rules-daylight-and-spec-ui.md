@@ -40,8 +40,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | `1ec6a92` |
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | `5473920` |
 | L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js` | L01 | Fixed | `6e58efe` |
-| E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/client/rule-peek.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Fixed | this commit |
-| E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Queued | — |
+| E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/client/rule-peek.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Fixed | `97aae80` |
+| E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Fixed | this commit |
 
 ### E01 — The theme adapters become one comparison table, and swatches cost no element
 
@@ -251,9 +251,26 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 - Forced colours keep the boundaries.
 - No transition outside the published motifs is added (C31).
 
-**Files.** `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/site-features.test.js`
+**Files.** `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/spec-pages.test.js`
 
 **Verify.** `npm --prefix design-site run check`. Screenshots of `/common` in Deep Space, Daylight and forced colours, at 1366 px and 390 px.
+
+**Built.**
+- **The acceptance check.**
+  - A drawn check mark sits beside "Acceptance".
+  - A 3 px success edge is the panel's boundary. It measures 7.75:1 or more on the page and the surface in every profile that has a success role, and the test measures it.
+  - A hairline in the success hue mixed with line closes the other three sides, on the surface one step above the page.
+- **The section heading.**
+  - A tabular numeral at up to 3 rem sits in a 64 px column, the rule marker's, so every title lines up with the rule bodies below it.
+  - The hairline above is the horizon light over the line role, so a profile without the horizon keeps a plain rule.
+  - A count line says what the section asks: "5 rules: all must", or "3 rules: 2 must, 1 should".
+- **The header.** It is the white `highest` surface in Daylight since L01, and every profile now holds it apart from the page with line and the profile's float shadow.
+- **The rim.** A rule at its anchor already carried the focal rim (`tools.less`, plan 0002), so this row added nothing there.
+- **320 px at 200% text.** The check found three overflows that predate this row, and all three are fixed.
+  - The change summary's `nowrap` set the status strip's minimum width and pushed `/common` 244 px sideways.
+  - The filter input's intrinsic twenty characters were 381 px wide.
+  - C32's API names were longer than its column.
+  - The page now holds at 320 px. Forced colours keep the hairline, the edge and the mark as `CanvasText`. No transition was added (C31).
 
 ## 4. Findings narrative
 

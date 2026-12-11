@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
 import product from '../src/site/product.js';
-import { prose } from '../src/site/render.js';
+import { prose, sectionCount } from '../src/site/render.js';
 
 // The specification pages as a reader meets them: the reference tables, the rule
 // anatomy and the addresses a citation resolves to (review 0002).
@@ -123,4 +123,32 @@ test('the citation peek is a tooltip that keyboard, pointer and Escape all reach
   assert.match(peek, /box\.addEventListener\('pointerenter'/, 'the pointer can move onto the peek (WCAG 1.4.13)');
   assert.doesNotMatch(peek, /innerHTML/, 'the peek copies text, never markup');
   assert.match(css('spec'), /\.rule-peek \{[\s\S]*?position: fixed;[\s\S]*?&\[hidden\] \{\s*display: none;/);
+});
+
+test('a section heading says what it asks, and the acceptance panel is drawn as a check (E03)', () => {
+  const level = (...levels) => levels.map((name) => ({ level: name }));
+  assert.equal(sectionCount(level('must', 'must')), '2 rules: all must');
+  assert.equal(sectionCount(level('must', 'should', 'must')), '3 rules: 2 must, 1 should');
+  assert.equal(sectionCount(level('should')), '1 rule: should');
+  assert.equal(sectionCount([]), '');
+  const common = page('common/index.html');
+  assert.match(common, /id="palette-title">Color with a job<\/h2><p>[^<]*<\/p><p class="section-count">5 rules: all must<\/p>/);
+  const spec = css('spec');
+  assert.match(spec, /\.spec-section \.section-heading::before \{[\s\S]*?background-color: var\(--line\);\s*background-image: var\(--gradient-horizon\);/);
+  assert.match(spec, /\.spec-section \.section-number \{\s*min-inline-size: 64px;/, 'the numeral column is the rule marker column');
+  assert.match(spec, /\.acceptance \{[\s\S]*?border-inline-start: 3px solid var\(--success\);[\s\S]*?background: var\(--hull\);/);
+  assert.match(spec, /\.acceptance > span::before \{[\s\S]*?border-width: 0 0 2px 2px;\s*transform: rotate\(-45deg\);/);
+  // The success edge is the panel's boundary, so it clears 3:1 against the page
+  // and the surface in every profile a page can take (C05).
+  const { contrastRatio } = product.spec.contrast;
+  for (const [name, profile] of Object.entries(product.spec.tokens.themeProfiles))
+    if (profile.success)
+      for (const surface of ['background', 'surface']) assert(contrastRatio(profile.success, profile[surface]) >= 3, `${name} success on ${surface}`);
+  assert.match(css('modes'), /\.spec-section \.section-heading::before \{\s*forced-color-adjust: none;\s*background: CanvasText;/);
+  assert.match(css('chrome'), /\.design-header \{[\s\S]*?box-shadow: var\(--shadow-float\);/);
+  // 320 px at 200% text: nothing in the strip, the filter or a rule sets a
+  // minimum wider than the screen.
+  assert.doesNotMatch(css('tools'), /\.change-summary \{[^}]*white-space: nowrap/);
+  assert.match(css('tools'), /\.spec-search \{\s*flex: 1;\s*min-inline-size: 0;/);
+  assert.match(spec, /\.rule-body \{\s*overflow-wrap: break-word;/);
 });

@@ -14,9 +14,13 @@
   position: relative;
   display: flex;
   flex: 1 1 260px;
+  min-inline-size: 0;
 }
+// An input's intrinsic width is twenty characters of its own font, so at 200%
+// text it was wider than a 320 px screen unless it may shrink (E03).
 .spec-search {
   flex: 1;
+  min-inline-size: 0;
   min-block-size: 44px;
   padding-block: 8px;
   padding-inline: 14px 48px;
@@ -157,9 +161,11 @@
 .rule-diff del {
   background: color-mix(in srgb, var(--danger) 18%, transparent);
 }
+// The summary wraps like the sentence it ends: held on one line, it set the
+// status strip's minimum width and pushed the page sideways at 320 px and 200%
+// text (E03).
 .change-summary {
   color: var(--accent-text);
-  white-space: nowrap;
 }
 
 // An acquired rule's ring sits just outside the rule, on the record radius, and
