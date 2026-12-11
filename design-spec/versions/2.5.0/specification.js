@@ -108,6 +108,25 @@ const edits = {
     acceptance:
       'Repeated tool and sheet navigation does not grow retained allocations. A GPU trace of a 30-second compass rotation shows no per-frame Path or Paint allocation and no recomposition of the static ring (graphicsLayer rotationZ only), and battery saver shows the static fallback. Background/foreground and process death preserve only the intended durable state. Red/Reduced/Static do not affect saved data or task availability.',
   },
+  // P10 restated C27's ambient motion in its own words; it now cites it.
+  P10: {
+    kind: 'editorial',
+    requirement: before
+      .get('P10')
+      .requirement.replace(
+        'At most one optional compositor-only ambient hero motion in Full; stop it when out of view or page hidden.',
+        'The hero’s one ambient motion (C27) is optional; where it runs, it runs on the compositor in Full only and stops when out of view or the page is hidden.',
+      ),
+  },
+  // C32 joined paint isolation and prefetch in one run-on sentence. Same duties,
+  // said one at a time.
+  C32: {
+    kind: 'editorial',
+    requirement:
+      'Let work that is not on screen wait. Isolate off-screen sections and rows with content-visibility: auto and a contain-intrinsic-size on the web, or keyed LazyColumn items drawn with drawWithCache natively. Prefetch only on intent (hover, focus or proximity), never under Save-Data or low power, and never with a request that changes state. Break any handler longer than 50ms into tasks that yield.',
+    acceptance:
+      'Off-screen sections skip their initial paint. Prefetch honors Save-Data and privacy (C21). Handlers yield, so INP stays ≤200ms and a 120Hz display holds its frame rate.',
+  },
   C02: {
     kind: 'editorial',
     // The acceptance line named the release number, so C02 read as revised in
@@ -204,6 +223,13 @@ const added = {
     'Write controls, states, errors and permission requests in the person’s task language; the celestial voice belongs to display copy at the edge. A control’s label is a verb that names its result (“Save route”, not “OK”, “Submit” or “Launch”). A value carries its unit, and a time carries its zone when the person’s may differ. Use sentence case and no exclamation marks. An error says what happened, what is still safe and how to recover (C16) without blaming the person, and no error, permission prompt or destructive confirmation uses metaphor.',
     'Reading only a screen’s controls and status text aloud describes its task. No two controls on one screen share a label but do different things. Every interpolated value is localized with its unit and plural (C20). Error, permission and destructive copy carries no celestial metaphor, and a destructive confirmation names its object and consequence (C12).',
   ),
+  A16: rule(
+    'A16',
+    'Undo before confirm',
+    'When an action can be reversed (archive, remove from Saved, leave, dismiss), complete it at once and offer Undo in the status region for at least 6 seconds and until the person’s next action there, instead of asking first. Keep confirmation for what cannot be undone (C12, A09). Undo restores the exact prior state, including position, selection and draft text.',
+    'No confirmation dialog guards a reversible action. Undo is a real button reachable by keyboard and announced once (C16), and using it restores the prior server state and focus. A failed Undo says so inline and leaves the item recoverable.',
+    'should',
+  ),
   C35: rule(
     'C35',
     'Charts read without colour',
@@ -230,6 +256,7 @@ const addedSections = {
 const placement = {
   geometry: ['C09', 'C10', 'C26'],
   words: ['C33', 'C25', 'C35'],
+  participation: ['A06', 'A07', 'A16'],
 };
 
 const revised = published.pages.map((page) => ({
@@ -280,6 +307,7 @@ export const release = {
   retired,
   notes: [
     'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
+    'Adds A16, Undo before confirm: a reversible action completes at once and offers Undo for at least six seconds, and confirmation is kept for what cannot be undone. P10 cites C27 for the hero’s ambient motion instead of restating it, and C32 states its duties one at a time; both are editorial.',
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
     'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
     'Adds the contactPress motif: a press sinks its control in the frame it lands and the release returns over the feedback duration. The primary, secondary and destructive actions name it in place of targetAcquired, which stays with the target marker and the watch action capsule.',

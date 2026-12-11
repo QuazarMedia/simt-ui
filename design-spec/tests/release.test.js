@@ -19,7 +19,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
   const before = rules(previous);
   const after = rules(current);
   const kept = [...before.keys()].filter((id) => !(id in current.release.retired));
-  const ADDED = ['C33', 'C35'];
+  const ADDED = ['C33', 'C35', 'A16'];
   assert.deepEqual(
     [...after.keys()].filter((id) => !ADDED.includes(id)).toSorted(),
     kept.toSorted(),
@@ -35,6 +35,8 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     C31: 'normative',
     P05: 'normative',
     M13: 'normative',
+    P10: 'editorial',
+    C32: 'editorial',
     C02: 'editorial',
     P13: 'normative',
   });
@@ -152,4 +154,19 @@ test('Words & pictures follows typography and holds the voice and chart rules (R
   for (const rule of [c33, c35])
     for (const [cited] of `${rule.requirement} ${rule.acceptance}`.matchAll(/\b[CPAMW]\d\d\b/g))
       assert(rules(current).has(cited), `${rule.id} cites ${cited}`);
+});
+
+test('A16 prefers Undo to a confirmation, and the editorial rewrites keep every duty (R03)', () => {
+  const after = rules(current);
+  const before = rules(previous);
+  const webApp = current.pages.find((page) => page.slug === 'web-app');
+  assert.deepEqual(webApp.sections.find((section) => section.id === 'participation').rules.map((rule) => rule.id), ['A06', 'A07', 'A16']);
+  assert.equal(after.get('A16').level, 'should');
+  assert.match(after.get('A16').requirement, /at least 6 seconds/);
+  // An editorial rewrite keeps every figure and every cited rule it had.
+  for (const id of ['P10', 'C32']) {
+    const tokens = (rule) => new Set(`${rule.requirement} ${rule.acceptance}`.match(/\d+(ms|Hz)?|\b[CPAMW]\d\d\b|content-visibility|contain-intrinsic-size|LazyColumn|drawWithCache|Save-Data|compositor|consent/g));
+    for (const token of tokens(before.get(id))) assert(tokens(after.get(id)).has(token), `${id} lost ${token}`);
+  }
+  assert.match(after.get('P10').requirement, /\(C27\)/);
 });

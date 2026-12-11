@@ -36,8 +36,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | `a7a717e` |
 | R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | `e92200a` |
-| R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | this commit |
-| R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | R02 | Queued | — |
+| R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | `df60a15` |
+| R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | this commit |
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Queued | — |
 | L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less` | L01 | Queued | — |
 | E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Queued | — |
@@ -131,11 +131,13 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 - **P10 (editorial)** cites C27 instead of restating it.
 - **C32 (editorial)** is rewritten as three short obligations with the same content.
 
-**Accept.** A16 publishes in the composer section. P10 and C32 carry `editorial` in `release.revisions`, and the site badges them Reworded.
+**Accept.** A16 publishes in the participation section, beside Saved and the inbox, where most reversible actions live. P10 and C32 carry `editorial` in `release.revisions`, and the site badges them Reworded.
 
-**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`
 
 **Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`.
+
+**Built.** P10 also resolves a small contradiction: it said "at most one optional" ambient motion where C27 said the hero "runs one". It now says C27's motion is optional and states where it may run. A release test holds both rewrites to editorial: every figure (50ms, 200ms, 120Hz), API and cited rule in the 2.4.0 text is still in the 2.5.0 text.
 
 ### L01 — Daylight rises toward white: one hue per surface ramp (C34) and the new roles
 

@@ -38,16 +38,16 @@ test('a release reports exactly the rules it added and revised, by stable ID', (
   assert.equal(previous?.version, '2.4.0');
   const { since, changes } = ruleChanges(product, previous);
   assert.equal(since, '2.4.0');
-  assert.deepEqual(of(changes, 'new'), ['C33', 'C35']);
+  assert.deepEqual(of(changes, 'new'), ['A16', 'C33', 'C35']);
   assert.deepEqual(of(changes, 'revised'), ['C22', 'C31', 'M13', 'P05', 'P13']);
-  assert.deepEqual(of(changes, 'reworded'), ['C02']);
+  assert.deepEqual(of(changes, 'reworded'), ['C02', 'C32', 'P10']);
   assert.deepEqual(of(changes, 'retired'), ['C28', 'M16', 'P12']);
 });
 
 test('a release that keeps a revisions record must declare every rewrite', () => {
   const previous = previousRelease(product, products);
   const declaring = (revisions) => ({ ...product, spec: { ...product.spec, release: { ...product.spec.release, revisions } } });
-  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, C22, C31, M13, P05, P13/);
+  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, C22, C31, C32, M13, P05, P10, P13/);
   assert.throws(() => ruleChanges(declaring({ ...product.spec.release.revisions, C01: 'editorial' }), previous), /C01/);
   // A rule that leaves without a tombstone is a broken address (C22, R01).
   const { C28: _kept, ...retired } = product.spec.release.retired;
@@ -81,7 +81,7 @@ test('changed rules carry a badge, and a revision carries its diff', () => {
   assert.match(common('c02'), /<details class="rule-diff">/);
   assert.match(ruleIn('web-page/index.html')('p13'), /data-change="revised">Revised</);
   assert.match(outputs.get('common/index.html'), /data-since="2\.4\.0"/);
-  assert.match(outputs.get('common/index.html'), /2 new, 2 revised, 1 reworded, 1 retired since 2\.4\.0/);
+  assert.match(outputs.get('common/index.html'), /2 new, 2 revised, 2 reworded, 1 retired since 2\.4\.0/);
   // The archived release has no predecessor, so it shows no change marks.
   assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
 });
