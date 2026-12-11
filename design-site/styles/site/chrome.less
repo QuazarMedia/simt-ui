@@ -21,34 +21,28 @@
 .design-header * {
   scroll-margin-block-start: calc(-1 * var(--anchor-reserved));
 }
-// The header is the one blur region a screen has, and it sits over the sky, so
-// C10 sets all three of its numbers: at most 12px of blur on the web, at least
-// 88% opacity, and the highest surface role rather than the page background.
-// Watch ambient leaves the highest role unset, so it falls back to the hull,
-// which there is black. Where the blur cannot run, or the reader asks for less
-// transparency, the header is the opaque surface itself rather than a 90% layer
-// with nothing behind it to soften.
+// The header sits over the sky and over everything that scrolls, so C10 puts
+// it in the frost material (C37): the highest surface at its
+// measured tint, over a 12px blur whose contrast and brightness are clamped, so
+// the navigation reads over whatever scrolls beneath. The material resolves to
+// its opaque role on its own wherever it must: in astronomy red and on the
+// watch, under reduced transparency, and where backdrop-filter cannot run.
 .design-header {
   position: sticky;
   inset-block-start: 0;
   z-index: var(--layer-chrome);
-  background: color-mix(in srgb, var(--hull-highest, var(--hull)) 90%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: var(--material-frost);
+  -webkit-backdrop-filter: var(--material-frost-backdrop);
+  backdrop-filter: var(--material-frost-backdrop);
   border-block-end: 1px solid var(--line);
   // The header is the highest surface, so it is held apart from the page by
   // line and shadow rather than a hue of its own (C34, E03).
   box-shadow: var(--shadow-float);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .design-header {
-    background: var(--hull-highest, var(--hull));
-  }
-}
 // A window as narrow as a watch spends no blur at all (C40).
-@media (prefers-reduced-transparency: reduce), (max-width: 239px) {
+@media (max-width: 239px) {
   .design-header {
-    background: var(--hull-highest, var(--hull));
+    background: var(--material-frost-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

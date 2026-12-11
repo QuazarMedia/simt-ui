@@ -242,10 +242,10 @@ test('every stylesheet keeps its rules inside the declared cascade layers', () =
 });
 
 // How many blur regions a route spends is verify.js's per-window count against
-// C40's budget. What each one blurs by is fixed here: the header's own 12px
-// (C10), or a published material's backdrop, which carries its blur and its
-// tone clamp together (C37). A bare blur elsewhere has no clamp behind it.
-test('every blur is the header’s 12px or a published material’s backdrop (C10, C37)', () => {
+// C40's budget. What each one blurs by is fixed here: a published material's
+// backdrop, which carries its blur and its tone clamp together and resolves to
+// none wherever the material must be opaque (C10, C37). A bare blur has no clamp.
+test('every blur is a published material’s backdrop: frost for the header, glass for the dock (C10, C37)', () => {
   const blurs = [];
   for (const [path, raw] of stylesheetSources().filter(([path]) => path.startsWith('styles/site/'))) {
     const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -253,14 +253,16 @@ test('every blur is the header’s 12px or a published material’s backdrop (C1
       if (value !== 'none') blurs.push([path, selector.trim(), value]);
   }
   assert.deepEqual(blurs, [
-    ['styles/site/chrome.less', '.design-header', 'blur(12px)'],
+    ['styles/site/chrome.less', '.design-header', 'var(--material-frost-backdrop)'],
     ['styles/site/lab-sections.less', '.lab-pane', 'var(--pane-backdrop)'],
     ['styles/site/lab.less', '.lab-dock', 'var(--material-glass-backdrop)'],
   ]);
+  // The lab pane's alias only ever takes a material's backdrop, or none.
   const lab = stylesheetSources().find(([path]) => path === 'styles/site/lab-sections.less')[1];
-  for (const material of ['solid', 'frost', 'glass', 'veil']) assert(lab.includes(`--material-${material}-backdrop`), `the lab pane can wear ${material}`);
+  for (const material of ['solid', 'frost', 'glass', 'veil']) assert(lab.includes(`--pane-backdrop: var(--material-${material}-backdrop);`), `the lab pane can wear ${material}`);
+  for (const [, value] of lab.matchAll(/--pane-backdrop:\s*([^;]+);/g)) assert.match(value, /^(?:none|var\(--material-(?:solid|frost|glass|veil)-backdrop\))$/);
   const chrome = stylesheetSources().find(([path]) => path === 'styles/site/chrome.less')[1];
-  assert.match(chrome, /\.design-header \{[^}]*background: color-mix\(in srgb, var\(--hull-highest, var\(--hull\)\) 90%, transparent\)/);
+  assert.match(chrome, /\.design-header \{[^}]*background: var\(--material-frost\);/);
   // The library's scroll-to-top brings a blur of its own; the site takes it away.
   assert.match(chrome, /\.scroll-to-top \{[^}]*\bbackdrop-filter: none;/);
 });
@@ -426,7 +428,7 @@ test('rule arrival: rules resolve on a view timeline in Full only, visible by de
   assert.match(core, /html\[data-motion='reduced'\] \*[^{]*\{\s*animation: none !important;/);
 });
 
-test('profileShift: a theme change resolves from the root in opacity, as one layer', () => {
+test('profileShift: a chosen profile reveals in a circle from its control, and anything else resolves from the root', () => {
   const core = builtSheet('site');
   // Every name, the part marker's pseudo-element included, gives way while a profile shifts.
   assert.match(core, /html\[data-profile-shift\] \*,\s*html\[data-profile-shift\] \*::before,\s*html\[data-profile-shift\] \*::after\s*\{\s*view-transition-name: none !important;/);
@@ -440,4 +442,14 @@ test('profileShift: a theme change resolves from the root in opacity, as one lay
   assert.match(shared, /const commit = \(\) => \{[^}]*rootEl\.dataset\.cosmosTheme = name;[\s\S]*?themeListeners\.forEach[\s\S]*?\};/);
   assert.match(shared, /document\.startViewTransition\(commit\)/);
   assert.match(shared, /shift\.ready\.catch\(\(\) => \{\}\);/, 'an interrupted shift is not an unhandled rejection');
+  // 2.5.0: the reveal runs on the new snapshot, from the control, over context on the arrival curve,
+  // and only in Full; the old snapshot holds still beneath it.
+  assert.match(core, /html\[data-profile-shift='reveal'\]::view-transition-old\(root\)\s*\{\s*animation: none;\s*mix-blend-mode: normal;/);
+  assert.match(core, /html\[data-profile-shift='reveal'\]::view-transition-new\(root\)\s*\{\s*animation: profile-reveal var\(--motion-context\) var\(--ease-entrance\) both;/);
+  assert.match(core, /@keyframes profile-reveal\s*\{\s*from\s*\{\s*clip-path: circle\(0 at var\(--shift-x\) var\(--shift-y\)\);\s*\}\s*to\s*\{\s*clip-path: circle\(var\(--shift-r\) at var\(--shift-x\) var\(--shift-y\)\);/);
+  assert.match(shared, /const box = motion\.effective === 'full' \? from\?\.getBoundingClientRect\(\) : undefined;/);
+  assert.match(shared, /rootEl\.dataset\.profileShift = box \? 'reveal' : '';/);
+  const site = readFileSync(new URL('../client/site.js', import.meta.url), 'utf8');
+  assert.match(site, /theme\.set\(themeSelect\.value, themeSelect\)/);
+  assert.match(site, /theme\.set\(pill\.dataset\.setTheme, pill\)/);
 });

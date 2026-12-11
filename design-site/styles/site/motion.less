@@ -87,6 +87,36 @@ html[data-profile-shift]::view-transition-old(root) {
 html[data-profile-shift]::view-transition-new(root) {
   animation: route-resolve-in var(--motion-state) var(--ease-standard) both;
 }
+// A control chose the profile (shared.js sets reveal and the circle only in
+// Full): the new root snapshot grows in a circle from the control's centre to the
+// farthest corner, over the context duration on the arrival curve. The old
+// snapshot holds still beneath it, and both blend normally, since nothing
+// overlaps but the edge. Clip-path runs here because this is a snapshot (C18).
+// Reduced replaces both animations with its resolve (modes.less), and shared.js
+// never asks for a reveal there.
+// shared.js writes the circle's centre and radius before each reveal; these
+// defaults (a circle from the top centre that covers any window) are never seen.
+:root {
+  --shift-x: 50vw;
+  --shift-y: 0px;
+  --shift-r: 150vmax;
+}
+html[data-profile-shift='reveal']::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-profile-shift='reveal']::view-transition-new(root) {
+  animation: profile-reveal var(--motion-context) var(--ease-entrance) both;
+  mix-blend-mode: normal;
+}
+@keyframes profile-reveal {
+  from {
+    clip-path: circle(0 at var(--shift-x) var(--shift-y));
+  }
+  to {
+    clip-path: circle(var(--shift-r) at var(--shift-x) var(--shift-y));
+  }
+}
 
 // spineAdvance across parts: the current part's marker travels from the tab the
 // reader left to the tab they arrived at (chrome.less). Its two images are the

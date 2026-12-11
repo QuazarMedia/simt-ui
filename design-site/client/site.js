@@ -23,10 +23,10 @@ theme.subscribe((effective, choice) => {
   for (const pill of document.querySelectorAll('[data-set-theme]'))
     pill.setAttribute('aria-pressed', String(pill.dataset.setTheme === effective));
 });
-themeSelect?.addEventListener('change', () => theme.set(themeSelect.value));
+themeSelect?.addEventListener('change', () => theme.set(themeSelect.value, themeSelect));
 for (const pill of document.querySelectorAll('[data-set-theme]')) {
   pill.addEventListener('click', () => {
-    theme.set(pill.dataset.setTheme);
+    theme.set(pill.dataset.setTheme, pill);
     notify(`Theme profile: ${pill.textContent.trim()}`);
   });
 }

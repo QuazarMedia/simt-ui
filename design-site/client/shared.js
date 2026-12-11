@@ -96,13 +96,22 @@ export function acquire(element) {
 const THEME_KEY = 'simt:design-theme';
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
 const themeListeners = new Set();
-// profileShift (C31): the new profile resolves over the old from the root
+// profileShift (C31, 2.5.0): a profile a control chose reveals in a circle that
+// grows from that control to the farthest corner of the window; with no control,
+// or under Reduced, the new profile resolves over the old from the root
 // (motion.less). Listeners run in the update, so no control shows the new
 // choice on the old surface; Static and older browsers apply it at once.
 let shifting = null;
-function shiftProfile(commit) {
+function shiftProfile(commit, from) {
   if (motion.effective === 'static' || !document.startViewTransition) return commit();
-  rootEl.dataset.profileShift = '';
+  const box = motion.effective === 'full' ? from?.getBoundingClientRect() : undefined;
+  if (box) {
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
+    rootEl.style.setProperty('--shift-x', `${Math.round(x)}px`);
+    rootEl.style.setProperty('--shift-y', `${Math.round(y)}px`);
+    rootEl.style.setProperty('--shift-r', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
+  }
+  rootEl.dataset.profileShift = box ? 'reveal' : '';
   const shift = document.startViewTransition(commit);
   shifting = shift;
   // A shift the next choice interrupts rejects `ready`; its choice still landed.
@@ -122,7 +131,8 @@ export const theme = {
   get effective() {
     return this.choice || this.system;
   },
-  set(name) {
+  // `from` is the control that chose the profile, when one did.
+  set(name, from) {
     const commit = () => {
       if (name) rootEl.dataset.cosmosTheme = name;
       else delete rootEl.dataset.cosmosTheme;
@@ -130,7 +140,7 @@ export const theme = {
     };
     write(THEME_KEY, name || null);
     if (this.effective === (name || this.system)) commit();
-    else shiftProfile(commit);
+    else shiftProfile(commit, from);
   },
   subscribe(fn) {
     themeListeners.add(fn);

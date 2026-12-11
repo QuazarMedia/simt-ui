@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { generatedOutputs } from './build.js';
+import { aliveAt, cssRules } from './aliveness.js';
+import { classesIn } from '../src/site/stylesheets.js';
 
 const outputs = generatedOutputs();
 const doc = (path) => JSON.parse(outputs.get(path));
@@ -61,4 +64,21 @@ test('the agent skill names the living failures and numbers for 2.5.0 only', () 
   assert.doesNotMatch(outputs.get('v/2.4.0/simt-design-skill.md'), /C37|living\.json/);
   const entry = JSON.parse(outputs.get('.well-known/ard.json')).entries.find((candidate) => candidate.identifier.endsWith(':design-skill'));
   assert.match(entry.description, /the 19 Design rules/);
+});
+
+// The overview's hero turns its disc and, from 2.5.0, an aurora behind the focal
+// object (auroraFlow). Two ambient motions fit a fold, a tablet and a desk; a
+// phone and a wall with a remote keep the disc alone, and a watch neither (C40).
+test('the overview spends the aurora only where its form factor allows a second ambient motion', () => {
+  const home = outputs.get('index.html');
+  const sheets = [...home.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
+  const rules = sheets.flatMap((name) => cssRules(readFileSync(new URL(`../dist/styles/${name}.css`, import.meta.url), 'utf8')));
+  const motions = (width, pointer) => aliveAt(rules, classesIn(home), { width, pointer }).ambientMotions;
+  assert.deepEqual(motions(1400, 'fine'), ['.orbit-disc', '.quasar']);
+  assert.deepEqual(motions(700, 'coarse'), ['.orbit-disc', '.quasar']);
+  assert.deepEqual(motions(400, 'coarse'), ['.orbit-disc']);
+  assert.deepEqual(motions(1920, 'coarse'), ['.orbit-disc']);
+  assert.deepEqual(motions(1920, 'fine'), ['.orbit-disc', '.quasar']);
+  assert.deepEqual(motions(200, 'coarse'), []);
+  assert.deepEqual(aliveAt(rules, classesIn(home), { width: 1400, pointer: 'fine' }).blurRegions, ['.design-header']);
 });

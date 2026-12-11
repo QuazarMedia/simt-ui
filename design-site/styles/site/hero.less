@@ -118,6 +118,60 @@ h1 em,
 [data-ambient='paused'] .orbit-disc {
   animation-play-state: paused;
 }
+// auroraFlow (C27, SIMT Design 2.5.0): the aurora sits behind the focal object,
+// never behind the copy, and turns in two layers in opposite directions on
+// periods of 52 s and 72 s. With the disc it is the hero's second ambient
+// motion, which a fold, a tablet or a desk may spend (C40). A phone and a wall
+// driven by a remote have one, so there the aurora holds still and only the
+// disc turns; a watch spends neither. The quasar clips the layers so their
+// turn never widens the page, and each layer fades out well inside its own box,
+// so the clip is never seen as an edge.
+.quasar {
+  isolation: isolate;
+  overflow: clip;
+}
+.quasar::before,
+.quasar::after {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  z-index: -1;
+  background: var(--gradient-aurora);
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  pointer-events: none;
+  animation: aurora-flow 52s var(--ease-standard) infinite alternate;
+}
+.quasar::after {
+  inset: 14% 6%;
+  opacity: 0.6;
+  animation: aurora-flow 72s var(--ease-standard) infinite alternate-reverse;
+}
+.quasar[data-ambient='paused']::before,
+.quasar[data-ambient='paused']::after {
+  animation-play-state: paused;
+}
+// The aurora's turn, shared with the living lab: transform only (C18).
+@keyframes aurora-flow {
+  from {
+    transform: rotate(-7deg) scale(1);
+  }
+  to {
+    transform: rotate(9deg) scale(1.14);
+  }
+}
+@media (max-width: 599px) {
+  .quasar::before,
+  .quasar::after {
+    animation: none;
+  }
+}
+@media (min-width: 1600px) and (pointer: coarse), (min-width: 1600px) and (pointer: none) {
+  .quasar::before,
+  .quasar::after {
+    animation: none;
+  }
+}
 // A window as narrow as a watch spends no ambient motion (C40).
 @media (max-width: 239px) {
   .orbit-disc {

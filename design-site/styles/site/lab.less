@@ -83,7 +83,7 @@
 .lab-aurora {
   background: var(--gradient-aurora);
   translate: calc(var(--px) * var(--parallax) * var(--depth-atmosphere)) calc(var(--py) * var(--parallax) * var(--depth-atmosphere));
-  animation: lab-aurora-flow 48s var(--ease-standard) infinite alternate;
+  animation: aurora-flow 48s var(--ease-standard) infinite alternate;
 }
 .lab-aurora::after {
   content: '';
@@ -91,19 +91,11 @@
   inset: 12% 8%;
   background: var(--gradient-aurora);
   opacity: 0.55;
-  animation: lab-aurora-flow 64s var(--ease-standard) infinite alternate-reverse;
+  animation: aurora-flow 64s var(--ease-standard) infinite alternate-reverse;
 }
 .lab-aurora[data-ambient='paused'],
 .lab-aurora[data-ambient='paused']::after {
   animation-play-state: paused;
-}
-@keyframes lab-aurora-flow {
-  from {
-    transform: rotate(-7deg) scale(1);
-  }
-  to {
-    transform: rotate(9deg) scale(1.14);
-  }
 }
 .lab-controls {
   display: flex;
