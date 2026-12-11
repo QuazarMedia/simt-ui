@@ -1,6 +1,6 @@
 # Plan 0002 — Design site living interface
 
-Status: **in progress**. Waves 0–2 are complete (V01–V14). Wave 3 (V15, V16) waits for the decision to open the 2.5.0 specification release.
+Status: **complete**. All four waves are built (V01–V16). V15 and V16 shipped with SIMT Design 2.5.0, opened on 2026-12-11 as a delta over 2.4.0 (`0bce936`), which also closed review rows S02–S04.
 
 ## 1. Scope
 
@@ -41,7 +41,7 @@ The specification answers this precisely, and that is what keeps the work from b
 - **ADR-002.** The style architecture (V01) is in this change's blast radius: the visual waves cannot land without it.
 - **ADR-003 and ADR-006.** Each slice names its focused command. `npm --prefix design-site run check` runs at each commit, because it is the site's release gate.
 - **ADR-010.** Commands go through the repository's own runner.
-- **Specification changes are release decisions.** C31 says "a new choreography is added as a motif with its own job". So press feedback and theme-change choreography are proposed for 2.5.0 (V15, V16). Until then the site applies them instantly, which is conforming.
+- **Specification changes are release decisions.** C31 says "a new choreography is added as a motif with its own job". So press feedback and theme-change choreography were proposed for 2.5.0 (V15, V16), and the site applied them instantly until that release opened.
 
 ## 3. Waves
 
@@ -70,8 +70,8 @@ The specification answers this precisely, and that is what keeps the work from b
 | V12 | The root field and one nebula per screen, per profile | site | S | `design-site/styles/site/base.less`, `design-site/styles/site/modes.less`, `design-site/styles/site/observatory.less`, `design-site/scripts/site-features.test.js` | V01 | Complete | `a824900` |
 | V13 | Contact: instant press depth on every control | site | M | `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js` | V02 | Complete | `f6a8ad0` |
 | V14 | Scroll-driven rule arrival (P13) | site | S | `design-site/styles/site/motion.less`, `design-site/scripts/site-features.test.js` | V06 | Complete | `691c269` |
-| V15 | Propose `contactPress`: a motif for a press that lands | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
-| V16 | Propose `profileShift`: a motif for a profile change | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
+| V15 | `contactPress`: a published motif for a press that lands | spec-2.5.0 | M | `design-spec/versions/2.5.0/motion.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js` | V13 | Complete | `0bce936`, `e36eff3` |
+| V16 | `profileShift`: a published motif for a profile change | spec-2.5.0 | M | `design-spec/versions/2.5.0/motion.js`, `design-site/client/shared.js`, `design-site/client/site.js`, `design-site/styles/site/motion.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/seo.test.js` | V04 | Complete | `0bce936`, `990296d`, `0935d7f` |
 
 ### V01 — Core and feature stylesheets in cascade layers, budgeted per route
 
@@ -317,7 +317,7 @@ These changes are instant, not animated. A press has no published motif (V15 pro
 
 **Built.** The inline travel is left out: a reader scrolling moves along the block axis, and the card arrives with them rather than across them. A rule a filter is revealing (`data-reveal`) arrives on V06's transition instead, so the two never meet. Every card is fully in view at the end of the page, so none can be left faint.
 
-**Open question for 2.5.0.** P13 and C31 do not say how a motif's duration maps onto a scroll range. This slice maps `listReveal`'s feedback duration to the first 40% of the entry range and records that choice for V15's release.
+**Open question for 2.5.0.** P13 and C31 did not say how a motif's duration maps onto a scroll range. This slice maps `listReveal`'s feedback duration to the first 40% of the entry range. 2.5.0 publishes that mapping in P13 (`0bce936`).
 
 **Accept.** With `animation-timeline` unsupported, or under Reduced or Static, no rule's computed opacity is below 1 at any scroll position. In Full the only animated properties are `transform` and `opacity`, and no rule with 45% or more of itself in view is below opacity 1.
 
@@ -325,42 +325,44 @@ These changes are instant, not animated. A press has no published motif (V15 pro
 
 **Verify.** `npm --prefix design-site run test:site` ("rule arrival: …"). In the browser: scroll `/common` in 300 px steps under each tier, reading every rule's computed opacity and animated properties, then at `#c27` and under print.
 
-### V15 — Propose `contactPress`: a motif for a press that lands
+### V15 — `contactPress`: a published motif for a press that lands
 
-**Change.** Add a tenth motif in 2.5.0:
+**Change.** SIMT Design 2.5.0 adds a tenth motif. Its job: "Confirm that a press landed before its result arrives."
+- **Trigger.** A pointer, touch or key presses an enabled control.
+- **Steps.** Contact sinks the control by the published depth (98% scale, 1 px or 1 dp along the block axis) in the frame the press lands. Release returns it to rest. When the press commits, the result's own motif takes over.
+- **Timing and tiers.** `transform` only, over the feedback duration, on the standard curve. Full sinks at once and returns over feedback. Reduced and Static apply and clear the depth at once.
+- **Platforms.** CSS `:active` with the individual transform properties; Compose `collectIsPressedAsState` driving `graphicsLayer`; Wear the same depth on a tap.
 
-- **Job.** "Confirm that a press landed before its result arrives."
-- **Trigger.** A control is pressed by pointer, touch or key.
-- **Steps.** The control sinks by a published depth as contact begins. It returns on release. If the press commits, the result's own motif takes over.
-- **Properties.** `transform` and `opacity`, over the feedback duration, on the standard curve.
-- **Tiers.** Full sinks and returns. Reduced dips opacity only. Static changes the state instantly.
-- **Platforms.** CSS `:active`, Compose `interactionSource`, Wear.
+The primary, secondary and destructive actions name `contactPress` in the component registry instead of `targetAcquired`, which stays with the target marker and the watch action capsule.
 
-The P13 duration-to-range question goes in the same release.
+**Built.** The site keeps V13's depth and adds the release: the resting rule transitions `scale` and `translate` over feedback, and `:active` zeroes the duration, so contact is instant and only the return travels. A sink that eased in would still be arriving after a quick tap had let go. Reduced keeps the depth without travel because its blanket keeps only opacity, which is the motif's Reduced form.
 
-**Accept.** `motion.json` 2.5.0 publishes `contactPress` with a parity sample, and the site animates V13's release on it.
+**Accept.** `motion.json` publishes `contactPress` with a timing row in the parity fixture, and the actions resolve to it. In Full every pressable control sinks to 0.98 on the next frame and returns over the feedback duration. Reduced, OS reduce and Static apply and clear the depth with no frame in between.
 
-**Files.** `design-spec/versions/2.4.0/specification.js` (the 2.5.0 copy, once that version opens)
+**Files.** `design-spec/versions/2.5.0/motion.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/styles/site/controls.less`, `design-site/scripts/site-features.test.js`
 
-**Verify.** The `design-spec` tests, then `npm --prefix design-site run check` against 2.5.0.
+**Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check` ("contactPress: …"). In the browser, hold and release the primary action, a pill, the header download, a family card and a text link in each tier and under forced colours, sampling `scale` every frame.
 
-### V16 — Propose `profileShift`: a motif for a profile change
+**Residual.** Hover still snaps: it is not a press, and no motif names it.
 
-**Change.** Add an eleventh motif in 2.5.0:
+### V16 — `profileShift`: a published motif for a profile change
 
-- **Job.** "Show that the whole surface changed profile as one decision."
-- **Trigger.** The person chooses a profile, or the system scheme changes while they follow it.
-- **Steps.** The new profile resolves over the old one in opacity, from the root.
-- **Properties.** `opacity` only, over the state duration.
-- **Tiers.** Full cross-resolves. Reduced cross-resolves within the feedback duration. Static is immediate.
+**Change.** SIMT Design 2.5.0 adds an eleventh motif. Its job: "Show that the whole surface changed profile as one decision."
+- **Trigger.** The person chooses a theme profile, or the system scheme changes while they follow it.
+- **Steps.** The surface in its new profile resolves over the old one in opacity, from the root, as one layer. Nothing travels; focus, selection and scroll stay put.
+- **Timing and tiers.** `opacity` only, on the standard curve. Full cross-resolves over the state duration, Reduced within the feedback duration, Static at once.
 
-On the web this is a same-document view transition around the theme change. A circular reveal from the pressed control was considered and is rejected in §5, because it needs `clip-path`.
+On the web it is a same-document view transition around the profile attribute. A circular reveal from the pressed control was rejected (§5), because it needs `clip-path`.
 
-**Accept.** `motion.json` 2.5.0 publishes `profileShift`. The site's theme pills and select run it, and Static switches at once.
+**Built.** `theme.set` in `shared.js` runs the attribute change and its listeners inside the transition's update. The old snapshot is therefore the old profile, and no pill or select shows the new choice on the old surface. While a shift runs, every element and pseudo-element gives up its view-transition name, so the header and the part marker change with the page instead of ahead of it. The two root images blend additively, so the page never dips through a half-transparent frame. Reduced and System under OS reduce take the route's opacity resolve from the modes layer. Static, an unchanged effective profile and a browser without same-document transitions apply the change at once. A shift interrupted by the next choice is skipped, and its rejected `ready` promise is handled. The wiring cost the core client 435 bytes, and the core stood 17 bytes under its ceiling. The web library's scroll-to-top module, 1,347 bytes, was in that core although its control renders hidden until the reader scrolls a fifth of the page. It now loads on the first scroll, or at once on a page that opens scrolled (`990296d`).
 
-**Files.** `design-spec/versions/2.4.0/specification.js` (the 2.5.0 copy, once that version opens)
+**Accept.** The pills, the header select and the palette's profile commands run `profileShift`. In Full only the root animates, for 300 ms; in Reduced and under OS reduce, for 150 ms; in Static nothing does. A fast double change ends on the last choice with no console error.
 
-**Verify.** The `design-spec` tests, then `npm --prefix design-site run check` against 2.5.0.
+**Files.** `design-spec/versions/2.5.0/motion.js`, `design-site/client/shared.js`, `design-site/client/site.js`, `design-site/styles/site/motion.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/seo.test.js`
+
+**Verify.** `npm --prefix design-site run check` ("profileShift: …" and the scroll-to-top test in `seo.test.js`). In the browser, read every view-transition animation while switching profile from the pills and the select in each tier, then switch twice within one frame.
+
+**Residual.** A change of the system scheme while the reader follows it still snaps. The browser applies the media query before any script hears of it, so there is no old snapshot to resolve from.
 
 ## 5. Rejected ideas
 
@@ -377,7 +379,7 @@ Each was considered for "more alive" and declined against a published rule, so t
 | A pulsing call to action | C18 forbids attention-pulsing CTAs. |
 | Confetti or bursts on copy | C01: task before spectacle. The toast and the copied control's state already confirm. |
 | Magnetic buttons that follow the cursor | Movement without a state change has no motif (C31). |
-| Fading hover colours | C31: no motif. Hover is instant until V15 publishes contact feedback. |
+| Fading hover colours | C31: no motif. `contactPress` (V15) answers a press, not a hover, so hover stays instant. |
 
 ## 6. Budget ledger
 
@@ -387,5 +389,10 @@ Gzip bytes at level 9, against `cssGzipBytes` (core, 10,240), `cssSheetGzipBytes
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | V02 `b0bad99` | 8,495 | 4,055 | 3,298 | 2,870 | 1,541 | 1,922 | 15,848 | 15,420 | 10,036 | 8,495 |
 | V14 `691c269` | 9,674 | 4,055 | 3,333 | 3,090 | 1,541 | 1,966 | 17,062 | 16,819 | 11,215 | 9,674 |
+| V16 `0935d7f` | 9,753 | 4,055 | 3,333 | 3,118 | 1,541 | 1,966 | 17,141 | 16,926 | 11,294 | 9,753 |
 
 After V14 the client stands at 4,780 of `jsGzipBytes` 6,144 for the core (`site.js` 3,036, `shared.js` 1,744), 11,385 of `jsRouteGzipBytes` 15,360 on a part, and 6,081 of `jsLazyModuleGzipBytes` 8,192 for the palette. `/v/2.4.0/common` is 81,887 of `htmlBytesPerRoute` 81,920 bytes. V04's head script took that margin to 33 bytes, which is why V09 names its anchors in CSS rather than in that script.
+
+After V16 the core client is 5,251 of 6,144 (`site.js` 3,212, `shared.js` 2,039). The scroll-to-top module (1,347) now loads on the first scroll and is held to the lazy-module budget. A part route carries 11,856 of 15,360 and the palette 6,082 of 8,192. **Correction:** the V14 core figure above, 4,780, left out that library module. Measured the way `verify.js` measures it, the V14 core was 6,127, again 17 bytes under the ceiling.
+
+2.5.0 made `/` the 2.5.0 release, so `/common` is 80,334 of 81,920 bytes, `/v/2.5.0/common` 80,820 and `/v/2.4.0/common` 80,492. Table swatches find their style by position rather than by a class on each, which saved about 1.3 KB per common page (`0bce936`).

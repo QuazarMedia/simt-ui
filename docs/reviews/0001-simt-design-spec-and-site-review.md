@@ -1,6 +1,6 @@
 # Review 0001 — SIMT Design spec and site review
 
-Status: **in progress**: every site row is closed; S02–S04 wait on the 2.5.0 specification release.
+Status: **complete**: every row is closed. S02–S04 were fixed in SIMT Design 2.5.0 (`0bce936`).
 
 Verdict: **APPROVE WITH RESIDUAL RISK** (ADR-008). The site now conforms to the rules it publishes, and every defect found is fixed or explicitly accepted (D21). Not reviewed: assistive-technology output, forced-colors rendering of the new highlight and badges, Safari and Firefox, hardware keyboard shortcuts, the palette's offline failure path, field performance, and the root cause of D21 (§6).
 
@@ -21,7 +21,7 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 - **ADR-003 and ADR-006**, focused tests by default, with evidence for every claim. Each row names the command that proves it. The full `npm run check` runs at every commit, because the site's checks are its release gate.
 - **ADR-008**, the three-value verdict vocabulary. The template's PASS/BLOCK placeholder is replaced by it.
 - **The specification's own rules are the acceptance bar.** The site has to be the first conforming implementation of what it publishes: C06 (an explicit profile persists), C13 (Clear), C15 (native dialog), C17 (three tiers), C22 (stable addresses), C27 (light grammar), C31 (motifs), C32 (prefetch on intent), A14 (command palette), P09 (delivery budgets) and P13 (scroll-driven CSS).
-- **Published normative text is not edited in a review.** Rewording a MUST in `design-spec/versions/2.4.0` changes a published edition, so S02–S04 are queued for the 2.5.0 release decision instead of being fixed here.
+- **Published normative text is not edited in a review.** Rewording a MUST in `design-spec/versions/2.4.0` changes a published edition, so S02–S04 were queued for the 2.5.0 release instead of being fixed in 2.4.0. That release opened on 2026-12-11 as a delta over 2.4.0, and all three are fixed there.
 
 ## 3. Tracker
 
@@ -55,9 +55,9 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 | U05 | One preference, two patterns: motion is radios in the gallery and pills elsewhere | P2 | site | S | `design-site/src/design/specimens.js`, `design-site/client/site.js`, `design-site/styles/site/workbench.less`, `design-site/styles/site/gallery.less` | — | Complete | `ef59fe5` |
 | U06 | The `/common` hero repeats the overview's grammar specimen | P2 | site | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/styles/site/hero.less` | U02 | Complete | `ef59fe5` |
 | S01 | The agent brief cites the site's own budgets as product limits | P0 | spec | S | `design-site/src/design/skill.js` | — | Fixed | `557cfcb` |
-| S02 | Delivery budgets exist only in prose | P2 | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
-| S03 | C02's acceptance line names the version number | P2 | spec-2.5.0 | S | `design-spec/versions/2.4.0/specification.js` | — | Queued | — |
-| S04 | "Revised" does not distinguish editorial from normative changes | P2 | spec-2.5.0 | M | `design-spec/versions/2.4.0/specification.js`, `design-site/src/site/rule-changes.js` | U02 | Queued | — |
+| S02 | Delivery budgets exist only in prose | P2 | spec-2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-site/src/design/skill.js` | — | Fixed | `0bce936` |
+| S03 | C02's acceptance line names the version number | P2 | spec-2.5.0 | S | `design-spec/versions/2.5.0/specification.js` | — | Fixed | `0bce936` |
+| S04 | "Revised" does not distinguish editorial from normative changes | P2 | spec-2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js` | U02 | Fixed | `0bce936` |
 
 ### D01 — An explicit theme choice is discarded when it matches the system (C06)
 
@@ -415,11 +415,11 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 
 **Observed.** P09 and A11 carry their numbers inside the requirement sentence, so a machine reader has to parse prose. `metrics.webVitals` already shows the structured shape.
 
-**Change.** In 2.5.0, add `metrics.delivery.{webPage,webApp}` and interpolate it into P09, A11 and the agent brief, the way C23 interpolates `webVitals`.
+**Change.** In 2.5.0, add `metrics.delivery.{webPage,webApp}` and interpolate it into P09, A11 and the agent brief, the way C23 interpolates `webVitals`. **Fixed** in `0bce936`: the keys carry their units (`initialJsGzipKiB` and so on), P09 and A11 render their first sentence from them word for word, and the 2.5.0 brief's row reads the numbers while older briefs still quote the rule.
 
 **Accept.** `specification.json` publishes the delivery numbers. P09 and A11 render unchanged from them. The brief's row reads them rather than quoting prose.
 
-**Files.** `design-spec/versions/2.4.0/specification.js`. The 2.5.0 copy will be named when that version opens.
+**Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-site/src/design/skill.js`
 
 **Verify.** The `design-spec` tests and `npm --prefix design-site run check` on the 2.5.0 tree.
 
@@ -427,23 +427,23 @@ Reviewed baseline: `main` at `03317c6`, served from a fresh `npm --prefix design
 
 **Observed.** "Each implementation brief names version 2.4.0 …". So C02 is textually revised in every release although its meaning never changes. The change detector already ignores the release's own version string (U02).
 
-**Change.** In 2.5.0, reword it as "names the specification version it targets".
+**Change.** In 2.5.0, reword it as "names the specification version it targets". **Fixed** in `0bce936`, declared as an editorial revision, so the site badges C02 "Reworded".
 
 **Accept.** C02 is identical between two releases that do not change its meaning.
 
-**Files.** `design-spec/versions/2.4.0/specification.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`
 
-**Verify.** The `design-spec` tests. U02's test then holds without the version-neutral comparison.
+**Verify.** The `design-spec` tests (`release.test.js`). U02's version-neutral comparison stays, because 2.4.0 against 2.3.0 still needs it.
 
 ### S04 — "Revised" does not distinguish editorial from normative changes
 
 **Observed.** Both revisions in 2.4.0 are renames from the Cosmos migration (C22: `cosmos/.` becomes `design-spec/.`; W03: "Cosmos roles" becomes "Design roles"). A reviewer cannot tell a rename from a tightened MUST without opening the diff.
 
-**Change.** In 2.5.0, add `change: editorial | normative` to the release record, and let the badge read "Revised" or "Reworded".
+**Change.** In 2.5.0, add `change: editorial | normative` to the release record, and let the badge read "Revised" or "Reworded". **Fixed** in `0bce936` as `release.revisions`: the spec module refuses an edit without a kind and a kind without an edit, and the site's change detector refuses a release whose declared revisions differ from the rules it finds changed. A Reworded badge is dashed and labelled, so colour is never the only difference.
 
 **Accept.** Each revised rule in a release declares its kind, and the site renders it.
 
-**Files.** `design-spec/versions/2.4.0/specification.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js`
 
 **Verify.** `npm --prefix design-site run test:site`, extended for the change kind.
 
@@ -546,7 +546,6 @@ The visual layer, which makes interaction feel alive within C17, C27 and C31, is
 
 **Left alone deliberately**
 
-- **Normative text (S02–S04).** These wait for the 2.5.0 release decision.
 - **Pre-existing `simt check` findings outside this review:**
   - `FILE-LINES` failures in `design-spec/snapshots/2.3.0/*`, `design-spec/upstream/…`, `design-spec/versions/2.4.0`, `scripts/` and `simt-font/sources`
   - `DRIFT` in `design-site/AGENTS.md`
