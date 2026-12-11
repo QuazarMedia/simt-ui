@@ -208,7 +208,8 @@ test('the common part opens with its own summary, not the overview specimen', ()
 const linkedSheets = (page) => [...page.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
 
 test('each route links the core and only the feature sheets its body holds', () => {
-  assert.deepEqual(linkedSheets(outputs.get('index.html')), ['site', 'stage', 'overview']);
+  // The overview's hero actions are crafted actions (plan 0004), so it links the craft sheet.
+  assert.deepEqual(linkedSheets(outputs.get('index.html')), ['site', 'stage', 'overview', 'craft']);
   assert.deepEqual(linkedSheets(outputs.get('common/index.html')), ['site', 'stage', 'part']);
   assert.deepEqual(linkedSheets(outputs.get('v/2.3.0/watch-app/index.html')), ['site', 'stage', 'part']);
   // A gallery of crafted components links the craft sheet before its own.

@@ -42,10 +42,10 @@ web-ui looked better because it ignored all four. It also breaks C18 to do it (i
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| K01 | Craft in the spec: tokens, six motifs, seven components, craft recipes, C42–C44, P15, C18/C27 revised | craft | L | `design-spec/versions/2.5.0/`, `design-spec/tests/` | — | Complete | `design-spec` check 78/78 |
-| K02 | Reference craft stylesheet and its C18 gate | craft | L | `design-site/styles/craft/`, `design-site/styles/sheets/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/verify.js` | K01 | Complete | `design-site` check 79/79 and the verifier |
-| K03 | Live gallery: every web component rendered for real, its states frozen side by side | craft | L | `design-site/src/design/gallery*.js`, `design-site/client/craft.js`, `design-site/styles/site/gallery.less` | K02 | Complete | `scripts/gallery.test.js` 3/3; checked in the browser |
-| K04 | The site wears the craft: the hero actions of the overview and library pages are crafted actions | craft | S | `design-site/scripts/build.js`, `design-site/src/design/` | K02 | Queued | — |
+| K01 | Craft in the spec: tokens, six motifs, seven components, craft recipes, C42–C44, P15, C18/C27 revised | craft | L | `design-spec/versions/2.5.0/`, `design-spec/tests/` | — | Complete | `17b3f68` |
+| K02 | Reference craft stylesheet and its C18 gate | craft | L | `design-site/styles/craft/`, `design-site/styles/sheets/`, `design-site/src/site/stylesheets.js`, `design-site/scripts/verify.js` | K01 | Complete | `17b3f68` |
+| K03 | Live gallery: every web component rendered for real, its states frozen side by side | craft | L | `design-site/src/design/gallery*.js`, `design-site/client/craft.js`, `design-site/styles/site/gallery.less` | K02 | Complete | `17b3f68` |
+| K04 | The site wears the craft: the hero actions of the overview and library pages are crafted actions | craft | S | `design-site/scripts/build.js`, `design-site/src/design/` | K02 | Complete | the commit that lands it |
 | K05 | Header controls and overview cards wear the craft | craft | M | `design-site/styles/site/`, `design-site/src/` | K04 | Queued | — |
 
 ## 4. Slices
