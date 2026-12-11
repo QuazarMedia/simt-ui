@@ -28,8 +28,11 @@ test('every document shell renders one shared scroll-to-top control', () => {
     assert(!html.includes('id="back-to-top"'), file);
   }
   const client = readFileSync(new URL('../dist/assets/site.js', import.meta.url), 'utf8');
-  assert.match(client, /import \{ initScrollToTop \} from '\/libraries\/web-ui\/runtime\/src\/scroll-to-top\.mjs'/);
+  // The control is rendered hidden, so its wiring loads on the first scroll rather than with the core.
+  assert.match(client, /import\('\/libraries\/web-ui\/runtime\/src\/scroll-to-top\.mjs'\)/);
   assert.match(client, /initScrollToTop\(document\.querySelector\('\[data-scroll-to-top\]'\)/);
+  assert.match(client, /if \(scrollY > 0\) scrollToTop\(\);\s*else addEventListener\('scroll', scrollToTop, \{ once: true, passive: true \}\);/);
+  assert.doesNotMatch(client, /^import [^;]*scroll-to-top/m);
   const runtime = readFileSync(new URL('../dist/libraries/web-ui/runtime/src/scroll-to-top.mjs', import.meta.url), 'utf8');
   assert.equal(runtime, readFileSync(new URL('../../web-ui/src/scroll-to-top.mjs', import.meta.url), 'utf8'));
   const css = readFileSync(new URL('../dist/styles/site.css', import.meta.url), 'utf8');

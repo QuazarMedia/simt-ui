@@ -1,4 +1,3 @@
-import { initScrollToTop } from '/libraries/web-ui/runtime/src/scroll-to-top.mjs';
 import { acquire, copyText, motion, notify, rootEl, theme } from './shared.js';
 
 // The core every page runs. Reading, navigation and downloads need no
@@ -68,7 +67,18 @@ versionSelect?.addEventListener('change', () => {
   if (versionSelect.value) location.assign(`${versionSelect.value}${location.search}${location.hash}`);
 });
 
-initScrollToTop(document.querySelector('[data-scroll-to-top]'), { focusTarget: document.querySelector('.brand') });
+// Back to top (web-ui). The control is rendered hidden and shows only once the
+// reader has scrolled a fifth of the page, so its module loads on the first
+// scroll, or at once on a page that opens scrolled, not with the core every
+// page waits for. If it cannot load, the control stays hidden, as without script.
+const scrollToTop = () =>
+  import('/libraries/web-ui/runtime/src/scroll-to-top.mjs')
+    .then(({ initScrollToTop }) =>
+      initScrollToTop(document.querySelector('[data-scroll-to-top]'), { focusTarget: document.querySelector('.brand') }),
+    )
+    .catch(() => {});
+if (scrollY > 0) scrollToTop();
+else addEventListener('scroll', scrollToTop, { once: true, passive: true });
 
 // On a narrow screen the part navigation scrolls sideways, and the current part
 // used to sit off-screen. Centre it once, relative to the strip only, so a page
