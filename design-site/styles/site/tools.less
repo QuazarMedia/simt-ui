@@ -115,6 +115,13 @@
 .rule-change[data-change='revised'] {
   border-color: var(--violet);
 }
+// An editorial rewrite (S04) is a revision whose requirement did not move: the
+// same violet, drawn dashed, and the label says Reworded, so the colour is never
+// the only difference.
+.rule-change[data-change='reworded'] {
+  border-color: var(--violet);
+  border-style: dashed;
+}
 .rule-diff {
   margin-block-start: 16px;
   font-size: 0.875rem;

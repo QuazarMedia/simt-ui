@@ -235,7 +235,7 @@ export async function createPalette({ indexUrl, opener }) {
         el('span', { class: 'palette-name' }, marked(entry.title, words)),
         el('span', { class: 'palette-sub' }, marked(sub, words)),
       ),
-      entry.change ? el('span', { class: 'palette-change', 'data-change': entry.change, text: entry.change === 'new' ? 'New' : 'Revised' }) : null,
+      entry.change ? el('span', { class: 'palette-change', 'data-change': entry.change, text: entry.change.charAt(0).toUpperCase() + entry.change.slice(1) }) : null,
       entry.active?.() ? el('span', { class: 'palette-current', text: 'Current' }) : null,
     );
     item.addEventListener('pointermove', () => {

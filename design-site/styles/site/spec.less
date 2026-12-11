@@ -261,7 +261,9 @@
   padding: 4px;
   scrollbar-width: thin;
 }
-.token-swatch {
+// A table swatch, found by position: render.js opens a cell with an <i> only
+// to draw the value the cell names.
+.table-scroll :is(th, td) > i {
   display: inline-block;
   inline-size: 16px;
   block-size: 16px;
@@ -271,7 +273,7 @@
   margin-inline-end: 10px;
   vertical-align: -2px;
 }
-.gradient-swatch {
+.table-scroll :is(th, td) > .gradient-swatch {
   display: block;
   inline-size: 48px;
   block-size: 12px;

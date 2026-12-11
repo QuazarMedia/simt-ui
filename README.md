@@ -9,8 +9,8 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.1.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.1.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.4.0` (font software `1.100`) | Latin and Arabic, Regular and Bold; Google Fonts submission stays a separate workflow |
-| `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
-| `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.4.0` | Generated site and Cloudflare Worker configuration; deployed separately |
+| `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
+| `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
 `app-ui 0.1.0` was published to Maven Central and released on GitHub on 2026-11-18. `@simt-dev/web-ui 0.1.0` was published to npm on 2026-11-27. Changes under `app-ui Unreleased` are not included in the Maven Central `0.1.0` artifact.
 
@@ -40,8 +40,8 @@ The optional prepaint script is exported from `@simt-dev/web-ui/bootstrap`. Soci
 ## Modules and boundaries
 
 - `app-ui`: caller-state-owned Compose primitives and feature kits in `app.simt.ui`, private Compose resources, and narrow Android/iOS inset, width, dispatcher and haptic implementations. It includes no application framework, service configuration, analytics, persistence, requested permission or runtime network client.
-- `design-spec`: inert, byte-pinned Cosmos 2.3.0 upstream sources and exports plus the authored SIMT Design 2.4.0 specification. The runtime library does not depend on it.
-- `design-site`: independently generated SIMT Design 2.4.0 static publication. It owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, static assets and the static-assets-only Worker configuration.
+- `design-spec`: inert, byte-pinned Cosmos 2.3.0 upstream sources and exports plus the authored SIMT Design 2.4.0 specification and the 2.5.0 release, which is written as changes to 2.4.0 rather than a copy of it. The runtime library does not depend on it.
+- `design-site`: independently generated SIMT Design 2.5.0 static publication. It owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, static assets and the static-assets-only Worker configuration.
 - `web-ui`: reveal/stagger motion, ambient pausing, header/section observers, performance tiering, pointer spotlight/tilt, theme/motion controls, buttons and marquees. It has no framework or runtime package dependency.
 - `examples/android-consumer`: an ordinary Android Compose build with no CMP plugin, consuming filesystem-published Maven artifacts by default.
 - `examples/multiplatform-consumer`: a separate CMP build using the same root coordinate and linking both Apple frameworks.
@@ -105,7 +105,7 @@ The first command validates the exact licensed pin and 52 offline tests, then cr
 
 ## Standalone SIMT Design site
 
-`design-site` publishes SIMT Design `2.4.0` at the root of `https://design.simt.app`, with frozen Cosmos `2.3.0` under `/v/2.3.0`. Its generator owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, a true 404 page and self-hosted assets. `wrangler.jsonc` configures a static-assets-only Worker with explicit clean-route rewrites, `html_handling: "none"` and no `workers.dev` route.
+`design-site` publishes SIMT Design `2.5.0` at the root of `https://design.simt.app`, with SIMT Design `2.4.0` under `/v/2.4.0` and frozen Cosmos `2.3.0` under `/v/2.3.0`. Its generator owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, a true 404 page and self-hosted assets. `wrangler.jsonc` configures a static-assets-only Worker with explicit clean-route rewrites, `html_handling: "none"` and no `workers.dev` route.
 
 ```sh
 npm --prefix design-site run build

@@ -5,6 +5,21 @@
 // mark the rule revised in every release whether or not anything moved.
 
 const FIELDS = ['title', 'level', 'requirement', 'acceptance'];
+
+// The kinds a change can be, in the order a summary names them. A revision is
+// `reworded` when the release record declares it editorial (S04): the words
+// moved and the requirement did not. The label is the kind capitalised, so a
+// badge, a summary and the palette cannot spell one kind two ways.
+export const CHANGE_KINDS = ['new', 'revised', 'reworded'];
+export const changeLabel = (kind) => kind.charAt(0).toUpperCase() + kind.slice(1);
+
+/** "2 new, 1 reworded" for the rules given, or '' when none of them changed. */
+export function changeTally(rules, changes) {
+  return CHANGE_KINDS.map((kind) => [kind, rules.filter((rule) => changes.get(rule.id) === kind).length])
+    .filter(([, count]) => count)
+    .map(([kind, count]) => `${count} ${kind}`)
+    .join(', ');
+}
 const semver = (version) => version.split('.').map(Number);
 const older = (a, b) => {
   const [x, y] = [semver(a), semver(b)];
@@ -25,6 +40,10 @@ export function previousRelease(product, all) {
 export function ruleChanges(current, previous) {
   if (!previous) return { since: null, changes: new Map(), diffs: new Map() };
   const before = rulesById(previous.spec);
+  // A release that keeps a revisions record declares every rule it rewrites
+  // and the kind of each. One that does not (2.4.0 and earlier) reads as
+  // revised throughout, which is what it said at the time.
+  const declared = current.spec.release.revisions;
   const neutral = (text, version) => String(text).replaceAll(version, '{version}');
   const changes = new Map();
   const diffs = new Map();
@@ -36,11 +55,19 @@ export function ruleChanges(current, previous) {
     }
     const moved = FIELDS.filter((field) => neutral(rule[field], current.version) !== neutral(old[field], previous.version));
     if (!moved.length) continue;
-    changes.set(id, 'revised');
+    changes.set(id, declared?.[id] === 'editorial' ? 'reworded' : 'revised');
     diffs.set(
       id,
       moved.map((field) => ({ field, ops: wordDiff(neutral(old[field], previous.version), neutral(rule[field], current.version)) })),
     );
+  }
+  if (declared) {
+    const found = [...diffs.keys()].sort().join(', ');
+    const named = Object.keys(declared).sort().join(', ');
+    if (found !== named)
+      throw new Error(
+        `${current.version} declares revisions to ${named || 'no rule'}, but its text differs from ${previous.version} in ${found || 'no rule'}. Declare each rewrite as editorial or normative in release.revisions.`,
+      );
   }
   return { since: previous.version, changes, diffs };
 }

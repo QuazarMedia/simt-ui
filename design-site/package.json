@@ -1,6 +1,6 @@
 {
   "name": "simt-design",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
   "description": "Standalone static publication of the SIMT Design System at https://design.simt.app",

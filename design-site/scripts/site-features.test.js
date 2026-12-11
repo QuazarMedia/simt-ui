@@ -12,21 +12,41 @@ const html = [...outputs].filter(([path]) => path.endsWith('.html'));
 // Every route the site client runs on: the document shells, not library previews.
 const shells = html.filter(([, page]) => page.includes('src="/assets/site.js"'));
 
+const of = (changes, kind) => [...changes].filter(([, change]) => change === kind).map(([id]) => id).sort();
+const archived = (version) => products.find((candidate) => !candidate.isLatest && candidate.version === version);
+
 test('a release reports exactly the rules it added and revised, by stable ID', () => {
-  const previous = previousRelease(product, products);
-  assert.equal(previous?.version, '2.3.0');
-  const { since, changes, diffs } = ruleChanges(product, previous);
-  assert.equal(since, '2.3.0');
-  const of = (kind) => [...changes].filter(([, change]) => change === kind).map(([id]) => id).sort();
-  assert.deepEqual(of('new'), ['A14', 'A15', 'C28', 'C32', 'M15', 'M16', 'P12', 'P13', 'W13', 'W14']);
-  assert.deepEqual(of('revised'), ['C22', 'W03']);
+  // 2.4.0 keeps no revisions record, so every rewrite in it reads as revised.
+  const v240 = archived('2.4.0');
+  assert.equal(previousRelease(v240, products)?.version, '2.3.0');
+  const before = ruleChanges(v240, previousRelease(v240, products));
+  assert.equal(before.since, '2.3.0');
+  assert.deepEqual(of(before.changes, 'new'), ['A14', 'A15', 'C28', 'C32', 'M15', 'M16', 'P12', 'P13', 'W13', 'W14']);
+  assert.deepEqual(of(before.changes, 'revised'), ['C22', 'W03']);
   // C02 names the release's own version; that alone is not a change.
-  assert(!changes.has('C02'));
+  assert(!before.changes.has('C02'));
   assert.deepEqual(
-    diffs.get('C22').flatMap(({ ops }) => ops.filter((op) => op.type !== 'same').map((op) => `${op.type}:${op.text}`)),
+    before.diffs.get('C22').flatMap(({ ops }) => ops.filter((op) => op.type !== 'same').map((op) => `${op.type}:${op.text}`)),
     ['remove:cosmos/.', 'add:design-spec/.'],
   );
   assert.deepEqual(ruleChanges(products.at(-1), null).changes, new Map());
+
+  // 2.5.0 declares the kind of each rewrite (S04): C02 lost its version number
+  // and kept its meaning (S03), and P13 gained a requirement.
+  const previous = previousRelease(product, products);
+  assert.equal(previous?.version, '2.4.0');
+  const { since, changes } = ruleChanges(product, previous);
+  assert.equal(since, '2.4.0');
+  assert.deepEqual(of(changes, 'new'), []);
+  assert.deepEqual(of(changes, 'revised'), ['P13']);
+  assert.deepEqual(of(changes, 'reworded'), ['C02']);
+});
+
+test('a release that keeps a revisions record must declare every rewrite', () => {
+  const previous = previousRelease(product, products);
+  const declaring = (revisions) => ({ ...product, spec: { ...product.spec, release: { ...product.spec.release, revisions } } });
+  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, P13/);
+  assert.throws(() => ruleChanges(declaring({ C02: 'editorial', P13: 'normative', C01: 'editorial' }), previous), /C01/);
 });
 
 test('the word diff puts a removal before its replacement and trims long context', () => {
@@ -41,13 +61,22 @@ test('the word diff puts a removal before its replacement and trims long context
 });
 
 test('changed rules carry a badge, and a revision carries its diff', () => {
-  const common = outputs.get('common/index.html');
-  const rule = (id) => common.match(new RegExp(`<li class="rule" id="${id}"[\\s\\S]*?</li>`))?.[0] ?? '';
-  assert.match(rule('c28'), /data-change="new"/);
-  assert.match(rule('c22'), /data-change="revised"/);
-  assert.match(rule('c22'), /<details class="rule-diff">[\s\S]*<del>cosmos\/\.<\/del>[\s\S]*<ins>design-spec\/\.<\/ins>/);
-  assert.doesNotMatch(rule('c02'), /data-change=/);
-  assert.match(common, /data-since="2\.3\.0"/);
+  const ruleIn = (path) => (id) => outputs.get(path).match(new RegExp(`<li class="rule" id="${id}"[\\s\\S]*?</li>`))?.[0] ?? '';
+  const archive = ruleIn('v/2.4.0/common/index.html');
+  assert.match(archive('c28'), /data-change="new"/);
+  assert.match(archive('c22'), /data-change="revised"/);
+  assert.match(archive('c22'), /<details class="rule-diff">[\s\S]*<del>cosmos\/\.<\/del>[\s\S]*<ins>design-spec\/\.<\/ins>/);
+  assert.doesNotMatch(archive('c02'), /data-change=/);
+  assert.match(outputs.get('v/2.4.0/common/index.html'), /data-since="2\.3\.0"/);
+  // The current release badges an editorial rewrite as Reworded, and the label,
+  // not only the dashed border, carries the difference.
+  const common = ruleIn('common/index.html');
+  assert.match(common('c02'), /data-change="reworded">Reworded<span class="visually-hidden"> since 2\.4\.0/);
+  assert.match(common('c02'), /<details class="rule-diff">/);
+  assert.doesNotMatch(common('c28'), /data-change=/);
+  assert.match(ruleIn('web-page/index.html')('p13'), /data-change="revised">Revised</);
+  assert.match(outputs.get('common/index.html'), /data-since="2\.4\.0"/);
+  assert.match(outputs.get('common/index.html'), /1 reworded since 2\.4\.0/);
   // The archived release has no predecessor, so it shows no change marks.
   assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
 });
@@ -92,15 +121,19 @@ test('the page transition follows the site motion tier from the first frame', ()
 });
 
 test('the agent brief quotes each part its own delivery budget', () => {
-  for (const file of ['simt-design-skill.md', 'v/2.3.0/simt-design-skill.md']) {
-    const brief = outputs.get(file);
-    const row = brief.split('\n').find((line) => line.startsWith('| Delivery budgets'));
-    assert(row, file);
-    assert.match(row, /Web page: Target ≤30KiB gzip initial JavaScript/, file);
-    assert.match(row, /Web app: Target ≤180KiB gzip initial app JavaScript/, file);
-    assert.match(row, /\| P09, A11 \|$/, file);
+  const rowOf = (file) => outputs.get(file).split('\n').find((line) => line.startsWith('| Delivery budgets'));
+  for (const file of ['simt-design-skill.md', 'v/2.4.0/simt-design-skill.md', 'v/2.3.0/simt-design-skill.md']) {
+    assert.match(rowOf(file) ?? '', /\| P09, A11 \|$/, file);
     // The documentation site's own budgets are not a product constraint.
-    assert.doesNotMatch(brief, /JS ≤ 6144 B/, file);
+    assert.doesNotMatch(outputs.get(file), /JS ≤ 6144 B/, file);
+  }
+  // From 2.5.0 the row reads metrics.delivery (S02); earlier releases quote the rule.
+  const { webPage, webApp } = product.spec.tokens.metrics.delivery;
+  assert.match(rowOf('simt-design-skill.md'), new RegExp(`Web page: JS ≤ ${webPage.initialJsGzipKiB} KiB gzip, CSS ≤ ${webPage.cssGzipKiB} KiB gzip`));
+  assert.match(rowOf('simt-design-skill.md'), new RegExp(`Web app: JS ≤ ${webApp.initialJsGzipKiB} KiB gzip with the map engine deferred`));
+  for (const file of ['v/2.4.0/simt-design-skill.md', 'v/2.3.0/simt-design-skill.md']) {
+    assert.match(rowOf(file), /Web page: Target ≤30KiB gzip initial JavaScript/, file);
+    assert.match(rowOf(file), /Web app: Target ≤180KiB gzip initial app JavaScript/, file);
   }
 });
 

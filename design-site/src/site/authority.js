@@ -8,7 +8,7 @@ export const authority = Object.freeze({
   description:
     'SIMT Design publishes the normative cross-platform design specification and its deterministic machine-readable resources.',
   published: '2026-10-03',
-  updated: '2026-11-27',
+  updated: '2026-12-11',
   security: Object.freeze({
     contact: 'mailto:said@saidelimam.com',
     expires: '2027-10-05',

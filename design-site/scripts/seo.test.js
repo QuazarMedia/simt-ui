@@ -64,10 +64,10 @@ test('current publication uses the SIMT Design origin and assets', () => {
   const html = outputs.get('index.html');
   assert.match(html, /<span>SIMT <b>Design<\/b><\/span>/);
   assert.match(html, />SIMT \/ Design<\/a>/);
-  assert.match(html, /<title>SIMT Design Cosmos 2\.4\.0 \| Cross-platform UI specification<\/title>/);
-  assert.match(html, /SPECIFICATION Cosmos 2\.4\.0/);
-  assert.match(html, /<option value="\/" selected>Cosmos 2\.4\.0 \(latest\)<\/option>/);
-  assert.equal(meta(html, 'description'), 'SIMT Design Cosmos 2.4.0: a shared foundation and four production design specifications for public websites, social web apps, native mobile instruments and simplified watches.');
+  assert.match(html, /<title>SIMT Design Cosmos 2\.5\.0 \| Cross-platform UI specification<\/title>/);
+  assert.match(html, /SPECIFICATION Cosmos 2\.5\.0/);
+  assert.match(html, /<option value="\/" selected>Cosmos 2\.5\.0 \(latest\)<\/option>/);
+  assert.equal(meta(html, 'description'), 'SIMT Design Cosmos 2.5.0: a shared foundation and four production design specifications for public websites, social web apps, native mobile instruments and simplified watches.');
   assert(html.includes('href="/styles/site.css"'));
   assert(html.includes('src="/assets/site.js"'));
   assert.equal(meta(html, 'og:image'), `${authority.origin}/images/simt-design-system.png`);

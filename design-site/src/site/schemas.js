@@ -45,6 +45,18 @@ export function specificationSchemas({ release, pages, ruleSections, partSlugs }
       versionName: { const: release.versionName },
       updated: { type: 'string', format: 'date' },
       status: { const: release.status },
+      // A release that keeps a revisions record names each rule it rewrote and
+      // whether the change was editorial or normative (S04). Earlier releases
+      // publish none, and their schema does not describe one.
+      ...(release.revisions
+        ? {
+            revisions: {
+              type: 'object',
+              propertyNames: { pattern: '^[CPAMW][0-9]{2}$' },
+              additionalProperties: { enum: ['editorial', 'normative'] },
+            },
+          }
+        : {}),
       normativeLanguage: { type: 'object' },
       resources: {
         type: 'object',

@@ -22,8 +22,8 @@ test('major version names are explicit and generic', () => {
 
 test('every discovered version resolves a name and loaded release identity', async () => {
   const versions = listVersions();
-  assert.deepEqual(versions, ['2.4.0', '2.3.0']);
-  assert.equal(latestVersion(), '2.4.0');
+  assert.deepEqual(versions, ['2.5.0', '2.4.0', '2.3.0']);
+  assert.equal(latestVersion(), '2.5.0');
   for (const version of versions) {
     assert.equal(majorVersion(version), 2);
     assert.equal(versionName(version), 'Cosmos');

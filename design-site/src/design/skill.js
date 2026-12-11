@@ -108,6 +108,12 @@ function numbers() {
   // app had 6 KiB of JavaScript instead of the 180 KiB A11 allows. Each part's
   // rule is quoted instead, so the numbers come from the specification itself.
   const target = (id) => `${cite(id).requirement.split('. ')[0]}.`;
+  // From 2.5.0 the budgets are numbers (S02), so the row reads them; an earlier
+  // release has only the sentence, and the row still quotes it.
+  const d = metrics.delivery;
+  const delivery = d
+    ? `Web page: JS ≤ ${d.webPage.initialJsGzipKiB} KiB gzip, CSS ≤ ${d.webPage.cssGzipKiB} KiB gzip, fonts ≤ ${d.webPage.initialFontKiB} KiB, hero media ≤ ${d.webPage.initialHeroMediaKiB} KiB. Web app: JS ≤ ${d.webApp.initialJsGzipKiB} KiB gzip with the map engine deferred, CSS ≤ ${d.webApp.cssGzipKiB} KiB gzip, fonts ≤ ${d.webApp.initialFontKiB} KiB.`
+    : `Web page: ${target('P09')} Web app: ${target('A11')}`;
   const n = metrics.native;
   return `| Constraint | Value | Rule |
 | --- | --- | --- |
@@ -120,7 +126,7 @@ function numbers() {
 | State-change motifs | ${motionMotifs.length}, one job each; animate a state change by naming the motif whose job it is, and a change with no motif does not animate | C31 |
 | Component index | ${componentRegistry.length} components, sliced by platform part; a component names the rules, roles, states and motif it uses, and no treatment is restated there | C12 |
 | Field web vitals (p${v.percentile}) | LCP ≤ ${v.lcpMs} ms, INP ≤ ${v.inpMs} ms, CLS ≤ ${v.cls} | C23 |
-| Delivery budgets, per part | Web page: ${target('P09')} Web app: ${target('A11')} | P09, A11 |
+| Delivery budgets, per part | ${delivery} | P09, A11 |
 | Native frame deadlines | ${n.frameDeadline120HzMs} ms at 120 Hz, ${n.frameDeadline90HzMs} ms at 90 Hz, ${n.frameDeadline60HzMs} ms at 60 Hz, ≤ ${n.allowedJankPercent}% jank | M12 |
 | Contrast | 4.5:1 normal text, 3:1 large text, essential boundaries, focus and graphical objects | C05 |
 | Light | ${gradients.length} gradients (${gradients.map((g) => g.name).join(', ')}) and ${shadows.length} shadows; at most one corona, one accretion ring and one nebula per screen | C27 |

@@ -1,6 +1,6 @@
 import { esc, siteOutputs } from './site.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tableFields, tablesOf } from '../src/site/render.js';
-import { previousRelease, ruleChanges } from '../src/site/rule-changes.js';
+import { changeTally, previousRelease, ruleChanges } from '../src/site/rule-changes.js';
 import { SEARCH_INDEX, searchIndex } from '../src/site/search-index.js';
 import { sheetPath, sheetsFor } from '../src/site/stylesheets.js';
 import { renderScrollToTop } from '../../web-ui/src/index.mjs';
@@ -296,10 +296,8 @@ function generateProductOutputs(PRODUCT) {
   // added or revised, linking to the filter that shows exactly those.
   function changeSummary(p) {
     if (!history.since) return '';
-    const counts = { new: 0, revised: 0 };
-    for (const section of p.sections) for (const r of section.rules) if (history.changes.has(r.id)) counts[history.changes.get(r.id)] += 1;
-    if (!counts.new && !counts.revised) return ` <span class="change-summary">No rule in this part changed since ${history.since}.</span>`;
-    const said = [counts.new && `${counts.new} new`, counts.revised && `${counts.revised} revised`].filter(Boolean).join(', ');
+    const said = changeTally(p.sections.flatMap((section) => section.rules), history.changes);
+    if (!said) return ` <span class="change-summary">No rule in this part changed since ${history.since}.</span>`;
     return ` <a class="change-summary" href="${pathFor(p.slug)}?changed=1">${said} since ${history.since}</a>`;
   }
 

@@ -1,4 +1,5 @@
 import { esc } from './html.js';
+import { changeLabel, changeTally } from './rule-changes.js';
 
 // Pure renderers shared by the page generator. Nothing here reads the product
 // or the filesystem; every input arrives as an argument.
@@ -42,13 +43,15 @@ export function tableFields(s) {
 
 // A swatch is an empty decorative element, so it needs no text alternative; the
 // cell already names the value. 72 swatches on /common made the longer span
-// spelling about 2 KB of that page's HTML budget.
+// spelling about 2 KB of that page's HTML budget, and a class on each was
+// another 1.3 KB: a swatch is the only element a cell can open with, so the
+// stylesheet finds it by position and only a gradient carries a class.
 export function renderTable(t) {
   const swatch = (c) =>
     /^#[0-9A-F]{6}$/i.test(c)
-      ? `<i class="token-swatch" style="--swatch:${c}"></i>`
+      ? `<i style="--swatch:${c}"></i>`
       : /^gradient\.[a-z]+$/.test(c)
-        ? `<i class="token-swatch gradient-swatch" style="--swatch:var(--gradient-${c.slice(9)})"></i>`
+        ? `<i class="gradient-swatch" style="--swatch:var(--gradient-${c.slice(9)})"></i>`
         : '';
   return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map((c, i) => `<${i ? 'td' : 'th scope="row"'}>${swatch(c)}${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -61,7 +64,7 @@ const FIELD_LABELS = { title: 'Title', level: 'Level', requirement: 'Requirement
 function renderChange(rule, { changes, diffs, since }) {
   const change = changes.get(rule.id);
   if (!change) return { badge: '', detail: '' };
-  const badge = `<span class="rule-change" data-change="${change}">${change === 'new' ? 'New' : 'Revised'}<span class="visually-hidden"> since ${since}</span></span>`;
+  const badge = `<span class="rule-change" data-change="${change}">${changeLabel(change)}<span class="visually-hidden"> since ${since}</span></span>`;
   const fields = diffs.get(rule.id);
   if (!fields) return { badge, detail: '' };
   const ops = (field) =>
@@ -91,8 +94,7 @@ export function renderPartSummary(p, history, changedHref) {
   const levels = ['must', 'should', 'may']
     .map((level) => [level, rules.filter((r) => r.level === level).length])
     .filter(([, count]) => count);
-  const counted = (kind) => rules.filter((r) => history.changes.get(r.id) === kind).length;
-  const said = [counted('new') && `${counted('new')} new`, counted('revised') && `${counted('revised')} revised`].filter(Boolean).join(', ');
+  const said = changeTally(rules, history.changes);
   const change = history.since
     ? said
       ? `<a class="summary-change" href="${changedHref}">${said} since ${history.since}</a>`
