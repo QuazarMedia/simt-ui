@@ -264,21 +264,25 @@ Wakt uses the old app-ui submodule and is not an authorized migration target her
 
 ## 8. Implementation slices and acceptance gates
 
-Implementation proceeds in validated, committed chunks. UI-01 is split into build infrastructure (UI-01a), portable component/resource behavior (UI-01b), and independent published-artifact consumers (UI-01c). App integration and public artifact publication remain gated; no source license is assumed.
+Implementation proceeds in validated, committed chunks. UI-01 is split into build infrastructure (UI-011, first written UI-01a), portable component/resource behavior (UI-012, first UI-01b), and independent published-artifact consumers (UI-013, first UI-01c); the tracker template takes digits only after the prefix. App integration and public artifact publication remain gated; no source license is assumed.
 
 | id | lane | depends | title | state | evidence |
 |---|---|---|---|---|---|
-| UI-00 | simt-ui / rights owners | - | Approve export manifest, code/spec licenses, provenance, and public-data boundaries | Rights approved; final release audit pending | Said Elimam confirms code/document rights on 2026-11-17; Apache-2.0 / CC BY 4.0 notices retained; bounded source/artifact review does not replace final owner approval |
-| UI-01 | simt-ui | - | Independent KMP/resource/API compatibility spike plus two published-artifact consumer fixtures | Runtime gates pending | All eight primitives compile; independent Android/CMP published builds and both Native frameworks link; iOS launch and physical API 28 remain unverified |
-| UI-01a | simt-ui | - | Standalone wrapper/catalog, KMP Android/iOS targets, resource wiring, and local publication | Complete | `ca05f60` — commands below passed |
-| UI-01b | simt-ui | UI-01a | Portable primitives/resources and behavioral tests | Complete | All eight primitives and Android/iOS seams compile; 28 host and 13 emulator tests pass including the header transition regression |
-| UI-01c | simt-ui | UI-01b | Independent ordinary Android and CMP published-artifact consumers | Local builds complete; runtime gates pending | Android 18 host / 9 emulator tests, CMP 8 host / 8 emulator tests, unsigned R8 release, and both Native frameworks pass; no iOS UI or physical API 28 claim |
-| UI-02 | simt-ui | UI-00, UI-01 | Extract eight primitives, resource locales, platform seams, API baseline, and behavior tests | Private implementation complete; public/runtime blocked | Eight primitives/resources/platform seams, 28 host / 13 emulator tests, explicit API and checked Android/both Native ABI baselines pass; iOS runtime, physical API 28 and final release approval remain external gates |
-| UI-03 | simt-ui / simt-space | UI-00 | Pin/export Cosmos specs with offline schema/checksum and authority verification | Licensed canonical snapshot complete | Upstream pin 86b36f9; 33 byte-identical allowlisted sources/exports/notices, 52 offline tests, every canonical schema and deterministic licensed ZIP pass; no iOS adapter or release approval inferred |
-| UI-04 | simt-ui | UI-02, UI-03 | API docs, owner-gated unsigned local aggregation tooling, artifact scan, and release validation workflow | Licensed private staging complete; actual release/signing blocked | Generated HTML, checked renamed ABI, 113 audit regressions, current/all-ref source and all four licensed publications pass; private integration stage carries licenses/notices; final release still rejects absent runtime/owner/artifact approval and stable version |
-| UI-05 | simt-app | UI-04 | Replace core-ui API dependency/imports and settings inclusion; add sibling substitution; retain original gitlink | Pending private integration | Licensed private stage is available; validate the renamed publication before host edits; original submodule files/history remain untouched |
-| UI-06 | simt-echo | UI-04 | Add common dependency/substitution and adopt one bounded generic primitive | Pending private integration | Licensed private staging permits the rehearsal; preserve FilmStrip semantics/theme/motion; Android checks and Native linking do not establish iOS runtime approval |
-| UI-07 | simt-ui / owners | UI-05, UI-06 | Final public-source/artifact/license review and first Central release | Blocked; not published | Complete runtime/security evidence, host migrations, stable release/tag and final explicit owner/artifact approval; retain confirmed licenses and strict Cosmos validation |
+| UI-00 | simt-ui / rights owners | - | Approve export manifest, code/spec licenses, provenance, and public-data boundaries | Complete | Said Elimam confirms code/document rights on 2026-11-17; Apache-2.0 / CC BY 4.0 notices retained; the `app-ui-v0.1.0` release gate, which fails closed on confirmed redistribution rights, passed on 2026-11-18 |
+| UI-01 | simt-ui | - | Independent KMP/resource/API compatibility spike plus two published-artifact consumer fixtures | Complete | All eight primitives compile; independent Android/CMP published builds and both Native frameworks link; iOS launch and physical API 28 were not run: the owner's 2026-11-18 first-release decision keeps them as declared validation limits |
+| UI-011 | simt-ui | - | Standalone wrapper/catalog, KMP Android/iOS targets, resource wiring, and local publication | Complete | `ca05f60` — commands below passed |
+| UI-012 | simt-ui | UI-011 | Portable primitives/resources and behavioral tests | Complete | All eight primitives and Android/iOS seams compile; 28 host and 13 emulator tests pass including the header transition regression |
+| UI-013 | simt-ui | UI-012 | Independent ordinary Android and CMP published-artifact consumers | Complete | Android 18 host / 9 emulator tests, CMP 8 host / 8 emulator tests, unsigned R8 release, and both Native frameworks pass; no iOS UI or physical API 28 claim (declared validation limits since 2026-11-18) |
+| UI-02 | simt-ui | UI-00, UI-01 | Extract eight primitives, resource locales, platform seams, API baseline, and behavior tests | Complete | Eight primitives/resources/platform seams, 28 host / 13 emulator tests, explicit API and checked Android/both Native ABI baselines pass; iOS runtime and physical API 28 were not run (declared validation limits since 2026-11-18) |
+| UI-03 | simt-ui / simt-space | UI-00 | Pin/export Cosmos specs with offline schema/checksum and authority verification | Complete | Upstream pin 86b36f9; 33 byte-identical allowlisted sources/exports/notices, 52 offline tests, every canonical schema and deterministic licensed ZIP pass; no iOS adapter inferred |
+| UI-04 | simt-ui | UI-02, UI-03 | API docs, owner-gated unsigned local aggregation tooling, artifact scan, and release validation workflow | Complete | Generated HTML, checked renamed ABI, 113 audit regressions, current/all-ref source and all four licensed publications pass; the tag-triggered release workflow signed and shipped `app-ui-v0.1.0` (run 44225089426) |
+| UI-05 | simt-app | UI-04 | Replace core-ui API dependency/imports and settings inclusion; add sibling substitution; retain original gitlink | Blocked | Waiting on a simt-app push, which happens in that repository, not here. Adoption `fb020912f` reconciled onto local simt-app main as `3d41e6964` and `2fe9aa5cb` (see below); no simt-app push is recorded; original submodule files/history remain untouched |
+| UI-06 | simt-echo | UI-04 | Add common dependency/substitution and adopt one bounded generic primitive | Complete | `5443527` wraps the Review film strip with the shared `ScrollEdgeEffect` and is on simt-echo `origin/main`; Android checks and Native linking do not establish iOS runtime approval |
+| UI-07 | simt-ui / owners | UI-05, UI-06 | Final public-source/artifact/license review and first Central release | Complete | Tag `app-ui-v0.1.0` at `81ff487`; release run 44225089426 succeeded and published the GitHub Release on 2026-11-18 under the owner's relaxed first-release gate; runtime, Preview-panel and cloud security checks remain declared validation limits |
+
+### UI-00: rights and export boundary
+
+The owner approves what may leave the private tree before anything is published: code and specification licenses, copied-source provenance, and the public-data boundary in section 7. The slice closes when the release gate that fails closed on confirmed redistribution rights passes, which it did for `app-ui-v0.1.0`; a bounded source review never stands in for that approval.
 
 ### UI-01: go/no-go compatibility spike
 
@@ -317,6 +321,10 @@ Verify composite behavior with the sibling present and published behavior from i
 
 Rollback uses a normal new change reverting consumer wiring to its previous dependency/pin, not reset/history rewriting. Keep the old submodule upstream/pin available while migration is reviewed, and avoid depending on an unpublished release from a merged consumer change.
 
+### UI-07: first public release
+
+The first Central release ships from a stable SemVer tag on a clean tree, with confirmed licenses, strict Cosmos validation, signed artifacts and the protected `release` environment's approval. Under the owner's 2026-11-18 decision, the iOS runtime, physical API 28, Preview-panel and cloud security checks are declared validation limits rather than release blockers; the release notes must not describe them as passed.
+
 ## 9. Investigation result and remaining unknowns
 
 Completed: source/build-boundary inspection; eight-file portability assessment; direct/transitive consumer discovery; GNSS publication/composite comparison; Cosmos authority/export assessment; bounded local safety/provenance review; official documentation review; proposed module/API/test/release design; creation of this plan.
@@ -327,7 +335,7 @@ Remaining release blockers: confirmed code/spec rights and release documents; su
 
 The shared `:app-ui` implementation is locally viable without converting simt-app to KMP or forcing host toolchain/theme changes. Complete the external rights/runtime/release gates before production migration or public distribution; do not fall back to duplicated Android/common implementations merely because those external approvals are pending.
 
-### Implementation evidence: UI-01a (2026-11-17)
+### Implementation evidence: UI-011 (2026-11-17)
 
 - Initial plan committed as `7eddd39` and pushed to the requested empty private GitHub repository. Subsequent implementation commits are local unless separately approved for push.
 - Build pins: Kotlin `2.4.21`, CMP `1.12.2`, AGP `9.3.1`, checksum-verified Gradle `9.7.0`; toolchain JDK 21, Android bytecode JVM 11, API 28 floor, SDK 37. Existing application builds/catalogs are unchanged.
@@ -338,7 +346,7 @@ The shared `:app-ui` implementation is locally viable without converting simt-ap
 - This chunk contains build/configuration only; compilation covers generated resource scaffolding, not extracted components. No behavioral test exists or is claimed yet; the docs-only module has no snapshot to verify. Bounded source-pattern checks passed, not a comprehensive secret audit.
 - Root Spotless excludes generated wrapper properties after Gradle detected an implicit producer/formatter task dependency; wrapper generation and format checks now pass separately.
 
-### Implementation evidence: UI-01b first forms slice (2026-11-17)
+### Implementation evidence: UI-012 first forms slice (2026-11-17)
 
 - Allowlisted `ClearableTextField` and `CityCountryFields` retain their existing packages/signatures and length, uppercase, and read-only clearing behavior. Compose resources replace Android resource IDs; `rememberUpdatedState` keeps the body-click callback current after recomposition.
 - Source provenance records the original repository revision and SHA-256 hashes for the two Kotlin files and four resource files. All six hashes match the source; all 24 translated values are preserved with `simt_ui_` names. No source history or application configuration was imported, and redistribution rights remain unconfirmed.
@@ -351,7 +359,7 @@ The shared `:app-ui` implementation is locally viable without converting simt-ap
 - An independent read-only review approved the bounded forms slice with residual runtime/accessibility test breadth limitations; it verified the expanded-edge tap injects actual input without coordinate clamping.
 - iOS targets compile as klibs, but no iOS simulator runtime is installed and no framework linking/UI launch is claimed. Android API 28, IME composition, translated runtime selection/unsupported-locale fallback, large text/RTL, independent consumer fixtures, remaining primitives, API baselines, and comprehensive release artifact/security/license review remain separate gates. Root `check` skips Native tests with no test sources; its success is not Native UI evidence.
 
-### Implementation evidence: UI-01b list/scroll slice (2026-11-17)
+### Implementation evidence: UI-012 list/scroll slice (2026-11-17)
 
 - Both `WindowedList` overloads and `ScrollEdgeEffect` preserve source signatures, keyed row identity, reverse-layout/RTL mapping, caller layout scopes, and alpha-mask rendering. Android preview code is excluded from common runtime; animation is an explicit implementation dependency.
 - `LocalUiMotionEnabled` is caller-owned effective motion/visibility policy. Disabling it cancels infinite arrow motion and renders edge/arrow visibility immediately; default behavior remains animated. Zero-width and inactive fades do not allocate an offscreen mask.
@@ -359,13 +367,13 @@ The shared `:app-ui` implementation is locally viable without converting simt-ap
 - Seven Android emulator render tests measure red content dissolving over a blue parent via `DstIn`, vertical forward/backward edges, horizontal LTR/RTL, reversed lists, disabled/zero fades, and frame-stable arrows with immediate visibility when motion is disabled. This is pixel/input evidence on Android, not iOS rendering evidence.
 - Original source hashes are added to the existing restricted provenance ledger and verify against upstream. The full regression run passes 13 host and 10 emulator tests, Android and both iOS compilation, formatting, local publications, metadata artifact hashes, and bounded credential/private-key/personal-path archive checks. An interrupted shared-daemon invocation was diagnosed and the final successful run used `--no-daemon --max-workers=2`; no checks were disabled.
 
-### Implementation evidence: UI-01b overlays/countdown/platform slice (2026-11-17)
+### Implementation evidence: UI-012 overlays/countdown/platform slice (2026-11-17)
 
 - Remaining four original source files are exported with matching provenance hashes. Header/tooltip/countdown/fullscreen modifier signatures and countdown one-shot/background-callback scheduling are preserved; finishing uses the current callback and removal cancels structured work.
 - Android actuals preserve landscape header width, ignoring-visibility status/system-bar unions with cutouts, and `CLOCK_TICK`/`LONG_PRESS` feedback. iOS actuals fill the caller's bounded width, use safe top/system bottom insets separately from IME, and real UIKit light/medium impact generators. The IO dispatcher is a narrow internal platform seam because Native's IO accessor is not in common metadata.
 - Header close defaults resolve the existing four-locale resource; a French host test verifies actual translated selection. Retained cards replace/remove/reenter correctly through exit; motion-disabled cards release immediately. Disabled labeled tools cannot invoke a wrapper callback; each tool has one click owner, selected semantics, and nonoverlapping 48 dp layout/touch targets. Glyphs remain 20 dp.
 - Fourteen additional host tests cover exact countdown/haptic order and timing, current policies/callbacks, no restart, IO thread and cancellation, tooltip tap/long-press/keyboard ownership, header slots/targets/translation/width, hidden bars/cutout unions, IME independence, correct inset sides, and nested consumption. Three additional device tests exercise tool edge taps/disabled long presses and opaque frame-stable reduced-motion countdown rendering.
-- Full regression passes 27 host and 13 emulator tests, Android/both iOS compilation, formatting, filesystem publications, matching metadata hashes, and bounded credential/private-key/personal-path archive checks. iOS intermediate metadata reports duplicate lifecycle/navigation/savedstate common-library-name warnings from transitive AndroidX/JetBrains artifacts; independent Native framework linking in UI-01c must investigate these before release compatibility is claimed. No iOS device/runtime test is claimed.
+- Full regression passes 27 host and 13 emulator tests, Android/both iOS compilation, formatting, filesystem publications, matching metadata hashes, and bounded credential/private-key/personal-path archive checks. iOS intermediate metadata reports duplicate lifecycle/navigation/savedstate common-library-name warnings from transitive AndroidX/JetBrains artifacts; independent Native framework linking in UI-013 must investigate these before release compatibility is claimed. No iOS device/runtime test is claimed.
 
 ### Implementation evidence: header transition regression (2026-11-17)
 
@@ -373,7 +381,7 @@ The shared `:app-ui` implementation is locally viable without converting simt-ap
 - All seven focused header tests and both Native compiles pass. The subsequent full run passes 28 host and 13 emulator tests, complete root formatting, and refreshed filesystem publications.
 - The exact latest snapshot metadata selects 21 files across four publications; declared artifact SHA-256 hashes and sizes match. A bounded, value-redacting credential/private-key/personal-path scan inspected 409 source and nested publication entries with no findings. Maven's compound `kotlin_resources.zip` extension is resolved from metadata rather than guessed filenames. This is not comprehensive security or licensing clearance.
 
-### Implementation evidence: UI-01c independent consumers (2026-11-17)
+### Implementation evidence: UI-013 independent consumers (2026-11-17)
 
 - Separate `examples/android-consumer` and `examples/multiplatform-consumer` builds resolve `app.simt` exclusively from the producer's filesystem Maven repository. No `includeBuild`, project substitution, Maven Local, host build logic, asset copying, or producer-source access is used. Both pin the real host toolchain (AGP `9.5.1`, Kotlin `2.4.21`, Gradle `9.9.1`); the ordinary Android fixture does not apply CMP and uses BOM `2026.09.00`.
 - Fresh dependency resolution against the publication containing `93e1d95` passes. Ordinary Android passes 18 NATIVE Robolectric checks across API 28/36 and nine Android 16 emulator checks. CMP passes eight host and eight emulator checks. Four locales, unsupported-locale English fallback, editing/truncation/clear/close, list selection, actual horizontal overflow/scrolling, tooltip click/long-press competition, and both default countdown ticks are exercised.

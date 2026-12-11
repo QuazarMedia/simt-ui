@@ -1,6 +1,6 @@
 # Plan 0003 — SIMT Design 2.5.0: the living layer
 
-Status: **in progress**. Opened 2026-12-11 inside SIMT Design 2.5.0, at the owner's direction: "make the design specs much more complex for much better, alive visuals … for any app on mobile, web and smartwatch … as part of 2.5.0, not a new version", with authority to review any rule or limit that holds the visuals back.
+Status: **complete**. Opened and closed 2026-12-11 inside SIMT Design 2.5.0, at the owner's direction: "make the design specs much more complex for much better, alive visuals … for any app on mobile, web and smartwatch … as part of 2.5.0, not a new version", with authority to review any rule or limit that holds the visuals back.
 
 ## 1. Scope
 
@@ -46,3 +46,35 @@ Each rule still says what may not happen. What changed is that "alive" now has p
 | X05 | Site publishes the layer: tokens, living.json, tables, gallery, guards, budgets | living | L | `design-site/scripts/`, `design-site/src/`, `design-site/styles/`, `design-site/client/` | X04 | Complete | `0fcc752` |
 | X06 | The living lab: watch, phone and browser running one seeded theme | living | L | `design-site/src/design/lab.js`, `design-site/client/lab.js`, `design-site/styles/sheets/lab.less`, `design-site/styles/site/lab.less` | X05 | Complete | `ff0fec0`; `1a87388` keeps a wide desk out of the wall class |
 | X07 | Site-wide: circular profile reveal and the aurora hero | living | S | `design-site/client/shared.js`, `design-site/styles/site/motion.less`, `design-site/styles/site/hero.less` | X05 | Complete | `f934065`; `784b24b` resolves frost and glass on the watch |
+
+## 4. Slices
+
+Every slice is accepted on `npm --prefix design-spec run check`, and from X05 on also on `npm --prefix design-site run build` followed by `npm --prefix design-site run check`.
+
+### X01 — Living modules
+
+`living/` publishes springs, the four materials, depth, senses and six form factors, each with its C40 budget (ambient motions, blur regions, particles, parallax). Accepted when `living.test.js` proves every spring settles within twice the role it stands in for, every material clears its floor, and the form factors tile every width.
+
+### X02 — Seeded theme engine
+
+`themeFromSeed` derives dark, light, astronomy-red and watch-ambient profiles from one colour, solving each role's lightness until it clears C05 and C34. Accepted when any seed in the tested sweep yields four readable profiles with the published role sets, deterministically.
+
+### X03 — Rules
+
+C10, C17, C18, C27 and C31 are rewritten and C36–C41, P14, A17, M17 and W15 are added in a Living layer section, each delta naming the 2.4.0 text it replaces. Accepted when `release.test.js` finds every added rule and the revised text of each rewritten one.
+
+### X04 — Motifs and components
+
+Nine motifs that may name a spring, a haptic and an earcon; the circular profileShift reveal; seven components that spend the budget. Accepted when `release.test.js` holds the added motifs to published properties, roles and purposes, and every motif but profileShift to a component.
+
+### X05 — The site publishes the layer
+
+Tokens, `living.json`, the rule and token tables, gallery entries, and per-route guards: the motion guard reads the layer-only properties from the spec and the aliveness check counts blur regions and ambient motions at both edges of every class. Accepted when every route passes its budget in all 36 windows.
+
+### X06 — The living lab
+
+`/lab` runs one seeded theme on a browser, a phone and a watch, with springs, materials, senses and a width ruler; a custom colour loads the seed engine on demand. Accepted when `lab.test.js` proves the no-JS content, preset parity with the engine, sound off by default, and the lab's budget in every window.
+
+### X07 — Site-wide life
+
+The profile change reveals from the control in a growing circle under Full motion, the header wears frost, and the overview hero gains a two-layer aurora where the class allows a second ambient motion. Accepted when the overview's ambient motions and blur regions match the C40 budget per window and the reveal rules sit in the view-transition snapshot only.
