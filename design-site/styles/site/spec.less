@@ -228,49 +228,6 @@
   padding-inline-start: 16px;
   border-inline-start: 1px dashed var(--boundary);
 }
-// Prose marks (E02): a cited rule is a link and a backticked span is code.
-.rule-body p code {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  font-size: 0.9em;
-}
-// The cited rule, beside the link that names it. Placed by rule-peek.js.
-.rule-peek {
-  position: fixed;
-  z-index: var(--layer-context);
-  inline-size: min(22rem, calc(100vw - 16px));
-  padding: 12px 14px;
-  border: 1px solid var(--boundary);
-  border-radius: 12px;
-  background: var(--hull-highest);
-  box-shadow: var(--shadow-float);
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
-  &[hidden] {
-    display: none;
-  }
-  p {
-    margin: 0;
-  }
-  > p:first-child {
-    display: flex;
-    gap: 8px;
-    font-size: 0.6875rem;
-    letter-spacing: 0.06em;
-  }
-  b {
-    color: var(--accent-text);
-  }
-  strong {
-    display: block;
-    margin-block: 4px 6px;
-    color: var(--ink);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 1rem;
-  }
-}
 .tombstone h3 {
   color: var(--muted);
   font-size: 1.0625rem;

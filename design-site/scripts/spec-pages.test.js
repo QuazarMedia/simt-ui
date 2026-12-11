@@ -122,7 +122,7 @@ test('the citation peek is a tooltip that keyboard, pointer and Escape all reach
   assert.match(peek, /event\.pointerType !== 'touch'/, 'a tap follows the link');
   assert.match(peek, /box\.addEventListener\('pointerenter'/, 'the pointer can move onto the peek (WCAG 1.4.13)');
   assert.doesNotMatch(peek, /innerHTML/, 'the peek copies text, never markup');
-  assert.match(css('spec'), /\.rule-peek \{[\s\S]*?position: fixed;[\s\S]*?&\[hidden\] \{\s*display: none;/);
+  assert.match(css('citations'), /\.rule-peek \{[\s\S]*?position: fixed;[\s\S]*?&\[hidden\] \{\s*display: none;/);
 });
 
 test('a section heading says what it asks, and the acceptance panel is drawn as a check (E03)', () => {
