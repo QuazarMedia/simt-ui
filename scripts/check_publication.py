@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Bounded offline audits and tag-gated unsigned local staging; no signing/upload."""
 
+# One module on purpose, past the 800-line review trigger: the tests replace
+# read_file, run_command, git, source_files, check_source, integration_state
+# and the archive limits on this module, so every function that calls them has
+# to live beside them. A split would leave those tests patching the wrong module.
+
 import argparse
 from collections import Counter
 from dataclasses import dataclass, field
