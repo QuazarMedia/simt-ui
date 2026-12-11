@@ -80,6 +80,15 @@ test('the layer stylesheet gives every theme selector its materials and an opaqu
   const red = css.split('[data-cosmos-theme="astronomy"] {')[1].split('}')[0];
   assert.match(red, /--material-glass: var\(--cosmos-raised\);/);
   assert.match(red, /--material-glass-backdrop: none;/);
+  // Every material resolves to a role its profile publishes. Watch ambient has
+  // no raised or highest surface, so frost and glass sink to its surface there
+  // instead of reading a role that resolves to nothing.
+  for (const material of living.materials)
+    for (const [profile, roles] of Object.entries(current.tokens.themeProfiles))
+      assert(roles[living.opaqueRole(material, profile)] !== undefined, `${material.name} in ${profile}`);
+  const ambient = css.split('[data-cosmos-theme="watchAmbient"] {')[1].split('}')[0];
+  assert.match(ambient, /--material-frost: var\(--cosmos-surface\);/);
+  assert.match(ambient, /--material-glass: var\(--cosmos-surface\);/);
 });
 
 test('touch and sound speak one published vocabulary (C38)', () => {

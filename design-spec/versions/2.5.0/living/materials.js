@@ -86,11 +86,18 @@ export const materials = [
 /** The profiles that run translucency at all. Every other profile resolves each material to its opaque role. */
 export const TRANSLUCENT_PROFILES = ['deepSpace', 'daylight'];
 
+// The surfaces from the top of the stack to the bottom. A profile that publishes
+// fewer of them (watch ambient has only the background and the surface) gives a
+// material the nearest one beneath the role it asks for, so a material always
+// resolves to a colour the profile has.
+const SURFACE_STACK = ['highest', 'raised', 'surface', 'background'];
+
 /** The opaque role a material falls back to in a profile, or under a fallback condition. */
 export function opaqueRole(material, profile) {
   const own = material.profiles[profile];
   if (own) return own.tint === 'text' ? 'background' : own.tint;
-  return material.name === 'veil' ? 'background' : material.name === 'frost' ? 'highest' : material.name === 'glass' ? 'raised' : 'surface';
+  const wanted = material.name === 'veil' ? 'background' : material.name === 'frost' ? 'highest' : material.name === 'glass' ? 'raised' : 'surface';
+  return SURFACE_STACK.slice(SURFACE_STACK.indexOf(wanted)).find((role) => themeProfiles[profile]?.[role] !== undefined) ?? 'background';
 }
 
 /** The darkest and brightest backdrop channel a clamp lets through, 0..1 in sRGB. */
