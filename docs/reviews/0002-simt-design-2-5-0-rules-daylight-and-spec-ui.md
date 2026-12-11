@@ -37,8 +37,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | `a7a717e` |
 | R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | `e92200a` |
 | R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | `df60a15` |
-| R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | this commit |
-| L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Queued | — |
+| R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | `1ec6a92` |
+| L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | this commit |
 | L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less` | L01 | Queued | — |
 | E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Queued | — |
 | E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Queued | — |
@@ -156,7 +156,7 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 - **No rule constrains any of this.**
 
 **Change.**
-- **C34 [must], One hue per surface ramp.** A profile's four surfaces step in lightness and keep the background's hue. A surface with chroma of 0.02 or more stays within 15° of the background's oklch hue.
+- **C34 [must], One hue per surface ramp.** A profile's four surfaces are one ramp in one hue. The tinted ones (oklch chroma 0.005 or more) span at most 20° of hue, a neutral surface joins any ramp, and raised sits at least 3 points of oklch lightness from surface, so elevation reads without a hue change.
 - **New Daylight roles.** A near-white warm page, white reading surfaces and header, and a raised tint in the page's own hue. Every text and accent role is darkened to clear at least 5.6:1 on every surface. The action fill moves to `#E0560A`, whose dark label measures 5.10:1 and whose fill still clears 3:1 on every surface.
 - **Release note.** The notes carry the migration from each old value to its new one (C24).
 
@@ -169,6 +169,24 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 **Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js`
 
 **Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`. Screenshots of `/`, `/common` and `/web-page` in Daylight, before and after.
+
+**Built.**
+
+| Role | 2.4.0 | 2.5.0 | Weakest pair on a surface |
+| --- | --- | --- | --- |
+| background | `#FFF6EC` | `#FBF8F4` | — |
+| surface | `#FFF9F2` | `#FFFFFF` | — |
+| raised | `#F6E7DC` | `#F4EFE9` | — |
+| highest | `#F3E0F7` | `#FFFFFF` | — |
+| accentText | `#B04300` | `#A33E00` | 5.66:1 on raised |
+| boundary | `#52443C` | `#6E625A` | 5.16:1 on raised |
+| action | `#D84E00` | `#E0560A` | fill 3.34:1; label 5.10:1 |
+
+- **One full copy.** Every token export reads the profile table, so `versions/2.5.0/tokens.js` is a full copy of 2.4.0's with a header that names its three differences: the Daylight roles, the Daylight action shadow and `metrics.delivery`. A release test holds it to that header: every function keeps its 2.4.0 source, and every data export is equal once those three are set aside.
+- **The rule measured.** The C34 test runs over every published profile. Deep Space spans 6.3° of hue, the new Daylight 2.8°, and Astronomy and Watch Ambient 0°. 2.4.0's Daylight spans 111.5°, and the test asserts that it fails, so the rule is shown to catch what it was written for. The same test requires every text and accent role, faint included, to clear 4.5:1 on every surface of its profile. The weakest pair is Deep Space faint on highest at 4.56:1.
+- **The migration note is generated.** The 2.5.0 module builds the C24 note from the two token editions, so it names every changed role with both values and cannot drift from either. The module refuses a release that changes any other profile or the Daylight role set.
+- **The boundary moved too.** It was the same value as muted text, which made input outlines as heavy as body copy. It now sits between faint and line at 5.2:1 or more.
+- **What a reader sees.** The header and acceptance panels are white, the page is near-white warm paper, and the lilac band is gone. `styles/tokens.less` changes only in its two Daylight blocks.
 
 ### L02 — Daylight runs the nebula
 

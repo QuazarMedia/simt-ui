@@ -19,7 +19,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
   const before = rules(previous);
   const after = rules(current);
   const kept = [...before.keys()].filter((id) => !(id in current.release.retired));
-  const ADDED = ['C33', 'C35', 'A16'];
+  const ADDED = ['C33', 'C34', 'C35', 'A16'];
   assert.deepEqual(
     [...after.keys()].filter((id) => !ADDED.includes(id)).toSorted(),
     kept.toSorted(),
@@ -169,4 +169,56 @@ test('A16 prefers Undo to a confirmation, and the editorial rewrites keep every 
     for (const token of tokens(before.get(id))) assert(tokens(after.get(id)).has(token), `${id} lost ${token}`);
   }
   assert.match(after.get('P10').requirement, /\(C27\)/);
+});
+
+test('every profile keeps one hue per surface ramp, and Daylight passes on every surface (L01)', () => {
+  const { srgbChannels, srgbOklchComponents } = current.color;
+  const { contrastRatio } = current.contrast;
+  const SURFACES = ['background', 'surface', 'raised', 'highest'];
+  const ROLES = ['text', 'muted', 'faint', 'accentText', 'social', 'identity', 'precision', 'live', 'outdoors', 'danger', 'success'];
+  const ramp = (profile) => {
+    const tinted = SURFACES.filter((role) => profile[role])
+      .map((role) => srgbOklchComponents(srgbChannels(profile[role])))
+      .filter(([, chroma]) => chroma >= 0.005)
+      .map(([, , hue]) => hue);
+    let span = 0;
+    for (const a of tinted) for (const b of tinted) span = Math.max(span, Math.min(Math.abs(a - b), 360 - Math.abs(a - b)));
+    return span;
+  };
+  for (const [name, profile] of Object.entries(current.tokens.themeProfiles)) {
+    assert(ramp(profile) <= 20, `${name} surface hues span ${ramp(profile).toFixed(1)}°`);
+    if (profile.raised) {
+      const [raised, surface] = ['raised', 'surface'].map((role) => srgbOklchComponents(srgbChannels(profile[role]))[0]);
+      assert(Math.abs(raised - surface) >= 3, `${name} raised sits on surface`);
+    }
+    for (const role of ROLES.filter((key) => profile[key]))
+      for (const surface of SURFACES.filter((key) => profile[key]))
+        assert(contrastRatio(profile[role], profile[surface]) >= 4.5, `${name} ${role} on ${surface}`);
+  }
+  // The rule is the reason for the change: 2.4.0's Daylight put a lilac header on a peach page.
+  assert(ramp(previous.tokens.themeProfiles.daylight) > 20);
+  const daylight = current.tokens.themeProfiles.daylight;
+  assert(contrastRatio(daylight.onAction, daylight.action) >= 5, 'the dark label on the action fill');
+  for (const surface of SURFACES) assert(contrastRatio(daylight.action, daylight[surface]) >= 3, `action fill on ${surface}`);
+  const note = current.release.notes.find((entry) => entry.startsWith('Daylight migration (C24)'));
+  for (const [role, value] of Object.entries(daylight))
+    if (previous.tokens.themeProfiles.daylight[role] !== value) assert(note.includes(`${role} ${previous.tokens.themeProfiles.daylight[role]} → ${value}`), role);
+});
+
+test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)', async () => {
+  const [before, after] = await Promise.all([import('../versions/2.4.0/tokens.js'), import('../versions/2.5.0/tokens.js')]);
+  assert.deepEqual(Object.keys(after).toSorted(), Object.keys(before).toSorted());
+  const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
+  for (const name of Object.keys(before)) {
+    const [a, b] = [before[name], after[name]];
+    if (typeof a === 'function') assert.equal(String(b), String(a), `${name} keeps its 2.4.0 code`);
+    else if (name === 'themeProfiles' || name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
+    else if (name === 'metrics') assert.deepEqual(without(b, 'delivery'), a);
+    else if (name === 'shadows')
+      assert.deepEqual(
+        b.map((shadow) => ({ ...shadow, profiles: without(shadow.profiles ?? {}, 'daylight') })),
+        a.map((shadow) => ({ ...shadow, profiles: without(shadow.profiles ?? {}, 'daylight') })),
+      );
+    else assert.deepEqual(b, a, name);
+  }
 });

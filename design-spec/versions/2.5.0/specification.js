@@ -1,6 +1,7 @@
 import * as published from '../2.4.0/specification.js';
 import { EASING_PURPOSES, motionMotifs } from './motion.js';
-import { metrics } from './tokens.js';
+import { metrics, themeProfiles } from './tokens.js';
+import { themeProfiles as publishedProfiles } from '../2.4.0/tokens.js';
 
 // SIMT Design 2.5.0: the 2.4.0 specification, read from the frozen edition, and
 // the changes this release makes to it, written as changes.
@@ -213,6 +214,18 @@ const reviseRule = (rule) => {
   return { ...rule, ...fields };
 };
 
+// The C24 migration note for the Daylight roles, generated from the two token
+// editions so it cannot name a value either one does not publish.
+const changedDaylight = Object.entries(themeProfiles.daylight).filter(([role, value]) => publishedProfiles.daylight[role] !== value);
+if (Object.keys(themeProfiles.daylight).join() !== Object.keys(publishedProfiles.daylight).join())
+  throw new Error('2.5.0 changes the Daylight role set; C06 adapters keep one role set across releases.');
+for (const name of Object.keys(themeProfiles))
+  if (name !== 'daylight' && JSON.stringify(themeProfiles[name]) !== JSON.stringify(publishedProfiles[name]))
+    throw new Error(`2.5.0 changes the ${name} profile, which review 0002 leaves as 2.4.0 published it.`);
+const daylightMigration = `Daylight migration (C24): ${changedDaylight
+  .map(([role, value]) => `${role} ${publishedProfiles.daylight[role]} → ${value}`)
+  .join(', ')}. A product that reads roles needs no change; one that pinned a Daylight value replaces it with the value on the right.`;
+
 // Rules this release adds. Each takes the next free ID in its part; a retired
 // ID is never one of them (C22).
 const rule = (id, title, requirement, acceptance, level = 'must') => ({ id, title, level, requirement, acceptance });
@@ -229,6 +242,12 @@ const added = {
     'When an action can be reversed (archive, remove from Saved, leave, dismiss), complete it at once and offer Undo in the status region for at least 6 seconds and until the person’s next action there, instead of asking first. Keep confirmation for what cannot be undone (C12, A09). Undo restores the exact prior state, including position, selection and draft text.',
     'No confirmation dialog guards a reversible action. Undo is a real button reachable by keyboard and announced once (C16), and using it restores the prior server state and focus. A failed Undo says so inline and leaves the item recoverable.',
     'should',
+  ),
+  C34: rule(
+    'C34',
+    'One hue per surface ramp',
+    'A profile’s surfaces (background, surface, raised and highest) are one ramp in one hue. Every tinted surface, oklch chroma 0.005 or more, sits within 20° of hue of every other, and a neutral surface joins any ramp. Elevation reads through lightness, line and shadow, never through a change of hue: raised sits at least 3 points of oklch lightness from surface. A hue on a surface belongs to a role with a job (C04), never to depth.',
+    'For every published profile, the oklch hues of its tinted surface roles span at most 20°, and raised is at least 3 lightness points from surface. Every text and accent role clears C05 on every surface of its profile, so a component moves between surfaces without re-picking a colour.',
   ),
   C35: rule(
     'C35',
@@ -255,6 +274,7 @@ const addedSections = {
 // it retired. C25 moves without a word changed, so it is not a revision.
 const placement = {
   geometry: ['C09', 'C10', 'C26'],
+  palette: ['C04', 'C05', 'C06', 'C34', 'C29'],
   words: ['C33', 'C25', 'C35'],
   participation: ['A06', 'A07', 'A16'],
 };
@@ -306,6 +326,8 @@ export const release = {
   revisions,
   retired,
   notes: [
+    'Re-tunes Daylight (C34). The page is a near-white warm paper, reading and header surfaces are white, and raised takes the page’s own hue; 2.4.0 put a lilac header on a peach page. Text and accents are a step deeper, so the weakest accent pair rises from 4.55:1 to 5.66:1, and the action fill is a step lighter, so its dark label rises from 4.64:1 to 5.10:1. No role is added or removed.',
+    daylightMigration,
     'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
     'Adds A16, Undo before confirm: a reversible action completes at once and offers Undo for at least six seconds, and confirmation is kept for what cannot be undone. P10 cites C27 for the hero’s ambient motion instead of restating it, and C32 states its duties one at a time; both are editorial.',
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
