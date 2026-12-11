@@ -77,7 +77,7 @@ def variant_root(key, expr, cache):
         shutil.rmtree(target)
     shutil.copytree(ROOT / "sources", target / "sources",
                     ignore=shutil.ignore_patterns("ufo", "__pycache__"))
-    latin = target / "sources" / "latin.py"
+    latin = target / "sources" / "latin_signs.py"
     text = latin.read_text()
     if LESS_ADV not in text:
         raise SystemExit(f"g_less no longer reads {LESS_ADV!r}; update {Path(__file__).name}")

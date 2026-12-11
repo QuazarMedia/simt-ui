@@ -17,7 +17,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 from geom import draw_contours, bbox, Contour, poly
 import latin
-from latin import Glyph, X, CAP, ASC, DESC
+from latin_base import Glyph, X, CAP, ASC, DESC
 
 VERSION = "1.100"
 FAMILY = "Simt Font"

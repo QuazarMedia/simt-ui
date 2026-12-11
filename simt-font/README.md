@@ -123,8 +123,8 @@ Requires Python 3.10+. From `simt-font/`:
 The script creates a local virtual environment, installs the pinned requirements, writes
 TTF and WOFF files to `fonts/`, regenerates the UFO sources, and verifies source parity
 and design regressions.
-All proportions live in `sources/latin.py` and `sources/arabic.py`; stroke weights are in
-`WEIGHTS` in `sources/build.py`.
+All proportions live in the `sources/latin*.py` and `sources/arabic*.py` modules; stroke
+weights are in `WEIGHTS` in `sources/build.py`.
 
 For Google Fonts design review, open `sources/ufo/SimtFont.designspace` in a UFO-compatible
 editor. Each master contains editable cubic outlines, components, advances, Unicode

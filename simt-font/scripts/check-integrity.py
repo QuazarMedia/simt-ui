@@ -46,7 +46,7 @@ LICENSE_TEXT = (
 LICENSE_URL = "https://openfontlicense.org"
 
 sys.path.insert(0, str(MODULE / "sources"))
-from latin import LATIN_CORE_CODEPOINTS
+from latin_base import LATIN_CORE_CODEPOINTS
 
 failures = []
 

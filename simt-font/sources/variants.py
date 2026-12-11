@@ -7,7 +7,9 @@ Option B, "compass": the same skeletons built from compass arcs and
 verticals, closer to the geometric Latin.
 """
 import arabic as AR
-from arabic import A, SB, CAPA, Path, poly, diag, _arc_sector
+from geom import Path, poly, diag
+from arabic_base import A, SB, CAPA
+from arabic import _arc_sector
 
 ORIG_KAF = AR.kaf_family
 Tp = 400  # hah head height
