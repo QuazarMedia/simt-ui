@@ -1,6 +1,7 @@
 import * as published from '../2.4.0/specification.js';
 import { EASING_PURPOSES, motionMotifs } from './motion.js';
 import { gradients, metrics, themeProfiles } from './tokens.js';
+import { earconLength, earcons, formFactors, haptics, materialRecords, overshoot, settleMs, springs } from './living.js';
 import { themeProfiles as publishedProfiles } from '../2.4.0/tokens.js';
 
 // SIMT Design 2.5.0: the 2.4.0 specification, read from the frozen edition, and
@@ -72,16 +73,15 @@ export const retired = {
 // requirement move, or only its words?
 const edits = {
   // Daylight kept only lines, so the hero's focal object and every specimen sat
-  // on a flat page. It now runs the nebula at half strength (L02).
+  // on a flat page; it now runs the nebula at half strength (L02). The living
+  // layer (plan 0003) adds aurora and glint as light jobs and replaces "one
+  // ambient motion" with the form factor's ambient budget (C40).
   C27: {
     kind: 'normative',
-    requirement: before
-      .get('C27')
-      .requirement.replace(
-        'Deep Space uses the whole grammar, Daylight keeps horizon and spectrum, and astronomy red and watch ambient use none.',
-        'Deep Space uses the whole grammar. Daylight keeps horizon, spectrum and the nebula at half its stop alpha, so on a light page it reads as a dawn haze; astronomy red and watch ambient use none.',
-      ),
-    acceptance: `${before.get('C27').acceptance} In Daylight every text and accent role clears 4.5:1 on each nebula stop composited over the background.`,
+    requirement:
+      "Use only the published gradient and shadow tokens, each for its stated job: field for root depth, nebula for one atmospheric field, aurora for the one ambient field of a hero, corona and accretion for the single focal object, horizon for 1–2 px light lines, rim for the border light of the focal or selected surface, glint for the one specular sweep of a focal or glass surface, action for the one primary action and spectrum for the brand signature. A screen has at most one corona, one accretion ring, one nebula or aurora, and one glint at a time. Light carries depth and focus, never status, selection or the only boundary, and text never takes a gradient fill. In Full tier a screen spends its form factor's ambient budget (C40): the focal object's accretion disc revolves once every 40–90 s about the core, the aurora drifts (auroraFlow) with a period of at least 40 s, and sky drift (C11) counts against the same budget. Every other light is static — including the accretion ring itself, because a boundary that moves stops being a boundary. Deep Space uses the whole grammar. Daylight keeps horizon, spectrum and glint, and runs the nebula and the aurora at half their stop alpha, so on a light page they read as a dawn haze; astronomy red and watch ambient use none. A gradient token a profile does not run resolves to no gradient, so the element falls back to its flat role color instead of borrowing another profile's light.",
+    acceptance:
+      'Every gradient and shadow in code resolves to a token name and its published geometry. Text over a gradient passes against every stop as an opaque pair. Removing all light leaves hierarchy, selection and boundaries intact. An ambient light moves only `rotate` or `transform`, never a length; every ambient light pauses off screen and in a hidden page, and no screen runs more ambient motions than its budget allows. Forced colors and astronomy red replace light with solid system or semantic borders. In Daylight every text and accent role clears 4.5:1 on each nebula and aurora stop composited over the background.',
   },
   // C22 said IDs are stable and not what retiring one means. 2.3.0 freed C28 and
   // 2.4.0 issued it again with another meaning; this closes that door.
@@ -93,17 +93,52 @@ const edits = {
     ),
     acceptance: `${C22.acceptance} Every retired ID resolves to its tombstone and appears in no later rule set.`,
   },
-  // C28's two general clauses bind every motif, not only apertureMorph.
+  // C28's two general clauses bind every motif, not only apertureMorph, and a
+  // motif may now name the spring and the senses it is felt with (C36, C38).
   C31: {
     kind: 'normative',
     requirement: C31.requirement.replace(
       'A change with no motif does not animate.',
-      'A change with no motif does not animate. No motif blocks input: a person can act or go back mid-transition, and the change settles at once without trapping focus.',
+      'A change with no motif does not animate. No motif blocks input: a person can act or go back mid-transition, and the change settles at once without trapping focus. A motif may name a published spring for its Full tier (C36) and the haptic and earcon it is felt with (C38); a port that has the sense plays it with the motif and never without it.',
     ),
-    acceptance: C31.acceptance.replace(
-      'A port reproduces',
-      'A navigation morphs at most one focal anchor (apertureMorph). A port reproduces',
-    ),
+    acceptance: C31.acceptance
+      .replace('A port reproduces', 'A navigation morphs at most one focal anchor (apertureMorph). A port reproduces')
+      .replace(
+        'none loops or repeats to hold attention: stale data dims and gains a label.',
+        'none loops or repeats to hold attention: an ambient motif runs only within its screen’s ambient budget (C40), and stale data dims and gains a label.',
+      ),
+  },
+  // One blur and an 88% header were the only translucency 2.4.0 allowed. The
+  // materials (C37) make translucency provable, so the budget moves to them.
+  C10: {
+    kind: 'normative',
+    requirement:
+      'Use opaque Hull for reading and work. A panel, sheet or dialog may carry a horizon top light inset from its corners; only the focal or selected surface adds a rim border, which is the answer C27 gives. A surface over moving content or imagery takes a published material (C37) instead of an ad-hoc translucency: frost for the header and contextual chrome, glass for a floating capsule, dock, control or sheet over a map or photo, and veil for a scrim. Each is tinted with the surface role its material names, never with a colour of its own and never under its measured floor. A screen spends at most the backdrop-blur regions its form factor’s budget allows (C40), each the size of its own surface at its material’s published radius, and drops them when measured costly. Borders establish hierarchy before light.',
+    acceptance:
+      'The screen remains legible with blur unsupported or disabled, under reduced transparency, in astronomy red and on the watch, where every material resolves to its opaque role. No live blur behind scrolling long copy, no dialog inside a blurred sheet, no animated blur radius and no full-screen animated haze. Top light never touches a rounded corner at full intensity.',
+  },
+  // Three durations and a curve said how long; a spring says how heavy (C36).
+  C17: {
+    kind: 'normative',
+    requirement: before
+      .get('C17')
+      .requirement.replace(
+        'and the curve published for the part (C30).',
+        'and the curve published for the part (C30), or the published spring a motif names (C36), which settles within twice the duration it stands in for.',
+      )
+      .replace('Reduced removes spatial travel and ambient loops;', 'Reduced removes spatial travel, springs, parallax, particles and ambient loops;'),
+  },
+  // C18 allowed transform and opacity and nothing else, which ruled out the one
+  // reveal a profile change wants and every specular light. Two properties are
+  // added where a compositor can carry them, and no further.
+  C18: {
+    kind: 'normative',
+    requirement: before
+      .get('C18')
+      .requirement.replace(
+        'Animate transform/opacity for transitional UI, avoiding width/height/blur animation.',
+        'Animate compositor properties for transitional UI: transform (with its individual translate, rotate and scale) and opacity on any element, and clip-path with a circle() or inset() shape or filter with brightness() or saturate() only on an isolated layer or a view-transition snapshot, and only where the motif lists them. Never animate width, height, position offsets, a blur radius, box-shadow or a background; a glow or a shadow changes by the opacity of its own layer.',
+      ),
   },
   P05: {
     kind: 'normative',
@@ -220,13 +255,31 @@ const componentTable = (table) => ({
 // The gradient registry and the atmosphere table were generated from 2.4.0's
 // gradients; their Profiles column and Daylight row follow this release's (L02).
 const strengthLabel = (g) => g.profiles.map((name) => (g.strength?.[name] ? `${name} (half strength)` : name)).join(', ');
-const gradientTable = (table) => ({
-  ...table,
-  rows: table.rows.map((row) => {
-    const g = gradients.find((candidate) => `gradient.${candidate.name}` === row[0]);
-    return [...row.slice(0, -1), strengthLabel(g)];
-  }),
-});
+// The two light jobs the living layer adds have no 2.4.0 row, so their rows are
+// written the way 2.4.0 wrote its own.
+const share = (n) => `${Math.round(n * 100)}%`;
+const shapeOf = ({ kind, at, radius, angle, from }) =>
+  kind === 'radial'
+    ? `Radial ${share(radius[0])} × ${share(radius[1])} at ${share(at[0])} ${share(at[1])}`
+    : kind === 'conic'
+      ? `Conic from ${from}° at ${share(at[0])} ${share(at[1])}`
+      : `Linear ${angle}°`;
+const stopsOf = (stops) =>
+  stops
+    .map(([name, alpha, position]) => `${name}${alpha === 1 ? '' : ` ${share(alpha)}`}${position === 0 || position === 1 ? '' : ` @${share(position)}`}`)
+    .join(' → ');
+const gradientTable = (table) => {
+  const rows = new Map(table.rows.map((row) => [row[0], row]));
+  return {
+    ...table,
+    rows: gradients.map((g) => {
+      const row = rows.get(`gradient.${g.name}`);
+      return row ? [...row.slice(0, -1), strengthLabel(g)] : [`gradient.${g.name}`, shapeOf(g.geometry), stopsOf(g.stops), g.job, strengthLabel(g)];
+    }),
+  };
+};
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const LIGHT_SUMMARY = `${COUNT_WORDS[gradients.length].replace(/^./, (c) => c.toUpperCase())} gradients and two shadows. Each one is a named instrument, never a texture.`;
 const atmosphereTable = (table) => ({
   ...table,
   rows: table.rows.map((row) => (row[0] === 'Daylight' ? ['Daylight', 'Flat background; one half-strength nebula behind the focal object', ...row.slice(2)] : row)),
@@ -283,7 +336,131 @@ const added = {
     'Encode a quantity by position or length before hue, and label each series beside its marks rather than in a distant legend. Categories take the spectrum in its published order, each with a label; an ordered quantity takes one hue stepped in lightness, never the spectrum. A bar or an area starts at zero. Marks and essential gridlines clear 3:1 against their surface (C05), numerals are tabular (C08), and every chart has a table or text equivalent with the same values and units.',
     'With colour removed, every series is still identified and every value still read. The table equivalent and the chart agree to the published precision. A value shown on hover is also reachable by keyboard and touch, and a screen reader hears the chart’s title, summary and table. A live chart follows C18: smoothing never hides a stale point.',
   ),
+  // The living layer (plan 0003). Each rule states a duty a port can be held
+  // to; the values it spends are in living.json, generated from living/.
+  C36: rule(
+    'C36',
+    'Physical motion',
+    'Where a motif names a spring, Full resolves it from the published response and damping ratio and never from a local stiffness: CSS takes the published linear() curve over its settle time, Compose and Android take spring(dampingRatio, stiffness), and SwiftUI takes spring(response:dampingFraction:). A gesture released mid-flight hands its velocity to the spring, so the surface continues rather than restarts, and an interrupted spring retargets from where it is. Only the springs that publish overshoot may spend it, and overshoot never moves text, a boundary or a value being read.',
+    'A port’s spring reproduces the published fixture to its precision and settles at the published time. Retargeting mid-flight shows no jump in position or velocity. Reduced and Static replace every spring with their own tier behaviour (C17), and no overshoot crosses a boundary or clips content.',
+  ),
+  C37: rule(
+    'C37',
+    'Materials & depth',
+    'A surface above other content is one of the published materials: solid for reading and work, frost for chrome over scrolling content, glass for a floating object and veil for a scrim. A material is tinted with the surface role it names at no less than its measured floor, processes its backdrop through the published tone clamp, and carries only the text roles it lists. Depth comes from the published planes: the field, the atmosphere and the focal object may follow a fine pointer or the device’s tilt by at most their share of the budget’s travel (parallaxDrift), and content and floating controls never move with input.',
+    'Every material’s carried text clears 4.5:1 over the darkest and the brightest backdrop its clamp lets through, and the floors in living.json reproduce by measurement. Reduced transparency, an unsupported backdrop filter, astronomy red and watch ambient resolve each material to its opaque role. No pressable target drifts with depth, and removing depth changes no meaning (C18).',
+  ),
+  C38: rule(
+    'C38',
+    'Touch & sound',
+    'Pair a motif with the haptic and the earcon living.json publishes for it, never a local buzz or a sound file. Haptics follow the system setting, fire at most once per published cooldown and never on scroll, hover, focus or a passive update. Sound is off until the person turns it on, never autoplays, follows the device’s silent mode and stays under the published peak level and length. Neither is ever the only signal of a state.',
+    'With haptics and sound off, every state still reads on screen and to assistive technology. No haptic repeats within its cooldown, and no earcon exceeds its published level or length or plays a pitch outside its scale. On the web, vibration fires only after user activation on a device that supports it, and audio starts only from a gesture.',
+  ),
+  C39: rule(
+    'C39',
+    'Wrist to wall',
+    'Lay out by the window’s form factor, read from its available width and never from the device model: watch, phone, foldable, tablet, desktop and wall. Each class publishes the inputs it must serve, its target size, its type steps and its panes, and a screen serves every input its class lists, including rotary on the wrist and remote focus on the wall. On the web, display, instrument, title and body sizes are fluid between the phone and desktop classes, so type grows with the window instead of jumping at an edge.',
+    'A screen resized across every class edge keeps its reading order, task and focus. Each class’s targets meet its published size, a wall focus ring reads at ten feet, and fluid type never falls under the phone class’s minimum or over the desktop class’s maximum (C08).',
+  ),
+  C40: rule(
+    'C40',
+    'An aliveness budget',
+    'A screen spends life from its form factor’s budget: ambient motions, backdrop-blur regions, particles and parallax travel. Reduced and Static remove ambient motion, particles and parallax; low power removes those and blur; reduced transparency removes blur; a hidden screen spends nothing. An effect the budget does not cover is not drawn, and the focal task is never what the budget is spent instead of (C01).',
+    'Counting a screen’s running ambient motions, blur regions, particles and parallax travel never exceeds its class budget after every applicable condition has lowered it. A watch screen spends nothing ambient. With every condition on, the interface is complete, still and opaque.',
+  ),
+  C41: rule(
+    'C41',
+    'Any brand, one grammar',
+    'A product that is not SIMT adopts the system with one seed colour, and optionally a second for its field, from which themeFromSeed derives its dark, light, astronomy red and ambient profiles with the published role sets. Every derived role’s lightness is solved against every surface of its profile, so the derived theme meets C05 and C34 by construction. A product never hand-tunes a derived role: it changes its seed or records an exception (C24). Anchors, gradients and the star layer resolve through the derived roles.',
+    'Re-deriving a product’s theme from its published seed reproduces every role exactly. Every derived text and accent role clears 4.5:1 on every surface of its profile, every action label clears 5:1, and the surface hues of a profile span at most 20°. A neutral seed derives a neutral system.',
+  ),
+  P14: rule(
+    'P14',
+    'Pointer physics',
+    'On a fine pointer that can hover, and in Full only, a focal or glass surface may answer the pointer once as it arrives with a glint (glintSweep), and a dock or the one primary action may lean toward a pointer within reach (magneticPull) by at most 3px on the snap spring. A coarse pointer, keyboard focus, Reduced and Static get the resting state, and nothing about the task depends on either.',
+    'Under (hover: hover) and (pointer: fine), a glint crosses once per arrival and never while the pointer rests, and a leaning target returns to rest when the pointer leaves. Touch, keyboard and Reduced show no glint or lean, the hit area never moves, and INP stays ≤200ms with both running.',
+    'should',
+  ),
+  A17: rule(
+    'A17',
+    'Direct manipulation',
+    'A list a person can reorder is reordered by holding and dragging an item (dragLift), with a keyboard and a menu alternative that move the same item one position at a time. The held item lifts onto the float plane, its neighbours make room on the smooth spring, and the drop lands on the lift spring with the drop haptic (C38). A reorder commits optimistically and offers Undo (A16).',
+    'Keyboard reorder (Space to grab, arrows to move, Space to drop, Escape to cancel) reaches every position and announces each one. Drag, keyboard and menu produce the same order. A failed commit restores the previous order and says so inline.',
+    'should',
+  ),
+  M17: rule(
+    'M17',
+    'Live capsule & device depth',
+    'Show an ongoing task (a route, a timer, a recording) as a live capsule in glass on the float plane, which opens in place into its detail (capsuleMorph) at the person’s request and closes on the bouncy spring. The hero field may follow the device’s tilt through the depth planes (parallaxDrift) from the rotation-vector sensor at the UI frame rate, paused under battery saver, Reduced and in the background.',
+    'The capsule stays inside the safe area, opens and closes by touch, TalkBack and keyboard, and never opens on its own. Tilt depth stops under battery saver and when the app is hidden, and removing it changes no reading.',
+    'should',
+  ),
+  W15: rule(
+    'W15',
+    'Wrist moments',
+    'While the screen is awake, a changed reading rolls to its new value digit by digit (numberRoll), a crown turn snaps to its item on the crown spring with one tick per item (C38), and a completed task resolves as one ring with the confirm haptic (successBloom), never as particles. Ambient shows the settled value with no motion at all (W08).',
+    'Numbers roll only in interactive mode and land on the announced value. The crown snaps to the item it released on with one tick per item. Ambient mode shows no motion, plays no haptic and draws no ring.',
+    'should',
+  ),
 };
+
+// The living section's tables, generated from living/ so the page and
+// living.json cannot disagree (C22).
+const table = (caption, columns, rows) => ({ caption, columns, rows });
+const pct = (n) => `${Math.round(n * 100)}%`;
+const materialCell = (entry) =>
+  entry.backdrop
+    ? `${entry.tint} ${pct(entry.alpha)} · blur ${entry.backdrop.blur}px · floor ${pct(entry.floor)}`
+    : `${entry.tint}${entry.alpha < 1 ? ` ${pct(entry.alpha)}` : ', opaque'}`;
+const notesOf = (earcon) => earcon.notes.map(([degree]) => degree).join(' → ');
+const budgetCell = ({ ambientMotions, blurRegions, particles, parallaxPx }) =>
+  `${ambientMotions} ambient · ${blurRegions} blur · ${particles} particles · ${parallaxPx}px depth`;
+const widthCell = ([min, max]) => (max === null ? `≥${min}` : min === 0 ? `<${max + 1}` : `${min}–${max}`);
+const livingTables = [
+  table(
+    'Springs',
+    ['Spring', 'Response · damping', 'Settles', 'Overshoot', 'Job'],
+    springs.map((spring) => [
+      `spring.${spring.name}`,
+      `${spring.response}s · ${spring.dampingRatio}`,
+      `${settleMs(spring)}ms, for ${spring.role}`,
+      overshoot(spring) === 0 ? 'none' : `${(overshoot(spring) * 100).toFixed(1)}%`,
+      spring.job,
+    ]),
+  ),
+  table(
+    'Materials',
+    ['Material', 'Deep Space', 'Daylight', 'Carries', 'Job'],
+    materialRecords().map((record) => [
+      `material.${record.name}`,
+      materialCell(record.profiles.deepSpace),
+      materialCell(record.profiles.daylight),
+      record.carries.length > 4 ? 'every role' : record.carries.join(', ') || 'no text',
+      record.job,
+    ]),
+  ),
+  table(
+    'Haptics',
+    ['Haptic', 'Android', 'iOS', 'Web pattern', 'Job'],
+    haptics.map((haptic) => [`haptic.${haptic.name}`, haptic.android, haptic.ios, `${haptic.web.join(', ')} ms`, haptic.job]),
+  ),
+  table(
+    'Earcons',
+    ['Earcon', 'Notes', 'Length', 'Job'],
+    earcons.map((earcon) => [`earcon.${earcon.name}`, `${earcon.wave}: ${notesOf(earcon)}`, `${earconLength(earcon)}ms`, earcon.job]),
+  ),
+  table(
+    'Form factors and budgets',
+    ['Class', 'Width', 'Inputs', 'Target', 'Full-tier budget'],
+    formFactors.map((entry) => [
+      entry.label,
+      widthCell(entry.width),
+      entry.inputs.join(', '),
+      `${entry.target.value} ${entry.target.unit}`,
+      budgetCell(entry.budget),
+    ]),
+  ),
+];
 
 // Sections this release adds, each after the section it names (R02).
 const addedSections = {
@@ -293,6 +470,13 @@ const addedSections = {
       id: 'words',
       title: 'Words & pictures',
       summary: 'Literal words at the center; real images and honest charts around them.',
+    },
+    {
+      after: 'motion',
+      id: 'living',
+      title: 'The living layer',
+      summary: 'Springs, materials, depth, touch and sound, spent from a budget each form factor publishes, in any brand’s colours.',
+      table: livingTables,
     },
   ],
 };
@@ -304,13 +488,18 @@ const placement = {
   geometry: ['C09', 'C10', 'C26'],
   palette: ['C04', 'C05', 'C06', 'C34', 'C29'],
   words: ['C33', 'C25', 'C35'],
-  participation: ['A06', 'A07', 'A16'],
+  living: ['C36', 'C37', 'C38', 'C39', 'C40', 'C41'],
+  layout: ['P03', 'P04', 'P14'],
+  participation: ['A06', 'A07', 'A16', 'A17'],
+  anatomy: ['M01', 'M02', 'M17'],
+  glance: ['W01', 'W02', 'W15'],
 };
 
 const revised = published.pages.map((page) => ({
   ...page,
   sections: page.sections.map((section) => ({
     ...section,
+    ...(section.id === 'light' ? { summary: LIGHT_SUMMARY } : {}),
     rules: section.rules.filter((rule) => !(rule.id in retired)).map(reviseRule),
     table: Array.isArray(section.table) ? section.table.map(reviseTable) : reviseTable(section.table),
   })),
@@ -326,7 +515,7 @@ export const pages = revised.map((page) => {
     section,
     ...(addedSections[page.slug] ?? [])
       .filter((entry) => entry.after === section.id)
-      .map(({ id, title, summary }) => ({ id, title, summary, rules: [], table: null })),
+      .map(({ id, title, summary, table = null }) => ({ id, title, summary, rules: [], table })),
   ]);
   const placed = sections.map((section) => ({
     ...section,
@@ -362,11 +551,16 @@ export const release = {
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
     'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
     'Adds the contactPress motif: a press sinks its control in the frame it lands and the release returns over the feedback duration. The primary, secondary and destructive actions name it in place of targetAcquired, which stays with the target marker and the watch action capsule.',
-    'Adds the profileShift motif: a theme profile change cross-resolves from the root in opacity, over the state duration in Full and within the feedback duration in Reduced, and applies at once in Static. A clipped circular reveal is not offered, because C18 rules out clip-path.',
+    'Adds the profileShift motif: a profile a control chose reveals in a circle that grows from that control over the context duration, on a view-transition snapshot as C18 now allows; a system scheme change cross-resolves from the root in opacity over the state duration. Reduced cross-resolves within the feedback duration and Static applies at once.',
     'Publishes the delivery budgets as numbers in metrics.delivery. P09 and A11 render their budget sentence from them, and its wording is unchanged.',
     'P13 maps a scroll-driven motif onto distance: on a view() timeline it settles by 40% of the element’s entry range, and on a scroll() timeline it spans the whole range.',
     'C02 asks a brief to name the specification version it targets, so its text no longer changes with every release.',
     'A release declares each rule it rewrites as editorial or normative in its revisions record, and the site badges an editorial change Reworded rather than Revised.',
+    'Adds the living layer: a common section and its own document, living.json. Six springs carry physical motion (C36). Four materials (solid, frost, glass and veil), each with a measured tint floor and a backdrop tone clamp, and five depth planes carry translucency and depth (C37). A haptic and an earcon vocabulary carries touch and sound, with sound off until chosen (C38). Six form factors run from the wrist to the wall (C39), each with an aliveness budget of ambient motion, blur, particles and depth (C40).',
+    'Adds C41, Any brand, one grammar: themeFromSeed derives the dark, light, astronomy red and ambient profiles from one brand colour, solving each role’s lightness against every surface of its profile, so a product that is not SIMT adopts the system without hand-tuning a role.',
+    'Revises the rules that held the visuals back. C10 replaces one 12px blur and an 88% header with the materials and the form factor’s blur budget. C17 admits springs that settle within twice the duration they stand in for. C18 admits clip-path (circle, inset) and filter (brightness, saturate) on an isolated layer or a view-transition snapshot. C27 adds the aurora and glint light jobs and spends ambient motion from the budget. C31 lets a motif name its spring, haptic and earcon.',
+    'Adds P14 Pointer physics, A17 Direct manipulation, M17 Live capsule & device depth and W15 Wrist moments, each spending the living layer on its part.',
+    'Adds nine motifs, each with a spring where it moves and a Reduced tier in opacity: glintSweep, numberRoll, magneticPull, dragLift, successBloom, parallaxDrift, auroraFlow (the one ambient motif), liveRipple and capsuleMorph. Seven components carry them: the glass panel, readout ticker, command dock, reorderable row, completion mark, live badge and live capsule.',
   ],
   history: [
     ...published.release.history,

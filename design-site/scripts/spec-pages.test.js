@@ -97,7 +97,8 @@ test('a rule ID in prose links to its rule, and a backticked span is code (E02)'
   assert.equal(prose('P95 < 200ms, `a<b`', cite), 'P95 &lt; 200ms, <code>a&lt;b</code>', 'an ID no rule holds stays text');
   const common = page('common/index.html');
   const c27 = common.slice(common.indexOf('id="c27"'), common.indexOf('</li>', common.indexOf('id="c27"')));
-  assert.match(c27, /Sky drift \(<a href="#c11">C11<\/a>\)/);
+  assert.match(c27, /sky drift \(<a href="#c11">C11<\/a>\)/);
+  assert.match(c27, /ambient budget \(<a href="#c40">C40<\/a>\)/);
   assert.match(c27, /<code>rotate<\/code> or <code>transform<\/code>/);
   // A citation of a rule in another part goes to that part, in the same release.
   assert.match(ruleProse(page('web-app/index.html')), /<a href="\/common#c15">C15<\/a>/);

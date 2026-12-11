@@ -14,10 +14,11 @@ for (const p of products) {
   for (const name of ['rules', 'specification']) ajv.addSchema(document(`${prefix}${name}.schema`));
 }
 const validate = ajv.getSchema(document('rules.schema').$id);
-// 2.5.0 adds one common section, Words & pictures (review 0002, R02), so every
-// scope that carries the common foundations holds one more than 2.4.0 did.
-const counts = { 'mobile-app': 18, 'web-page': 17, 'web-app': 18, 'watch-app': 17 };
-const scopes = [['rules', 37], ...Object.entries(counts).map(([part, count]) => [`${part}/rules`, count])];
+// 2.5.0 adds two common sections, Words & pictures (review 0002, R02) and the
+// living layer (plan 0003), so every scope that carries the common foundations
+// holds two more than 2.4.0 did.
+const counts = { 'mobile-app': 19, 'web-page': 18, 'web-app': 19, 'watch-app': 18 };
+const scopes = [['rules', 38], ...Object.entries(counts).map(([part, count]) => [`${part}/rules`, count])];
 
 test('every generated declared Design schema validates locally', (t) => {
   t.mock.method(globalThis, 'fetch', () => assert.fail('Schema validation must remain offline'));

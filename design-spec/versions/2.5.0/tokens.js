@@ -14,6 +14,10 @@
 //   alpha by it, and the token document publishes it beside the profiles.
 // - The pin note below counts the gradients a light profile leaves out.
 // - metrics.delivery: the delivery budgets as numbers (S02).
+// - gradients: two light jobs for the living layer (plan 0003, C27): aurora, the
+//   hero's ambient field that drifts within the ambient budget (half strength in
+//   Daylight, as the nebula), and glint, the one specular sweep of a focal or
+//   glass surface. partScope adds each to the parts that draw it.
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
 
@@ -78,6 +82,21 @@ export const gradients = [
     strength: { daylight: 0.5 },
   },
   {
+    name: 'aurora',
+    geometry: { kind: 'radial', at: [0.5, 0.42], radius: [0.62, 0.48] },
+    stops: [
+      ['cyan', 0.16, 0],
+      ['violet', 0.14, 0.34],
+      ['rose', 0.07, 0.62],
+      ['rose', 0, 1],
+    ],
+    job: 'The one ambient field of a hero, in place of the nebula: cool light that drifts (auroraFlow) within the ambient budget. Never behind reading text.',
+    profiles: ['deepSpace', 'daylight'],
+    // Half strength in Daylight, for the nebula's reason: every text and accent
+    // role clears 5:1 on each stop composited over the background (C05).
+    strength: { daylight: 0.5 },
+  },
+  {
     name: 'corona',
     geometry: { kind: 'radial', at: [0.5, 0.5], radius: [0.5, 0.5] },
     stops: [
@@ -125,6 +144,17 @@ export const gradients = [
     ],
     job: 'A 1 px border light for the focal or selected surface, beside its essential boundary rather than replacing it.',
     profiles: ['deepSpace'],
+  },
+  {
+    name: 'glint',
+    geometry: { kind: 'linear', angle: 105 },
+    stops: [
+      ['ember-soft', 0, 0.3],
+      ['ember-soft', 0.26, 0.5],
+      ['ember-soft', 0, 0.7],
+    ],
+    job: 'The one specular sweep of a focal or glass surface (glintSweep), drawn on its own layer and moved by transform. Never on text, never at rest.',
+    profiles: ['deepSpace', 'daylight'],
   },
   {
     name: 'action',
@@ -421,17 +451,17 @@ export const partScope = {
   webPage: {
     profiles: ['deepSpace', 'daylight'],
     stars: true,
-    gradients: ['field', 'nebula', 'corona', 'accretion', 'horizon', 'rim', 'action', 'spectrum'],
+    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'action', 'spectrum'],
   },
   webApp: {
     profiles: ['deepSpace', 'daylight'],
     stars: true,
-    gradients: ['field', 'corona', 'horizon', 'rim', 'action'],
+    gradients: ['field', 'corona', 'horizon', 'rim', 'glint', 'action'],
   },
   android: {
     profiles: ['deepSpace', 'daylight', 'astronomy'],
     stars: true,
-    gradients: ['field', 'nebula', 'corona', 'accretion', 'horizon', 'rim', 'action'],
+    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'action'],
   },
   watch: { profiles: ['deepSpace', 'watchAmbient'], stars: false, gradients: ['corona', 'rim', 'action'] },
 };

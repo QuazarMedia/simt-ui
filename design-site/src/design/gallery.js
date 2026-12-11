@@ -1,3 +1,4 @@
+import { LIVING_SELF_DRAWN, livingShapes } from './gallery-living.js';
 import { motionPicker } from './specimens.js';
 
 // The component gallery.
@@ -108,6 +109,7 @@ const SELF_DRAWN = {
   watchActionCapsule: ['pressed', 'pending', 'disabled'],
   commandPalette: ['pending', 'error', 'selected'],
   bearingScrubber: ['hover', 'pressed', 'selected', 'stale'],
+  ...LIVING_SELF_DRAWN,
 };
 
 /**
@@ -291,6 +293,8 @@ function buildPainters(state) {
       ${state === 'selected' ? `<circle cx="208" cy="70" r="3.5" ${paint('fill', 'identity')}/>` : ''}
       <text x="160" y="95" text-anchor="middle" ${paint('fill', state === 'stale' ? 'faint' : 'ink')} font-family="sans-serif" font-size="18">042°</text>
       ${state === 'stale' ? `<rect x="134" y="106" width="52" height="16" ${painted({ fill: 'raised', stroke: 'line' })} ${round(6)}/><text x="160" y="118" text-anchor="middle" ${paint('fill', 'muted')} font-family="sans-serif" font-size="9">STALE</text>` : ''}${focus}`,
+
+    ...livingShapes(state, { paint, painted, round, label, fillTone, strokeTone }),
   };
 
   // Two states a component can declare and no shape drew: a confirmation and an
@@ -317,6 +321,7 @@ function draw(componentId, state, frameLabel) {
   // state is ever drawn twice.
   const drawn = SELF_DRAWN[componentId] ?? [];
   const gutter = drawn.includes(state) ? '' : (GUTTER[state] ?? '');
+  const marks = drawn.includes(state) ? '' : `${confirmed}${offline}`;
 
   const body = shapes[componentId];
   // No <defs> here. Every drawing used to carry its own copy of the horizon
@@ -333,7 +338,7 @@ function draw(componentId, state, frameLabel) {
   // would otherwise carry one name four times.
   return `<svg class="gallery-drawing" ${STAGE} role="img" aria-label="${frameLabel ?? `${name}, ${state} state, illustrative`}">
     ${state === 'offline' ? '<g opacity=".45">' : ''}${body()}${state === 'offline' ? '</g>' : ''}
-    ${confirmed}${offline}${gutter}
+    ${marks}${gutter}
   </svg>`;
 }
 

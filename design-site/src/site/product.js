@@ -32,7 +32,11 @@ export const budgets = {
   // content being cut to fit. Raised to 96 KiB on 2026-12-11 at the owner's
   // direction, after the markup was slimmed first (E01, 1.4 KB). A reader pays
   // about 30% of it in transfer: /common is 24.4 KB gzip.
-  htmlBytesPerRoute: 98304,
+  // Raised to 128 KiB on 2026-12-11 at the owner's direction to stop limiting the
+  // visuals (plan 0003): the living layer adds a common section with six tables
+  // and C36 to C41, so /common measured 114 055 B raw and 31.7 KB gzip. The
+  // section is the specification, so it is published whole rather than cut.
+  htmlBytesPerRoute: 131072,
   // The styles are a core every route loads plus feature sheets a route links
   // when its body holds the feature (src/site/stylesheets.js). One 18 KB sheet
   // used to carry every feature to every route, 2.5 KB under the old 20 KiB
@@ -58,8 +62,11 @@ export const budgets = {
   // A module loaded on intent rather than on page load, such as the palette.
   jsLazyModuleGzipBytes: 8192,
   // The palette's index carries every rule with its acceptance text, and is
-  // fetched on the first search only.
-  searchIndexGzipBytes: 32768,
+  // fetched on the first search only. Raised from 32 KiB to 40 KiB on
+  // 2026-12-11 (plan 0003): the living layer's ten rules and their acceptance
+  // text took the 2.5.0 index to 32 857 B gzip, and a reader pays it only when
+  // they first search.
+  searchIndexGzipBytes: 40960,
   libraryPreviewJsGzipBytes: 4096,
   libraryPreviewCssGzipBytes: 6144,
   // Every web package source file is published for inspection. The shared footer

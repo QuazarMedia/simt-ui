@@ -19,7 +19,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
   const before = rules(previous);
   const after = rules(current);
   const kept = [...before.keys()].filter((id) => !(id in current.release.retired));
-  const ADDED = ['C33', 'C34', 'C35', 'A16'];
+  const ADDED = ['C33', 'C34', 'C35', 'A16', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'P14', 'A17', 'M17', 'W15'];
   assert.deepEqual(
     [...after.keys()].filter((id) => !ADDED.includes(id)).toSorted(),
     kept.toSorted(),
@@ -36,6 +36,9 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     P05: 'normative',
     M13: 'normative',
     C27: 'normative',
+    C10: 'normative',
+    C17: 'normative',
+    C18: 'normative',
     P10: 'editorial',
     C32: 'editorial',
     C02: 'editorial',
@@ -95,14 +98,38 @@ test('the added motifs spend only published properties, roles and purposes', () 
     'the 2.4.0 motifs are unchanged and keep their order',
   );
   const added = motionMotifs.slice(previous.motion.motionMotifs.length);
-  assert.deepEqual(added.map((motif) => motif.id), ['contactPress', 'profileShift']);
+  assert.deepEqual(added.map((motif) => motif.id), [
+    'contactPress',
+    'profileShift',
+    'glintSweep',
+    'numberRoll',
+    'magneticPull',
+    'dragLift',
+    'successBloom',
+    'parallaxDrift',
+    'auroraFlow',
+    'liveRipple',
+    'capsuleMorph',
+  ]);
+  const { springs } = current.living;
+  const { LAYER_ONLY_PROPERTIES } = current.motion;
   for (const motif of added) {
     assert(motif.properties.every((property) => MOTION_PROPERTIES.includes(property)), motif.id);
     assert(MOTION_DURATIONS.includes(motif.duration), motif.id);
     assert(motif.easing.every((purpose) => purpose in EASING_PURPOSES), motif.id);
     assert.deepEqual(Object.keys(motif.tiers), ['full', 'reduced', 'static'], motif.id);
     assert.deepEqual(Object.keys(motif.platforms), ['css', 'compose', 'wear'], motif.id);
+    // A spring is one the living layer publishes; a layer-only property is
+    // said to be on a layer or a snapshot where the web port is written (C18).
+    if (motif.spring) assert(springs.some((spring) => spring.name === motif.spring), `${motif.id} names spring ${motif.spring}`);
+    for (const property of motif.properties.filter((p) => LAYER_ONLY_PROPERTIES.includes(p)))
+      assert.match(motif.platforms.css, /isolated|snapshot/, `${motif.id} animates ${property} on a layer or snapshot`);
+    // A spring and its overshoot belong to the Full tier alone: Reduced keeps
+    // opacity or nothing (C17).
+    assert.doesNotMatch(motif.tiers.reduced, /spring|overshoot|bounce|parallax/i, `${motif.id} Reduced runs no spring`);
   }
+  // Exactly one motif is ambient, and the budget counts it (C40).
+  assert.deepEqual(motionMotifs.filter((motif) => motif.ambient).map((motif) => motif.id), ['auroraFlow']);
   assert.deepEqual(motionFixture().timing.map((row) => row.id), motionMotifs.map((motif) => motif.id));
   assert.deepEqual(motifTable(current).rows.map((row) => row[0]), motionMotifs.map((motif) => motif.id));
   assert.deepEqual(motifTable(current).rows.slice(0, 9), motifTable(previous).rows, 'published rows are kept');
@@ -117,12 +144,15 @@ test('the actions name contactPress, and every motif but profileShift has a comp
   }
   assert(componentsForFamily('actions').some((component) => component.motion === 'contactPress'));
   // profileShift belongs to the root: a profile is chosen for the whole surface,
-  // so no component in the registry owns it.
+  // so no component in the registry owns it. parallaxDrift and auroraFlow belong
+  // to the field behind every component, for the same reason.
   const named = new Set(componentRegistry.map((component) => component.motion));
   assert.deepEqual(
     current.motion.motionMotifs.map((motif) => motif.id).filter((id) => !named.has(id)),
-    ['profileShift'],
+    ['profileShift', 'parallaxDrift', 'auroraFlow'],
   );
+  // Every living motif's sense pairing names a motif this release publishes.
+  for (const id of Object.keys(current.living.motifSenses)) assert(current.motion.motionMotifs.some((motif) => motif.id === id), id);
 });
 
 test('the 2.5.0 record carries 2.4.0 into its history', () => {
@@ -161,7 +191,7 @@ test('A16 prefers Undo to a confirmation, and the editorial rewrites keep every 
   const after = rules(current);
   const before = rules(previous);
   const webApp = current.pages.find((page) => page.slug === 'web-app');
-  assert.deepEqual(webApp.sections.find((section) => section.id === 'participation').rules.map((rule) => rule.id), ['A06', 'A07', 'A16']);
+  assert.deepEqual(webApp.sections.find((section) => section.id === 'participation').rules.map((rule) => rule.id), ['A06', 'A07', 'A16', 'A17']);
   assert.equal(after.get('A16').level, 'should');
   assert.match(after.get('A16').requirement, /at least 6 seconds/);
   // An editorial rewrite keeps every figure and every cited rule it had.
@@ -210,23 +240,33 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
   const [before, after] = await Promise.all([import('../versions/2.4.0/tokens.js'), import('../versions/2.5.0/tokens.js')]);
   assert.deepEqual(Object.keys(after).toSorted(), Object.keys(before).toSorted());
   const without = (value, key) => Object.fromEntries(Object.entries(value).filter(([name]) => name !== key));
-  // The nebula is the one gradient whose profiles changed (L02); every other
+  // The nebula is the one 2.4.0 gradient whose profiles changed (L02); aurora
+  // and glint are the living layer's additions (plan 0003). Every other
   // gradient, and every 2.4.0 profile's paint, is what 2.4.0 published.
+  const ADDED_LIGHT = ['aurora', 'glint'];
+  const kept = (list) => list.filter((g) => !ADDED_LIGHT.includes(g.name));
   const plain = (g) => (g.name === 'nebula' ? { ...without(g, 'strength'), profiles: ['deepSpace'] } : g);
   for (const name of Object.keys(before)) {
     const [a, b] = [before[name], after[name]];
     if (name === 'gradientCSS')
       // Daylight's own colours changed in L01, so its paint is compared there.
-      for (const [i, g] of before.gradients.entries())
+      for (const g of before.gradients)
         for (const profile of g.profiles.filter((name) => name !== 'daylight'))
-          assert.equal(b(after.gradients[i], profile), a(g, profile), `${g.name} in ${profile}`);
+          assert.equal(b(after.gradients.find((candidate) => candidate.name === g.name), profile), a(g, profile), `${g.name} in ${profile}`);
     else if (typeof a === 'function') assert.equal(String(b), String(a), `${name} keeps its 2.4.0 code`);
-    else if (name === 'gradients') assert.deepEqual(b.map(plain), a);
+    else if (name === 'gradients') {
+      assert.deepEqual(kept(b).map(plain), a);
+      assert.deepEqual(b.filter((g) => ADDED_LIGHT.includes(g.name)).map((g) => g.name), ADDED_LIGHT);
+    } else if (name === 'partScope')
+      assert.deepEqual(
+        Object.fromEntries(Object.entries(b).map(([part, scope]) => [part, { ...scope, gradients: scope.gradients.filter((g) => !ADDED_LIGHT.includes(g)) }])),
+        a,
+      );
     else if (name === 'tokens') {
       const nebula = structuredClone(b.gradient.nebula);
       delete nebula.$extensions['app.simt.cosmos'].strength;
       nebula.$extensions['app.simt.cosmos'].profiles = ['deepSpace'];
-      assert.deepEqual({ ...b, gradient: { ...b.gradient, nebula } }, a);
+      assert.deepEqual({ ...b, gradient: without(without({ ...b.gradient, nebula }, 'aurora'), 'glint') }, a);
     }
     else if (name === 'themeProfiles' || name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
     else if (name === 'metrics') assert.deepEqual(without(b, 'delivery'), a);
@@ -248,17 +288,22 @@ test('Daylight runs the nebula at a strength its text survives (L02)', () => {
   const daylight = themeProfiles.daylight;
   const hex = (channels) => `#${channels.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')}`;
   const ROLES = ['text', 'muted', 'faint', 'accentText', 'social', 'identity', 'precision', 'live', 'outdoors', 'danger', 'success'];
-  let floor = Infinity;
-  for (const [anchor, alpha] of nebula.stops) {
-    const a = alpha * nebula.strength.daylight;
-    const [fg, bg] = [daylight[cssRoleAliases[anchor]], daylight.background].map(srgbChannels);
-    const stop = hex(fg.map((v, i) => v * a + bg[i] * (1 - a)));
-    for (const role of ROLES) floor = Math.min(floor, contrastRatio(daylight[role], stop));
+  // The aurora (plan 0003) runs in Daylight on the nebula's terms, so it is held
+  // to the same floor.
+  for (const haze of ['nebula', 'aurora'].map((name) => gradients.find((g) => g.name === name))) {
+    assert.deepEqual(haze.strength, { daylight: 0.5 }, haze.name);
+    let floor = Infinity;
+    for (const [anchor, alpha] of haze.stops) {
+      const a = alpha * haze.strength.daylight;
+      const [fg, bg] = [daylight[cssRoleAliases[anchor]], daylight.background].map(srgbChannels);
+      const stop = hex(fg.map((v, i) => v * a + bg[i] * (1 - a)));
+      for (const role of ROLES) floor = Math.min(floor, contrastRatio(daylight[role], stop));
+    }
+    assert(floor >= 5, `weakest text on a Daylight ${haze.name} stop is ${floor.toFixed(2)}:1`);
   }
-  assert(floor >= 5, `weakest text on a Daylight nebula stop is ${floor.toFixed(2)}:1`);
   assert.match(themeCSS(), /data-cosmos-theme="daylight"\][^}]*--gradient-nebula: radial-gradient\([^;]*rgba\(110, 64, 176, 0\.13\) 0%/);
   assert.deepEqual(tokens.gradient.nebula.$extensions['app.simt.cosmos'].strength, { daylight: 0.5 });
   const c27 = rules(current).get('C27');
-  assert.match(c27.requirement, /Daylight keeps horizon, spectrum and the nebula at half its stop alpha/);
+  assert.match(c27.requirement, /Daylight keeps horizon, spectrum and glint, and runs the nebula and the aurora at half their stop alpha/);
   assert.doesNotMatch(c27.requirement, /Daylight keeps horizon and spectrum,/);
 });
