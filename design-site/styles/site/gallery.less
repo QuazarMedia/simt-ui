@@ -339,3 +339,150 @@ html[data-motion='static'] .filmstrip .gallery-play {
   border-color: var(--gold);
   transform: translateY(-2px);
 }
+
+// Live specimens (2.5.0, plan 0004). A card of a crafted component opens on a
+// stage where the component is the real thing, then shows the same markup
+// frozen in each state it declares. The stage is the void with a nebula wash,
+// so glass and glow have a field to sit over, and a frozen picture clips its
+// own light so no state bleeds into the next.
+.gallery-live {
+  display: grid;
+  gap: 12px;
+}
+.gallery-live-stage,
+.gallery-showcase-stage {
+  position: relative;
+  display: grid;
+  // A drifting rail is max-content wide; the track never grows to fit it.
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  gap: 20px;
+  min-block-size: 220px;
+  padding: 48px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background-color: var(--void);
+  background-image:
+    radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 90% 100%, color-mix(in srgb, var(--ember) 9%, transparent), transparent 70%);
+  > * {
+    max-inline-size: 100%;
+  }
+}
+.gallery-card--live .gallery-states {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.gallery-specimen {
+  display: grid;
+  place-items: center;
+  min-block-size: 150px;
+  padding: 28px 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--void);
+}
+.gallery-freeze {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  inline-size: 100%;
+  > * {
+    max-inline-size: 100%;
+  }
+}
+.gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.gallery-column {
+  display: grid;
+  gap: 14px;
+  inline-size: min(100%, 30rem);
+}
+.gallery-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 20px;
+  inline-size: 100%;
+}
+.gallery-live-stage .simt-list,
+.gallery-freeze .simt-list,
+.gallery-live-stage .simt-tabs,
+.gallery-freeze .simt-tabs,
+.gallery-live-stage .simt-field,
+.gallery-freeze .simt-field,
+.gallery-live-stage .simt-palette,
+.gallery-freeze .simt-palette,
+.gallery-live-stage .simt-sheet,
+.gallery-freeze .simt-sheet,
+.gallery-live-stage .simt-banner,
+.gallery-freeze .simt-banner {
+  inline-size: min(100%, 30rem);
+}
+.gallery-scene {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 190px;
+  padding: 32px 20px;
+}
+.gallery-toast-slot {
+  display: grid;
+  justify-items: start;
+}
+.gallery-live-stage .gallery-status {
+  margin: 0;
+  text-align: center;
+}
+.gallery-craft {
+  display: grid;
+  gap: 12px;
+}
+.gallery-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+}
+.gallery-craft td span {
+  color: var(--faint);
+}
+
+// The index opens on the craft itself.
+.gallery-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin-block-end: 48px;
+}
+.gallery-showcase-stage {
+  gap: 28px;
+  padding-block: 56px;
+}
+// A component that sits over the field brings its own scene, which fills the
+// stage rather than sitting in it as a second frame.
+.gallery-live-stage:has(> .gallery-scene),
+.gallery-specimen:has(.gallery-scene) {
+  padding: 0;
+  overflow: hidden;
+  .gallery-scene {
+    min-block-size: 220px;
+    border-radius: 0;
+  }
+}
+.gallery-specimen:has(.gallery-scene) .gallery-scene {
+  min-block-size: 170px;
+}

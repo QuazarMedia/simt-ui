@@ -18,6 +18,13 @@
 //   hero's ambient field that drifts within the ambient budget (half strength in
 //   Daylight, as the nebula), and glint, the one specular sweep of a focal or
 //   glass surface. partScope adds each to the parts that draw it.
+// - Component craft (plan 0004, C42-C44): the starlight anchor, a specular white
+//   that is never text, a fill or a boundary; two light jobs, sheen (the primary
+//   action's sweep under a pointer) and lantern (the light a fine pointer carries
+//   across a record or glass surface, half strength in Daylight); and two
+//   shadows a light layer carries, glow and lift, whose layer's opacity is what
+//   a state moves (C18). partScope adds the light jobs to the parts that draw
+//   them.
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
 
@@ -44,12 +51,13 @@ export const colors = [
   ['faint', '#9A8B9A', 'Secondary metadata; check actual surface'],
   ['dim', '#90839A', 'Inactive ornament; not essential text'],
   ['boundary', '#9A8B9A', 'Essential control outlines on dark surfaces'],
+  ['starlight', '#FFFFFF', 'Specular light on a light layer; never text, a fill or a boundary'],
 ];
 
 export const anchor = Object.fromEntries(colors.map(([name, value]) => [name, value]));
 const components = srgbChannels;
 
-// Light is a grammar of eight gradients, each with one job. Stops are
+// Light is a grammar of twelve gradients, each with one job. Stops are
 // [anchor, alpha, position]; nothing outside the brand anchors is introduced.
 // Geometry follows CSS conventions so one definition drives every platform:
 // angles are degrees clockwise from 12 o'clock, positions and radii are
@@ -167,6 +175,29 @@ export const gradients = [
     profiles: ['deepSpace'],
   },
   {
+    name: 'sheen',
+    geometry: { kind: 'linear', angle: 110 },
+    stops: [
+      ['starlight', 0, 0.32],
+      ['starlight', 0.38, 0.5],
+      ['starlight', 0, 0.68],
+    ],
+    job: 'The one specular sweep of the primary action under a fine pointer (glintSweep, C43), on its own layer between the fill and the label, moved by transform. Never on text, never at rest.',
+    profiles: ['deepSpace', 'daylight'],
+  },
+  {
+    name: 'lantern',
+    geometry: { kind: 'radial', at: [0.5, 0.5], radius: [0.5, 0.5] },
+    stops: [
+      ['ember', 0.26, 0],
+      ['violet', 0.1, 0.42],
+      ['violet', 0, 1],
+    ],
+    job: 'The light a fine pointer carries across a record or glass surface (lanternFollow, C44), on a layer moved by transform under the content. Never the only sign of hover, selection or focus.',
+    profiles: ['deepSpace', 'daylight'],
+    strength: { daylight: 0.5 },
+  },
+  {
     name: 'spectrum',
     geometry: { kind: 'linear', angle: 90 },
     stops: [
@@ -182,7 +213,7 @@ export const gradients = [
   },
 ];
 
-// Two shadows. Depth is dark; the only colored shadow belongs to the primary
+// Four shadows. Depth is dark; the only colored shadows belong to the primary
 // action. Elevation is not light, so both profiles keep both shadows, but the
 // values are tuned per profile: a shadow built for a near-black field reads as
 // a bruise on a light one, and the ember underglow that sits behind the action
@@ -207,6 +238,24 @@ export const shadows = [
     spread: -12,
     job: 'Underglow of the one primary action at rest. Removed when disabled.',
     profiles: { daylight: { color: ['#E0560A', 0.24] }, astronomy: null, watchAmbient: null },
+  },
+  {
+    name: 'glow',
+    color: ['ember', 0.46],
+    offset: [0, 14],
+    blur: 36,
+    spread: -6,
+    job: 'The bloom of the primary action under a hovering pointer, on its own layer whose opacity rises (C43). Never at rest and never on a disabled action.',
+    profiles: { daylight: { color: ['#E0560A', 0.34] }, astronomy: null, watchAmbient: null },
+  },
+  {
+    name: 'lift',
+    color: ['void', 0.72],
+    offset: [0, 12],
+    blur: 28,
+    spread: -10,
+    job: 'The elevation a control or record gains under a hovering pointer, on its own layer whose opacity rises (C43).',
+    profiles: { daylight: { color: ['#241A14', 0.18], offset: [0, 10], blur: 24, spread: -10 }, astronomy: null, watchAmbient: null },
   },
 ];
 
@@ -451,17 +500,17 @@ export const partScope = {
   webPage: {
     profiles: ['deepSpace', 'daylight'],
     stars: true,
-    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'action', 'spectrum'],
+    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'sheen', 'lantern', 'action', 'spectrum'],
   },
   webApp: {
     profiles: ['deepSpace', 'daylight'],
     stars: true,
-    gradients: ['field', 'corona', 'horizon', 'rim', 'glint', 'action'],
+    gradients: ['field', 'corona', 'horizon', 'rim', 'glint', 'sheen', 'lantern', 'action'],
   },
   android: {
     profiles: ['deepSpace', 'daylight', 'astronomy'],
     stars: true,
-    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'action'],
+    gradients: ['field', 'nebula', 'aurora', 'corona', 'accretion', 'horizon', 'rim', 'glint', 'sheen', 'lantern', 'action'],
   },
   watch: { profiles: ['deepSpace', 'watchAmbient'], stars: false, gradients: ['corona', 'rim', 'action'] },
 };

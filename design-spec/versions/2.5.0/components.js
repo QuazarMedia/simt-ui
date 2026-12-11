@@ -1,6 +1,11 @@
-import { componentApplicability as publishedApplicability, componentRegistry as published, familyFor } from '../2.4.0/components.js';
+import {
+  COMPONENT_FAMILIES as publishedFamilies,
+  componentApplicability as publishedApplicability,
+  componentRegistry as published,
+} from '../2.4.0/components.js';
+import { componentCraft } from './living/craft.js';
 import { motionMotifs } from './motion.js';
-import { currentRuleId } from './specification.js';
+import { currentRuleId } from './retired.js';
 
 // SIMT Design 2.5.0 components: the 2.4.0 registry, read from the frozen
 // edition, with the three actions moved to the motif whose job they have.
@@ -18,6 +23,19 @@ import { currentRuleId } from './specification.js';
 // over the 2.4.0 registry and motif list, so re-exporting them would resolve a
 // 2.5.0 component against a list that has no contactPress.
 export * from '../2.4.0/components.js';
+export { CRAFT, componentCraft } from './living/craft.js';
+
+// Component craft (plan 0004) files the surfaces whose only rules are light and
+// the budget under a family of their own: a feature card and a marquee are
+// governed by C44 and C40, which no 2.4.0 family names, so the 2.4.0 lookup
+// would leave them homeless. familyFor is re-declared for the same reason the
+// two functions at the end are: the 2.4.0 copy closes over the 2.4.0 list.
+export const COMPONENT_FAMILIES = [...publishedFamilies, { id: 'surfaces', label: 'Light and surfaces', rules: ['C44', 'C40'], order: 7 }];
+
+/** The family a component is filed under: the first, in order, whose rules it cites. */
+export function familyFor(component) {
+  return COMPONENT_FAMILIES.find((family) => family.rules.some((rule) => component.rules.includes(rule))) ?? null;
+}
 
 const PRESSED_ACTIONS = new Set(['primaryAction', 'secondaryAction', 'destructiveAction']);
 
@@ -118,6 +136,103 @@ const LIVING = [
   },
 ];
 
+// Component craft's components (plan 0004): the controls and surfaces web-ui
+// shipped ahead of the system, now with a contract, a motif and a craft each.
+const CRAFTED = [
+  {
+    id: 'iconAction',
+    name: 'Icon action',
+    parts: ['webPage', 'webApp', 'android'],
+    rules: ['C12', 'C19', 'C43'],
+    anatomy: ['glyph', 'accessibleName', 'glow'],
+    roles: ['raised', 'text', 'focus', 'boundary'],
+    radius: 'circle',
+    motion: 'contactPress',
+    states: ['default', 'hover', 'pressed', 'focus', 'disabled', 'selected'],
+    a11y: ['C19', 'C12'],
+    native: { web: 'IconButton', android: 'SimtIconButton', wear: null },
+  },
+  {
+    id: 'segmentedControl',
+    name: 'Segmented control',
+    parts: ['webPage', 'webApp', 'android'],
+    rules: ['C12', 'C19', 'C43'],
+    anatomy: ['track', 'thumb', 'options', 'labels'],
+    roles: ['surface', 'raised', 'text', 'muted', 'focus', 'boundary'],
+    radius: 'control',
+    motion: 'thumbGlide',
+    states: ['default', 'hover', 'pressed', 'focus', 'disabled', 'selected'],
+    a11y: ['C19', 'C12'],
+    native: { web: 'SegmentedControl', android: 'SimtSegmentedButton', wear: null },
+  },
+  {
+    id: 'switchControl',
+    name: 'Switch',
+    parts: ['webPage', 'webApp', 'android', 'watch'],
+    rules: ['C13', 'C19', 'C43'],
+    anatomy: ['track', 'thumb', 'label', 'stateText'],
+    roles: ['raised', 'action', 'onAction', 'text', 'focus', 'boundary'],
+    radius: 'circle',
+    motion: 'thumbGlide',
+    states: ['default', 'hover', 'pressed', 'focus', 'disabled', 'selected'],
+    a11y: ['C19', 'C13'],
+    native: { web: 'Switch', android: 'SimtSwitch', wear: 'SwitchButton' },
+  },
+  {
+    id: 'tabStrip',
+    name: 'Tab strip',
+    parts: ['webPage', 'webApp', 'android'],
+    rules: ['C14', 'C19', 'C43'],
+    anatomy: ['tabs', 'indicator', 'panel'],
+    roles: ['surface', 'text', 'muted', 'action', 'focus', 'line'],
+    radius: 'control',
+    motion: 'thumbGlide',
+    states: ['default', 'hover', 'pressed', 'focus', 'selected'],
+    a11y: ['C19', 'C14'],
+    native: { web: 'Tabs', android: 'SimtTabRow', wear: null },
+  },
+  {
+    id: 'disclosure',
+    name: 'Disclosure',
+    parts: ['webPage', 'webApp', 'android'],
+    rules: ['C14', 'C19', 'C43'],
+    anatomy: ['summary', 'glyph', 'panel'],
+    roles: ['surface', 'raised', 'text', 'muted', 'accentText', 'focus', 'line'],
+    radius: 'record',
+    motion: 'expandReveal',
+    states: ['default', 'hover', 'pressed', 'focus', 'selected'],
+    a11y: ['C19', 'C14'],
+    native: { web: 'Disclosure', android: 'SimtExpandable', wear: null },
+  },
+  {
+    id: 'featureCard',
+    name: 'Feature card',
+    parts: ['webPage', 'webApp'],
+    rules: ['C44', 'C42', 'C27', 'C19'],
+    anatomy: ['rim', 'lantern', 'eyebrow', 'title', 'body', 'link'],
+    roles: ['raised', 'text', 'muted', 'accentText', 'focus', 'line'],
+    radius: 'record',
+    motion: 'lanternFollow',
+    states: ['default', 'hover', 'pressed', 'focus'],
+    a11y: ['C19', 'C44'],
+    native: { web: 'FeatureCard', android: null, wear: null },
+  },
+  {
+    id: 'signalMarquee',
+    name: 'Signal marquee',
+    parts: ['webPage'],
+    rules: ['C40', 'C27', 'P15'],
+    anatomy: ['viewport', 'rail', 'items', 'clone'],
+    roles: ['surface', 'text', 'muted', 'line'],
+    radius: null,
+    motion: 'marqueeDrift',
+    states: ['default'],
+    a11y: ['C18', 'C40'],
+    native: { web: 'SignalMarquee', android: null, wear: null },
+  },
+];
+
+const withCraft = (component) => ({ ...component, craft: componentCraft[component.id] ?? null });
 export const componentRegistry = [
   ...published.map((component) => ({
     ...component,
@@ -125,7 +240,8 @@ export const componentRegistry = [
     ...(PRESSED_ACTIONS.has(component.id) ? { motion: 'contactPress' } : {}),
   })),
   ...LIVING,
-];
+  ...CRAFTED,
+].map(withCraft);
 
 // The states each living component opts out of, for the reasons the 2.4.0
 // vocabulary defines; a component declares the rest.
@@ -175,6 +291,48 @@ export const componentApplicability = {
     error: 'noFailureMode',
     confirmed: 'confirmedElsewhere',
     selected: 'notSelectable',
+  },
+  iconAction: { pending: 'notAsync', error: 'noFailureMode', confirmed: 'confirmedElsewhere', stale: 'notFetched', offline: 'notNetworkBound' },
+  segmentedControl: { pending: 'notAsync', error: 'noFailureMode', confirmed: 'confirmedElsewhere', stale: 'notFetched', offline: 'notNetworkBound' },
+  switchControl: { pending: 'notAsync', error: 'noFailureMode', confirmed: 'confirmedElsewhere', stale: 'notFetched', offline: 'notNetworkBound' },
+  tabStrip: {
+    pending: 'notAsync',
+    disabled: 'alwaysAvailable',
+    error: 'noFailureMode',
+    confirmed: 'confirmedElsewhere',
+    stale: 'notFetched',
+    offline: 'notNetworkBound',
+  },
+  disclosure: {
+    pending: 'notAsync',
+    disabled: 'alwaysAvailable',
+    error: 'noFailureMode',
+    confirmed: 'confirmedElsewhere',
+    stale: 'notFetched',
+    offline: 'notNetworkBound',
+  },
+  featureCard: {
+    pending: 'notAsync',
+    disabled: 'alwaysAvailable',
+    error: 'noFailureMode',
+    confirmed: 'confirmedElsewhere',
+    selected: 'notSelectable',
+    stale: 'notFetched',
+    offline: 'notNetworkBound',
+  },
+  // A marquee is ambient: nothing in it is a control, so the only state it is
+  // ever in is its own, and hover and focus pause it rather than change it.
+  signalMarquee: {
+    hover: 'notInteractive',
+    pressed: 'notInteractive',
+    focus: 'notFocusable',
+    pending: 'notAsync',
+    disabled: 'alwaysAvailable',
+    error: 'noFailureMode',
+    confirmed: 'confirmedElsewhere',
+    selected: 'notSelectable',
+    stale: 'notFetched',
+    offline: 'notNetworkBound',
   },
 };
 

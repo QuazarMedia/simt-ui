@@ -1,0 +1,216 @@
+// Component craft (SIMT Design 2.5.0, C42-C44): the reference implementation of
+// the layer stack every component is built from. components.json publishes each
+// component's craft (its layers, what each paints and what each state does to
+// them); this sheet is that recipe as CSS, and the verifier holds it to C18.
+//
+// A component is its essential surface (fill, label, boundary) plus light:
+//   ::before          glow   shadow.glow or shadow.lift, resting at opacity 0
+//   .simt-sheen        sheen  gradient.sheen, crossing once as a pointer arrives
+//   .simt-lantern      rim + lantern, following a fine pointer (C44)
+//   ::after           ring   the focus ring, landing from --craft-focus-scale
+// A state moves a layer by opacity or transform alone, so no shadow, background
+// or border is ever repainted to show it (C18).
+//
+// Tiers ride on the site's blankets (modes.less): Reduced keeps opacity only and
+// Static keeps nothing, so the light layers still answer in both while travel
+// stops. Depth (a rise, a lean, a tilt) is written inside .full(), because a
+// surface that jumps 2px with no travel is still movement Reduced removes.
+
+// Full tier: System without a reduce preference (C17).
+.full(@rules) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='reduced'], [data-motion='static']) & {
+      @rules();
+    }
+  }
+}
+// A pointer that can hover: hover is never the only way to reach an outcome (C43).
+.fine(@rules) {
+  @media (hover: hover) and (pointer: fine) {
+    @rules();
+  }
+}
+// The hover a person sees and the frozen picture of it in the gallery share
+// one body, so the picture is never a second answer.
+.answers(@hover; @pressed) {
+  .fine({
+    &:hover:not(:disabled, [aria-disabled='true'], [data-state]) {
+      @hover();
+    }
+  });
+  &[data-state='hover'] {
+    @hover();
+  }
+  &:active:not(:disabled, [aria-disabled='true'], [data-state]),
+  &[data-state='pressed'] {
+    @pressed();
+  }
+}
+
+// The glow layer and the focus ring: the two pseudo-elements every control owns.
+.simt-layered(@shadow: var(--shadow-lift)) {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: @shadow;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-feedback) var(--ease-standard);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px solid var(--cosmos-focus);
+    border-radius: calc(var(--simt-radius, 8px) + 5px);
+    box-shadow:
+      0 0 0 1px var(--void),
+      inset 0 0 0 1px var(--void);
+    opacity: 0;
+    pointer-events: none;
+  }
+  // The native outline stays, transparent, so forced colours still draw focus.
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  &:focus-visible::after,
+  &[data-state='focus']::after {
+    opacity: 1;
+    animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+  }
+}
+
+// contactPress (C43): the press lands in the frame it happens and only the
+// release travels, so the pressed rule declares no duration of its own.
+.simt-press() {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+  &::before {
+    opacity: 0.5;
+  }
+}
+// surfaceLift (C43): light in every tier, depth in Full. The rise yields to a
+// press, so a hovered control still sinks the frame it is pressed.
+.simt-lift() {
+  &::before {
+    opacity: 1;
+  }
+  .full({
+    &:not(:active) {
+      translate: 0 calc(-1 * var(--craft-lift));
+    }
+  });
+}
+
+// focusLand: the ring arrives at full strength, larger than its outline, and
+// contracts onto it. Only scale moves, so focus is visible from the first frame.
+@keyframes simt-focus-land {
+  from {
+    scale: var(--craft-focus-scale);
+  }
+}
+
+// The reading direction a nudge, a glide or a drift follows; every reader of it
+// falls back to 1, so a component outside any direction mark still moves.
+[dir='rtl'] {
+  --simt-flip: -1;
+}
+[dir='ltr'] {
+  --simt-flip: 1;
+}
+
+// glintSweep on the primary action: a band of the sheen crosses once as a
+// pointer arrives. It rests outside the surface, so leaving snaps it home
+// unseen, and it never crosses while the pointer rests (C43).
+.simt-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 -60%;
+    background: var(--gradient-sheen);
+    translate: -100% 0;
+    opacity: 0;
+  }
+}
+.simt-sheen-cross() {
+  .simt-sheen::before {
+    .full({
+      translate: 100% 0;
+      opacity: 1;
+      transition:
+        translate var(--motion-context) var(--ease-standard),
+        opacity var(--motion-feedback) var(--ease-standard);
+    });
+  }
+}
+
+// The rim and the lantern (C44): one layer the size of the surface. The rim is
+// a 1px masked border light; the lantern is a disc of the lantern gradient
+// centred on the surface, which client/craft.js offsets toward the pointer
+// through --lantern-dx and --lantern-dy, once per frame, for a fine pointer in
+// Full only. Its box is placed once; only its translate moves (C18).
+.simt-lantern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--gradient-rim);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: var(--rim-rest, 0);
+    transition: opacity var(--motion-state) var(--ease-standard);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 26rem;
+    block-size: 26rem;
+    margin-block-start: -13rem;
+    margin-inline-start: -13rem;
+    background: var(--gradient-lantern);
+    translate: var(--lantern-dx, 0px) var(--lantern-dy, 0px);
+    opacity: 0;
+    transition: opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+.simt-lit() {
+  .simt-lantern::before,
+  .simt-lantern::after {
+    opacity: 1;
+  }
+}
+
+// The light leaves in forced colours: the fill and the boundary take system
+// colours and the focus ring is the native outline (C42).
+@media (forced-colors: active) {
+  .simt-craft :is(.simt-sheen, .simt-lantern) {
+    display: none;
+  }
+  .simt-craft :is(button, a, input, summary, [tabindex])::before {
+    box-shadow: none;
+  }
+}

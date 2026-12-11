@@ -2,7 +2,8 @@ import { easingKeysFor, motionFixture as publishedFixture, motionMotifs as publi
 
 // SIMT Design 2.5.0 motion: the nine 2.4.0 motifs, read from the frozen
 // edition, plus two that C31 asked for by leaving the changes unanimated, plus
-// the nine the living layer brings (plan 0003).
+// the nine the living layer brings (plan 0003) and the six component craft
+// brings (plan 0004).
 //
 // A press and a profile change were the two state changes every surface makes
 // and no motif named, so C31 kept them instant. That was conforming, and it was
@@ -19,8 +20,13 @@ export * from '../2.4.0/motion.js';
 // them so a port can refuse one on a plain element. A motif may also name the
 // spring its Full tier runs on (C36), and an ambient motif says so, because the
 // budget (C40) counts it.
-export const MOTION_PROPERTIES = ['transform', 'opacity', 'clip-path', 'filter'];
+export const MOTION_PROPERTIES = ['transform', 'opacity', 'clip-path', 'filter', 'block-size'];
 export const LAYER_ONLY_PROPERTIES = ['clip-path', 'filter'];
+// Component craft (plan 0004) adds the one length a motif may move: the block
+// size of a disclosure's own panel, which expandReveal alone lists (C18). Every
+// other length still reflows the page around a transition, and this one reflows
+// it on purpose: the content below the panel makes room instead of jumping.
+export const REFLOW_PROPERTIES = ['block-size'];
 
 const added = [
   {
@@ -28,14 +34,14 @@ const added = [
     job: 'Confirm that a press landed before its result arrives.',
     trigger: 'A pointer, touch or key presses an enabled control.',
     steps: [
-      'Contact sinks the control by the published depth in the frame the press lands.',
+      'Contact sinks the control by the published depth in the frame the press lands, and a glow beneath it falls to half (C43).',
       'Release returns it to rest; when the press commits, the result’s own motif takes over.',
     ],
-    properties: ['transform'],
+    properties: ['transform', 'opacity'],
     duration: 'feedback',
     easing: ['standard'],
     tiers: {
-      full: 'Contact sinks to 98% scale and 1 px (1 dp) along the block axis at once; release returns over the feedback duration.',
+      full: 'Contact sinks to 98% scale and 1 px (1 dp) along the block axis at once and halves the glow; release returns over the feedback duration.',
       reduced: 'The pressed depth applies and clears at once; nothing travels over time.',
       static: 'The pressed depth applies and clears at once.',
     },
@@ -284,6 +290,151 @@ const added = [
       wear: 'The capsule opens to a full-screen detail with the native transition.',
     },
     settlesTo: 'The capsule or its detail at rest, with focus on the surface that opened.',
+  },
+  // Component craft (plan 0004). Each is a state change every component made
+  // and no motif named, so C31 kept it instant: a hover, a focus arriving, a
+  // selection moving between options, a panel opening, a light following the
+  // pointer and a row of names drifting past.
+  {
+    id: 'surfaceLift',
+    job: 'Answer a pointer arriving on an enabled control or record in depth and light (C43).',
+    trigger: 'A fine pointer that can hover enters an enabled control or record that lists the hover state.',
+    steps: [
+      'The surface rises 2 px (2 dp) along the block axis on its own layer while its glow or lift layer resolves in opacity; the label rises with it and nothing around it moves.',
+      'When the pointer leaves, the surface settles back and its light layer fades.',
+    ],
+    properties: ['transform', 'opacity'],
+    duration: 'feedback',
+    easing: ['standard'],
+    tiers: {
+      full: 'The surface rises over the feedback duration on the standard curve while its light layer resolves; leaving reverses it.',
+      reduced: 'Nothing travels; the light layer resolves in opacity within the feedback duration.',
+      static: 'The hovered light applies and clears at once; nothing rises.',
+    },
+    platforms: {
+      css: 'translate on the surface and opacity on its ::before light layer, painted once with --shadow-glow or --shadow-lift, under (hover: hover) and (pointer: fine) only, so no state repaints a shadow (C18).',
+      compose: 'collectIsHoveredAsState on the interactionSource drives graphicsLayer translationY and the alpha of a cached drawBehind shadow, on pointer devices only.',
+      wear: 'Not used: a watch has no hover.',
+    },
+    settlesTo: 'The surface at rest, or risen with its light resolved while the pointer stays.',
+  },
+  {
+    id: 'focusLand',
+    job: 'Show where keyboard focus arrived, so the eye lands with it.',
+    trigger: 'Focus moves to a control by keyboard or by the interface, and the platform shows a focus indicator.',
+    steps: [
+      'The Gold ring appears at full strength 6% larger than its resting outline and contracts onto it, so focus is visible from the first frame.',
+      'The ring then holds still for as long as focus stays.',
+    ],
+    properties: ['transform'],
+    duration: 'feedback',
+    easing: ['arrival'],
+    tiers: {
+      full: 'The ring contracts from 106% to its outline over the feedback duration on the arrival curve.',
+      reduced: 'The ring appears at its outline at once.',
+      static: 'The ring appears at its outline at once.',
+    },
+    platforms: {
+      css: 'A ::after ring at the 3 px offset, run once from scale 1.06 to 1 on :focus-visible; the native outline stays beneath it, so forced colours and an unsupported pseudo-element still show focus.',
+      compose: 'onFocusChanged starts one Animatable on the focus indicator’s graphicsLayer scale.',
+      wear: 'A rotary focus lands the same way on the item it reaches.',
+    },
+    settlesTo: 'The ring still, at its outline.',
+  },
+  {
+    id: 'thumbGlide',
+    job: 'Carry a selection from one option to the next, so the person sees where it went.',
+    trigger: 'The selected option of a segmented control, a switch or a tab strip changes.',
+    steps: [
+      'The thumb or indicator travels from the old option to the new one on its own layer on the snap spring, under labels that never move.',
+      'The new option’s label takes the selected role as the thumb arrives, and the selection is announced once.',
+    ],
+    properties: ['transform'],
+    duration: 'state',
+    easing: ['standard'],
+    spring: 'snap',
+    tiers: {
+      full: 'The thumb travels on the snap spring and may spend its published overshoot, which moves no label.',
+      reduced: 'The thumb resolves at the new option in opacity within the feedback duration; nothing travels.',
+      static: 'The thumb is at the new option at once.',
+    },
+    platforms: {
+      css: 'translate on an absolutely positioned thumb sized to the selected option, set from the option’s offset, on --spring-snap; the labels sit above it in their own boxes.',
+      compose: 'animateDpAsState on the indicator offset with spring(dampingRatio, stiffness) read from the published snap spring.',
+      wear: 'A switch on the wrist runs the platform toggle transition.',
+    },
+    settlesTo: 'The thumb under the selected option, still.',
+  },
+  {
+    id: 'expandReveal',
+    job: 'Open a disclosure’s panel in place, so the content below makes room instead of jumping.',
+    trigger: 'The person opens or closes a disclosure.',
+    steps: [
+      'The panel’s block size grows from nothing to its content on the smooth spring while the content resolves in opacity and rises 4 px; the content below moves with the panel’s edge.',
+      'The glyph turns a quarter on the same timing. Closing reverses both.',
+    ],
+    properties: ['block-size', 'opacity', 'transform'],
+    duration: 'state',
+    easing: ['standard'],
+    spring: 'smooth',
+    tiers: {
+      full: 'The panel grows on the smooth spring while its content resolves; the glyph turns with it.',
+      reduced: 'The panel opens at once and its content resolves in opacity within the feedback duration.',
+      static: 'The panel opens and closes at once.',
+    },
+    platforms: {
+      css: 'The native details element: ::details-content transitions block-size and content-visibility (allow-discrete) under interpolate-size: allow-keywords on --spring-smooth. A browser without them opens at once, which is the Static outcome.',
+      compose: 'AnimatedVisibility with expandVertically and fadeIn on spring(dampingRatio, stiffness) from the published smooth spring.',
+      wear: 'An expandable list item runs the platform expand transition.',
+    },
+    settlesTo: 'The panel open at its content’s size, or closed.',
+  },
+  {
+    id: 'lanternFollow',
+    job: 'Let a record or glass surface show where a fine pointer is on it, as a lantern lights a wall.',
+    trigger: 'A fine pointer moves over a surface that carries a lantern (C44).',
+    steps: [
+      'The lantern layer resolves in opacity as the pointer enters and follows it, moved by transform at most once per frame; a feature card may tilt toward it by at most the pointer tilt.',
+      'When the pointer leaves, the lantern fades where it was and the card returns level; nothing drifts on its own.',
+    ],
+    properties: ['transform', 'opacity'],
+    duration: 'feedback',
+    easing: ['standard'],
+    tiers: {
+      full: 'The lantern follows the pointer each frame and fades in and out over the feedback duration; the card tilts by at most the published pointer tilt.',
+      reduced: 'No lantern and no tilt; the surface takes its hover light within the feedback duration.',
+      static: 'The surface takes its hover light at once.',
+    },
+    platforms: {
+      css: 'A ::after layer painted with --gradient-lantern and translated by two custom properties a pointermove handler sets once per animation frame; the tilt is rotate on the card under perspective. Fine pointers only.',
+      compose: 'pointerInput tracks the position, and a cached radial brush is translated on its own graphicsLayer; pointer devices only.',
+      wear: 'Not used: a watch has no pointer.',
+    },
+    settlesTo: 'The surface at rest, level, with no lantern.',
+  },
+  {
+    id: 'marqueeDrift',
+    job: 'Carry a row of names past the reader as an ambient signal that never asks for attention.',
+    trigger: 'A signal marquee is visible in Full, and its form factor’s budget has an ambient motion to spend (C40).',
+    steps: [
+      'The rail translates by one copy’s width along the reading direction at a constant pace of at most 40 px a second, then continues seamlessly into its duplicate.',
+      'A hovering pointer, focus inside it, leaving the viewport or hiding the page pauses it where it is.',
+    ],
+    properties: ['transform'],
+    duration: 'context',
+    easing: ['standard'],
+    ambient: true,
+    tiers: {
+      full: 'The rail drifts at its constant pace within the ambient budget.',
+      reduced: 'Nothing moves; the items wrap as one static list.',
+      static: 'Nothing moves; the items wrap as one static list.',
+    },
+    platforms: {
+      css: 'A linear, infinite animation on the rail’s translate, mirrored for right-to-left; animation-play-state pauses it under :hover, :focus-within and an off-screen observer. The duplicate is aria-hidden and inert.',
+      compose: 'Modifier.basicMarquee on the row, disabled under Reduced, battery saver and when the screen is not visible.',
+      wear: 'Not used: a watch spends no ambient motion.',
+    },
+    settlesTo: 'A static list of every item, wrapped, which is what Reduced and Static show.',
   },
 ];
 

@@ -37,7 +37,11 @@ export const budgets = {
   // visuals (plan 0003): the living layer adds a common section with six tables
   // and C36 to C41, so /common measured 114 055 B raw and 31.7 KB gzip. The
   // section is the specification, so it is published whole rather than cut.
-  htmlBytesPerRoute: 131072,
+  // Raised to 160 KiB on 2026-12-11 at the owner's direction (plan 0004): the
+  // craft section adds three tables, one row per crafted component, and C42 to
+  // C44 with P15, so /common measured 133 772 B raw. The headroom is for the
+  // native renderers that read the same tables next.
+  htmlBytesPerRoute: 163840,
   // The styles are a core every route loads plus feature sheets a route links
   // when its body holds the feature (src/site/stylesheets.js). One 18 KB sheet
   // used to carry every feature to every route, 2.5 KB under the old 20 KiB
@@ -52,7 +56,11 @@ export const budgets = {
   // reveal. The core measured 11 347 B gzip with them.
   cssGzipBytes: 12288,
   cssSheetGzipBytes: 8192,
-  cssRouteGzipBytes: 20480,
+  // Raised to 28 KiB on 2026-12-11 at the owner's direction (plan 0004): a route
+  // that shows crafted components links the craft sheet, the reference
+  // implementation of C42 to C44 (7.8 KB gzip), so the gallery index measured
+  // 21 524 B with the core and the gallery sheet.
+  cssRouteGzipBytes: 28672,
   // The client is a core every page runs plus feature modules a page loads only
   // when its markup asks for them. This was one 6 KiB file that every page
   // downloaded whole, and it stood 17 B under this ceiling: any fix to any
@@ -108,7 +116,10 @@ export const budgets = {
   // what this budget normally refuses; the projection earns the exception because a
   // client cannot convert a hex to oklch correctly by hand. Lowered from 132 KiB
   // when the measured contrast pairs moved to their own address (C05, C22).
-  tokensBytes: 84 * 1024,
+  // Raised to 96 KiB on 2026-12-11 at the owner's direction (plan 0004): the
+  // starlight anchor, the sheen and lantern light jobs and the glow and lift
+  // shadows are resolved once per profile, so tokens.json measured 86 302 B.
+  tokensBytes: 96 * 1024,
   // Per-part payloads exist so an agent never reads another platform, and now also
   // never reads a profile, gradient or star layer that platform does not draw. That
   // promise only holds while a payload stays materially smaller than the union it was
@@ -124,7 +135,11 @@ export const budgets = {
   // the rules it inherits from the only document C22 tells it to read. The web page
   // is the largest payload at 59 215 B and sets this ceiling, so the raise is that
   // content and not padding.
-  partTokensBytes: 64 * 1024,
+  // Raised to 72 KiB on 2026-12-11 at the owner's direction (plan 0004): the
+  // sheen and lantern light jobs and the glow and lift shadows belong to every
+  // part that draws a crafted component, so the web page payload measured
+  // 66 245 B. The wrist payload is unchanged.
+  partTokensBytes: 72 * 1024,
   // Sized for the next rule, not for today's payload. It was set to the measured
   // size of the largest part — 51.1 KiB of a 52 KiB ceiling — which meant every
   // additional rule forced a raise, and a budget that must be raised on every
@@ -141,7 +156,10 @@ export const budgets = {
   // carries the common foundations, which gained two sections (Words & pictures
   // and the living layer) and sixteen rules in this release, and the living
   // section carries six tables. The largest payload, web-app, measures 84 854 B.
-  partRulesBytes: 96 * 1024,
+  // Raised to 112 KiB on 2026-12-11 at the owner's direction (plan 0004): every
+  // part carries the common craft section, its three tables and C42 to C44 with
+  // P15, so web-app measured 102 985 B.
+  partRulesBytes: 112 * 1024,
   // A complete pass reads every token, so the contrast matrix has to stay cheap per
   // measurement rather than merely cheap per byte over the wire. The file carries 19
   // semantic roles per profile and 212 measurements; the headroom is deliberately
@@ -176,7 +194,12 @@ export const budgets = {
   // Raised from 24 to 32 KiB on 2026-12-11 (plan 0003): seven components carry
   // the living motifs, for twenty-four in all, each answering for all eleven
   // states. 28 226 B.
-  componentBytes: 32 * 1024,
+  //
+  // Raised to 56 KiB on 2026-12-11 at the owner's direction (plan 0004): seven
+  // crafted components join, for thirty-three, and every entry publishes its
+  // craft, the layers it is built from and what each state moves, which is the
+  // recipe a native renderer reads. 48 323 B.
+  componentBytes: 56 * 1024,
   // The skill is the only thing an agent is expected to read start to finish, so it
   // has to stay a brief. Growing it toward the full specification would defeat the
   // reason it exists. This ceiling was raised three times for one reason: 20 to

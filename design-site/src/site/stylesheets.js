@@ -12,6 +12,9 @@ export const STYLE_SHEETS = [
   { name: 'stage', hooks: ['overview-hero', 'part-hero'] },
   { name: 'overview', hooks: ['overview-hero'] },
   { name: 'part', hooks: ['spec-content'] },
+  // Component craft (plan 0004): the reference stylesheet for every crafted
+  // component, before any page sheet that places those components.
+  { name: 'craft', hooks: ['simt-craft'] },
   { name: 'gallery', hooks: ['gallery-hero'] },
   // The living lab, published by an edition with a living layer (plan 0003).
   { name: 'lab', hooks: ['lab-hero'] },

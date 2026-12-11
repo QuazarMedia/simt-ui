@@ -1,0 +1,311 @@
+// Live specimens (SIMT Design 2.5.0, plan 0004): the crafted components as real
+// markup, styled by the reference craft stylesheet (styles/craft/).
+//
+// Each specimen is one function of a state. Called with no state it is the live
+// specimen a reader can hover, press, focus and select; called with a state it
+// is the same markup frozen in that state, through data-state on the element the
+// state belongs to, so the frozen picture and the live answer share one rule in
+// the stylesheet and can never disagree. Content is invented and illustrative
+// (C21). Ids are scoped to the specimen, so every state on a page is unique.
+
+const ICONS = {
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  alert: '<path d="M12 4l9 16H3zM12 10v4M12 17.2v.3"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>',
+  home: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>',
+  grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/>',
+  offline: '<path d="M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.8a10 10 0 014.2-2.4M19 12.8a10 10 0 00-2.6-1.8M2 9.3A15 15 0 016.4 6.6M22 9.3a15 15 0 00-11.4-4.2M12 20v.01"/>',
+  share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v7.5h14V12"/>',
+};
+
+export const icon = (name, className = 'simt-glyph') =>
+  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// The state a frozen picture names, on the element that state belongs to.
+const at = (state, when = true) => (state && state !== 'default' && when ? ` data-state="${state}"` : '');
+const orbit = '<span class="simt-orbit" aria-hidden="true"></span>';
+const sheen = '<span class="simt-sheen" aria-hidden="true"></span>';
+const lantern = '<span class="simt-lantern" aria-hidden="true"></span>';
+const status = (text) => `<p class="gallery-status" role="status" data-demo-status>${text}</p>`;
+
+// An action in any of its states: the label and its marks change only where the
+// state is a result a reader must be told about (C16).
+function action(state, { variant, label, glyph, lead, results = {}, demo = '' }) {
+  const result = results[state];
+  const marks = result ? icon(result.mark, 'simt-status') : lead ? icon(lead) : '';
+  const trailing = result || !glyph ? '' : icon(glyph);
+  const disabled = state === 'disabled' ? ' disabled' : '';
+  const busy = state === 'pending' ? ' aria-busy="true"' : '';
+  return `<button type="button" class="simt-action simt-action--${variant}"${at(state)}${disabled}${busy}${demo}>${variant === 'primary' ? sheen : ''}${marks}<span class="simt-label">${result?.label ?? label}</span>${trailing}${orbit}</button>`;
+}
+
+const SEND = {
+  variant: 'primary',
+  label: 'Send report',
+  glyph: 'arrow',
+  results: { error: { mark: 'alert', label: 'Not sent · Retry' }, confirmed: { mark: 'check', label: 'Report sent' } },
+};
+const DELETE = {
+  variant: 'danger',
+  label: 'Delete route',
+  lead: 'trash',
+  results: { error: { mark: 'alert', label: 'Not deleted · Retry' }, confirmed: { mark: 'check', label: 'Route deleted' } },
+};
+
+function chips(state, uid) {
+  const names = ['Trails', 'Peaks', 'Lakes', 'Huts'];
+  const on = state === 'selected' ? [0, 1] : [1];
+  return `<div class="gallery-row" role="group" aria-label="Show on map">${names
+    .map((name, index) => {
+      const pressed = on.includes(index);
+      const mine = index === 0 ? at(state, state !== 'selected') : '';
+      const disabled = state === 'disabled' && index === 0 ? ' disabled' : '';
+      return `<button type="button" class="simt-chip" aria-pressed="${pressed}"${mine}${disabled} data-toggle-pressed><span class="simt-chip-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>${name}</button>`;
+    })
+    .join('')}</div>`;
+}
+
+function segmented(state, uid) {
+  const options = ['Metric', 'Imperial', 'Nautical'];
+  const checked = state === 'selected' ? 1 : 0;
+  return `<fieldset class="simt-segmented" style="--options:${options.length}"${at(state, state !== 'selected')}>
+    <legend class="visually-hidden">Units</legend><span class="simt-thumb" aria-hidden="true"></span>${options
+      .map(
+        (name, index) =>
+          `<label><input type="radio" name="${uid}" value="${name.toLowerCase()}"${index === checked ? ' checked' : ''}${state === 'disabled' ? ' disabled' : ''}>${name}</label>`,
+      )
+      .join('')}</fieldset>`;
+}
+
+function toggle(state, uid, label = 'Offline maps') {
+  const on = state === 'selected';
+  return `<label class="simt-switch"${at(state, !on)}><input type="checkbox" role="switch"${on ? ' checked' : ''}${state === 'disabled' ? ' disabled' : ''}>
+    <span class="simt-switch-track" aria-hidden="true"><span class="simt-switch-fill"></span><span class="simt-thumb"></span></span>
+    <span>${label}</span><span class="simt-switch-state" aria-hidden="true"><span data-off>Off</span><span data-on>On</span></span></label>`;
+}
+
+const FIELD_HINTS = {
+  default: 'A place, a peak or a hut.',
+  pending: 'Finding places…',
+  error: 'No place called “Ridgeway Lake”. Check the spelling.',
+  stale: 'Suggestions from 2 h ago · they refresh when you are online.',
+  disabled: 'Search opens once the map has loaded.',
+};
+function field(state, uid) {
+  const hint = FIELD_HINTS[state] ?? FIELD_HINTS.default;
+  const value = state === 'error' ? 'Ridgeway Lake' : state === 'default' || !state ? '' : 'Ridge hut';
+  return `<div class="simt-field"${at(state)}><label for="${uid}-input">Destination</label>
+    <div class="simt-field-box">${icon('search', 'simt-glyph simt-field-glyph')}<input class="simt-input" id="${uid}-input" type="search" placeholder="Search places" value="${value}" aria-describedby="${uid}-hint"${state === 'error' ? ' aria-invalid="true"' : ''}${state === 'disabled' ? ' disabled' : ''}>${orbit}
+    <button type="button" class="simt-clear" aria-label="Clear destination" data-clear>${icon('close')}</button></div>
+    <p class="simt-hint" id="${uid}-hint">${state === 'error' ? icon('alert', 'simt-status') : ''}${hint}</p></div>`;
+}
+
+const ROUTES = [
+  ['RT', 'Ridge trail', '4.2 km · saved yesterday', '1 h 10'],
+  ['LK', 'Lake circuit', '7.8 km · saved Monday', '2 h 05'],
+  ['SH', 'Summit hut', '3.1 km · shared by Noor', '55 min'],
+];
+function rows(state, uid, count = 2) {
+  return `<ul class="simt-list">${ROUTES.slice(0, count)
+    .map(([initials, title, meta, reading], index) => {
+      const mine = index === 0 ? state : null;
+      const current = mine === 'selected' ? ' aria-current="true"' : '';
+      const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
+      return `<li><a class="simt-row" href="#recordRow"${at(mine, mine !== 'selected')}${current} data-lantern>${lantern}<span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${meta}</span></span><span class="simt-row-reading">${reading}${age}</span>${icon('chevron')}</a></li>`;
+    })
+    .join('')}</ul>`;
+}
+
+const REORDER_NOTES = { pending: 'Saving the new order…', error: 'Order not saved · Retry' };
+function reorder(state, uid) {
+  return `<ul class="simt-list" aria-label="Stops, in order" data-reorder>${ROUTES.map(([initials, title, meta, reading], index) => {
+    const mine = index === 0 ? state : null;
+    const note = REORDER_NOTES[mine];
+    const current = mine === 'selected' ? ' aria-current="true"' : '';
+    const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
+    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current} data-lantern>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${icon('grip')}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
+  }).join('')}</ul>`;
+}
+
+const TABS = [
+  ['Overview', 'Ridge trail climbs 640 m over 4.2 km to the hut, with water at the halfway spring.'],
+  ['Elevation', 'The steepest stretch is the last kilometre: 18% for ten minutes, then level ground.'],
+  ['Weather', 'Clear until 16:00, then wind from the west at 30 km/h on the ridge.'],
+];
+function tabs(state, uid) {
+  const chosen = state === 'selected' ? 1 : 0;
+  return `<div class="simt-tabs" data-tabs><div class="simt-tablist" role="tablist" aria-label="Route details" style="--options:${TABS.length}"${at(state, state !== 'selected')}>${TABS.map(
+    ([name], index) =>
+      `<button type="button" role="tab" id="${uid}-tab-${index}" aria-controls="${uid}-panel" aria-selected="${index === chosen}"${index === chosen ? '' : ' tabindex="-1"'}${state ? '' : ` data-panel="${TABS[index][1]}"`}>${name}</button>`,
+  ).join('')}<span class="simt-thumb" aria-hidden="true"></span></div>
+    <div class="simt-tabpanel" role="tabpanel" id="${uid}-panel" aria-labelledby="${uid}-tab-${chosen}" tabindex="0">${TABS[chosen][1]}</div></div>`;
+}
+
+const QUESTIONS = [
+  ['How far can I see from the ridge?', 'On a clear day about 140 km: the horizon ribbon marks every named peak inside it.'],
+  ['Does the route work offline?', 'Yes. A saved route keeps its map, its stops and its last forecast on the device.'],
+];
+function disclosure(state, uid, live) {
+  return (live ? QUESTIONS : QUESTIONS.slice(0, 1))
+    .map(
+      ([question, answer], index) =>
+        `<details class="simt-disclosure"${index === 0 ? at(state, state !== 'selected') : ''}${index === 0 && state === 'selected' ? ' open' : ''}><summary>${question}<span class="simt-disclosure-glyph" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.plus}</svg></span></summary><div class="simt-disclosure-panel"><p>${answer}</p></div></details>`,
+    )
+    .join('');
+}
+
+const PALETTE_RESULTS = ['Primary action', 'Craft: depth, light and touch', 'gradient.sheen'];
+function palette(state, uid) {
+  const chosen = state === 'selected' ? 1 : 0;
+  const message = {
+    pending: `<li class="simt-palette-note">${orbit}Searching the rules…</li>`,
+    error: `<li class="simt-palette-note">${icon('alert', 'simt-status')}Search could not load · Retry</li>`,
+    offline: `<li class="simt-palette-note">${icon('offline', 'simt-status')}Offline · searching what is saved</li>`,
+  }[state];
+  return `<div class="simt-palette simt-material--frost"${at(state)}><div class="simt-field-box">${icon('search', 'simt-glyph simt-field-glyph')}<input class="simt-input" type="search" role="combobox" aria-expanded="true" aria-controls="${uid}-list" aria-label="Search the specification" placeholder="Search rules, tokens, components" value="${state === 'default' || !state ? '' : 'craft'}"><kbd>Esc</kbd></div>
+    <ul role="listbox" id="${uid}-list" aria-label="Results">${message ?? ''}${PALETTE_RESULTS.map(
+      (name, index) => `<li role="option" aria-selected="${index === chosen}">${name}<kbd>${index === chosen ? '↵' : `⌘${index + 1}`}</kbd></li>`,
+    ).join('')}</ul></div>`;
+}
+
+const NOTES = {
+  sheet: {
+    default: ['Route options', 'Download, share or rename this route.'],
+    pending: ['Downloading Ridge trail', '12 of 48 map tiles · keep the app open.'],
+    error: ['Download stopped', 'The connection dropped at 12 of 48 tiles.'],
+    offline: ['You are offline', 'Changes here sync when you are back online.'],
+  },
+  banner: {
+    default: ['Wind warning on the ridge', 'Gusts of 60 km/h after 16:00. Plan to be down by then.', 'info'],
+    pending: ['Checking conditions', 'Fetching the latest forecast for Ridge trail.', 'info'],
+    error: ['Conditions could not load', 'The forecast service did not answer.', 'alert'],
+    stale: ['Conditions from 2 h ago', 'Refresh before you set out.', 'info'],
+    offline: ['You are offline', 'Saved maps and routes still work.', 'offline'],
+  },
+  toast: {
+    default: ['Route shared with Noor', 'Undo'],
+    pending: ['Saving route…', null],
+    confirmed: ['Route saved', 'Undo'],
+    error: ['Route not saved', 'Retry'],
+  },
+};
+
+function sheet(state) {
+  const [title, body] = NOTES.sheet[state] ?? NOTES.sheet.default;
+  const busy = state === 'pending' ? 'pending' : state === 'error' ? 'error' : null;
+  return `<div class="simt-sheet"${at(state, state === 'pressed')}><h4>${title}</h4><p>${body}</p>
+    ${state === 'error' ? `<p class="simt-inline-error">${icon('alert', 'simt-status')}Download stopped at 12 of 48 tiles.</p>` : ''}
+    <div class="simt-dialog-actions">${action(null, { variant: 'secondary', label: 'Close' })}${action(busy, { ...SEND, label: state === 'error' ? 'Resume download' : 'Download', results: {} })}</div></div>`;
+}
+
+function dialog(state, uid) {
+  const confirm = action(state === 'confirmed' ? null : state, { ...DELETE, lead: null, results: { error: DELETE.results.error } });
+  const body =
+    state === 'confirmed'
+      ? `<p class="simt-complete" data-state="confirmed"><span class="simt-complete-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>Ridge trail deleted. It stays in Recently deleted for 30 days.</p>`
+      : '<p>Ridge trail and its three saved stops leave this device and every device you sync.</p>';
+  return `<div class="simt-dialog" role="dialog" aria-labelledby="${uid}-title"><div class="simt-dialog-head"><h4 id="${uid}-title">Delete Ridge trail?</h4><button type="button" class="simt-icon-action" aria-label="Close">${icon('close')}</button></div>${body}
+    <div class="simt-dialog-actions">${action(null, { variant: 'secondary', label: 'Keep it' })}${state === 'confirmed' ? '' : confirm}</div></div>`;
+}
+
+function note(kind, state, extra = '') {
+  const [title, body, mark] = NOTES[kind][state] ?? NOTES[kind].default;
+  return `<div class="simt-${kind}${kind === 'toast' ? ' simt-material--glass' : ''}" role="status"${at(state)}${extra}><span class="simt-note-icon" aria-hidden="true">${state === 'pending' ? orbit : icon(mark ?? (state === 'error' ? 'alert' : 'check'), '')}</span><span class="simt-note-text"><strong>${title}</strong>${kind === 'banner' ? `<span>${body}</span>` : ''}</span>${kind === 'toast' ? (body ? action(null, { variant: 'secondary', label: body }) : '') : action(null, { variant: 'secondary', label: state === 'error' ? 'Retry' : state === 'stale' ? 'Refresh' : 'View' })}</div>`;
+}
+
+function digits(value) {
+  return [...value]
+    .map((digit) =>
+      /\d/.test(digit)
+        ? `<span class="simt-digit" style="--d:${digit}">${'0123456789'
+            .split('')
+            .map((n) => `<span>${n}</span>`)
+            .join('')}</span>`
+        : `<span>${digit}</span>`,
+    )
+    .join('');
+}
+
+const SIGNALS = ['Deep Space', 'Daylight', 'Glass', 'Frost', 'Springs', 'Lantern', 'Sheen', 'Horizon', 'Aurora', 'Instruments'];
+
+/** Every live specimen, by component id. */
+export const LIVE_SPECIMENS = {
+  primaryAction: (state) =>
+    `<div class="gallery-row">${action(state, { ...SEND, demo: state ? '' : ' data-demo-cycle' })}</div>${state ? '' : status('Press to send: pending, then confirmed.')}`,
+  secondaryAction: (state) => action(state, { variant: 'secondary', label: 'View route', glyph: 'arrow' }),
+  destructiveAction: (state) => action(state, DELETE),
+  iconAction: (state) =>
+    `<div class="gallery-row"><button type="button" class="simt-icon-action" aria-label="Save to favourites" aria-pressed="${state === 'selected'}"${at(state, state !== 'selected')}${state === 'disabled' ? ' disabled' : ''} data-toggle-pressed>${icon('star')}</button>${state ? '' : `<button type="button" class="simt-icon-action" aria-label="Share route">${icon('share')}</button><button type="button" class="simt-icon-action" aria-label="Locate me">${icon('compass')}</button>`}</div>`,
+  chipSelection: chips,
+  segmentedControl: segmented,
+  switchControl: (state, uid) =>
+    state ? toggle(state, uid) : `<div class="gallery-column">${toggle(null, uid)}${toggle(null, uid, 'Share my location')}</div>`,
+  clearableField: field,
+  recordRow: (state, uid) => rows(state, uid, state ? 2 : 3),
+  reorderableRow: reorder,
+  tabStrip: tabs,
+  disclosure: (state, uid) => `<div class="gallery-column">${disclosure(state, uid, !state)}</div>`,
+  commandPalette: palette,
+  sheet,
+  dialog,
+  toast: (state) =>
+    state ? note('toast', state) : `<div class="gallery-column" data-toast-demo>${action(null, { variant: 'secondary', label: 'Save route', glyph: 'arrow' })}<div class="gallery-toast-slot">${note('toast', 'default')}</div></div>`,
+  banner: (state) => note('banner', state ?? 'default'),
+  emptyState: () =>
+    `<div class="simt-empty"><span class="simt-empty-orbit" aria-hidden="true"></span><h4>No saved routes yet</h4><p>Save a route and it waits here, ready offline.</p>${action(null, { ...SEND, label: 'Plan a route' })}</div>`,
+  readingStat: (state) =>
+    `<div class="simt-reading"${at(state)}><b>2 418<small>m</small></b><span>${{ stale: 'Elevation · 2 h ago', offline: 'Elevation · offline, last known' }[state] ?? 'Elevation · above sea level'}</span></div>`,
+  glassPanel: (state) =>
+    `<div class="simt-scene gallery-scene"><div class="simt-glass simt-material--glass"${at(state)} data-lantern>${lantern}${sheen}<p class="simt-eyebrow">Next waypoint</p><p class="simt-glass-reading">1.8<small>km</small></p><p class="simt-card-body">Ridge hut · 24 min at this pace</p></div></div>`,
+  liveCapsule: (state) =>
+    `<div class="simt-scene gallery-scene"><button type="button" class="simt-capsule simt-material--glass" aria-expanded="${state === 'selected'}"${at(state, state !== 'selected' && state !== 'stale')}${state ? '' : ' data-toggle-expanded'}><span class="simt-live-dot" aria-hidden="true"></span><span><strong>Navigating to Ridge hut</strong>${state === 'stale' ? 'Last fix 2 min ago' : '1.8 km · 24 min'}</span><span class="simt-capsule-progress" style="--progress:.62" aria-hidden="true"></span></button></div>`,
+  commandDock: (state) => {
+    const items = [
+      ['home', 'Home'],
+      ['map', 'Map'],
+      ['compass', 'Nearby'],
+      ['user', 'You'],
+    ];
+    const current = state === 'selected' ? 1 : 0;
+    return `<div class="simt-scene gallery-scene"><nav class="simt-dock simt-material--glass" aria-label="Sections" style="--options:${items.length}"${at(state, state !== 'selected')}><span class="simt-thumb" aria-hidden="true"></span>${items
+      .map(
+        ([glyph, name], index) =>
+          `<button type="button"${index === current ? ' aria-current="page"' : ''}${state === 'disabled' && index === items.length - 1 ? ' disabled' : ''} data-dock-item>${icon(glyph)}${name}</button>`,
+      )
+      .join('')}</nav></div>`;
+  },
+  featureCard: (state) => {
+    const cards = [
+      ['Craft', 'Light that follows you', 'A lantern of the brand’s own light tracks a fine pointer and the rim catches it.', 'C44'],
+      ['Motion', 'Depth on touch', 'A control rises 2px as its glow resolves, and sinks the frame you press it.', 'C43'],
+      ['Material', 'Glass over the field', 'Four materials, each with a floor that keeps text at 4.5:1 over any scene.', 'C37'],
+    ];
+    return `<div class="gallery-cards">${(state ? cards.slice(0, 1) : cards)
+      .map(
+        ([eyebrow, title, body, rule], index) =>
+          `<article class="simt-card"${index === 0 ? at(state) : ''} data-lantern data-tilt>${lantern}<p class="simt-eyebrow">${eyebrow}</p><h4 class="simt-card-title"><a class="simt-card-link" href="#featureCard">${title}</a></h4><p class="simt-card-body">${body}</p><span class="simt-card-more">Read ${rule}${icon('arrow')}</span></article>`,
+      )
+      .join('')}</div>`;
+  },
+  signalMarquee: () => {
+    const track = (hidden) =>
+      `<ul class="simt-marquee-track"${hidden ? ' aria-hidden="true"' : ''}>${SIGNALS.map((name) => `<li>${name}</li>`).join('')}</ul>`;
+    return `<div class="simt-marquee" role="region" aria-label="What 2.5.0 adds" data-marquee><div class="simt-marquee-rail">${track(false)}${track(true)}</div></div>`;
+  },
+  completionMark: (state) =>
+    `<div class="gallery-row"><p class="simt-complete"${at(state)}><span class="simt-complete-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span><span class="simt-complete-text">${state === 'confirmed' ? 'Route downloaded' : 'Ridge trail · 48 tiles'}</span></p>${state ? '' : action(null, { variant: 'secondary', label: 'Download', glyph: 'arrow' }).replace('<button', '<button data-bloom')}</div>`,
+  liveBadge: (state) =>
+    `<span class="simt-badge"${at(state)}${state ? '' : ' data-live-badge'}><span class="simt-live-dot" aria-hidden="true"></span>${{ stale: 'Stale', offline: 'Offline' }[state] ?? 'Live'}<time>${{ stale: '2 min ago', offline: 'since 09:12' }[state] ?? 'updated now'}</time></span>`,
+  readoutTicker: (state) =>
+    `<div class="gallery-row"><p class="simt-ticker"${at(state)}><span class="visually-hidden"${state ? '' : ' aria-live="polite"'} data-ticker-text>2418 metres</span><span class="simt-digits" aria-hidden="true" data-ticker>${digits('2418')}</span><small>m${{ stale: ' · 2 h ago', offline: ' · offline' }[state] ?? ''}</small></p>${state ? '' : action(null, { variant: 'secondary', label: 'New reading' }).replace('<button', '<button data-ticker-next')}</div>`,
+};

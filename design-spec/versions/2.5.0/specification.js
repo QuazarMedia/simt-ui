@@ -1,8 +1,11 @@
 import * as published from '../2.4.0/specification.js';
 import { EASING_PURPOSES, motionMotifs } from './motion.js';
-import { gradients, metrics, themeProfiles } from './tokens.js';
+import { gradients, metrics, shadows, themeProfiles } from './tokens.js';
 import { earconLength, earcons, formFactors, haptics, materialRecords, overshoot, settleMs, springs } from './living.js';
+import { componentCraft, craftChanges, craftLayers, craftLimits } from './living/craft.js';
 import { themeProfiles as publishedProfiles } from '../2.4.0/tokens.js';
+import { COMPONENT_STATES, componentApplicability, componentRegistry } from './components.js';
+import { currentRuleId, retired } from './retired.js';
 
 // SIMT Design 2.5.0: the 2.4.0 specification, read from the frozen edition, and
 // the changes this release makes to it, written as changes.
@@ -13,7 +16,8 @@ import { themeProfiles as publishedProfiles } from '../2.4.0/tokens.js';
 // this module is the delta: the rules it rewrites, the table it extends and the
 // release record. Everything not named below is 2.4.0's, byte for byte, because
 // it is 2.4.0's object.
-export { releasePath, sources, provenance, STATE_TREATMENTS } from '../2.4.0/specification.js';
+export { releasePath, sources, provenance } from '../2.4.0/specification.js';
+export { currentRuleId, retired } from './retired.js';
 
 const before = new Map(
   published.pages.flatMap((page) => page.sections.flatMap((section) => section.rules.map((rule) => [rule.id, rule]))),
@@ -39,33 +43,16 @@ if (faqs.some(([, answer]) => /\b(C28|P12|M16)\b/.test(answer))) throw new Error
 
 const [C22, C31] = [before.get('C22'), before.get('C31')];
 
-// Rules this release retires (R01). A retired rule leaves the rule set, keeps its
-// address as a tombstone after the rule that now holds its requirement, and its
-// ID is never issued again (C22). The record is cumulative: a later release
-// carries these entries forward, so a tombstone outlives the release that made it.
-// Each successor is in the same part, so the tombstone and its successor share
-// a page.
-export const retired = {
-  C28: {
-    title: before.get('C28').title,
-    into: 'C31',
-    retiredIn: '2.5.0',
-    reason:
-      'It specified one motif, apertureMorph, as a rule. motion.json publishes that motif with its properties, duration and tiers, and C31 now carries its two general clauses for every motif.',
-  },
-  P12: {
-    title: before.get('P12').title,
-    into: 'P05',
-    retiredIn: '2.5.0',
-    reason: 'It restated P05 for live specimens. P05 now covers the atlas and every live figure on a public page.',
-  },
-  M16: {
-    title: before.get('M16').title,
-    into: 'M13',
-    retiredIn: '2.5.0',
-    reason:
-      'It was the third statement on mobile of caching static drawing and allocating nothing per frame. M13 now holds it once, with the shader fallback.',
-  },
+// Component craft (plan 0004). 2.4.0 described a hover as a tonal lift and a
+// press as an inset tone, which left a component nothing to do but change
+// colour; each now names the layers it moves and the motif that times them
+// (C42, C43). The behaviour column is 2.4.0's.
+const treated = published.STATE_TREATMENTS;
+export const STATE_TREATMENTS = {
+  ...treated,
+  hover: ['Light, and depth where the control stands alone: it rises 2px on its own layer as its glow resolves (surfaceLift, C43); layout never moves', treated.hover[1]],
+  pressed: ['Sinks to 98% and 1px in the frame contact lands, and its glow halves (contactPress); layout never moves', treated.pressed[1]],
+  focus: ['2px Gold ring that lands from 106% (focusLand) + dark separation, 3px offset', treated.focus[1]],
 };
 
 // Every rule this release rewrites, keyed by ID. `kind` is the release record's
@@ -79,7 +66,7 @@ const edits = {
   C27: {
     kind: 'normative',
     requirement:
-      "Use only the published gradient and shadow tokens, each for its stated job: field for root depth, nebula for one atmospheric field, aurora for the one ambient field of a hero, corona and accretion for the single focal object, horizon for 1–2 px light lines, rim for the border light of the focal or selected surface, glint for the one specular sweep of a focal or glass surface, action for the one primary action and spectrum for the brand signature. A screen has at most one corona, one accretion ring, one nebula or aurora, and one glint at a time. Light carries depth and focus, never status, selection or the only boundary, and text never takes a gradient fill. In Full tier a screen spends its form factor's ambient budget (C40): the focal object's accretion disc revolves once every 40–90 s about the core, the aurora drifts (auroraFlow) with a period of at least 40 s, and sky drift (C11) counts against the same budget. Every other light is static — including the accretion ring itself, because a boundary that moves stops being a boundary. Deep Space uses the whole grammar. Daylight keeps horizon, spectrum and glint, and runs the nebula and the aurora at half their stop alpha, so on a light page they read as a dawn haze; astronomy red and watch ambient use none. A gradient token a profile does not run resolves to no gradient, so the element falls back to its flat role color instead of borrowing another profile's light.",
+      "Use only the published gradient and shadow tokens, each for its stated job: field for root depth, nebula for one atmospheric field, aurora for the one ambient field of a hero, corona and accretion for the single focal object, horizon for 1–2 px light lines, rim for the border light of the focal or selected surface, glint for the one specular sweep of a focal or glass surface, sheen for the sweep of the one primary action under a pointer (C43), lantern for the light a fine pointer carries across a record or glass surface (C44), action for the one primary action and spectrum for the brand signature. A screen has at most one corona, one accretion ring, one nebula or aurora, one glint or sheen and one lantern at a time. Light carries depth and focus, never status, selection or the only boundary, and text never takes a gradient fill. In Full tier a screen spends its form factor's ambient budget (C40): the focal object's accretion disc revolves once every 40–90 s about the core, the aurora drifts (auroraFlow) with a period of at least 40 s, and sky drift (C11) counts against the same budget. Every other light is static unless a person moves it, as a sheen crossing under the pointer or a lantern following it — including the accretion ring itself, because a boundary that moves stops being a boundary. Deep Space uses the whole grammar. Daylight keeps horizon, spectrum, glint and sheen, and runs the nebula, the aurora and the lantern at half their stop alpha, so on a light page they read as a dawn haze; astronomy red and watch ambient use none. A gradient token a profile does not run resolves to no gradient, so the element falls back to its flat role color instead of borrowing another profile's light.",
     acceptance:
       'Every gradient and shadow in code resolves to a token name and its published geometry. Text over a gradient passes against every stop as an opaque pair. Removing all light leaves hierarchy, selection and boundaries intact. An ambient light moves only `rotate` or `transform`, never a length; every ambient light pauses off screen and in a hidden page, and no screen runs more ambient motions than its budget allows. Forced colors and astronomy red replace light with solid system or semantic borders. In Daylight every text and accent role clears 4.5:1 on each nebula and aurora stop composited over the background.',
   },
@@ -137,8 +124,11 @@ const edits = {
       .get('C18')
       .requirement.replace(
         'Animate transform/opacity for transitional UI, avoiding width/height/blur animation.',
-        'Animate compositor properties for transitional UI: transform (with its individual translate, rotate and scale) and opacity on any element, and clip-path with a circle() or inset() shape or filter with brightness() or saturate() only on an isolated layer or a view-transition snapshot, and only where the motif lists them. Never animate width, height, position offsets, a blur radius, box-shadow or a background; a glow or a shadow changes by the opacity of its own layer.',
+        'Animate compositor properties for transitional UI: transform (with its individual translate, rotate and scale) and opacity on any element, and clip-path with a circle() or inset() shape or filter with brightness() or saturate() only on an isolated layer or a view-transition snapshot, and only where the motif lists them. Never animate width, height, position offsets, a blur radius, box-shadow or a background, except the block size of a disclosure’s own panel, which expandReveal alone animates so the content below makes room; a glow or a shadow changes by the opacity of its own layer (C42).',
       ),
+    // Component craft (plan 0004): a panel that snapped open moved everything
+    // below it in one frame, which is the jump C18 exists to prevent.
+    acceptance: `${before.get('C18').acceptance} Only expandReveal moves a length, and only its own panel’s block size.`,
   },
   P05: {
     kind: 'normative',
@@ -219,8 +209,7 @@ for (const [id, { into }] of Object.entries(retired)) {
 
 // A retired ID names its successor wherever the release lists rules: the
 // component index and the registry it is generated from.
-const successor = (id) => retired[id]?.into ?? id;
-export const currentRuleId = successor;
+const successor = currentRuleId;
 
 // The motif table reads every motif in this release's motion.json. A row 2.4.0
 // already published is kept as it was; an added motif's duration cell is read off
@@ -248,9 +237,25 @@ const motifTable = (table) => {
   };
 };
 const COMPONENT_TABLE = 'Component index';
+// Both component tables are generated from this release's registry. Kept as
+// 2.4.0 rendered them, they listed nineteen components and counted opt-outs
+// over nineteen while the registry published thirty-three.
 const componentTable = (table) => ({
   ...table,
-  rows: table.rows.map(([name, ids]) => [name, [...new Set(ids.split(', ').map(successor))].join(', ')]),
+  rows: componentRegistry.map((component) => [component.name, component.rules.map(successor).join(', ')]),
+});
+const stateMatrixTable = (table) => ({
+  ...table,
+  rows: Object.entries(COMPONENT_STATES).map(([state, { rules }]) => {
+    const reasons = {};
+    for (const component of componentRegistry) {
+      const reason = componentApplicability[component.id]?.[state];
+      if (reason !== undefined) reasons[reason] = (reasons[reason] ?? 0) + 1;
+    }
+    const optedOut = Object.entries(reasons).map(([reason, count]) => `${count} × ${reason}`).join(', ');
+    const [looks, does] = STATE_TREATMENTS[state];
+    return [`${state.charAt(0).toUpperCase()}${state.slice(1)} · ${rules.join(', ')}`, looks, does, optedOut || 'every component declares it'];
+  }),
 });
 // The gradient registry and the atmosphere table were generated from 2.4.0's
 // gradients; their Profiles column and Daylight row follow this release's (L02).
@@ -279,13 +284,19 @@ const gradientTable = (table) => {
   };
 };
 const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const LIGHT_SUMMARY = `${COUNT_WORDS[gradients.length].replace(/^./, (c) => c.toUpperCase())} gradients and two shadows. Each one is a named instrument, never a texture.`;
+const LIGHT_SUMMARY = `${COUNT_WORDS[gradients.length].replace(/^./, (c) => c.toUpperCase())} gradients and ${COUNT_WORDS[shadows.length]} shadows. Each one is a named instrument, never a texture.`;
 const atmosphereTable = (table) => ({
   ...table,
   rows: table.rows.map((row) => (row[0] === 'Daylight' ? ['Daylight', 'Flat background; one half-strength nebula behind the focal object', ...row.slice(2)] : row)),
 });
 const reviseTable = (table) =>
-  ({ [MOTIF_TABLE]: motifTable, [COMPONENT_TABLE]: componentTable, 'Gradient registry': gradientTable, 'Atmosphere by surface': atmosphereTable })[
+  ({
+    [MOTIF_TABLE]: motifTable,
+    [COMPONENT_TABLE]: componentTable,
+    'Shared state matrix': stateMatrixTable,
+    'Gradient registry': gradientTable,
+    'Atmosphere by surface': atmosphereTable,
+  })[
     table?.caption
   ]?.(table) ?? table;
 const reviseRule = (rule) => {
@@ -395,6 +406,35 @@ const added = {
     'The capsule stays inside the safe area, opens and closes by touch, TalkBack and keyboard, and never opens on its own. Tilt depth stops under battery saver and when the app is hidden, and removing it changes no reading.',
     'should',
   ),
+  // Component craft (plan 0004): how a component is built from light, and what
+  // each state a person sees does to it. The layers and recipes are in
+  // components.json, generated from living/craft.js.
+  C42: rule(
+    'C42',
+    'Layered surfaces',
+    'Build an interactive surface as its essential surface (the fill, the label or glyph and the boundary) under light layers from the published stack, each on a layer of its own: glow beneath it; bevel, sheen, rim and lantern above the fill and below the content; and the focus ring outside it. A layer paints one published token for its job (C27) and changes only by its opacity or transform, so no state repaints a shadow, a background or a border (C18). A component’s craft in components.json names its layers, what each paints and what each state does to them.',
+    'Hover, press and focus, and every change a component’s craft lists, are reached from rest by changing layer opacity and transform alone, and every change names a motif that lists its property (C31); a state that settles at once may change the surface’s own paint. With every light layer removed, the surface, its label and its boundary are complete and meet C05. Forced colours draws the fill and the boundary in system colours and no light layer; astronomy red and watch ambient run none.',
+  ),
+  C43: rule(
+    'C43',
+    'Answer in depth and light',
+    'Under a fine pointer that can hover, an enabled control or record answers a hover in light, and a control that stands alone answers in depth as well: it rises 2px on its own layer as its glow or lift layer resolves (surfaceLift), and the one primary action sweeps its sheen across once (glintSweep). A press sinks it in the frame contact lands and halves its glow (contactPress); release returns it. Keyboard focus lands (focusLand) and then holds still. A row in an aligned list answers in light alone, so the list stays aligned (C14). Nothing a hover shows is needed to finish the task, and a hover never moves the layout, a label or a neighbour.',
+    'With a fine pointer, hover, pressed and focus are each distinct from rest and from one another on every component that declares them. A touch or keyboard user reaches every outcome without hover. Reduced keeps each state’s light within the feedback duration and drops the travel; Static applies each state at once. A press held for ten seconds animates nothing further, and the sheen never crosses while the pointer rests.',
+  ),
+  C44: rule(
+    'C44',
+    'Light that follows the pointer',
+    'A record, a glass surface or a feature card may carry a lantern: the lantern gradient following a fine pointer across it (lanternFollow), with its rim resolving beside its boundary while the pointer is on it. Only the surface under the pointer is lit, so a screen has at most one lantern at a time. A feature card may also tilt toward the pointer by at most 3°, under perspective; its content and its hit area never move with it.',
+    'Text over a lantern clears 4.5:1 with the lantern’s brightest stop composited over the surface beneath it, in every profile that runs it. Touch, keyboard, Reduced and Static show no lantern and no tilt, and removing both changes no meaning. The lantern moves at most once per frame and INP stays ≤200ms.',
+    'should',
+  ),
+  P15: rule(
+    'P15',
+    'Arrival on scroll',
+    'Sections and the items inside them arrive once, as they enter the viewport: each rises at most 24px and resolves in opacity on the arrival curve over the context duration, and siblings stagger by 60 to 90ms over at most eight steps, so a long list never keeps arriving (listReveal). The settled state is the static state: content is visible before any script runs, an item that has arrived never leaves again, and a scroll-driven arrival settles as P13 says. A signal marquee may carry names past the reader (marqueeDrift) only within the ambient budget (C40), pausing under a pointer, on focus and off screen.',
+    'With JavaScript disabled, and in Reduced or Static, every section shows at once and nothing is hidden. No item waits more than eight steps of stagger, and an arrival never moves content the person is reading or has focused, so CLS stays 0. A marquee in Reduced or Static is one static list.',
+    'should',
+  ),
   W15: rule(
     'W15',
     'Wrist moments',
@@ -462,6 +502,41 @@ const livingTables = [
   ),
 ];
 
+// The craft section's tables, generated from living/craft.js so the page and
+// components.json cannot disagree (C42).
+const CHANGE_WORDS = Object.fromEntries(Object.entries(craftChanges).map(([name, { property }]) => [name, property]));
+const answerCell = (changes = []) => changes.map(({ layer, change, motif }) => `${layer} ${change} (${motif})`).join(', ') || '—';
+const craftTables = [
+  table(
+    'Layer stack',
+    ['Layer', 'Moves by', 'Job'],
+    craftLayers.map((layer) => [`${layer.name}${layer.essential ? ' · essential' : ''}`, layer.moves.join(', '), layer.job]),
+  ),
+  table(
+    'Component craft',
+    ['Component', 'Layers', 'Hover', 'Press', 'Focus', 'Selected'],
+    componentRegistry
+      .filter((component) => component.craft !== null)
+      .map(({ name, craft: { layers, answers } }) => [
+        name,
+        Object.entries(layers).map(([layer, token]) => `${layer}: ${token}`).join(', '),
+        answerCell(answers.hover ?? answers.default),
+        answerCell(answers.pressed),
+        answerCell(answers.focus),
+        answerCell(answers.selected),
+      ]),
+  ),
+  table(
+    'Craft limits',
+    ['Limit', 'Value'],
+    Object.entries(craftLimits).map(([name, value]) => [name, Array.isArray(value) ? value.join('–') : String(value)]),
+  ),
+];
+for (const id of Object.keys(componentCraft))
+  if (!componentRegistry.some((component) => component.id === id)) throw new Error(`The craft names ${id}, which the registry does not publish.`);
+if (Object.values(CHANGE_WORDS).some((property) => !['transform', 'opacity', 'block-size'].includes(property)))
+  throw new Error('A craft change spends a property C18 does not allow.');
+
 // Sections this release adds, each after the section it names (R02).
 const addedSections = {
   common: [
@@ -470,6 +545,13 @@ const addedSections = {
       id: 'words',
       title: 'Words & pictures',
       summary: 'Literal words at the center; real images and honest charts around them.',
+    },
+    {
+      after: 'components',
+      id: 'craft',
+      title: 'Craft: depth, light and touch',
+      summary: 'Every component is its surface under named layers of light, and every state a person sees moves a layer by a motif.',
+      table: craftTables,
     },
     {
       after: 'motion',
@@ -489,7 +571,9 @@ const placement = {
   palette: ['C04', 'C05', 'C06', 'C34', 'C29'],
   words: ['C33', 'C25', 'C35'],
   living: ['C36', 'C37', 'C38', 'C39', 'C40', 'C41'],
+  craft: ['C42', 'C43', 'C44'],
   layout: ['P03', 'P04', 'P14'],
+  delivery: ['P09', 'P10', 'P13', 'P15'],
   participation: ['A06', 'A07', 'A16', 'A17'],
   anatomy: ['M01', 'M02', 'M17'],
   glance: ['W01', 'W02', 'W15'],
@@ -560,7 +644,13 @@ export const release = {
     'Adds C41, Any brand, one grammar: themeFromSeed derives the dark, light, astronomy red and ambient profiles from one brand colour, solving each role’s lightness against every surface of its profile, so a product that is not SIMT adopts the system without hand-tuning a role.',
     'Revises the rules that held the visuals back. C10 replaces one 12px blur and an 88% header with the materials and the form factor’s blur budget. C17 admits springs that settle within twice the duration they stand in for. C18 admits clip-path (circle, inset) and filter (brightness, saturate) on an isolated layer or a view-transition snapshot. C27 adds the aurora and glint light jobs and spends ambient motion from the budget. C31 lets a motif name its spring, haptic and earcon.',
     'Adds P14 Pointer physics, A17 Direct manipulation, M17 Live capsule & device depth and W15 Wrist moments, each spending the living layer on its part.',
-    'Adds nine motifs, each with a spring where it moves and a Reduced tier in opacity: glintSweep, numberRoll, magneticPull, dragLift, successBloom, parallaxDrift, auroraFlow (the one ambient motif), liveRipple and capsuleMorph. Seven components carry them: the glass panel, readout ticker, command dock, reorderable row, completion mark, live badge and live capsule.',
+    'Adds nine motifs, each with a spring where it moves and a Reduced tier in opacity: glintSweep, numberRoll, magneticPull, dragLift, successBloom, parallaxDrift, auroraFlow (an ambient motif), liveRipple and capsuleMorph. Seven components carry them: the glass panel, readout ticker, command dock, reorderable row, completion mark, live badge and live capsule.',
+    'Adds component craft, a common section after the component contracts. C42 builds every interactive surface as its essential surface under published layers of light (glow, bevel, sheen, rim, lantern and the focus ring), each moved only by opacity and transform. C43 makes a control answer a hover in depth and light, a press in compression and focus by landing. C44 lets a record, glass surface or feature card carry a lantern that follows a fine pointer. components.json publishes each component’s craft: its layers, what each paints and what each state does to them.',
+    'The shared state matrix describes hover, pressed and focus by the layers they move instead of as a tonal change, and it and the component index are generated from this release’s registry: both still listed 2.4.0’s nineteen components.',
+    'Adds six motifs: surfaceLift (hover), focusLand (focus), thumbGlide (a selection moving between options), expandReveal (a disclosure opening), lanternFollow (a light following the pointer) and marqueeDrift (the second ambient motif). contactPress now halves the glow beneath a control as it sinks. C18 lets expandReveal alone animate a length: the block size of a disclosure’s own panel.',
+    'Adds seven components that carry the craft: the icon action, segmented control, switch, tab strip, disclosure, feature card and signal marquee. The feature card and the marquee open a seventh family, Light and surfaces.',
+    'Adds the starlight anchor, a specular white never used as text, a fill or a boundary; the sheen and lantern light jobs (C27), the lantern at half strength in Daylight; and the glow and lift shadows that a light layer carries.',
+    'Adds P15, Arrival on scroll: sections arrive once, staggered over at most eight steps, and the settled state is the static state.',
   ],
   history: [
     ...published.release.history,

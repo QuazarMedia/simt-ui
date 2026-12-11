@@ -1,0 +1,389 @@
+// Feedback and readings (C15, C16, C18): toast, banner, dialog, sheet, empty
+// state, live badge, readout ticker, completion mark and reading. Each says what
+// happened in words and carries a mark, so no state rests on colour alone.
+
+@display-font: 'Space Grotesk', system-ui, sans-serif;
+@body-font: 'Source Sans 3', system-ui, sans-serif;
+
+.simt-note-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  svg {
+    inline-size: 18px;
+    block-size: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+.simt-note-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  strong {
+    font: 600 0.9375rem / 1.3 @display-font;
+  }
+  span {
+    color: var(--muted);
+    font: 400 0.875rem / 1.4 @body-font;
+  }
+}
+
+// Toast: glass on the feedback layer, with the result, an Undo where it can be
+// undone (A16) and a dismiss action. It arrives once (routeChange) and never
+// pulses.
+.simt-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-inline-size: 26rem;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 14%, transparent);
+  border-radius: var(--radius-record);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  > .simt-note-icon {
+    color: var(--cyan);
+  }
+  &[data-state='confirmed'] > .simt-note-icon {
+    color: var(--success);
+  }
+  &[data-state='error'] {
+    border-color: var(--danger);
+    > .simt-note-icon {
+      color: var(--danger);
+    }
+  }
+  &[data-state='pending'] > .simt-note-icon {
+    color: var(--muted);
+  }
+  .simt-action {
+    min-block-size: 40px;
+    padding: 8px 14px;
+  }
+  &.is-arriving {
+    animation: simt-arrive var(--motion-state) var(--ease-emphasis) 1;
+  }
+}
+@keyframes simt-arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+// Banner: a screen-wide condition with its recovery in reach, under a horizon
+// top light inset from its corners (C10).
+.simt-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background-color: var(--hull-raised);
+  background-image: var(--gradient-horizon);
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 80% 1px;
+  color: var(--ink);
+  > .simt-note-icon {
+    color: var(--gold);
+  }
+  > .simt-note-text {
+    flex: 1 1 14rem;
+  }
+  &[data-state='error'] {
+    border-color: var(--danger);
+    > .simt-note-icon {
+      color: var(--danger);
+    }
+  }
+  &:is([data-state='stale'], [data-state='offline']) > .simt-note-icon {
+    color: var(--muted);
+  }
+}
+
+// Dialog and sheet: solid, titled, with Close and actions in reading order (C15).
+.simt-dialog,
+.simt-sheet {
+  display: grid;
+  gap: 12px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background-color: var(--material-solid);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 8%, transparent), transparent 1.5px);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  h4 {
+    margin: 0;
+    font: 600 1.1875rem / 1.25 @display-font;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font: 400 0.9375rem / 1.5 @body-font;
+  }
+}
+.simt-dialog {
+  border-radius: var(--radius-overlay);
+  max-inline-size: 26rem;
+  &.is-arriving {
+    animation: simt-rise var(--motion-context) var(--ease-emphasis) 1;
+  }
+}
+@keyframes simt-rise {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+  }
+}
+.simt-dialog-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.simt-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.simt-sheet[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: 0.99;
+}
+.simt-sheet {
+  border-block-end: 0;
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+  &::before {
+    content: '';
+    justify-self: center;
+    inline-size: 40px;
+    block-size: 4px;
+    margin-block-end: 4px;
+    border-radius: 2px;
+    background: var(--boundary);
+  }
+}
+.simt-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--danger);
+  font: 600 0.875rem / 1.3 @body-font;
+}
+
+// Empty state: an orbit drawn in CSS around a small planet, the explanation and
+// the one action that fills it. The orbit is still: nothing here loops.
+.simt-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 26px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-record);
+  color: var(--ink);
+  text-align: center;
+  h4 {
+    margin: 0;
+    font: 600 1.125rem / 1.3 @display-font;
+  }
+  p {
+    max-inline-size: 30ch;
+    margin: 0 0 6px;
+    color: var(--muted);
+    font: 400 0.9375rem / 1.5 @body-font;
+  }
+}
+.simt-empty-orbit {
+  position: relative;
+  inline-size: 84px;
+  block-size: 84px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--gold), var(--ember) 60%, var(--rose));
+    box-shadow: 0 0 24px color-mix(in srgb, var(--ember) 35%, transparent);
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 6px;
+    inset-inline-end: 12px;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--violet);
+  }
+}
+
+// Live badge (liveRipple): one ring leaves the mark per reading, at most every
+// two seconds; client/craft.js restarts it, and Reduced and Static never do.
+.simt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+  padding: 4px 12px 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 40%, var(--line));
+  border-radius: 999px;
+  background: var(--hull);
+  color: var(--ink);
+  font: 600 0.8125rem / 1 @display-font;
+  .simt-live-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  &.is-reading .simt-live-dot::after {
+    animation: simt-ripple var(--motion-context) var(--ease-exit) 1;
+  }
+  time {
+    color: var(--muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  &:is([data-state='stale'], [data-state='offline']) {
+    border-color: var(--line);
+    .simt-live-dot {
+      background: var(--faint);
+      box-shadow: none;
+    }
+  }
+}
+@keyframes simt-ripple {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+// Readout ticker (numberRoll): each digit is a column of 0-9 moved by
+// translate, so a changed reading rolls only the digits that changed. The
+// value itself is in a live region and in the text, never only in the motion.
+.simt-ticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font: 600 2.5rem / 1 @display-font;
+  font-variant-numeric: tabular-nums;
+  small {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+}
+.simt-digits {
+  display: inline-flex;
+  block-size: 1em;
+  overflow: hidden;
+}
+.simt-digit {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--d, 0) * -1em);
+  transition: translate var(--spring-smooth-duration) var(--spring-smooth);
+  span {
+    block-size: 1em;
+  }
+}
+.simt-ticker[data-state='stale'] .simt-digits {
+  color: var(--muted);
+}
+
+// Completion mark (successBloom): the mark lands and one ring leaves it, once.
+.simt-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font: 600 1rem / 1.2 @display-font;
+}
+.simt-complete-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--success) 18%, var(--hull));
+  color: var(--success);
+  svg {
+    inline-size: 22px;
+    block-size: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--success);
+    border-radius: 50%;
+    opacity: 0;
+  }
+  [data-state='confirmed'] > &,
+  .is-blooming > & {
+    border: 1px solid var(--success);
+  }
+  .is-blooming > & {
+    animation: simt-bloom-mark var(--spring-bouncy-duration) var(--spring-bouncy) 1;
+    &::after {
+      animation: simt-ripple var(--motion-context) var(--ease-exit) 1;
+    }
+  }
+}
+@keyframes simt-bloom-mark {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+// Reading: value, unit and qualifier, numerals tabular (C08).
+.simt-reading {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+  b {
+    font: 600 2.75rem / 1 @display-font;
+    font-variant-numeric: tabular-nums;
+  }
+  small {
+    margin-inline-start: 4px;
+    color: var(--muted);
+    font: 500 1rem / 1 @display-font;
+  }
+  span {
+    color: var(--muted);
+    font: 400 0.875rem / 1.4 @body-font;
+  }
+  &:is([data-state='stale'], [data-state='offline']) b {
+    color: var(--muted);
+  }
+}

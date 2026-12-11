@@ -1,0 +1,452 @@
+// Inputs, records and navigation (C13, C14, C43): the field, the rows, the tab
+// strip, the disclosure and the command palette. A row in an aligned list
+// answers a pointer in light alone, so the list stays aligned (C14).
+
+@body-font: 'Source Sans 3', system-ui, sans-serif;
+@display-font: 'Space Grotesk', system-ui, sans-serif;
+
+// Field with Clear (C13): the ring lands on the box, Clear is a real 44px button
+// that appears only while there is something to clear.
+.simt-field {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  color: var(--ink);
+  font: 400 0.9375rem / 1.4 @body-font;
+  > label {
+    font-weight: 600;
+  }
+}
+.simt-field-box {
+  --simt-radius: var(--radius-control);
+  .simt-layered(none);
+  display: flex;
+  align-items: center;
+  min-block-size: 48px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-control);
+  background: var(--hull);
+  &:focus-within::after,
+  .simt-field[data-state='focus'] &::after,
+  .simt-palette[data-state='focus'] &::after {
+    opacity: 1;
+    animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+  }
+}
+.simt-field-glyph {
+  margin-inline-start: 14px;
+  color: var(--muted);
+}
+.simt-input {
+  // A text input keeps an intrinsic width of its own; this one takes the room left.
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  align-self: stretch;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  &::placeholder {
+    color: var(--faint);
+  }
+}
+.simt-clear {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+  &:active {
+    scale: var(--craft-press-scale);
+    transition-duration: 0s;
+  }
+  .simt-input:placeholder-shown + & {
+    display: none;
+  }
+}
+.simt-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.simt-field[data-state='pending'] .simt-orbit {
+  display: block;
+  margin-inline-end: 14px;
+  color: var(--muted);
+}
+.simt-field[data-state='disabled'] {
+  color: var(--faint);
+  .simt-field-box {
+    border-color: var(--line);
+    background: var(--void);
+  }
+}
+.simt-field:has([aria-invalid='true']) {
+  .simt-field-box {
+    border-color: var(--danger);
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+  .simt-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--danger);
+  }
+}
+
+// Record row: the lantern follows a fine pointer across it (C44); a selected
+// row adds a leading marker beside aria-current, never colour alone (C14).
+.simt-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simt-row {
+  --simt-radius: var(--radius-record);
+  .simt-layered();
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 64px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  color: var(--ink);
+  text-decoration: none;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+  .fine({
+    &:hover:not([data-state]) {
+      &::before { opacity: 1; }
+      .simt-lit();
+    }
+  });
+  &[data-state='hover'] {
+    --lantern-dx: -30%;
+    --lantern-dy: -20%;
+    &::before { opacity: 1; }
+    .simt-lit();
+  }
+  &:active:not([data-state]),
+  &[data-state='pressed'] {
+    scale: 0.99;
+    transition-duration: 0s;
+  }
+  &[aria-current='true'],
+  &[data-state='selected'] {
+    border-color: color-mix(in srgb, var(--violet) 55%, var(--line));
+    box-shadow: inset 3px 0 0 var(--violet);
+  }
+  &[data-state='stale'] {
+    background: var(--void);
+    color: var(--muted);
+    .simt-row-reading {
+      color: var(--muted);
+    }
+  }
+}
+.simt-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--ember), var(--violet), var(--cyan), var(--ember));
+  color: var(--void);
+  font: 700 0.8125rem / 1 @display-font;
+}
+.simt-row-main {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  strong {
+    overflow: hidden;
+    font: 600 0.9375rem / 1.3 @display-font;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  span {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+}
+.simt-age {
+  display: block;
+  color: var(--faint);
+  font: 400 0.75rem / 1.3 'Source Sans 3', system-ui, sans-serif;
+}
+.simt-row-reading {
+  color: var(--accent-text);
+  font: 600 0.9375rem / 1 @display-font;
+  font-variant-numeric: tabular-nums;
+}
+.simt-grip {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: grab;
+}
+// dragLift: a held row rises onto the float plane with the float shadow.
+.simt-row--reorder {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  &[data-state='pressed'],
+  &.is-held {
+    scale: 1.01;
+    translate: 0 calc(-1 * var(--craft-lift));
+    box-shadow: var(--shadow-float);
+    cursor: grabbing;
+    &::before { opacity: 1; }
+  }
+  &[data-state='error'] {
+    border-color: var(--danger);
+    box-shadow: inset 3px 0 0 var(--danger);
+  }
+}
+
+// Tab strip: an indicator of the action role glides under the selected tab.
+.simt-tablist {
+  --index: 0;
+  --options: 3;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  border-block-end: 1px solid var(--line);
+  > [role='tab'] {
+    --simt-radius: var(--radius-control);
+    .simt-layered(none);
+    min-block-size: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    background: none;
+    color: var(--muted);
+    font: 600 0.875rem / 1 @display-font;
+    cursor: pointer;
+    transition: scale var(--motion-feedback) var(--ease-standard);
+    &::before {
+      background: color-mix(in srgb, var(--hull-raised) 70%, transparent);
+    }
+    &[aria-selected='true'] {
+      color: var(--ink);
+    }
+    .fine({
+      &:hover::before { opacity: 1; }
+    });
+    &:active {
+      scale: var(--craft-press-scale);
+      transition-duration: 0s;
+    }
+  }
+  > .simt-thumb {
+    position: absolute;
+    inset-block-end: -1px;
+    inset-inline-start: 0;
+    block-size: 3px;
+    inline-size: calc(100% / var(--options));
+    border-radius: 3px 3px 0 0;
+    background: var(--ember);
+    translate: calc(var(--index) * 100% * var(--simt-flip, 1)) 0;
+    transition: translate var(--spring-snap-duration) var(--spring-snap);
+  }
+  &:has(> [role='tab']:nth-of-type(2)[aria-selected='true']) {
+    --index: 1;
+  }
+  &:has(> [role='tab']:nth-of-type(3)[aria-selected='true']) {
+    --index: 2;
+  }
+  &:has(> [role='tab']:nth-of-type(4)[aria-selected='true']) {
+    --index: 3;
+  }
+  &[data-state='hover'] > [role='tab']:last-of-type::before,
+  &[data-state='focus'] > [aria-selected='true']::after {
+    opacity: 1;
+  }
+  &[data-state='pressed'] > [aria-selected='true'] {
+    scale: var(--craft-press-scale);
+  }
+}
+.simt-tabpanel {
+  padding: 14px 4px 0;
+  color: var(--muted);
+  font: 400 0.9375rem / 1.5 @body-font;
+}
+
+// Disclosure (expandReveal): native details. The panel's block size grows on the
+// smooth spring where the browser can interpolate it, and opens at once where it
+// cannot, which is the Static outcome. The glyph turns a quarter.
+.simt-disclosure {
+  --simt-radius: var(--radius-record);
+  interpolate-size: allow-keywords;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  color: var(--ink);
+  > summary {
+    --simt-radius: var(--radius-record);
+    .simt-layered(none);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-block-size: 56px;
+    padding: 14px 18px;
+    border-radius: inherit;
+    font: 600 1rem / 1.3 @display-font;
+    list-style: none;
+    cursor: pointer;
+    transition: scale var(--motion-feedback) var(--ease-standard);
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::before {
+      background: color-mix(in srgb, var(--hull-raised) 60%, transparent);
+    }
+    .fine({
+      &:hover::before { opacity: 1; }
+    });
+    &:active {
+      scale: 0.995;
+      transition-duration: 0s;
+    }
+  }
+  &[open] {
+    border-color: color-mix(in srgb, var(--gold) 40%, var(--line));
+    background: var(--hull-raised);
+  }
+  &[data-state='hover'] > summary::before,
+  &[data-state='focus'] > summary::after {
+    opacity: 1;
+  }
+  &[data-state='pressed'] > summary {
+    scale: 0.995;
+  }
+}
+.simt-disclosure-glyph {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--accent-text);
+  transition: rotate var(--spring-smooth-duration) var(--spring-smooth);
+  svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  [open] > summary & {
+    rotate: 0.125turn;
+  }
+}
+.simt-disclosure-panel {
+  padding: 0 18px 18px;
+  color: var(--muted);
+  font: 400 0.9375rem / 1.55 @body-font;
+  p {
+    margin: 0;
+  }
+}
+.simt-disclosure::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size var(--spring-smooth-duration) var(--spring-smooth),
+    content-visibility var(--spring-smooth-duration) allow-discrete;
+}
+.simt-disclosure[open]::details-content {
+  block-size: auto;
+}
+.simt-disclosure .simt-disclosure-panel {
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity var(--motion-state) var(--ease-standard),
+    translate var(--motion-state) var(--ease-standard);
+}
+.simt-disclosure[open] .simt-disclosure-panel {
+  opacity: 1;
+  translate: 0 0;
+}
+
+// Command palette: a frost layer over the page with a search field and a
+// result list whose current item carries a marker, not colour alone.
+.simt-palette {
+  --simt-radius: var(--radius-overlay);
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-overlay);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 10%, transparent), transparent 1.5px);
+  box-shadow: var(--shadow-float);
+  ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    font: 500 0.875rem / 1.2 @body-font;
+  }
+  li[aria-selected='true'] {
+    background: var(--hull-raised);
+    box-shadow: inset 3px 0 0 var(--ember);
+    color: var(--ink);
+  }
+  kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--faint);
+    font: 500 0.75rem / 1 @display-font;
+  }
+  &[data-state='offline'] li:not([aria-selected='true'], .simt-palette-note) {
+    color: var(--faint);
+  }
+  .simt-palette-note {
+    justify-content: flex-start;
+    gap: 10px;
+    color: var(--muted);
+    .simt-orbit {
+      display: block;
+    }
+  }
+  .simt-input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+}

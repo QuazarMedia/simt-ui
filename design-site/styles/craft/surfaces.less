@@ -1,0 +1,389 @@
+// Light and surfaces (C10, C37, C44): the materials, the feature card, glass,
+// the live capsule, the command dock and the signal marquee.
+
+@display-font: 'Space Grotesk', system-ui, sans-serif;
+@body-font: 'Source Sans 3', system-ui, sans-serif;
+
+// The materials (C37) spend blur only where a window affords it (C40): glass
+// from a phone up and frost only where a third region is allowed, beside the
+// header's own. Everywhere else, and under reduced transparency, a material
+// takes its own opaque fallback, which keeps the same contrast floor.
+@glass-blur: ~'(min-width: 240px) and (max-width: 1599px), (min-width: 1600px) and (pointer: fine)';
+@frost-blur: ~'(min-width: 840px) and (max-width: 1599px), (min-width: 1600px) and (pointer: fine)';
+.simt-material--glass {
+  background-color: var(--material-glass-solid);
+  @media @glass-blur {
+    background-color: var(--material-glass);
+    -webkit-backdrop-filter: var(--material-glass-backdrop);
+    backdrop-filter: var(--material-glass-backdrop);
+  }
+}
+.simt-material--frost {
+  background-color: var(--material-frost-solid);
+  @media @frost-blur {
+    background-color: var(--material-frost);
+    -webkit-backdrop-filter: var(--material-frost-backdrop);
+    backdrop-filter: var(--material-frost-backdrop);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .simt-material--glass {
+    background-color: var(--material-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .simt-material--frost {
+    background-color: var(--material-frost-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+// A scene for glass to sit over: field, nebula and a few stars, so a material's
+// backdrop has something to process (C37). Decorative only.
+.simt-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-record);
+  background-color: var(--void);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, var(--ink) 50%, transparent 51%),
+    radial-gradient(1px 1px at 68% 14%, var(--ink) 50%, transparent 51%),
+    radial-gradient(1px 1px at 84% 62%, var(--ink) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 30% 78%, var(--ink) 50%, transparent 51%),
+    var(--gradient-aurora),
+    var(--gradient-nebula),
+    var(--gradient-field);
+}
+
+// Feature card (C44): rises, glows, lights its rim, carries the lantern and
+// tilts toward a fine pointer by at most --craft-card-tilt. The whole card is
+// one link target through a stretched link, and its content never moves alone.
+.simt-card {
+  --simt-radius: var(--radius-record);
+  // A feature card keeps a trace of its rim at rest, so the light a pointer
+  // brings is the rim resolving rather than appearing from nothing.
+  --rim-rest: 0.4;
+  .simt-layered();
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background-color: var(--hull-raised);
+  background-image: var(--gradient-horizon);
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 70% 1px;
+  color: var(--ink);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition:
+    translate var(--motion-feedback) var(--ease-standard),
+    scale var(--motion-feedback) var(--ease-standard),
+    transform var(--motion-state) var(--ease-standard);
+  .answers({ .simt-lift(); .simt-lit(); .simt-nudge(); }; { .simt-press(); });
+  &[data-state='hover'] {
+    --lantern-dx: 22%;
+    --lantern-dy: -28%;
+    --tilt-x: 1.5deg;
+    --tilt-y: -2deg;
+  }
+  &:has(.simt-card-link:focus-visible)::after,
+  &[data-state='focus']::after {
+    opacity: 1;
+    animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+  }
+}
+.simt-eyebrow {
+  margin: 0;
+  color: var(--accent-text);
+  font: 600 0.6875rem / 1.2 @display-font;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.simt-card-title {
+  margin: 0;
+  font: 600 1.1875rem / 1.25 @display-font;
+}
+.simt-card-link {
+  color: inherit;
+  text-decoration: none;
+  outline: 2px solid transparent;
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+}
+.simt-card-body {
+  margin: 0;
+  color: var(--muted);
+  font: 400 0.9375rem / 1.5 @body-font;
+}
+.simt-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  color: var(--accent-text);
+  font: 600 0.875rem / 1 @display-font;
+}
+
+// Glass panel (C37): the glass material with its specular rim, a glint that
+// crosses once as a pointer arrives, and the lantern.
+.simt-glass {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 16%, transparent);
+  border-radius: var(--radius-overlay);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 14%, transparent), transparent 40%);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  .simt-sheen::before {
+    background: var(--gradient-glint);
+  }
+  .fine({
+    &:hover:not([data-state]) {
+      .simt-lit();
+      .simt-sheen-cross();
+    }
+  });
+  &[data-state='hover'] {
+    --lantern-dx: -18%;
+    --lantern-dy: -24%;
+    .simt-lit();
+  }
+}
+.simt-glass-reading {
+  font: 600 2.25rem / 1 @display-font;
+  font-variant-numeric: tabular-nums;
+  small {
+    margin-inline-start: 4px;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+}
+
+// Live capsule (M17): glass on the float plane, a live mark and a progress
+// line; it rises under a pointer like any control that stands alone.
+.simt-capsule {
+  --simt-radius: 999px;
+  .simt-layered();
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 8px 18px 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 14%, transparent);
+  border-radius: 999px;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font: 500 0.875rem / 1.2 @body-font;
+  cursor: pointer;
+  transition:
+    translate var(--motion-feedback) var(--ease-standard),
+    scale var(--motion-feedback) var(--ease-standard);
+  .answers({ .simt-lift(); }; { .simt-press(); });
+  strong {
+    display: block;
+    font: 600 0.9375rem / 1.2 @display-font;
+  }
+  &[aria-expanded='true'],
+  &[data-state='selected'] {
+    border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
+  }
+  &[data-state='stale'] .simt-live-dot {
+    background: var(--faint);
+    box-shadow: none;
+  }
+}
+.simt-capsule-progress {
+  display: block;
+  inline-size: 56px;
+  block-size: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+  &::before {
+    content: '';
+    display: block;
+    block-size: 100%;
+    background: var(--cyan);
+    transform-origin: 0 50%;
+    scale: var(--progress, 0.6) 1;
+  }
+}
+.simt-live-dot {
+  position: relative;
+  inline-size: 10px;
+  block-size: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 22%, transparent);
+}
+
+// Command dock (P14): a glass track whose current mark glides between items
+// (thumbGlide) and whose items lean toward a fine pointer (magneticPull).
+.simt-dock {
+  --index: 0;
+  --options: 4;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-columns: 64px;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 14%, transparent);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-float);
+  > .simt-thumb {
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 6px;
+    z-index: -1;
+    inline-size: 64px;
+    border-radius: calc(var(--radius-overlay) - 6px);
+    background: var(--hull-raised);
+    box-shadow: inset 0 -2px 0 var(--ember);
+    translate: calc(var(--index) * (64px + 4px) * var(--simt-flip, 1)) 0;
+    transition: translate var(--spring-snap-duration) var(--spring-snap);
+  }
+  &:has(> button:nth-of-type(2)[aria-current='page']) {
+    --index: 1;
+  }
+  &:has(> button:nth-of-type(3)[aria-current='page']) {
+    --index: 2;
+  }
+  &:has(> button:nth-of-type(4)[aria-current='page']) {
+    --index: 3;
+  }
+  > button {
+    --simt-radius: calc(var(--radius-overlay) - 6px);
+    .simt-layered(none);
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-block-size: 56px;
+    padding: 8px 0 6px;
+    border: 0;
+    border-radius: var(--simt-radius);
+    background: none;
+    color: var(--muted);
+    font: 600 0.6875rem / 1 @display-font;
+    cursor: pointer;
+    transition:
+      translate var(--motion-feedback) var(--ease-standard),
+      scale var(--motion-feedback) var(--ease-standard);
+    &::before {
+      background: color-mix(in srgb, var(--hull-raised) 55%, transparent);
+    }
+    &[aria-current='page'] {
+      color: var(--ink);
+    }
+    .answers({
+      &::before { opacity: 1; }
+      .full({ translate: var(--lean-x, 0px) var(--lean-y, -3px); });
+    }; { .simt-press(); });
+    .simt-glyph {
+      inline-size: 20px;
+      block-size: 20px;
+    }
+  }
+  &[data-state='hover'] > button:last-of-type {
+    translate: 0 calc(-1 * var(--craft-lean));
+    &::before { opacity: 1; }
+  }
+  &[data-state='pressed'] > button[aria-current='page'] {
+    scale: var(--craft-press-scale);
+  }
+  &[data-state='focus'] > button[aria-current='page']::after {
+    opacity: 1;
+  }
+  &[data-state='disabled'] > button:last-of-type {
+    color: var(--faint);
+  }
+}
+
+// Signal marquee (marqueeDrift): drifts only in Full, within the ambient budget,
+// and pauses under a pointer, on focus and off screen; everywhere else it is
+// one static wrapped list, and the duplicate track is never shown or read.
+.simt-marquee {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: clip;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+.simt-marquee-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  & + & {
+    display: none;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding-inline-end: 28px;
+    color: var(--ink);
+    font: 500 1.375rem / 1.2 @display-font;
+    white-space: nowrap;
+    &::before {
+      content: '';
+      inline-size: 9px;
+      block-size: 9px;
+      border-radius: 50%;
+      background: var(--hue, var(--ember));
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue, var(--ember)) 22%, transparent);
+    }
+    &:nth-child(6n + 2) { --hue: var(--rose); }
+    &:nth-child(6n + 3) { --hue: var(--violet); }
+    &:nth-child(6n + 4) { --hue: var(--gold); }
+    &:nth-child(6n + 5) { --hue: var(--cyan); }
+    &:nth-child(6n + 6) { --hue: var(--moss); }
+    &:nth-child(even) {
+      color: var(--muted);
+    }
+  }
+}
+.simt-marquee {
+  // A watch spends no ambient motion (C40), so the drift starts at a phone.
+  @media (min-width: 240px) {
+    .full({
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    .simt-marquee-rail {
+      display: flex;
+      inline-size: max-content;
+      animation: simt-marquee var(--marquee-duration, 48s) linear infinite;
+    }
+    .simt-marquee-track {
+      flex-wrap: nowrap;
+    }
+    .simt-marquee-track + .simt-marquee-track {
+      display: flex;
+    }
+    &:is(:hover, :focus-within, [data-offscreen]) .simt-marquee-rail {
+      animation-play-state: paused;
+    }
+    });
+  }
+}
+@keyframes simt-marquee {
+  to {
+    translate: calc(-50% * var(--simt-flip, 1)) 0;
+  }
+}

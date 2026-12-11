@@ -334,11 +334,21 @@ export function logicalPropertyViolations(sources = stylesheetSources()) {
 // compositor animates them without a repaint of what is beneath. Colour, shadow
 // and geometry changes therefore snap. A dialog may also hand display and
 // overlay to the transition, which is how it animates out of the top layer;
-// those two are discrete and never interpolate.
+// those two are discrete and never interpolate, and so is content-visibility,
+// which a disclosure hands over so its panel stays rendered while it closes.
+// The one length that may move is a reflow property (block-size in 2.5.0), and
+// only on a disclosure's own panel, ::details-content (expandReveal, C18).
 const governing = products.find((p) => p.version === latest).spec.motion;
 const LAYER_ONLY = new Set(governing.LAYER_ONLY_PROPERTIES ?? []);
-const MOTION_PROPERTIES = new Set([...governing.MOTION_PROPERTIES.filter((name) => !LAYER_ONLY.has(name)), 'translate', 'scale', 'rotate']);
-const DISCRETE_PROPERTIES = new Set(['display', 'overlay', 'none']);
+const REFLOW = new Set(governing.REFLOW_PROPERTIES ?? []);
+const MOTION_PROPERTIES = new Set([
+  ...governing.MOTION_PROPERTIES.filter((name) => !LAYER_ONLY.has(name) && !REFLOW.has(name)),
+  'translate',
+  'scale',
+  'rotate',
+]);
+const DISCRETE_PROPERTIES = new Set(['display', 'overlay', 'content-visibility', 'none']);
+const ownPanel = ({ selector }) => /::details-content\b/.test(selector);
 const topLevelCommas = (value) => {
   const parts = [];
   let depth = 0;
@@ -386,7 +396,8 @@ export function motionPropertyViolations(sources = stylesheetSources()) {
       for (const name of names) {
         if (MOTION_PROPERTIES.has(name) || DISCRETE_PROPERTIES.has(name)) continue;
         if (LAYER_ONLY.has(name) && onOwnLayer(enclosingRule(source, match.index), name)) continue;
-        found.push(`${path}: transition on ${name}${LAYER_ONLY.has(name) ? ' outside an isolated layer' : ''}`);
+        if (REFLOW.has(name) && ownPanel(enclosingRule(source, match.index))) continue;
+        found.push(`${path}: transition on ${name}${LAYER_ONLY.has(name) ? ' outside an isolated layer' : REFLOW.has(name) ? ' outside a disclosure panel' : ''}`);
       }
     }
     for (const [, name, body] of source.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {

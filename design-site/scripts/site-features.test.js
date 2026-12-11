@@ -39,8 +39,9 @@ test('a release reports exactly the rules it added and revised, by stable ID', (
   const { since, changes } = ruleChanges(product, previous);
   assert.equal(since, '2.4.0');
   // The living layer (plan 0003) adds ten rules and revises the four that held
-  // the visuals back: C10, C17, C18 and C27, with C31 rewritten again.
-  assert.deepEqual(of(changes, 'new'), ['A16', 'A17', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'M17', 'P14', 'W15']);
+  // the visuals back: C10, C17, C18 and C27, with C31 rewritten again. Component
+  // craft (plan 0004) adds C42 to C44 and P15 and revises C18 and C27 again.
+  assert.deepEqual(of(changes, 'new'), ['A16', 'A17', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'M17', 'P14', 'P15', 'W15']);
   assert.deepEqual(of(changes, 'revised'), ['C10', 'C17', 'C18', 'C22', 'C27', 'C31', 'M13', 'P05', 'P13']);
   assert.deepEqual(of(changes, 'reworded'), ['C02', 'C32', 'P10']);
   assert.deepEqual(of(changes, 'retired'), ['C28', 'M16', 'P12']);
@@ -83,7 +84,7 @@ test('changed rules carry a badge, and a revision carries its diff', () => {
   assert.match(common('c02'), /<details class="rule-diff">/);
   assert.match(ruleIn('web-page/index.html')('p13'), /data-change="revised">Revised</);
   assert.match(outputs.get('common/index.html'), /data-since="2\.4\.0"/);
-  assert.match(outputs.get('common/index.html'), /9 new, 6 revised, 2 reworded, 1 retired since 2\.4\.0/);
+  assert.match(outputs.get('common/index.html'), /12 new, 6 revised, 2 reworded, 1 retired since 2\.4\.0/);
   // The archived release has no predecessor, so it shows no change marks.
   assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
 });
@@ -107,7 +108,8 @@ test('copy controls are real buttons, so Enter and Space work', () => {
     assert.doesNotMatch(page, /<li[^>]*role="button"/, path);
     for (const [tag] of page.matchAll(/<[a-z]+[^>]*data-copy-token[^>]*>/g)) assert.match(tag, /^<button type="button"/, `${path}: ${tag}`);
   }
-  assert.equal((outputs.get('index.html').match(/<button type="button" class="light-copy"/g) ?? []).length, 10);
+  // 2.5.0 publishes twelve light jobs: the sheen and the lantern joined (plan 0004).
+  assert.equal((outputs.get('index.html').match(/<button type="button" class="light-copy"/g) ?? []).length, 12);
   assert.equal((outputs.get('v/2.4.0/index.html').match(/<button type="button" class="light-copy"/g) ?? []).length, 8);
 });
 
@@ -209,7 +211,9 @@ test('each route links the core and only the feature sheets its body holds', () 
   assert.deepEqual(linkedSheets(outputs.get('index.html')), ['site', 'stage', 'overview']);
   assert.deepEqual(linkedSheets(outputs.get('common/index.html')), ['site', 'stage', 'part']);
   assert.deepEqual(linkedSheets(outputs.get('v/2.3.0/watch-app/index.html')), ['site', 'stage', 'part']);
-  assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'gallery']);
+  // A gallery of crafted components links the craft sheet before its own.
+  assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'craft', 'gallery']);
+  assert.deepEqual(linkedSheets(outputs.get('v/2.4.0/gallery/actions/index.html')), ['site', 'gallery']);
   assert.deepEqual(linkedSheets(outputs.get('libraries/index.html')), ['site']);
   // The palette's sheet arrives with the palette, on intent, never with a page.
   for (const [path, page] of shells) assert(!linkedSheets(page).includes('palette'), path);
@@ -403,8 +407,13 @@ test('contactPress: contact sinks in the frame it lands, and only the release tr
   // Only contactPress transitions scale. Translate travels for the press release, the arrivals (listReveal),
   // the toast and the palette sheet (sheetRise), and in the lab for the depth planes (parallaxDrift) and
   // the dock's icons, never the buttons that hold them (magneticPull); nothing else.
+  // The craft sheet is the reference implementation of C43, where a crafted
+  // component's own surface, thumb or glyph travels; everything it moves is a
+  // crafted component, and the site's own sheets keep the closed list below.
+  for (const [, selector] of builtSheet('craft').matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(?:scale|translate)\b/g))
+    assert.match(selector.trim(), /^\.simt-[\w-]+|\s\.simt-[\w-]+/, `craft: ${selector.trim()} moves something that is not a crafted component`);
   const travelling = [];
-  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name)]) {
+  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name).filter((name) => name !== 'craft')]) {
     for (const [, selector, property] of builtSheet(name).matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
       const at = selector.trim();
       if (property === 'scale') assert([PRESSABLE, '.palette-option'].includes(at), `${name}: ${at} transitions scale`);

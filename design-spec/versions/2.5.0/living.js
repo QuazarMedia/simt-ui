@@ -13,6 +13,7 @@ import {
 } from './living/senses.js';
 import { BUDGET_LIMITS, FLUID_RANGE_PX, FOCAL_TILT_DEG, depthPlanes, fluidScale, formFactors } from './living/form-factors.js';
 import { SEED_TARGETS, SEMANTIC_HUES, themeFromSeed } from './living/seed.js';
+import { craftDeclarations } from './living/craft.js';
 
 // SIMT Design 2.5.0: the living layer (plan 0003).
 //
@@ -39,7 +40,7 @@ export const LIVING_FETCH_WHEN = [
 
 const variable = (role) => `${cssRolePrefix}${kebab(role)}`;
 
-/** The custom properties every profile shares: springs, depth, fluid type. */
+/** The custom properties every profile shares: springs, depth, fluid type and the craft's numbers. */
 function rootDeclarations() {
   return [
     ...springs.flatMap((spring) => {
@@ -50,6 +51,7 @@ function rootDeclarations() {
     `  --tilt-pointer: ${FOCAL_TILT_DEG.pointer}deg;`,
     `  --tilt-device: ${FOCAL_TILT_DEG.device}deg;`,
     ...Object.entries(fluidScale()).map(([role, value]) => `  --type-fluid-${role}: ${value};`),
+    ...craftDeclarations(),
   ];
 }
 

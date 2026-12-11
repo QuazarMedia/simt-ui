@@ -1,3 +1,4 @@
+import { LIVE_SPECIMENS } from './gallery-live.js';
 import { LIVING_SELF_DRAWN, livingShapes } from './gallery-living.js';
 import { motionPicker } from './specimens.js';
 
@@ -410,12 +411,73 @@ function filmstrip(motion, component, id) {
   </div>`;
 }
 
+// An edition that publishes component craft (2.5.0, C42-C44) shows its crafted
+// components as the real thing: one live specimen a reader can use, then the
+// same markup frozen in every state it declares. Instruments keep their
+// drawings, and an edition with no craft keeps the drawings everywhere.
+const crafted = Boolean(spec.components.componentCraft);
+const liveSpecimen = (component) => (crafted ? LIVE_SPECIMENS[component.id] : undefined);
+const ruleLink = (rule) => `<a href="${releasePath}/${slugForRule(rule)}#${rule.toLowerCase()}"><code>${rule}</code></a>`;
+const spends = (change) => `${change}${change.endsWith('s') ? 'es' : 's'}`;
+
+function drawnStates(component) {
+  return component.states
+    .map(
+      (state) => `<figure class="gallery-state">
+        ${draw(component.id, state)}
+        <figcaption><code>${state}</code> · illustrative</figcaption>
+      </figure>`,
+    )
+    .join('');
+}
+
+function liveStates(component, specimen) {
+  return component.states
+    .map(
+      (state) => `<figure class="gallery-state">
+        <div class="gallery-specimen" role="img" aria-label="${component.name}, ${state} state, illustrative"><div class="gallery-freeze" inert>${specimen(state, `gallery-${component.id}-${state}`)}</div></div>
+        <figcaption><code>${state}</code> · frozen</figcaption>
+      </figure>`,
+    )
+    .join('');
+}
+
+function liveStage(component, specimen) {
+  return `<section class="gallery-live" aria-label="${component.name}, live specimen">
+      <p class="eyebrow">LIVE · TRY IT</p>
+      <div class="gallery-live-stage">${specimen(null, `gallery-${component.id}-live`)}</div>
+      <p class="gallery-note">Hover it, press it, tab to it. Each answer is the one the craft table below lists; the content is invented and illustrative.</p>
+    </section>`;
+}
+
+/** What each layer paints, and what each state does to which layer. */
+function craftTable(component) {
+  const { layers, answers } = component.craft;
+  const states = Object.entries(answers)
+    .map(
+      ([state, changes]) => `<tr><th scope="row"><code>${state}</code></th><td>${
+        changes.length === 0
+          ? 'Settles at once: no layer moves'
+          : changes.map(({ layer, change, motif }) => `<code>${layer}</code> ${spends(change)} <span>(${motif})</span>`).join(' · ')
+      }</td></tr>`,
+    )
+    .join('');
+  return `<div class="gallery-craft">
+      <p class="eyebrow">CRAFT · ${['C42', 'C43', 'C44'].map(ruleLink).join(' ')}</p>
+      <ul class="gallery-layers" aria-label="Layers, from the back">${Object.entries(layers)
+        .map(([layer, paint]) => `<li><code>${layer}</code> ${paint}</li>`)
+        .join('')}</ul>
+      ${states ? `<div class="gallery-matrix-wrap" tabindex="0" role="region" aria-label="${component.name} craft"><table class="gallery-matrix"><caption>What each state moves</caption><thead><tr><th scope="col">State</th><th scope="col">Layer changes</th></tr></thead><tbody>${states}</tbody></table></div>` : ''}
+    </div>`;
+}
+
 /** One card: the drawn states, then the motif if the component has one. */
 function card(component) {
   const family = familyFor(component);
   const timing = motionRolesFor(component);
   const motif = component.motion === null ? null : motionMotifs.find((m) => m.id === component.motion);
   const id = `gallery-${component.id}`;
+  const specimen = liveSpecimen(component);
 
   const rows = component.states
     .map((state) => {
@@ -428,25 +490,22 @@ function card(component) {
     })
     .join('');
 
-  const rules = component.rules
-    .map((rule) => `<a href="${releasePath}/${slugForRule(rule)}#${rule.toLowerCase()}"><code>${rule}</code></a>`)
-    .join(' ');
+  const rules = component.rules.map(ruleLink).join(' ');
+  const motionNote =
+    motif === null
+      ? '<p class="gallery-note">No motif: this component does not animate a state change (C31).</p>'
+      : specimen
+        ? `<p class="gallery-note"><strong>Motion</strong> <code>${motif.id}</code>: ${motif.job} The live specimen runs it; Reduced keeps its opacity alone and Static settles it at once.</p>`
+        : filmstrip(motif, component, id);
 
-  return `<article class="gallery-card" id="${component.id}" data-component="${component.id}" data-family="${family.id}">
+  return `<article class="gallery-card${specimen ? ' gallery-card--live' : ''}" id="${component.id}" data-component="${component.id}" data-family="${family.id}">
     <header class="gallery-card-head">
       <h3>${component.name}</h3>
       <p class="gallery-card-rules">${rules} · ${component.parts.map((part) => PART_LABELS[part]).join(', ')}</p>
     </header>
-    <div class="gallery-states">
-      ${component.states
-        .map(
-          (state) => `<figure class="gallery-state">
-        ${draw(component.id, state)}
-        <figcaption><code>${state}</code> · illustrative</figcaption>
-      </figure>`,
-        )
-        .join('')}
-    </div>
+    ${specimen ? liveStage(component, specimen) : ''}
+    <div class="gallery-states">${specimen ? liveStates(component, specimen) : drawnStates(component)}</div>
+    ${component.craft ? craftTable(component) : ''}
     <div class="gallery-anatomy">
       <p class="eyebrow">ANATOMY</p>
       <ul>${component.anatomy.map((part) => `<li>${part}</li>`).join('')}</ul>
@@ -458,7 +517,7 @@ function card(component) {
         <tbody>${rows}</tbody>
       </table>
     </div>
-    ${motif === null ? '<p class="gallery-note">No motif: this component does not animate a state change (C31).</p>' : filmstrip(motif, component, id)}
+    ${motionNote}
     <footer class="gallery-card-foot">
       <p><strong>Timing</strong> ${timing === null ? 'none — it settles at once' : `${timing.duration} duration, ${timing.easing.join(' and ')} easing, ${motif.properties.join(' and ')} only`}</p>
       <p><strong>Access</strong> ${component.a11y.map((rule) => `<code>${rule}</code>`).join(' ')}</p>
@@ -494,6 +553,7 @@ function galleryIndex() {
   return `<main id="main-content"><div class="breadcrumb"><a href="${releasePath || '/'}">Design</a><span aria-hidden="true">/</span><span>Gallery</span></div>
   <section class="gallery-hero"><p class="eyebrow">COMPONENT GALLERY</p><h1>Every component, drawn from its own contract.</h1>
   <p>A card is a rendering of a registry entry: the state matrix is the rule's own wording, the timing is the motif's own duration and easing, and the colours are the published tokens. Nothing here restates a decision. Each page is static HTML, so it reads the same with scripting off and under every theme, and playback only repeats what the stills already show.</p></section>
+  ${showcase()}
   <ul class="gallery-families">${families}</ul>
   <section class="gallery-legend"><h2>How to read a card</h2>
   <ul>
@@ -502,6 +562,27 @@ function galleryIndex() {
     <li><strong>Timing.</strong> The duration, easing and properties come from the motif named on the card.</li>
     <li><strong>Native counterpart.</strong> The existing component in each product, so a port starts from what is already there.</li>
   </ul></section></main>`;
+}
+
+// The index opens on a few crafted components, live, so the first thing a
+// reader meets is the craft itself rather than a description of it.
+function showcase() {
+  const pick = (id) => {
+    const component = componentRegistry.find((entry) => entry.id === id);
+    const specimen = component && liveSpecimen(component);
+    return specimen ? specimen(null, `gallery-showcase-${id}`) : '';
+  };
+  const parts = [
+    ['primaryAction', 'secondaryAction', 'iconAction'],
+    ['segmentedControl', 'switchControl'],
+    ['chipSelection'],
+  ].map((ids) => ids.map(pick).join(''));
+  if (!parts[0]) return '';
+  return `<section class="gallery-showcase simt-craft" aria-label="Crafted components, live">
+    <div class="gallery-showcase-stage">${parts.map((part) => `<div class="gallery-row">${part}</div>`).join('')}</div>
+    ${pick('featureCard')}
+    ${pick('signalMarquee')}
+  </section>`;
 }
 
 /** One family page: every component filed under that family. */
@@ -513,7 +594,7 @@ function galleryFamily(familyId) {
   <p>Governed by ${family.rules.map((rule) => `<code>${rule}</code>`).join(' and ')}. ${members.length} ${members.length === 1 ? 'component' : 'components'} in this family, each drawn from its registry entry.</p>
   <div class="gallery-tier">${motionPicker()}</div></section>
   <h2 class="visually-hidden">${family.label} components</h2>
-  <div class="gallery-grid">${members.map(card).join('')}</div>
+  <div class="gallery-grid${members.some(liveSpecimen) ? ' simt-craft' : ''}">${members.map(card).join('')}</div>
   <p class="gallery-back"><a class="text-link" href="${releasePath}/gallery">All families <span aria-hidden="true">↑</span></a></p></main>`;
 }
 

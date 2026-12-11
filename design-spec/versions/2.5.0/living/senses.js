@@ -111,4 +111,5 @@ export const motifSenses = {
   capsuleMorph: { haptic: null, earcon: 'arrive', when: 'When the capsule opens at the person’s request; never when it opens on its own.' },
   sheetRise: { haptic: null, earcon: 'arrive', when: 'When a sheet opens at the person’s request.' },
   numberRoll: { haptic: 'tick', earcon: null, when: 'Only when the person is turning the value with a crown, a stepper or a scrubber, once per step.' },
+  thumbGlide: { haptic: 'tick', earcon: null, when: 'When the person moves the selection by touch, once per option; never when it changes on its own.' },
 };
