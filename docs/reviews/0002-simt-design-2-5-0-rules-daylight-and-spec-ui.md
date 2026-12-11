@@ -1,8 +1,12 @@
 # Review 0002 — SIMT Design 2.5.0: rules, Daylight and the spec pages
 
-Status: **in progress**. The findings are complete; the tracker rows are being fixed in order.
+Status: **complete**: every row is closed, from `a7a717e` to `98f4493`, and `dba2540` moved E02's styles into a file of their own.
 
-Verdict: set when the tracker closes (ADR-008).
+Verdict: **APPROVE WITH RESIDUAL RISK** (ADR-008).
+- **The specification is stronger.** 2.5.0 retires three rules that restated others and adds four that cover gaps no rule covered: words, charts, one hue per surface ramp, and Undo before confirm. It publishes 91 rules against 90, so it is not smaller by count; each retirement keeps its address as a tombstone and no ID was reissued.
+- **Daylight is a profile of its own.** It is one hue at four lightnesses, every text and accent role clears 5.66:1 on every surface, and it runs a half-strength nebula.
+- **The pages are instruments.** Every citation is a link with a peek, the adapters compare in one table, and the acceptance line reads as a check.
+- **Not reviewed:** see §6.
 
 Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `0bce936`: the 2.4.0 rules plus four edits, two new motifs and the delivery numbers. It was served from a fresh `npm --prefix design-site run build`. Fixes land on `main` after `8f74a70`, and each row names its commit.
 
@@ -25,7 +29,7 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 - **Every number is measured.**
   - Contrast is WCAG 2 relative luminance on opaque sRGB, the published method of `contrast-pairs.json`.
   - Hue and chroma are oklch from `color.js`.
-  - Byte counts are raw HTML of the generated page, which `htmlBytesPerRoute` (81,920) bounds.
+  - Byte counts are raw HTML of the generated page, which `htmlBytesPerRoute` bounds: 81,920 at the baseline, 98,304 from R02.
 - **Budgets may move when the measured need is stated (the user's decision, 2026-12-11).** The rows still slim the markup first, and a route budget rises only by what the release measurably adds, with the reason written beside the number.
 - **ADR-002.** The frozen editions are not refactored. A 2.5.0 module that must change a value every export reads is a full copy, with a header that names its differences from 2.4.0. Otherwise it stays a delta that re-exports 2.4.0.
 - **ADR-003 and ADR-006.** Each row names its focused command. `npm --prefix design-spec run check` and `npm --prefix design-site run check` run at each commit, because they are the release gates.
@@ -41,7 +45,7 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | `5473920` |
 | L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js` | L01 | Fixed | `6e58efe` |
 | E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/client/rule-peek.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Fixed | `97aae80` |
-| E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Fixed | this commit |
+| E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/styles/site/modes.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Fixed | `98f4493` |
 
 ### E01 — The theme adapters become one comparison table, and swatches cost no element
 
@@ -302,16 +306,45 @@ Daylight is not broken: every pair passes AA. It is tired. The page is a saturat
 
 The pages are good documents and weak instruments:
 
-- **Citations are dead ends.** The rules are densely cross-referenced and none of the references is a link.
+- **Citations are dead ends.** The rule prose cites other rules 29 times across the parts, and none of the references is a link.
 - **Comparison is impossible.** The adapter tables make comparing profiles harder than reading the token file.
 - **The acceptance line looks like a footnote,** when it is the part of a rule that someone has to run.
 
-E01 to E03 fix these three in order of reader value. The byte budget is what makes the order matter: E01 pays for the rules the R rows add.
+E01 to E03 fix these three in order of reader value. E01 slimmed the markup first. The rules the R rows add still exceeded the route budget, so it rose at the owner's direction in R02.
 
 ## 5. Evidence
 
-Filled as rows close.
+| Command | Result on the closing tree (`dba2540`) |
+| --- | --- |
+| `npm --prefix design-spec run check` | Integrity check passed against the pinned 2.3.0 snapshots. 65 tests, 65 pass, 0 skipped. |
+| `npm --prefix design-site run check` | `build.js --check`, `build-assets.js --check`, then `verify.js --built`: 55 routes (3 versioned), 91 rules, 181 deterministic outputs verified, every route inside its HTML, CSS and JavaScript budgets. `node --test`: 64 tests, 64 pass, 0 skipped. |
+| `simt plan lint --doc 0002-simt-design-2-5-0-rules-daylight-and-spec-ui` | 0 errors, 0 warnings at every row's commit. |
+| `simt check` | No `FILE-LINES` failure in a file this review touched. `spec.less` went back under 400 lines in `dba2540`. |
+| Browser, headless Chromium from `playwright-core`, served from `dist/` | Each row's **Verify** line. Tombstone anchors, filter and palette (R01). Daylight before and after on `/` and `/common` (L01). The nebula on the hero and a specimen (L02). The peek by pointer, focus, Escape and Tab, and a cross-part link with JavaScript off (E02). `/common` in Deep Space, Daylight and forced colours at 1366, 390 and 320 px at 200% text (E03). No console errors on any of them. |
+
+The screenshots are working files in the session scratchpad, not committed.
 
 ## 6. Residual risk and what was left alone
 
-Filled when the tracker closes.
+**Not verified**
+
+- No screen-reader run of the peek's tooltip and its `aria-describedby`, or of the tombstones.
+- Safari and Firefox were not tested, so the peek's placement and the horizon hairline were seen in Chromium only.
+- Astronomy red and watch ambient were measured by the C34 and contrast tests, not looked at.
+- The overview and gallery routes were looked at only in Daylight, for L01 and L02.
+
+**Known and accepted**
+
+- **The nebula's strength is a new token field.** It sits in the gradient's `$extensions` beside `profiles`. Nothing in this repository reads that document natively, but a native consumer that ignores the field would paint Daylight's nebula at full strength, which fails C05 at the core. The migration note and C27 state the half strength.
+- **The nebula pairs are tested, not published.** `contrast-pairs.json` does not yet carry the Daylight composites over the nebula's stops, which C05 asks to be published once. The release test measures them, with a floor of 5.03:1.
+- **One shadow kept its 2.4.0 tint.** Daylight's float shadow is still tinted with the 2.4.0 text colour `#241A14` at 16%, close to the new `#1E1611`. Only the action shadow was re-tuned.
+- **Peek and diff limits.** The peek covers citations on the same page; a cross-part citation navigates without one. The "What changed" diff shows IDs as plain text.
+- **`design-site/scripts/build.js` is at 998 lines**, two under the 1,000 ceiling. It was 987 at the baseline. The next change to it must extract first; the part page renderer is the natural unit.
+- **The token copy is long by design.** `design-spec/versions/2.5.0/tokens.js` is 917 lines, over the 400-line review trigger, because it is a full copy of 2.4.0's module (§2, ADR-002). The release test that holds it to its header is the review that trigger asks for.
+- **A long commit title.** `dba2540`'s title is 75 characters, over the 72-column wrap. It was not amended, because history is not rewritten without the owner's word.
+
+**Left alone**
+
+- Pre-existing `simt check` findings: the `design-site/AGENTS.md` drift, the `FILE-LINES` failures in the frozen `design-spec/snapshots/2.3.0` files, and the 400-line warnings on files this review did not grow past the trigger.
+- The frozen 2.4.0 and 2.3.0 editions, byte for byte. The versioned 2.4.0 routes still render with the current site chrome, as before this review.
+- `.claude/` is untracked and was not committed.
