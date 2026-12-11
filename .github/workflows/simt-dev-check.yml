@@ -45,8 +45,8 @@ jobs:
           os=$(uname -s | tr A-Z a-z)
           arch=$(uname -m | sed "s/x86_64/x64/")
           arch=$(printf %s "$arch" | sed "s/aarch64/arm64/")
-          asset="simt-dev-0.13.0-$os-$arch"
-          base="https://github.com/QuazarMedia/simt-dev/releases/download/v0.13.0"
+          asset="simt-dev-0.16.0-$os-$arch"
+          base="https://github.com/QuazarMedia/simt-dev/releases/download/v0.16.0"
           curl -fsSL "$base/$asset" -o "$asset"
           expected=$(curl -fsSL "$base/$asset.sha256" | awk '{print $1}')
           actual=$(openssl sha256 "$asset" | grep -oE '[0-9a-f]{64}')
@@ -141,7 +141,7 @@ jobs:
           # The remedy is assigned single-quoted and echoed, so a command in it - the binary
           # download derives its platform with $(uname) - stays text here and runs only when
           # the reader runs it. A remedy in double quotes would be half-executed by this echo.
-          remedy='REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.13.0/simt-dev-0.13.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 22.20.0" >&2; false ;; esac   (the gate runs from the release binary in .simt/bin)'
-          echo "REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.13.0/simt-dev-0.13.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 22.20.0" >&2; false ;; esac   (the gate runs from the release binary in .simt/bin)" >&2
+          remedy='REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.16.0/simt-dev-0.16.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 22.20.0" >&2; false ;; esac   (the gate runs from the release binary in .simt/bin)'
+          echo "REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.16.0/simt-dev-0.16.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 22.20.0" >&2; false ;; esac   (the gate runs from the release binary in .simt/bin)" >&2
           exit 1
 
