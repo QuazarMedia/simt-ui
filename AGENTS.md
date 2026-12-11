@@ -1,7 +1,7 @@
 <!-- simt:begin -->
 <!-- simt:generated -->
-<!-- simt:sha=7497dcce13068164496a88042e8b0a668a8e9bf1 -->
-<!-- simt:sources=rules/core.md,rules/stacks/jvm.md,rules/mdc/intake-questions.mdc,rules/mdc/slice-commit.mdc,rules/mdc/test-gate.mdc -->
+<!-- simt:sha=34ad720355936daf88245e2c6057b4f509cb0837 -->
+<!-- simt:sources=rules/core.md,rules/stacks/jvm.md,rules/work/decisions.md,rules/mdc/intake-questions.mdc,rules/mdc/slice-commit.mdc,rules/mdc/test-gate.mdc -->
 <!-- Generated content. Do not edit by hand - your changes are overwritten.
      Run `simt sync --yes` to regenerate, or `simt check` to see what is stale. -->
 
@@ -34,7 +34,10 @@ rule; follow it for every commit and push.
   when you already ran that suite green on the current state and changed nothing since: cite
   the already-passing run as the pass, and the gate recognizes the evidence and skips the
   re-run rather than paying for it again. (ADR-120)
-- Never use `--no-verify`, amend, rebase, reset or rewrite history unless explicitly asked.
+- Never use `--no-verify`. Rebase, reset and history rewrites need explicit approval.
+  Amend needs it too, with one exception that runs without asking: a commit that missed
+  a change that belongs with it, or the test fix for a failure that commit caused, is
+  amended into that same commit.
 - Never commit failing, partial, secret-bearing or unrelated work.
 
 ### Refactoring
@@ -72,7 +75,7 @@ rule; follow it for every commit and push.
 ### Code and review
 
 - No type-system escapes, no unawaited async work, no debug printing in application code.
-- Enforced: by `simt check`: more than 400 lines warns, more than 1000 fails (`limits.fileLines`)
+- Enforced: by `simt check`: more than 800 lines warns, more than 1000 fails (`limits.fileLines`)
 - Never weaken CSP, CORS, auth, audit, cache or validation controls to silence a test, warning
   or alert.
 - Review verdicts are exactly three: `BLOCK`, `APPROVE WITH RESIDUAL RISK` (must list what was
@@ -133,6 +136,28 @@ selects when an `AndroidManifest.xml` is present.
   Define coexistence order and forward repair; do not promise SQL rollback.
 - Prepared, parameterised statements only. Never interpolate a value into SQL, and
   never assemble SQL by string concatenation from a caller-supplied identifier.
+
+## Stack: work/decisions
+
+Where a decision cites a record, run `simt rules why <source:ADR-NNN>` to read it
+along with its effective status and replacement chain (ADR-269, ADR-270).
+
+### Reading and citing authority
+
+- Run `simt brief "<task>"` or `simt why <path>` before changing governed areas.
+- Treat accepted repository decisions as repository policy and `simt` package decisions
+  as the ecosystem baseline.
+- Follow explicit supersession chains (`simt-supersedes`); never rely on same-number
+  shadowing, file order, or recency.
+- Cite `<source>:ADR-NNN` (for example `repo:ADR-001` or `simt:ADR-151`) when
+  provenance matters.
+- Surface authority conflicts instead of choosing a winner by recency or retrieval rank.
+
+### Authoring and configuring
+
+- Use `simt decide "<title>" --yes` to scaffold a new decision record and `simt conf`
+  to configure decision sources, parser profiles, templates, or generated indexes.
+- Keep runbooks operational; a runbook is not a substitute for an ADR.
 
 Commands for this repository:
 
@@ -233,7 +258,7 @@ attribution in the form git renders as a co-author. Trailers are the part of a m
 with a grammar, so the ids sit where `git log --grep` finds them:
 
     Refs: ADR-120
-    Co-Authored-By: Simt Dev <noreply@simt.space>
+    Co-Authored-By: SIMT Dev <dev@simt.app>
 
 The attribution stays even when every section is dropped. Labels and trailers are
 ASCII; wrap at 72 columns.
@@ -280,14 +305,23 @@ A worktree is the unit of isolation for concurrent work. The rules that keep it 
   concurrently; give each its own worktree and a slice whose files do not overlap.
 - **Start from the record, not from memory.** `simt slice start <id>` creates the
   worktree for the tracker row and returns its path; work in that path, not the main
-  checkout.
+  checkout. Read or refresh the slice contract with `simt slice brief <id>`.
+- **Keep in-flight slices verified and current.** Use `simt slice status` to inspect
+  active worktrees and leases, `simt slice sync <id> --yes` to rebase or merge the base
+  branch into the worktree, `simt slice verify <id>` to check extracted acceptance tests
+  and commands before landing, and `simt slice handoff <id> --yes` /
+  `simt slice resume <id> --yes` to carry bounded continuation state across sessions.
+- **Mark blockers and clean stale state explicitly.** Use `simt slice block <id>
+  --reason "<why>" --yes` when a slice is blocked, and `simt slice gc --yes` to prune
+  clean orphaned worktrees and expired leases.
 - **Finish from the main checkout.** `simt slice finish <id>` runs the declared gates
   and commits the staged work on the slice branch — or, when nothing is staged, lands
   the commit already on its branch — records the SHA in the main checkout's tracker,
-  merges the branch into the main checkout, and removes the worktree and its branch
-  (ADR-209, ADR-210). It refuses when run inside the worktree, because a worktree cannot
-  delete the directory that shell is standing in. A slice is not done when its worktree
-  is green — it is done when that one command has merged it.
+  merges the branch into the main checkout (or prepares a PR branch with `--strategy
+  branch`, or hands off to review with `--review`), and removes the worktree and its
+  branch (ADR-209, ADR-210). It refuses when run inside the worktree, because a worktree
+  cannot delete the directory that shell is standing in. A slice is not done when its
+  worktree is green — it is done when that one command has merged it.
 - **A kept worktree is a failure to report.** `finish` removes a worktree only when it
   can do so without discarding untracked work. A kept worktree and branch are named in
   its output; remove them once their contents are accounted for, and report what was
