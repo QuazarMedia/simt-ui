@@ -360,23 +360,30 @@ test('the root field is one fixed layer, and the overview keeps one nebula (C27)
   assert.doesNotMatch(overview.match(/\.lab-dial-stage\s*\{[^}]*\}/)[0], /gradient-nebula/);
 });
 
-test('contact: every control presses within the frame, and no press is animated', () => {
+const PRESSABLE = ":where(button, .button, .pill, .header-download, .gallery-family a, .text-link):not(.scroll-to-top, :disabled, [aria-disabled='true'])";
+const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+test('contactPress: contact sinks in the frame it lands, and only the release travels', () => {
   const core = builtSheet('site');
-  assert.match(core, /:where\(button, \.button, \.pill, \.header-download, \.gallery-family a, \.text-link\):not\(\.scroll-to-top, :disabled, \[aria-disabled='true'\]\):active\s*\{\s*translate: 0 1px;\s*scale: 0\.98;/);
-  assert.match(core, /\.palette-option:active\s*\{\s*scale: 0\.99;/);
+  // The resting rule carries the release: scale and translate over feedback on the standard curve.
+  assert.match(core, new RegExp(`${literal(PRESSABLE)}\\s*\\{\\s*transition: scale var\\(--motion-feedback\\) var\\(--ease-standard\\), translate var\\(--motion-feedback\\) var\\(--ease-standard\\);`));
+  // Contact zeroes the duration, so the sink lands at once.
+  assert.match(core, new RegExp(`${literal(PRESSABLE)}:active\\s*\\{\\s*translate: 0 1px;\\s*scale: 0\\.98;\\s*transition-duration: 0s;`));
+  assert.match(core, /\.palette-option\s*\{\s*transition: scale var\(--motion-feedback\) var\(--ease-standard\);/);
+  assert.match(core, /\.palette-option:active\s*\{\s*scale: 0\.99;\s*transition-duration: 0s;/);
   assert.match(core, /\.button-primary:active\s*\{[^}]*box-shadow: none;/, 'the primary action drops its shadow on press');
-  // The press is written in scale and translate; a transition on either would animate it. Only the arrivals
-  // (listReveal), the toast and the palette sheet (sheetRise) travel on translate, none of them pressable,
-  // and nothing transitions scale.
+  // Only contactPress transitions scale. Translate travels for the press release, the arrivals (listReveal),
+  // the toast and the palette sheet (sheetRise), and nothing else.
   const travelling = [];
   for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name)]) {
     for (const [, selector, property] of builtSheet(name).matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
-      assert.equal(property, 'translate', `${name}: ${selector.trim()} transitions scale`);
-      assert.match(selector.trim(), /^(\[data-reveal\]|\.design-toast|\.palette)$/, `${name}: ${selector.trim()} transitions translate`);
-      travelling.push(selector.trim());
+      const at = selector.trim();
+      if (property === 'scale') assert([PRESSABLE, '.palette-option'].includes(at), `${name}: ${at} transitions scale`);
+      else assert([PRESSABLE, '[data-reveal]', '.design-toast', '.palette'].includes(at), `${name}: ${at} transitions translate`);
+      travelling.push(`${at} ${property}`);
     }
   }
-  assert.deepEqual(travelling.sort(), ['.design-toast', '.palette', '[data-reveal]']);
+  assert.deepEqual(travelling.sort(), ['.design-toast translate', '.palette translate', '.palette-option scale', `${PRESSABLE} scale`, '[data-reveal] translate'].sort());
 });
 
 test('rule arrival: rules resolve on a view timeline in Full only, visible by default everywhere else (P13)', () => {
