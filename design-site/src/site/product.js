@@ -1,6 +1,7 @@
 import { authority, canonicalUrl } from './authority.js';
 import { latestVersion, listVersions, loadSpec, majorVersion, versionName } from '../../../design-spec/registry.js';
 import { skillRuleIds } from '../design/skill.js';
+import { livingResources } from './living.js';
 import { libraryPreviewRewrites, publishedLibraries, webLibraries } from '../design/library-previews.js';
 
 // A gallery route per family is only worth publishing if each stays inside the
@@ -44,7 +45,12 @@ export const budgets = {
   // linked total instead of the one file, which keeps the same limit on what a
   // reader downloads while a feature grows only against its own budget. The core
   // keeps the published name, cssGzipBytes, with a budget of its own.
-  cssGzipBytes: 10240,
+  // Raised from 10 to 12 KiB on 2026-12-11 (plan 0003): tokens.css now carries the
+  // living layer's variables (six springs as linear() curves, the depth planes,
+  // fluid type, and four materials resolved for every profile with their
+  // fallbacks), which every route needs for the glass header and the profile
+  // reveal. The core measured 11 347 B gzip with them.
+  cssGzipBytes: 12288,
   cssSheetGzipBytes: 8192,
   cssRouteGzipBytes: 20480,
   // The client is a core every page runs plus feature modules a page loads only
@@ -129,7 +135,13 @@ export const budgets = {
   // columns, and the parts, corner and motion detail a reader would want next to
   // it are published as per-part slices in components.json instead of repeated in
   // every rules payload. The headroom below is roughly three mobile rules again.
-  partRulesBytes: 60 * 1024,
+  //
+  // Raised from 60 to 96 KiB on 2026-12-11 (plan 0003). Until then nothing
+  // measured this budget, and 2.5.0 had outgrown it unseen: every part payload
+  // carries the common foundations, which gained two sections (Words & pictures
+  // and the living layer) and sixteen rules in this release, and the living
+  // section carries six tables. The largest payload, web-app, measures 84 854 B.
+  partRulesBytes: 96 * 1024,
   // A complete pass reads every token, so the contrast matrix has to stay cheap per
   // measurement rather than merely cheap per byte over the wire. The file carries 19
   // semantic roles per profile and 212 measurements; the headroom is deliberately
@@ -143,7 +155,11 @@ export const budgets = {
   // they are the part that cannot be summarised, because matching them is how a port
   // proves it agrees. Measured at 23.2 KiB, so the headroom is roughly one motif: a
   // second choreography is a normal edit and doubling the set is not.
-  motionBytes: 28 * 1024,
+  //
+  // Raised from 28 to 56 KiB on 2026-12-11 (plan 0003), when the set did double:
+  // the living layer brings nine motifs, each with its steps, three tiers, three
+  // platform mappings and the spring it runs on, for twenty in all. 46 127 B.
+  motionBytes: 56 * 1024,
   // The registry is references, so it is small where the token documents are not:
   // every entry is names and IDs rather than prose, and the treatments it points
   // at are already published in the rules. The per-part slices are id lists derived
@@ -156,7 +172,11 @@ export const budgets = {
   // one nobody has thought about has to read seventeen entries to find out. The
   // 20 KiB ceiling was set against 13 833 B with headroom for the next entry; the
   // entries did not grow, the coverage did.
-  componentBytes: 24 * 1024,
+  //
+  // Raised from 24 to 32 KiB on 2026-12-11 (plan 0003): seven components carry
+  // the living motifs, for twenty-four in all, each answering for all eleven
+  // states. 28 226 B.
+  componentBytes: 32 * 1024,
   // The skill is the only thing an agent is expected to read start to finish, so it
   // has to stay a brief. Growing it toward the full specification would defeat the
   // reason it exists. This ceiling was raised three times for one reason: 20 to
@@ -185,7 +205,18 @@ export const budgets = {
   // it leaves 684 B under this ceiling — thin on purpose, because the next thing
   // that belongs in a brief should be argued here rather than absorbed by raising
   // a number nobody reads.
-  skillBytes: 24 * 1024,
+  //
+  // Raised from 24 to 32 KiB on 2026-12-11 (plan 0003), and argued here as asked:
+  // the living layer adds three failures generated interfaces will now make
+  // (glass that loses its text, a local bounce, everything alive at once), four
+  // numbers rows an agent would otherwise guess (spring settle times, material
+  // tints against their floors, the aliveness budget, the haptic and sound
+  // limits) and one fetch-when line for living.json. 29 499 B.
+  skillBytes: 32 * 1024,
+  // living.json carries the springs with their parity fixture, the materials with
+  // measured floors, the senses, the form factors and a seed fixture of four
+  // brand colours a port of the engine reproduces exactly. 33 935 B at 2.5.0.
+  livingBytes: 40 * 1024,
 };
 
 /** This product's sections of /llms.txt. */
@@ -333,6 +364,7 @@ export function createProduct(spec, { isLatest = false } = {}) {
       description:
         'Rule IDs, theme roles, states, motifs and native counterparts per component, sliced by platform part.',
     },
+    ...livingResources(spec, prefix),
     {
       id: 'css',
       path: prefix('tokens.css'),

@@ -50,6 +50,15 @@ const PROFILE_PURPOSE = {
   watchAmbient: 'the always-on watch state, background and content only — interactive roles are deliberately absent',
 };
 
+// The failures the living layer makes possible (2.5.0, plan 0003). They are
+// listed only for an edition that publishes the layer, because the rules they
+// cite do not exist before it.
+const LIVING_FAILURES = [
+  ['C37', 'Glass that loses its text'],
+  ['C36', 'A bounce nobody published'],
+  ['C40', 'Everything alive at once'],
+];
+
 export const skillRuleIds = FAILURES.map(([id]) => id);
 
 export function createSkill(spec) {
@@ -69,6 +78,8 @@ export function createSkill(spec) {
   const { starfield } = spec.starfield;
   const { motionMotifs } = spec.motion;
   const { componentRegistry } = spec.components;
+  const { living } = spec;
+  const failureList = living ? [...FAILURES, ...LIVING_FAILURES] : FAILURES;
 
 const byId = new Map(
   pages.flatMap((p) => p.sections.flatMap((s) => s.rules.map((r) => [r.id, { ...r, slug: p.slug, section: s }]))),
@@ -129,12 +140,30 @@ function numbers() {
 | Delivery budgets, per part | ${delivery} | P09, A11 |
 | Native frame deadlines | ${n.frameDeadline120HzMs} ms at 120 Hz, ${n.frameDeadline90HzMs} ms at 90 Hz, ${n.frameDeadline60HzMs} ms at 60 Hz, ≤ ${n.allowedJankPercent}% jank | M12 |
 | Contrast | 4.5:1 normal text, 3:1 large text, essential boundaries, focus and graphical objects | C05 |
-| Light | ${gradients.length} gradients (${gradients.map((g) => g.name).join(', ')}) and ${shadows.length} shadows; at most one corona, one accretion ring and one nebula per screen | C27 |
-| Star layer | Outer ${percent(starfield.band)}% band; area / ${starfield.density.screen.areaPerStar} clamped ${starfield.density.screen.min}–${starfield.density.screen.max} for screens, area / ${starfield.density.dialog.areaPerStar} clamped ${starfield.density.dialog.min}–${starfield.density.dialog.max} for dialogs; ≤ ${percent(starfield.maxAccentShare)}% of the layer in any one accent, so Ink is the majority; ${starfield.bucket} px/dp size bucket | C11 |`;
+| Light | ${gradients.length} gradients (${gradients.map((g) => g.name).join(', ')}) and ${shadows.length} shadows; at most one corona, one accretion ring and one ${gradients.some((g) => g.name === 'aurora') ? 'nebula or aurora, and one glint,' : 'nebula'} per screen | C27 |
+| Star layer | Outer ${percent(starfield.band)}% band; area / ${starfield.density.screen.areaPerStar} clamped ${starfield.density.screen.min}–${starfield.density.screen.max} for screens, area / ${starfield.density.dialog.areaPerStar} clamped ${starfield.density.dialog.min}–${starfield.density.dialog.max} for dialogs; ≤ ${percent(starfield.maxAccentShare)}% of the layer in any one accent, so Ink is the majority; ${starfield.bucket} px/dp size bucket | C11 |${living ? livingNumbers() : ''}`;
+}
+
+// The living layer's numbers, read from living.json's own source.
+function livingNumbers() {
+  const ms = (spring) => `${spring.name} ${living.settleMs(spring)}`;
+  // A material's tint in each translucent profile beside the floor its carried
+  // text needs; the veil carries no text, so it has no floor to state.
+  const tints = living
+    .materialRecords()
+    .filter((m) => m.carries.length > 0 && m.profiles.deepSpace.alpha < 1)
+    .map((m) => `${m.name} ${living.TRANSLUCENT_PROFILES.map((p) => `${m.profiles[p].alpha} over a ${m.profiles[p].floor} floor in ${p}`).join(', ')}`);
+  const budget = (id) => living.formFactors.find((f) => f.name === id).budget;
+  const [watch, compact, expanded] = ['watch', 'compact', 'expanded'].map(budget);
+  return `
+| Springs, settle ms | ${living.springs.map(ms).join(', ')}; a motif names one, and Reduced never runs one | C36 |
+| Materials | ${living.materials.map((m) => m.name).join(', ')}; ${tints.join('; ')}; opaque under reduced transparency, astronomy red and on the watch | C37 |
+| Aliveness budget, ambient / blur / particles / parallax px | watch ${watch.ambientMotions} / ${watch.blurRegions} / ${watch.particles} / ${watch.parallaxPx}, compact ${compact.ambientMotions} / ${compact.blurRegions} / ${compact.particles} / ${compact.parallaxPx}, expanded ${expanded.ambientMotions} / ${expanded.blurRegions} / ${expanded.particles} / ${expanded.parallaxPx} | C40 |
+| Haptics and sound | ${living.haptics.length} haptics, ${living.HAPTIC_COOLDOWN_MS} ms cooldown; ${living.earcons.length} earcons ≤ ${living.EARCON_MAX_MS} ms at gain ≤ ${living.EARCON_PEAK_GAIN}, off until chosen | C38 |`;
 }
 
 function failures() {
-  return FAILURES.map(([id, headline]) => {
+  return failureList.map(([id, headline]) => {
     const { title, requirement, acceptance } = cite(id);
     return `### ${headline} — ${id} ${title}
 
@@ -170,7 +199,7 @@ function themes() {
 }
 
 function skillMarkdown() {
-  const rules = FAILURES.map(([id]) => cite(id));
+  const rules = failureList.map(([id]) => cite(id));
 
   return `---
 name: simt-design
@@ -252,8 +281,9 @@ ${platforms()}
     )}. Fetch these instead of the canonical union when you know the platform: same common foundations, one adapter.
 - [Component index](${release.base}/components.json) — for every component the rule IDs it inherits, the theme roles, layer and corner role it consumes, the states it can be in, the states it has opted out of and why, the motif that animates it and the counterpart that already exists in each product, with a slice per platform part. Fetch it when you start a component and need to know which rules apply to the thing in front of you; it carries references only, so a treatment is still read from the rule (C12).
 - [Release record template](${release.base}/release-template.json) — the evidence a conformance claim needs.
-`;
+${living ? `- [The living layer](${release.base}/living.json) — springs with their parity fixture, materials with measured tint floors, depth planes, haptics, earcons, form factors with their aliveness budgets, and the seed engine with its fixture. Fetch it when you make a surface move, float, sound or buzz, or theme a product that is not SIMT from its brand colour (C36–C41).
+` : ''}`;
 }
 
-return { skillMarkdown, skillRuleIds };
+return { skillMarkdown, skillRuleIds: failureList.map(([id]) => id) };
 }

@@ -12,7 +12,7 @@ import {
   motifSenses,
 } from './living/senses.js';
 import { BUDGET_LIMITS, FLUID_RANGE_PX, FOCAL_TILT_DEG, depthPlanes, fluidScale, formFactors } from './living/form-factors.js';
-import { SEED_TARGETS, SEMANTIC_HUES } from './living/seed.js';
+import { SEED_TARGETS, SEMANTIC_HUES, themeFromSeed } from './living/seed.js';
 
 // SIMT Design 2.5.0: the living layer (plan 0003).
 //
@@ -85,6 +85,8 @@ export const seedAlgorithm = [
 ];
 
 /** living.json: everything a port needs to build the layer, generated from the modules. */
+export const SEED_FIXTURE = ['#FF8C42', '#2F6FEB', '#1E9E6A', '#7A7A7A'];
+
 export function livingDocument() {
   return {
     fetchWhen: LIVING_FETCH_WHEN,
@@ -110,6 +112,13 @@ export function livingDocument() {
     formFactors,
     budgetLimits: BUDGET_LIMITS,
     fluidType: { rangePx: FLUID_RANGE_PX, scale: fluidScale() },
-    seed: { algorithm: seedAlgorithm, targets: SEED_TARGETS, semanticHues: SEMANTIC_HUES },
+    seed: {
+      algorithm: seedAlgorithm,
+      targets: SEED_TARGETS,
+      semanticHues: SEMANTIC_HUES,
+      // A port of the engine reproduces these exactly: one warm, one cool, one
+      // green and one neutral seed, so every branch of the derivation is covered.
+      fixture: SEED_FIXTURE.map((seed) => ({ seed, profiles: themeFromSeed(seed) })),
+    },
   };
 }

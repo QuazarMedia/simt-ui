@@ -13,7 +13,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createSpecimens, MOTION_TIERS } from '../src/design/specimens.js';
-import { createSkill, skillRuleIds } from '../src/design/skill.js';
+import { createSkill } from '../src/design/skill.js';
+import { downloadsFor, livingFiles, livingLinks, livingStyles } from '../src/site/living.js';
+import { documentPointers } from '../src/site/pointers.js';
 import { createGallery } from '../src/design/gallery.js';
 import {
   librariesOverviewBody,
@@ -161,7 +163,7 @@ function generateProductCss(PRODUCT) {
     .map(([k, v]) => `  --ease-${k}: cubic-bezier(${v.$value.join(', ')});`)
     .join('\n')}\n${scaleTokens(tokens.layer)
     .map(([k, v]) => `  --layer-${k}: ${v.$value};`)
-    .join('\n')}\n}\n\n${themeCSS()}`;
+    .join('\n')}\n}\n\n${themeCSS()}${livingStyles(spec)}`;
 }
 
 function generateProductOutputs(PRODUCT) {
@@ -295,7 +297,7 @@ function generateProductOutputs(PRODUCT) {
   }
 
   function downloads() {
-    return `<section class="downloads" id="implementation" aria-labelledby="downloads-title"><div><p class="eyebrow">BUILT FOR IMPLEMENTATION</p><h2 id="downloads-title">Human-readable. Machine-ready.</h2><p>Every page and every rule is generated from one source. Load the common contract, then the platform you are building.</p></div><ul>${DOWNLOADS.map(([title, path, text]) => `<li><a href="${PRODUCT_BASE}/${path}">${title} <span>${text}</span></a></li>`).join('')}</ul><ul class="part-payloads">${partPayloadNote()}</ul></section>`;
+    return `<section class="downloads" id="implementation" aria-labelledby="downloads-title"><div><p class="eyebrow">BUILT FOR IMPLEMENTATION</p><h2 id="downloads-title">Human-readable. Machine-ready.</h2><p>Every page and every rule is generated from one source. Load the common contract, then the platform you are building.</p></div><ul>${downloadsFor(spec, DOWNLOADS).map(([title, path, text]) => `<li><a href="${PRODUCT_BASE}/${path}">${title} <span>${text}</span></a></li>`).join('')}</ul><ul class="part-payloads">${partPayloadNote()}</ul></section>`;
   }
 
   // One line under each part's status: how many of its rules this release
@@ -380,6 +382,7 @@ function generateProductOutputs(PRODUCT) {
     ['application/json', 'components.json', 'Component index'],
     ['application/json', 'motion.json', 'Motion motifs'],
     ['text/markdown', 'simt-design-skill.md', 'Agent design skill'],
+    ...livingLinks(spec),
   ]
     .map(
       ([type, path, title]) => `<link rel="describedby" type="${type}" href="${release.base}/${path}" title="${title}">`,
@@ -473,15 +476,14 @@ function generateProductOutputs(PRODUCT) {
   const css = generateProductCss(PRODUCT);
   if (PRODUCT.isLatest) generatedCSS = css;
 
+  const pointers = documentPointers(spec, release.base, { contrast: CONTRAST_FETCH_WHEN, motion: MOTION_FETCH_WHEN, components: COMPONENTS_FETCH_WHEN });
   const exportedTokens = {
     ...tokens,
     starfield: starfieldTokens(),
     adapters: themeColorTokens(),
     platformAdapters,
     projection: colourProjection(Object.keys(themeProfiles)),
-    contrastPairs: contrastPairPointer(),
-    motionMotifs: motionPointer(),
-    components: componentsPointer(),
+    ...pointers,
     $extensions: {
       'app.simt.cosmos': {
         version: release.version,
@@ -598,29 +600,6 @@ function generateProductOutputs(PRODUCT) {
     ruleSections,
     partSlugs: Object.keys(PART_ADAPTERS),
   });
-  function contrastPairPointer() {
-    return {
-      $ref: `${release.base}/contrast-pairs.json`,
-      fetchWhen: CONTRAST_FETCH_WHEN,
-      $description: 'Measured composited contrast per theme profile, with the guidance for each pair.',
-    };
-  }
-  function motionPointer() {
-    return {
-      $ref: `${release.base}/motion.json`,
-      fetchWhen: MOTION_FETCH_WHEN,
-      $description:
-        'The named choreographies a state change animates with, per tier and per platform, with the curve parity fixture.',
-    };
-  }
-  function componentsPointer() {
-    return {
-      $ref: `${release.base}/components.json`,
-      fetchWhen: COMPONENTS_FETCH_WHEN,
-      $description:
-        'The component index: which rules each component inherits, the theme roles and corner role it consumes, the states it can be in and the motif it moves with, sliced per platform part.',
-    };
-  }
   const partPayloads = pages
     .filter((p) => PART_ADAPTERS[p.slug])
     .map((p) => {
@@ -651,9 +630,7 @@ function generateProductOutputs(PRODUCT) {
         ),
         platformAdapters: { $description: platformAdapters.$description, [adapterKey]: adapter },
         ...(colorSpace === 'oklch' ? { projection: colourProjection(scope.profiles) } : {}),
-        contrastPairs: contrastPairPointer(),
-        motionMotifs: motionPointer(),
-        components: componentsPointer(),
+        ...pointers,
         $extensions: {
           'app.simt.cosmos': {
             document: {
@@ -722,6 +699,7 @@ function generateProductOutputs(PRODUCT) {
   const literal = [
     [productFile('index.html'), document()],
     [productFile('tokens.css'), css],
+    ...livingFiles(spec, { productFile, release, space, versionTitle }),
     [
       productFile('tokens.json'),
       json({
@@ -913,7 +891,7 @@ function generateProductOutputs(PRODUCT) {
         gradients,
         galleryFamilies: GALLERY_FAMILIES,
         componentsForFamily,
-        resources: DOWNLOADS,
+        resources: downloadsFor(spec, DOWNLOADS),
         changes: history.changes,
         tombstones: history.tombstones,
         since: history.since,
@@ -925,7 +903,7 @@ function generateProductOutputs(PRODUCT) {
 }
 
 function agentCatalogEntries({ ruleCount }) {
-  return products.filter((p) => p.isLatest).flatMap((p) => p.agentEntries({ ruleCount, skillRuleIds }));
+  return products.filter((p) => p.isLatest).flatMap((p) => p.agentEntries({ ruleCount, skillRuleIds: createSkill(p.spec).skillRuleIds }));
 }
 
 let generated = null;

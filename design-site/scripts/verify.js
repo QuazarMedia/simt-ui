@@ -200,6 +200,35 @@ function checkResources(outputs) {
   }
 }
 
+// The document budgets in product.js were declared, argued for and published in
+// specification.json, and nothing measured them: by 2.5.0 four documents had
+// outgrown theirs unnoticed. The current release is held to them here, by the
+// bytes a reader downloads. An archived release was published under the budgets
+// of its day and is frozen, so it is not judged again against today's numbers.
+const DOCUMENT_BUDGETS = {
+  'specification.json': 'specificationBytes',
+  'tokens.json': 'tokensBytes',
+  'contrast-pairs.json': 'contrastPairBytes',
+  'motion.json': 'motionBytes',
+  'components.json': 'componentBytes',
+  'simt-design-skill.md': 'skillBytes',
+  'living.json': 'livingBytes',
+};
+const PART_BUDGETS = { 'tokens.json': 'partTokensBytes', 'rules.json': 'partRulesBytes' };
+
+function checkDocumentBudgets(outputs) {
+  const size = (path) => Buffer.byteLength(outputs.get(path));
+  for (const [path, key] of Object.entries(DOCUMENT_BUDGETS)) {
+    assert(outputs.has(path), `missing budgeted document ${path}`);
+    assert(size(path) <= budgetOf(key), `${path}: ${key} budget: ${size(path)}`);
+  }
+  for (const page of product.spec.pages.filter((p) => p.slug !== 'common'))
+    for (const [file, key] of Object.entries(PART_BUDGETS)) {
+      const path = `${page.slug}/${file}`;
+      assert(size(path) <= budgetOf(key), `${path}: ${key} budget: ${size(path)}`);
+    }
+}
+
 function checkRewrites(outputs) {
   const lines = outputs
     .get('_redirects')
@@ -500,6 +529,7 @@ export function verify({ built = false } = {}) {
   checkRoutes(outputs);
   checkLibraries(outputs);
   checkResources(outputs);
+  checkDocumentBudgets(outputs);
   checkRewrites(outputs);
   checkEnvelope(outputs);
   checkSearchIndexes(outputs);

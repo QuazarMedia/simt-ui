@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { generatedOutputs } from './build.js';
+
+const outputs = generatedOutputs();
+const doc = (path) => JSON.parse(outputs.get(path));
+
+// The living layer is a 2.5.0 document. An archived edition never had one, so
+// it must not publish one or link to one (plan 0003, X05).
+test('living.json is published by the edition that has a living layer, and only there', () => {
+  const living = doc('living.json');
+  assert.equal(living.version, '2.5.0');
+  assert.deepEqual(
+    living.springs.map((spring) => spring.name),
+    ['snap', 'smooth', 'lift', 'bouncy', 'gentle', 'crown'],
+  );
+  for (const spring of living.springs) assert(spring.settleMs > 0 && spring.platforms.css.easing.startsWith('linear('), spring.name);
+  assert.deepEqual(living.materials.map((material) => material.name), ['solid', 'frost', 'glass', 'veil']);
+  assert.deepEqual(living.formFactors.map((form) => form.name), ['watch', 'compact', 'medium', 'expanded', 'large', 'wall']);
+  assert.equal(living.seed.fixture.length, 4);
+  for (const { seed, profiles } of living.seed.fixture)
+    assert.deepEqual(Object.keys(profiles), ['deepSpace', 'daylight', 'astronomy', 'watchAmbient'], seed);
+  assert.equal(outputs.get('v/2.5.0/living.json'), outputs.get('living.json'));
+  for (const archived of ['v/2.4.0', 'v/2.3.0']) {
+    assert(!outputs.has(`${archived}/living.json`), archived);
+    assert.doesNotMatch(outputs.get(`${archived}/index.html`), /living\.json/, archived);
+    assert.doesNotMatch(outputs.get(`${archived}/tokens.css`), /--material-|--spring-/, archived);
+  }
+});
+
+test('every 2.5.0 token payload points at living.json, and the page head links it', () => {
+  for (const path of ['tokens.json', 'web-page/tokens.json', 'web-app/tokens.json', 'mobile-app/tokens.json', 'watch-app/tokens.json']) {
+    const pointer = doc(path).living ?? doc(path).$extensions?.['app.simt.cosmos']?.living;
+    assert.equal(pointer?.$ref, 'https://design.simt.app/living.json', path);
+    assert(pointer.fetchWhen.length > 0, path);
+  }
+  assert.match(outputs.get('common/index.html'), /<link rel="describedby" type="application\/json" href="https:\/\/design\.simt\.app\/living\.json" title="The living layer">/);
+  assert.match(outputs.get('index.html'), /<a href="\/living\.json">The living layer /);
+  assert.equal(doc('manifest.json').resources.living, 'https://design.simt.app/living.json');
+});
+
+// A material is a colour-mix over its tint role with a backdrop clamp, and it
+// collapses to its opaque role where translucency cannot be trusted (C37).
+test('tokens.css carries the springs, the materials and their opaque fallbacks', () => {
+  const css = outputs.get('tokens.css');
+  assert.match(css, /--spring-bouncy: linear\(0, [^)]+\);/);
+  assert.match(css, /--material-glass: color-mix\(in srgb, var\(--cosmos-raised\) 66%, transparent\);/);
+  assert.match(css, /--material-glass-backdrop: blur\(24px\) saturate\(1\.8\) contrast\(0\.5\) brightness\(0\.7\);/);
+  for (const guard of ['@media (prefers-reduced-transparency: reduce)', '@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))']) {
+    const block = css.slice(css.indexOf(guard), css.indexOf('}\n}', css.indexOf(guard)));
+    assert.match(block, /--material-glass: var\(--material-glass-solid\);/, guard);
+    assert.match(block, /--material-glass-backdrop: none;/, guard);
+  }
+});
+
+test('the agent skill names the living failures and numbers for 2.5.0 only', () => {
+  const skill = outputs.get('simt-design-skill.md');
+  assert.match(skill, /### Glass that loses its text — C37/);
+  assert.match(skill, /\| Springs, settle ms \| snap \d+, smooth \d+/);
+  assert.match(skill, /\[The living layer\]\(https:\/\/design\.simt\.app\/living\.json\)/);
+  assert.doesNotMatch(outputs.get('v/2.4.0/simt-design-skill.md'), /C37|living\.json/);
+  const entry = JSON.parse(outputs.get('.well-known/ard.json')).entries.find((candidate) => candidate.identifier.endsWith(':design-skill'));
+  assert.match(entry.description, /the 19 Design rules/);
+});

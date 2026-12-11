@@ -328,3 +328,172 @@
   --atmosphere-sky: none;
   --watch-ambient-background: #000000;
 }
+
+:root {
+  --spring-snap: linear(0, 0.0212, 0.0747, 0.1483, 0.2327, 0.3212, 0.4089, 0.4927, 0.5703, 0.6407, 0.7033, 0.7581, 0.8053, 0.8455, 0.8791, 0.9071, 0.9299, 0.9484, 0.9631, 0.9747, 0.9837, 0.9904, 0.9955, 0.9991, 1.0016, 1.0033, 1.0043, 1.0049, 1.005, 1.0049, 1.0047, 1.0043, 1.0039, 1.0034, 1.003, 1.0026, 1.0022, 1.0018, 1.0015, 1.0012, 1);
+  --spring-snap-duration: 279ms;
+  --spring-smooth: linear(0, 0.0229, 0.0789, 0.1533, 0.2362, 0.3209, 0.4031, 0.4803, 0.5511, 0.6147, 0.6712, 0.7208, 0.7639, 0.8011, 0.833, 0.8602, 0.8833, 0.9028, 0.9192, 0.933, 0.9445, 0.9542, 0.9622, 0.9688, 0.9744, 0.9789, 0.9827, 0.9858, 0.9884, 0.9905, 0.9922, 0.9936, 0.9948, 0.9958, 0.9966, 0.9972, 0.9977, 0.9981, 0.9985, 0.9988, 1);
+  --spring-smooth-duration: 441ms;
+  --spring-lift: linear(0, 0.0181, 0.0654, 0.1327, 0.2124, 0.2986, 0.3867, 0.473, 0.5552, 0.6314, 0.7005, 0.7621, 0.8158, 0.862, 0.901, 0.9333, 0.9595, 0.9803, 0.9964, 1.0084, 1.017, 1.0229, 1.0264, 1.0281, 1.0283, 1.0276, 1.026, 1.024, 1.0217, 1.0192, 1.0167, 1.0143, 1.012, 1.0099, 1.008, 1.0063, 1.0048, 1.0036, 1.0025, 1.0017, 1);
+  --spring-lift-duration: 446ms;
+  --spring-bouncy: linear(0, 0.0295, 0.1054, 0.2108, 0.3317, 0.4572, 0.5788, 0.691, 0.7899, 0.8737, 0.9417, 0.9944, 1.0331, 1.0594, 1.0752, 1.0825, 1.0831, 1.079, 1.0715, 1.062, 1.0517, 1.0413, 1.0314, 1.0224, 1.0146, 1.0082, 1.003, 0.9991, 0.9963, 0.9944, 0.9934, 0.993, 0.9932, 0.9936, 0.9943, 0.9952, 0.996, 0.9969, 0.9977, 0.9984, 1);
+  --spring-bouncy-duration: 735ms;
+  --spring-gentle: linear(0, 0.0229, 0.0789, 0.1533, 0.2362, 0.3209, 0.4031, 0.4803, 0.5511, 0.6147, 0.6712, 0.7208, 0.7639, 0.8011, 0.833, 0.8602, 0.8833, 0.9028, 0.9192, 0.933, 0.9445, 0.9542, 0.9622, 0.9688, 0.9744, 0.9789, 0.9827, 0.9858, 0.9884, 0.9905, 0.9922, 0.9936, 0.9948, 0.9958, 0.9966, 0.9972, 0.9977, 0.9981, 0.9985, 0.9988, 1);
+  --spring-gentle-duration: 882ms;
+  --spring-crown: linear(0, 0.0201, 0.0716, 0.1436, 0.2274, 0.3164, 0.4058, 0.492, 0.5728, 0.6465, 0.7125, 0.7704, 0.8203, 0.8627, 0.8982, 0.9273, 0.9508, 0.9694, 0.9838, 0.9947, 1.0026, 1.0082, 1.0118, 1.014, 1.015, 1.0151, 1.0147, 1.0138, 1.0126, 1.0113, 1.0099, 1.0086, 1.0073, 1.0061, 1.005, 1.0041, 1.0032, 1.0025, 1.0019, 1.0014, 1);
+  --spring-crown-duration: 243ms;
+  --depth-field: 0.2;
+  --depth-atmosphere: 0.5;
+  --depth-content: 0;
+  --depth-float: 0;
+  --depth-focal: 1;
+  --tilt-pointer: 6deg;
+  --tilt-device: 3deg;
+  --type-fluid-display: clamp(2.5rem, 1.629rem + 3.871vw, 5.5rem);
+  --type-fluid-instrument: clamp(3rem, 2.5645rem + 1.9355vw, 4.5rem);
+  --type-fluid-title: clamp(1.75rem, 1.6048rem + 0.6452vw, 2.25rem);
+  --type-fluid-body: clamp(1rem, 0.9637rem + 0.1613vw, 1.125rem);
+}
+
+:root, [data-cosmos-theme="deepSpace"], .light-sample {
+  --material-solid: var(--cosmos-surface);
+  --material-solid-solid: var(--cosmos-surface);
+  --material-solid-backdrop: none;
+  --material-solid-specular: 0;
+  --material-solid-grain: 0;
+  --material-frost: color-mix(in srgb, var(--cosmos-highest) 88%, transparent);
+  --material-frost-solid: var(--cosmos-highest);
+  --material-frost-backdrop: blur(12px) saturate(1.4) contrast(0.75) brightness(0.85);
+  --material-frost-specular: 0;
+  --material-frost-grain: 0;
+  --material-glass: color-mix(in srgb, var(--cosmos-raised) 66%, transparent);
+  --material-glass-solid: var(--cosmos-raised);
+  --material-glass-backdrop: blur(24px) saturate(1.8) contrast(0.5) brightness(0.7);
+  --material-glass-specular: 0.14;
+  --material-glass-grain: 0.035;
+  --material-veil: color-mix(in srgb, var(--cosmos-background) 62%, transparent);
+  --material-veil-solid: var(--cosmos-background);
+  --material-veil-backdrop: none;
+  --material-veil-specular: 0;
+  --material-veil-grain: 0;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-cosmos-theme]) {
+    --material-solid: var(--cosmos-surface);
+    --material-solid-solid: var(--cosmos-surface);
+    --material-solid-backdrop: none;
+    --material-solid-specular: 0;
+    --material-solid-grain: 0;
+    --material-frost: color-mix(in srgb, var(--cosmos-highest) 88%, transparent);
+    --material-frost-solid: var(--cosmos-highest);
+    --material-frost-backdrop: blur(12px) saturate(1.3) contrast(0.75) brightness(1.1);
+    --material-frost-specular: 0;
+    --material-frost-grain: 0;
+    --material-glass: color-mix(in srgb, var(--cosmos-surface) 80%, transparent);
+    --material-glass-solid: var(--cosmos-surface);
+    --material-glass-backdrop: blur(24px) saturate(1.6) contrast(0.5) brightness(1.3);
+    --material-glass-specular: 0.14;
+    --material-glass-grain: 0.035;
+    --material-veil: color-mix(in srgb, var(--cosmos-text) 32%, transparent);
+    --material-veil-solid: var(--cosmos-background);
+    --material-veil-backdrop: none;
+    --material-veil-specular: 0;
+    --material-veil-grain: 0;
+  }
+}
+
+[data-cosmos-theme="daylight"] {
+  --material-solid: var(--cosmos-surface);
+  --material-solid-solid: var(--cosmos-surface);
+  --material-solid-backdrop: none;
+  --material-solid-specular: 0;
+  --material-solid-grain: 0;
+  --material-frost: color-mix(in srgb, var(--cosmos-highest) 88%, transparent);
+  --material-frost-solid: var(--cosmos-highest);
+  --material-frost-backdrop: blur(12px) saturate(1.3) contrast(0.75) brightness(1.1);
+  --material-frost-specular: 0;
+  --material-frost-grain: 0;
+  --material-glass: color-mix(in srgb, var(--cosmos-surface) 80%, transparent);
+  --material-glass-solid: var(--cosmos-surface);
+  --material-glass-backdrop: blur(24px) saturate(1.6) contrast(0.5) brightness(1.3);
+  --material-glass-specular: 0.14;
+  --material-glass-grain: 0.035;
+  --material-veil: color-mix(in srgb, var(--cosmos-text) 32%, transparent);
+  --material-veil-solid: var(--cosmos-background);
+  --material-veil-backdrop: none;
+  --material-veil-specular: 0;
+  --material-veil-grain: 0;
+}
+
+[data-cosmos-theme="astronomy"] {
+  --material-solid: var(--cosmos-surface);
+  --material-solid-solid: var(--cosmos-surface);
+  --material-solid-backdrop: none;
+  --material-solid-specular: 0;
+  --material-solid-grain: 0;
+  --material-frost: var(--cosmos-highest);
+  --material-frost-solid: var(--cosmos-highest);
+  --material-frost-backdrop: none;
+  --material-frost-specular: 0;
+  --material-frost-grain: 0;
+  --material-glass: var(--cosmos-raised);
+  --material-glass-solid: var(--cosmos-raised);
+  --material-glass-backdrop: none;
+  --material-glass-specular: 0;
+  --material-glass-grain: 0;
+  --material-veil: var(--cosmos-background);
+  --material-veil-solid: var(--cosmos-background);
+  --material-veil-backdrop: none;
+  --material-veil-specular: 0;
+  --material-veil-grain: 0;
+}
+
+[data-cosmos-theme="watchAmbient"] {
+  --material-solid: var(--cosmos-surface);
+  --material-solid-solid: var(--cosmos-surface);
+  --material-solid-backdrop: none;
+  --material-solid-specular: 0;
+  --material-solid-grain: 0;
+  --material-frost: var(--cosmos-highest);
+  --material-frost-solid: var(--cosmos-highest);
+  --material-frost-backdrop: none;
+  --material-frost-specular: 0;
+  --material-frost-grain: 0;
+  --material-glass: var(--cosmos-raised);
+  --material-glass-solid: var(--cosmos-raised);
+  --material-glass-backdrop: none;
+  --material-glass-specular: 0;
+  --material-glass-grain: 0;
+  --material-veil: var(--cosmos-background);
+  --material-veil-solid: var(--cosmos-background);
+  --material-veil-backdrop: none;
+  --material-veil-specular: 0;
+  --material-veil-grain: 0;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-cosmos-theme] {
+    --material-solid: var(--material-solid-solid);
+    --material-solid-backdrop: none;
+    --material-frost: var(--material-frost-solid);
+    --material-frost-backdrop: none;
+    --material-glass: var(--material-glass-solid);
+    --material-glass-backdrop: none;
+    --material-veil: var(--material-veil-solid);
+    --material-veil-backdrop: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, [data-cosmos-theme] {
+    --material-solid: var(--material-solid-solid);
+    --material-solid-backdrop: none;
+    --material-frost: var(--material-frost-solid);
+    --material-frost-backdrop: none;
+    --material-glass: var(--material-glass-solid);
+    --material-glass-backdrop: none;
+    --material-veil: var(--material-veil-solid);
+    --material-veil-backdrop: none;
+  }
+}
