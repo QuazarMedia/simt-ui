@@ -39,10 +39,10 @@ Each rule still says what may not happen. What changed is that "alive" now has p
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| X01 | Living modules: springs, materials, depth, senses, form factors, budget | living | L | `design-spec/versions/2.5.0/living.js`, `design-spec/versions/2.5.0/living/`, `design-spec/registry.js`, `design-spec/tests/living.test.js`, `design-spec/package.json` | — | Open | |
-| X02 | Seeded theme engine (C41) | living | M | `design-spec/versions/2.5.0/living/seed.js`, `design-spec/tests/living.test.js` | X01 | Open | |
-| X03 | Rules: C10, C17, C18, C27, C31 revised; C36–C41, P14, A17, M17, W15 added in a Living layer section | living | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/tokens.js`, `design-spec/tests/release.test.js` | X01 | Open | |
-| X04 | Nine motifs, profileShift reveal, seven components | living | M | `design-spec/versions/2.5.0/motion.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js` | X03 | Open | |
-| X05 | Site publishes the layer: tokens, living.json, tables, gallery, guards, budgets | living | L | `design-site/scripts/`, `design-site/src/`, `design-site/styles/`, `design-site/client/` | X04 | Open | |
-| X06 | The living lab: watch, phone and browser running one seeded theme | living | L | `design-site/src/design/lab.js`, `design-site/client/lab.js`, `design-site/styles/sheets/lab.less`, `design-site/styles/site/lab.less` | X05 | Open | |
-| X07 | Site-wide: circular profile reveal and the aurora hero | living | S | `design-site/client/shared.js`, `design-site/styles/site/motion.less`, `design-site/styles/site/hero.less` | X05 | Open | |
+| X01 | Living modules: springs, materials, depth, senses, form factors, budget | living | L | `design-spec/versions/2.5.0/living.js`, `design-spec/versions/2.5.0/living/`, `design-spec/registry.js`, `design-spec/tests/living.test.js`, `design-spec/package.json` | — | Complete | `5f9bf4e` |
+| X02 | Seeded theme engine (C41) | living | M | `design-spec/versions/2.5.0/living/seed.js`, `design-spec/tests/living.test.js` | X01 | Complete | `5f9bf4e` |
+| X03 | Rules: C10, C17, C18, C27, C31 revised; C36–C41, P14, A17, M17, W15 added in a Living layer section | living | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/tokens.js`, `design-spec/tests/release.test.js` | X01 | Complete | `35c3bd8` |
+| X04 | Nine motifs, profileShift reveal, seven components | living | M | `design-spec/versions/2.5.0/motion.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js` | X03 | Complete | `35c3bd8` |
+| X05 | Site publishes the layer: tokens, living.json, tables, gallery, guards, budgets | living | L | `design-site/scripts/`, `design-site/src/`, `design-site/styles/`, `design-site/client/` | X04 | Complete | `0fcc752` |
+| X06 | The living lab: watch, phone and browser running one seeded theme | living | L | `design-site/src/design/lab.js`, `design-site/client/lab.js`, `design-site/styles/sheets/lab.less`, `design-site/styles/site/lab.less` | X05 | Complete | `ff0fec0`; `1a87388` keeps a wide desk out of the wall class |
+| X07 | Site-wide: circular profile reveal and the aurora hero | living | S | `design-site/client/shared.js`, `design-site/styles/site/motion.less`, `design-site/styles/site/hero.less` | X05 | Complete | `f934065`; `784b24b` resolves frost and glass on the watch |
