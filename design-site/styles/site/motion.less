@@ -66,6 +66,28 @@ html:active-view-transition-type(back)::view-transition-new(root) {
   animation-name: route-arrive-back;
 }
 
+// profileShift (C31, SIMT Design 2.5.0): a chosen theme profile resolves over
+// the old one from the root, in opacity only, over the state duration on the
+// standard curve (shared.js starts it). The whole surface is one layer while it
+// runs: the header, the part marker and any aperture give up their names, so
+// nothing changes profile ahead of the rest and nothing travels. The browser
+// blends the two root images additively, so the page never dips through a half
+// transparent frame. Reduced and System under the reader's preference take the
+// route's opacity resolve over the feedback duration (modes.less), which is the
+// motif's Reduced form; Static never starts it.
+// The part marker is named on a pseudo-element, and :is() cannot hold one.
+html[data-profile-shift] *,
+html[data-profile-shift] *::before,
+html[data-profile-shift] *::after {
+  view-transition-name: none !important;
+}
+html[data-profile-shift]::view-transition-old(root) {
+  animation: route-resolve-out var(--motion-state) var(--ease-standard) both;
+}
+html[data-profile-shift]::view-transition-new(root) {
+  animation: route-resolve-in var(--motion-state) var(--ease-standard) both;
+}
+
 // spineAdvance across parts: the current part's marker travels from the tab the
 // reader left to the tab they arrived at (chrome.less). Its two images are the
 // same marker, so only the group's travel is seen.

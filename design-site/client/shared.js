@@ -96,6 +96,22 @@ export function acquire(element) {
 const THEME_KEY = 'simt:design-theme';
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
 const themeListeners = new Set();
+// profileShift (C31): the new profile resolves over the old from the root
+// (motion.less). Listeners run in the update, so no control shows the new
+// choice on the old surface; Static and older browsers apply it at once.
+let shifting = null;
+function shiftProfile(commit) {
+  if (motion.effective === 'static' || !document.startViewTransition) return commit();
+  rootEl.dataset.profileShift = '';
+  const shift = document.startViewTransition(commit);
+  shifting = shift;
+  // A shift the next choice interrupts rejects `ready`; its choice still landed.
+  shift.ready.catch(() => {});
+  const settle = () => {
+    if (shifting === shift) delete rootEl.dataset.profileShift;
+  };
+  shift.finished.then(settle, settle);
+}
 export const theme = {
   get choice() {
     return rootEl.dataset.cosmosTheme || '';
@@ -107,10 +123,14 @@ export const theme = {
     return this.choice || this.system;
   },
   set(name) {
-    if (name) rootEl.dataset.cosmosTheme = name;
-    else delete rootEl.dataset.cosmosTheme;
+    const commit = () => {
+      if (name) rootEl.dataset.cosmosTheme = name;
+      else delete rootEl.dataset.cosmosTheme;
+      themeListeners.forEach((fn) => fn(this.effective, this.choice));
+    };
     write(THEME_KEY, name || null);
-    themeListeners.forEach((fn) => fn(this.effective, this.choice));
+    if (this.effective === (name || this.system)) commit();
+    else shiftProfile(commit);
   },
   subscribe(fn) {
     themeListeners.add(fn);

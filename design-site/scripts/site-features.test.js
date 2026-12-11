@@ -395,3 +395,19 @@ test('rule arrival: rules resolve on a view timeline in Full only, visible by de
   assert.match(core, /html\[data-motion='static'\] \*[^{]*\{\s*animation: none !important;/);
   assert.match(core, /html\[data-motion='reduced'\] \*[^{]*\{\s*animation: none !important;/);
 });
+
+test('profileShift: a theme change resolves from the root in opacity, as one layer', () => {
+  const core = builtSheet('site');
+  // Every name, the part marker's pseudo-element included, gives way while a profile shifts.
+  assert.match(core, /html\[data-profile-shift\] \*,\s*html\[data-profile-shift\] \*::before,\s*html\[data-profile-shift\] \*::after\s*\{\s*view-transition-name: none !important;/);
+  assert.match(core, /html\[data-profile-shift\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-state\) var\(--ease-standard\) both;/);
+  assert.match(core, /html\[data-profile-shift\]::view-transition-new\(root\)\s*\{\s*animation: route-resolve-in var\(--motion-state\) var\(--ease-standard\) both;/);
+  // Reduced and System under the reader's preference resolve within feedback, from the modes layer.
+  assert.match(core, /html\[data-motion='reduced'\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-feedback\)/);
+  const shared = readFileSync(new URL('../client/shared.js', import.meta.url), 'utf8');
+  // Static and browsers without same-document transitions apply at once; the listeners run inside the update.
+  assert.match(shared, /if \(motion\.effective === 'static' \|\| !document\.startViewTransition\) return commit\(\);/);
+  assert.match(shared, /const commit = \(\) => \{[^}]*rootEl\.dataset\.cosmosTheme = name;[\s\S]*?themeListeners\.forEach[\s\S]*?\};/);
+  assert.match(shared, /document\.startViewTransition\(commit\)/);
+  assert.match(shared, /shift\.ready\.catch\(\(\) => \{\}\);/, 'an interrupted shift is not an unhandled rejection');
+});
