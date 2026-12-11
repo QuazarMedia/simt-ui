@@ -1,0 +1,219 @@
+// The living lab's handheld devices: the phone and the watch, in the same
+// derived theme as the browser in lab.less.
+// Compact: a phone with a live capsule. capsuleMorph grows the capsule into its
+// detail by its clip on an isolated layer, on the bouncy spring.
+.lab-phone .lab-screen {
+  inline-size: min(100%, 236px);
+  aspect-ratio: 9 / 19;
+  padding: 116px 18px 20px;
+  border: 7px solid color-mix(in srgb, var(--l-text) 16%, var(--l-background));
+  border-radius: 38px;
+  display: grid;
+  align-content: start;
+  gap: 22px;
+}
+.lab-capsule {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline: 10px;
+  z-index: 2;
+  block-size: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--l-highest);
+  color: var(--l-text);
+  font: inherit;
+  cursor: pointer;
+  isolation: isolate;
+  will-change: clip-path;
+  clip-path: inset(0 24% 52px 24% round 22px);
+  transition: clip-path var(--spring-bouncy-duration) var(--spring-bouncy);
+}
+.lab-capsule[aria-expanded='true'] {
+  clip-path: inset(0 0 0 0 round 28px);
+}
+.lab-capsule-compact {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 24%;
+  block-size: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+.lab-capsule-compact i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--l-live);
+}
+.lab-capsule-detail {
+  position: absolute;
+  inset: 16px 18px 12px;
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+.lab-capsule[aria-expanded='true'] .lab-capsule-detail {
+  opacity: 1;
+}
+.lab-capsule[aria-expanded='true'] .lab-capsule-compact {
+  opacity: 0;
+}
+.lab-capsule-detail b {
+  font-size: 0.875rem;
+}
+.lab-progress {
+  display: block;
+  block-size: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--l-line);
+}
+.lab-progress i {
+  display: block;
+  inline-size: 62%;
+  block-size: 100%;
+  background: var(--l-live);
+}
+.lab-readout {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.lab-readout .lab-ticker {
+  font-size: 3rem;
+}
+.lab-complete {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+// contactPress: the press lands in its frame; only the release travels.
+.lab-action,
+.lab-watch-action {
+  min-block-size: 44px;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--l-action);
+  color: var(--l-on-action);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--spring-snap-duration) var(--spring-snap);
+}
+.lab-action {
+  inline-size: 100%;
+}
+.lab-action:active,
+.lab-watch-action:active {
+  transform: scale(0.96);
+  transition-duration: 0s;
+}
+// successBloom: the mark lands on the bouncy spring and six sparks leave it once.
+.lab-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+}
+.lab-mark svg {
+  inline-size: 100%;
+  fill: none;
+  stroke: var(--l-line);
+  stroke-width: 3;
+  transform: scale(0.82);
+  transition: transform var(--spring-bouncy-duration) var(--spring-bouncy);
+}
+.lab-mark path {
+  stroke: var(--l-success);
+  opacity: 0;
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+.lab-mark[data-state='done'] svg {
+  stroke: var(--l-success);
+  transform: scale(1);
+}
+.lab-mark[data-state='done'] path {
+  opacity: 1;
+}
+.lab-mark i {
+  --a: 0deg;
+  position: absolute;
+  inline-size: 3px;
+  block-size: 9px;
+  border-radius: 2px;
+  background: var(--l-success);
+  opacity: 0;
+}
+.lab-mark[data-state='done'] i {
+  animation: lab-spark var(--motion-context) var(--ease-exit) both;
+}
+@keyframes lab-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-24px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-44px) scale(0.4);
+  }
+}
+
+// Watch: round, no blur and no ambient motion (C40). Wrist down is the ambient
+// face, background and content only (watchAmbient).
+.lab-watch .lab-screen {
+  inline-size: min(100%, 196px);
+  aspect-ratio: 1;
+  border: 9px solid color-mix(in srgb, var(--l-text) 14%, var(--l-background));
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+}
+.lab-ring {
+  position: absolute;
+  inset: 6px;
+  rotate: -90deg;
+}
+.lab-ring circle {
+  fill: none;
+  stroke: var(--l-line);
+  stroke-width: 5;
+}
+.lab-ring circle + circle {
+  stroke: var(--l-live);
+  stroke-linecap: round;
+}
+.lab-watch .lab-ticker {
+  font-size: 2.2rem;
+}
+.lab-watch-label {
+  font-size: 0.75rem;
+}
+.lab-watch-action {
+  margin-block-start: 6px;
+  border-radius: 22px;
+}
+.lab-watch[data-lab-wrist='down'] .lab-screen {
+  --l-background: var(--w-background);
+  --l-text: var(--w-text);
+  --l-muted: var(--w-faint);
+  --l-line: var(--w-line);
+  --l-live: var(--w-bearing);
+}
+.lab-watch[data-lab-wrist='down'] .lab-watch-action {
+  visibility: hidden;
+}
+.lab-device figcaption .pill {
+  margin-block-start: 8px;
+}

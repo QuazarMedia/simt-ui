@@ -154,7 +154,7 @@ test('stylesheet guards catch an undefined token and a physical property', () =>
   assert.deepEqual(logicalPropertyViolations(), []);
 });
 
-test('transitions and keyframes spend only transform and opacity (C18, C31)', () => {
+test('transitions and keyframes spend transform and opacity, and clip-path and filter only on their own layer (C18, C31)', () => {
   const check = (source) => motionPropertyViolations([['x.less', source]]);
   assert.deepEqual(check('.a { transition: background-color 150ms var(--ease-standard); }'), ['x.less: transition on background-color']);
   assert.deepEqual(check('.a { transition-property: opacity, padding; }'), ['x.less: transition on padding']);
@@ -165,6 +165,13 @@ test('transitions and keyframes spend only transform and opacity (C18, C31)', ()
   assert.deepEqual(check('// transition: color 1s;\n.a { transition: none; }'), []);
   assert.deepEqual(check('.a { transition-property: opacity, overlay !important; }'), []);
   assert.deepEqual(check('.a { transition-property: opacity, color !important; }'), ['x.less: transition on color']);
+  // 2.5.0's layer-only properties: on an isolated layer or a view-transition snapshot, nowhere else.
+  assert.deepEqual(check('.a { transition: clip-path 300ms; }'), ['x.less: transition on clip-path outside an isolated layer']);
+  assert.deepEqual(check('.a { isolation: isolate; transition: clip-path 300ms var(--spring-bouncy); }'), []);
+  assert.deepEqual(check('.a { will-change: clip-path; transition: filter 300ms; }'), ['x.less: transition on filter outside an isolated layer']);
+  assert.deepEqual(check('::view-transition-new(root) { animation: reveal 400ms; } @keyframes reveal { from { clip-path: circle(0); } }'), []);
+  assert.deepEqual(check('.a { animation: reveal 1s; } @keyframes reveal { from { clip-path: circle(0); } }'), ['x.less: @keyframes reveal animates clip-path outside an isolated layer']);
+  assert.deepEqual(check('@keyframes unused { from { filter: blur(2px); } }'), ['x.less: @keyframes unused animates filter outside an isolated layer']);
   assert.deepEqual(motionPropertyViolations(), []);
 });
 
@@ -234,13 +241,24 @@ test('every stylesheet keeps its rules inside the declared cascade layers', () =
   }
 });
 
-test('the header is the one blur region, at most 12px, over the highest surface (C10)', () => {
+// How many blur regions a route spends is verify.js's per-window count against
+// C40's budget. What each one blurs by is fixed here: the header's own 12px
+// (C10), or a published material's backdrop, which carries its blur and its
+// tone clamp together (C37). A bare blur elsewhere has no clamp behind it.
+test('every blur is the header’s 12px or a published material’s backdrop (C10, C37)', () => {
   const blurs = [];
   for (const [path, raw] of stylesheetSources().filter(([path]) => path.startsWith('styles/site/'))) {
     const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, selector, radius] of source.matchAll(/([^{};/]+)\{[^{}]*?(?<!-webkit-)backdrop-filter:\s*blur\((\d+)px\)/g)) blurs.push([path, selector.trim(), Number(radius)]);
+    for (const [, selector, value] of source.matchAll(/([^{};/]+)\{[^{}]*?(?<!-webkit-)backdrop-filter:\s*([^;]+);/g))
+      if (value !== 'none') blurs.push([path, selector.trim(), value]);
   }
-  assert.deepEqual(blurs, [['styles/site/chrome.less', '.design-header', 12]]);
+  assert.deepEqual(blurs, [
+    ['styles/site/chrome.less', '.design-header', 'blur(12px)'],
+    ['styles/site/lab-sections.less', '.lab-pane', 'var(--pane-backdrop)'],
+    ['styles/site/lab.less', '.lab-dock', 'var(--material-glass-backdrop)'],
+  ]);
+  const lab = stylesheetSources().find(([path]) => path === 'styles/site/lab-sections.less')[1];
+  for (const material of ['solid', 'frost', 'glass', 'veil']) assert(lab.includes(`--material-${material}-backdrop`), `the lab pane can wear ${material}`);
   const chrome = stylesheetSources().find(([path]) => path === 'styles/site/chrome.less')[1];
   assert.match(chrome, /\.design-header \{[^}]*background: color-mix\(in srgb, var\(--hull-highest, var\(--hull\)\) 90%, transparent\)/);
   // The library's scroll-to-top brings a blur of its own; the site takes it away.
@@ -381,17 +399,21 @@ test('contactPress: contact sinks in the frame it lands, and only the release tr
   assert.match(core, /\.palette-option:active\s*\{\s*scale: 0\.99;\s*transition-duration: 0s;/);
   assert.match(core, /\.button-primary:active\s*\{[^}]*box-shadow: none;/, 'the primary action drops its shadow on press');
   // Only contactPress transitions scale. Translate travels for the press release, the arrivals (listReveal),
-  // the toast and the palette sheet (sheetRise), and nothing else.
+  // the toast and the palette sheet (sheetRise), and in the lab for the depth planes (parallaxDrift) and
+  // the dock's icons, never the buttons that hold them (magneticPull); nothing else.
   const travelling = [];
   for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name)]) {
     for (const [, selector, property] of builtSheet(name).matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
       const at = selector.trim();
       if (property === 'scale') assert([PRESSABLE, '.palette-option'].includes(at), `${name}: ${at} transitions scale`);
-      else assert([PRESSABLE, '[data-reveal]', '.design-toast', '.palette'].includes(at), `${name}: ${at} transitions translate`);
+      else assert([PRESSABLE, '[data-reveal]', '.design-toast', '.palette', '.lab-sky i', '.lab-dock button svg'].includes(at), `${name}: ${at} transitions translate`);
       travelling.push(`${at} ${property}`);
     }
   }
-  assert.deepEqual(travelling.sort(), ['.design-toast translate', '.palette translate', '.palette-option scale', `${PRESSABLE} scale`, '[data-reveal] translate'].sort());
+  assert.deepEqual(
+    travelling.sort(),
+    ['.design-toast translate', '.palette translate', '.palette-option scale', `${PRESSABLE} scale`, '[data-reveal] translate', '.lab-sky i translate', '.lab-dock button svg translate'].sort(),
+  );
 });
 
 test('rule arrival: rules resolve on a view timeline in Full only, visible by default everywhere else (P13)', () => {

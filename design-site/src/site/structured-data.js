@@ -55,6 +55,52 @@ export function galleryGraph({ canonical, title, description, release, space, fa
   ];
 }
 
+// The living lab: an interactive page of one release, so a WebPage whose main
+// entity is the application it runs, inside the release's system.
+export function labGraph({ canonical, title, description, release, space }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: release.updated,
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntity: { '@id': `${canonical}#lab` },
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${canonical}#lab`,
+      name: title,
+      description,
+      applicationCategory: 'DesignApplication',
+      operatingSystem: 'Any',
+      isAccessibleForFree: true,
+      dateModified: release.updated,
+      publisher: { '@type': 'Organization', name: space.name, url: `${space.origin}/` },
+      isPartOf: { '@id': `${release.base}#system` },
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${release.base}#system`,
+      name: `${space.name} ${release.versionName}`,
+      alternateName: release.versionName,
+      version: release.version,
+      url: release.base,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+        { '@type': 'ListItem', position: 3, name: title, item: canonical },
+      ],
+    },
+  ];
+}
+
 export function libraryGraph({ canonical, title, description, release, space, overview, library, publishedLibraries, urlFor }) {
   return [
     {

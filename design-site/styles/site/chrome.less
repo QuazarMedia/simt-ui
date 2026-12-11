@@ -45,7 +45,8 @@
     background: var(--hull-highest, var(--hull));
   }
 }
-@media (prefers-reduced-transparency: reduce) {
+// A window as narrow as a watch spends no blur at all (C40).
+@media (prefers-reduced-transparency: reduce), (max-width: 239px) {
   .design-header {
     background: var(--hull-highest, var(--hull));
     -webkit-backdrop-filter: none;

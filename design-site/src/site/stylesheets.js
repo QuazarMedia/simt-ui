@@ -13,13 +13,15 @@ export const STYLE_SHEETS = [
   { name: 'overview', hooks: ['overview-hero'] },
   { name: 'part', hooks: ['spec-content'] },
   { name: 'gallery', hooks: ['gallery-hero'] },
+  // The living lab, published by an edition with a living layer (plan 0003).
+  { name: 'lab', hooks: ['lab-hero'] },
   // Fetched by client/palette.js on intent; no document links it.
   { name: 'palette', lazy: true },
 ];
 
 export const sheetPath = (name) => `/styles/${name}.css`;
 
-const classesIn = (html) => new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(([, value]) => value.split(/\s+/)));
+export const classesIn = (html) => new Set([...html.matchAll(/class="([^"]*)"/g)].flatMap(([, value]) => value.split(/\s+/)));
 
 /** The feature sheets a document's body asks for, in cascade order. */
 export function sheetsFor(html) {

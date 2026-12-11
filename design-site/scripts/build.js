@@ -8,7 +8,7 @@ import { budgetOf, latest, products, versions } from '../src/site/product.js';
 import { majorVersion, versionName } from '../../design-spec/registry.js';
 import { authority as space } from '../src/site/authority.js';
 import { releaseTemplate, specificationSchemas } from '../src/site/schemas.js';
-import { documentGraph, galleryGraph, libraryGraph } from '../src/site/structured-data.js';
+import { documentGraph, galleryGraph, labGraph, libraryGraph } from '../src/site/structured-data.js';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,6 +16,7 @@ import { createSpecimens, MOTION_TIERS } from '../src/design/specimens.js';
 import { createSkill } from '../src/design/skill.js';
 import { downloadsFor, livingFiles, livingLinks, livingStyles } from '../src/site/living.js';
 import { documentPointers } from '../src/site/pointers.js';
+import { createLab } from '../src/design/lab.js';
 import { createGallery } from '../src/design/gallery.js';
 import {
   librariesOverviewBody,
@@ -51,6 +52,8 @@ const MOTION_GUARD = `/^(${MOTION_TIERS.map(({ value }) => value).join('|')})$/.
 // AbortError that names a transition; anything else still surfaces.
 const PAGE_TRANSITION = "function v(e){var t=e.viewTransition;if(!t)return;[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){if(p)p.catch(function(){})});if(r.dataset.motion=='static'){t.skipTransition();return}var a=self.navigation&&navigation.activation;if(e.type=='pagereveal'&&a&&a.from&&a.entry.index<a.from.index)t.types.add('back')}addEventListener('pageswap',v);addEventListener('pagereveal',v);addEventListener('unhandledrejection',function(e){var x=e.reason;if(x&&x.name=='AbortError'&&/ransition/.test(x.message))e.preventDefault()});";
 const GALLERY_SLUG = 'gallery';
+// The living lab is published by an edition with a living layer, and only there.
+const LIVING_VERSIONS = new Set(products.filter((p) => p.spec.living).map((p) => p.version));
 // The published documents, in reading order. The overview lists them and the
 // command palette indexes them from this one table.
 const DOWNLOADS = [
@@ -275,7 +278,7 @@ function generateProductOutputs(PRODUCT) {
     return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /"><span class="palette-open-icon" aria-hidden="true"></span><span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><label class="version-picker"><select data-version-select aria-label="Specification version">${versions
       .map(
         (v) =>
-          `<option value="${versionHref(v, versionSlug)}"${v === release.version ? ' selected' : ''}>${esc(versionName(v))} ${v}${v === latest ? ' (latest)' : ''}</option>`,
+          `<option value="${versionHref(v, versionSlug === 'lab' && !LIVING_VERSIONS.has(v) ? '' : versionSlug)}"${v === release.version ? ' selected' : ''}>${esc(versionName(v))} ${v}${v === latest ? ' (latest)' : ''}</option>`,
       )
       .join('')}</select></label><label class="theme-picker"><select data-theme-select aria-label="Theme profile"><option value="">Follow system</option>${Object.keys(
       themeProfiles,
@@ -283,7 +286,7 @@ function generateProductOutputs(PRODUCT) {
       .map((name) => `<option value="${name}" data-color="${chromeColor(name)}">${THEME_LABELS[name]}</option>`)
       .join(
         '',
-      )}</select></label><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a></nav></header>`;
+      )}</select></label><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
   }
 
   function partPayloadNote() {
@@ -847,6 +850,12 @@ function generateProductOutputs(PRODUCT) {
         breadcrumb: ['Gallery'],
       }),
     );
+  }
+  const lab = createLab(spec);
+  if (lab) {
+    const [title, description] = ['Living lab', `One brand seed themes a browser, a phone and a watch at once, with the springs, materials, haptics and earcons of the living layer running live${PRODUCT.isLatest ? '' : ` (${space.name} ${versionTitle})`}.`];
+    const breadcrumb = `<div class="breadcrumb"><a href="${pathFor('')}">Design</a><span aria-hidden="true">/</span><span>${title}</span></div>`;
+    put(productFile('lab/index.html'), pageShell({ title: `${title} | ${titleVersionName}`, description, canonical: urlFor('lab'), graph: labGraph({ canonical: urlFor('lab'), title, description, release, space }), body: lab.labBody({ breadcrumb }), alternate: REFERENCE_LINKS, skip: 'Skip to the lab', active: 'lab' }));
   }
   if (PRODUCT.isLatest) {
     put('libraries/index.html', libraryDocument());

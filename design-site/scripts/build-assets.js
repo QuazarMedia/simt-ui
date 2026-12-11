@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import less from 'less';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
 import { CORE_SHEET, STYLE_SHEETS } from '../src/site/stylesheets.js';
+import { latestVersion } from '../../design-spec/registry.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(root, 'dist');
@@ -11,6 +12,30 @@ const STATIC = resolve(root, 'static');
 export const SITE_CLIENT_MODULES = readdirSync(resolve(root, 'client'))
   .filter((file) => file.endsWith('.js') && file !== 'library-preview.js')
   .sort();
+
+// The latest edition's seed engine and the colour module it imports, with that
+// one import pointed at its neighbour. A module that only re-exports another
+// edition's (2.5.0's color.js re-exports 2.4.0's) is followed to the source, and
+// an engine that imports anything else is refused rather than served broken.
+function livingEngine() {
+  const edition = resolve(root, '../design-spec/versions', latestVersion());
+  const seedPath = resolve(edition, 'living/seed.js');
+  if (!existsSync(seedPath)) return [];
+  const follow = (path) => {
+    const source = readFileSync(path, 'utf8');
+    const target = /^export \* from '([^']+)';$/m.exec(source)?.[1];
+    return target && !/^(?:export|import) (?!\* from)/m.test(source) ? follow(resolve(dirname(path), target)) : source;
+  };
+  const seed = readFileSync(seedPath, 'utf8');
+  const imports = [...seed.matchAll(/^import .* from '([^']+)';$/gm)].map(([, from]) => from);
+  if (imports.join() !== '../color.js') throw new Error(`The seed engine may import only ../color.js; it imports ${imports.join(', ')}`);
+  const color = follow(resolve(edition, 'color.js'));
+  if (/^import /m.test(color)) throw new Error('The colour module the engine imports must have no imports of its own');
+  return [
+    ['seed.js', seed.replace("from '../color.js';", "from './color.js';")],
+    ['color.js', color],
+  ];
+}
 
 /**
  * Publish everything that is not generated from src/design/:
@@ -49,6 +74,11 @@ export async function buildAssets({ check = false } = {}) {
   for (const file of SITE_CLIENT_MODULES) {
     outputs.set(`assets/${file}`, readFileSync(resolve(root, 'client', file), 'utf8'));
   }
+
+  // The seed engine (C41), for the living lab to load when a reader picks a
+  // colour of their own. It is the specification's own module, so the lab derives
+  // a theme with exactly the code the documents publish.
+  for (const [file, source] of livingEngine()) outputs.set(`assets/engine/${file}`, source);
 
   outputs.set('assets/library-preview.js', readFileSync(resolve(root, 'client', 'library-preview.js'), 'utf8'));
   outputs.set('styles/library-preview.css', readFileSync(resolve(root, 'styles', 'library-preview.css'), 'utf8'));

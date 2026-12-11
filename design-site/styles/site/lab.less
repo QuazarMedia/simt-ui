@@ -1,0 +1,395 @@
+// The living lab. Everything a device frame paints is a role the seed engine
+// derived (--l-*, set inline from the build and by client/lab.js), defaulting to
+// the site's own roles so the page reads before any theme is applied. Motion is
+// spent only on transform, translate, opacity and, on an isolated layer, the
+// capsule's clip-path (C18); every duration and curve is a published spring or
+// role (C36, C17), and the motion tiers in modes.less reach all of it.
+.lab {
+  --l-background: var(--cosmos-background);
+  --l-surface: var(--cosmos-surface);
+  --l-raised: var(--cosmos-raised);
+  --l-highest: var(--cosmos-highest);
+  --l-text: var(--cosmos-text);
+  --l-muted: var(--muted);
+  --l-line: var(--line);
+  --l-action: var(--cosmos-action);
+  --l-on-action: var(--cosmos-on-action);
+  --l-accent-text: var(--cosmos-accent-text);
+  --l-live: var(--cosmos-live);
+  --l-success: var(--success);
+  --l-focus: var(--cosmos-focus);
+  --l-boundary: var(--boundary);
+  --l-glass-tint: 86%;
+  --w-background: var(--watch-ambient-background);
+  --w-text: var(--cosmos-text);
+  --w-faint: var(--faint);
+  --w-line: var(--line);
+  --w-bearing: var(--cosmos-accent-text);
+  --px: 0;
+  --py: 0;
+  --parallax: 0px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .lab {
+    --l-glass-tint: 100%;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lab {
+    --l-glass-tint: 100%;
+  }
+}
+.lab code {
+  font-family: 'Source Sans 3', monospace;
+  color: var(--accent-text);
+}
+
+// The hero sits in the aurora (auroraFlow, C27): the one ambient motion on the
+// page, two layers turning in opposite directions on periods of 48 s and 64 s,
+// paused off screen. Pointer parallax moves the field and the aurora by their
+// depth factors, within the form factor's budget (C40, P14).
+.lab-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: 40px 32px;
+}
+.lab-hero h1 {
+  margin-block: 12px 16px;
+  font-size: var(--type-fluid-display);
+  line-height: 1.02;
+  max-inline-size: 14ch;
+}
+.lab-lede {
+  max-inline-size: 70ch;
+  color: var(--muted);
+}
+.lab-sky {
+  position: absolute;
+  inset: -64px -12vw 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+.lab-sky i {
+  position: absolute;
+  inset: -25% -10%;
+  transition: translate var(--spring-gentle-duration) var(--spring-gentle);
+}
+.lab-field {
+  background: var(--gradient-nebula);
+  translate: calc(var(--px) * var(--parallax) * var(--depth-field)) calc(var(--py) * var(--parallax) * var(--depth-field));
+}
+.lab-aurora {
+  background: var(--gradient-aurora);
+  translate: calc(var(--px) * var(--parallax) * var(--depth-atmosphere)) calc(var(--py) * var(--parallax) * var(--depth-atmosphere));
+  animation: lab-aurora-flow 48s var(--ease-standard) infinite alternate;
+}
+.lab-aurora::after {
+  content: '';
+  position: absolute;
+  inset: 12% 8%;
+  background: var(--gradient-aurora);
+  opacity: 0.55;
+  animation: lab-aurora-flow 64s var(--ease-standard) infinite alternate-reverse;
+}
+.lab-aurora[data-ambient='paused'],
+.lab-aurora[data-ambient='paused']::after {
+  animation-play-state: paused;
+}
+@keyframes lab-aurora-flow {
+  from {
+    transform: rotate(-7deg) scale(1);
+  }
+  to {
+    transform: rotate(9deg) scale(1.14);
+  }
+}
+.lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-block-start: 24px;
+}
+.lab-seed {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.lab-seed input {
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 1px solid var(--boundary);
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.lab-presets,
+.lab-profiles,
+.lab-pills,
+.lab-material-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-presets i {
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.lab-report {
+  margin-block-start: 16px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+// The stage: three devices, one derived theme.
+.lab-stage {
+  margin-block: 8px 72px;
+}
+.lab-stage-head,
+.lab-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 20px;
+}
+.lab-stage-head h2,
+.lab-section-head h2 {
+  margin: 0;
+}
+.lab-devices {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 0.95fr) minmax(0, 0.8fr);
+  gap: 32px;
+  align-items: center;
+}
+.lab-device {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.lab-device figcaption {
+  max-inline-size: 40ch;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.lab-device figcaption b {
+  color: var(--cosmos-text);
+}
+.lab-screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--l-background);
+  color: var(--l-text);
+}
+.lab-screen small,
+.lab-screen span {
+  color: var(--l-muted);
+}
+
+// Expanded: a web app in a browser, with a glass dock over the scrolling list.
+.lab-browser {
+  inline-size: 100%;
+}
+.lab-chrome {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--l-line);
+  border-block-end: 0;
+  border-radius: 14px 14px 0 0;
+  background: var(--l-surface);
+  font-size: 0.75rem;
+}
+.lab-chrome i {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--l-line);
+}
+.lab-chrome span {
+  margin-inline-start: 12px;
+  color: var(--l-muted);
+}
+.lab-browser .lab-screen {
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  margin-block-start: -14px;
+  padding: 18px 20px 0;
+  border: 1px solid var(--l-line);
+  border-radius: 0 0 14px 14px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 14px;
+}
+.lab-app-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lab-app-hero {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.lab-app-hero .lab-ticker {
+  font-size: 2.4rem;
+}
+.lab-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.lab-card {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--l-line);
+  border-radius: var(--radius-record);
+  background: var(--l-surface);
+}
+.lab-dock {
+  position: absolute;
+  inset-inline: 24%;
+  inset-block-end: 14px;
+  display: flex;
+  justify-content: space-around;
+  padding: 6px;
+  overflow: hidden;
+  border: 1px solid var(--l-boundary);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--l-raised) var(--l-glass-tint), transparent);
+  -webkit-backdrop-filter: var(--material-glass-backdrop);
+  backdrop-filter: var(--material-glass-backdrop);
+  box-shadow: var(--shadow-float);
+}
+// glintSweep: one specular pass across the glass on hover, travel only.
+.lab-dock::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-glint);
+  transform: translateX(-100%);
+  transition: transform var(--motion-context) var(--ease-standard);
+  pointer-events: none;
+}
+.lab-dock:hover::after {
+  transform: translateX(100%);
+}
+// magneticPull: the item's icon leans toward a fine pointer on the snap spring
+// and returns on the gentle one; the button, and so its hit area, never moves.
+.lab-dock button {
+  --mx: 0px;
+  --my: 0px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--l-text);
+  cursor: pointer;
+}
+.lab-dock button svg {
+  translate: var(--mx) var(--my);
+  transition: translate var(--spring-gentle-duration) var(--spring-gentle);
+}
+.lab-dock:hover button svg {
+  transition-duration: var(--spring-snap-duration);
+  transition-timing-function: var(--spring-snap);
+}
+.lab-dock button:hover {
+  background: color-mix(in srgb, var(--l-text) 12%, transparent);
+}
+.lab-dock svg {
+  inline-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lab-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+.lab-live i {
+  position: relative;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--l-live);
+}
+.lab-live i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--l-live);
+  border-radius: 50%;
+  opacity: 0;
+}
+.lab-live[data-ripple] i::after {
+  animation: lab-ripple var(--motion-context) var(--ease-exit) both;
+}
+@keyframes lab-ripple {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+// numberRoll: a digit rolls inside its own cell on the smooth spring.
+.lab-ticker {
+  display: inline-flex;
+  color: var(--l-text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.lab-digit {
+  --d: 0;
+  display: inline-block;
+  block-size: 1em;
+  overflow: hidden;
+}
+.lab-digit.is-point {
+  inline-size: 0.32em;
+}
+.lab-digit > span {
+  display: block;
+  transform: translateY(calc(var(--d) * -1em));
+  transition: transform var(--spring-smooth-duration) var(--spring-smooth);
+}
+.lab-digit i {
+  display: block;
+  block-size: 1em;
+  font-style: normal;
+  color: var(--l-text);
+}

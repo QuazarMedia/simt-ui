@@ -1,0 +1,310 @@
+// The living lab below the stage: springs, materials, touch and sound, and the
+// form factors, then the aliveness budget that holds the whole page (C40).
+// Sections below the stage.
+.lab-section {
+  margin-block: 72px;
+}
+.lab-section > p {
+  max-inline-size: 72ch;
+  color: var(--muted);
+}
+.lab-section h3 {
+  margin-block: 24px 12px;
+  font-size: 1rem;
+}
+.lab-pills small {
+  margin-inline-start: 4px;
+  color: var(--muted);
+}
+.lab-pills [aria-disabled='true'] {
+  opacity: 0.6;
+}
+.lab-reduce {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-block-start: 16px;
+}
+.lab-reduce p {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.lab-note {
+  min-block-size: 1.5em;
+  font-size: 0.875rem;
+}
+.lab-table {
+  overflow-x: auto;
+  margin-block-start: 20px;
+}
+.lab-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.lab-table th,
+.lab-table td {
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.lab-table tr[data-current] > * {
+  background: color-mix(in srgb, var(--cosmos-action) 16%, transparent);
+}
+
+// Springs: every lane is the same distance on a different spring.
+.lab-lanes {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.lab-lane {
+  --lane-ease: linear;
+  --lane-ms: 0ms;
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr) 24ch;
+  gap: 16px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.lab-lane-name {
+  color: var(--muted);
+}
+.lab-lane-name b {
+  color: var(--cosmos-text);
+}
+.lab-lane-numbers {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lab-track {
+  position: relative;
+  block-size: 30px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--hull);
+  container-type: inline-size;
+}
+.lab-puck {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--cosmos-action);
+  transition: transform var(--lane-ms) var(--lane-ease);
+}
+.lab-springs[data-lab-springs='released'] .lab-puck {
+  transform: translateX(calc(100cqi - 30px));
+}
+
+// Materials: one pane over a busy field, in the material the reader picks.
+.lab-material-pills .pill {
+  text-transform: capitalize;
+}
+.lab-window {
+  --pane: var(--material-glass);
+  --pane-solid: var(--material-glass-solid);
+  --pane-backdrop: var(--material-glass-backdrop);
+  --pane-specular: var(--material-glass-specular);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-block-size: 300px;
+  padding: 40px 24px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-overlay);
+  background: var(--cosmos-background);
+}
+.lab-window[data-material='solid'] {
+  --pane: var(--material-solid);
+  --pane-solid: var(--material-solid-solid);
+  --pane-backdrop: var(--material-solid-backdrop);
+  --pane-specular: var(--material-solid-specular);
+}
+.lab-window[data-material='frost'] {
+  --pane: var(--material-frost);
+  --pane-solid: var(--material-frost-solid);
+  --pane-backdrop: var(--material-frost-backdrop);
+  --pane-specular: var(--material-frost-specular);
+}
+.lab-window[data-material='veil'] {
+  --pane: var(--material-veil);
+  --pane-solid: var(--material-veil-solid);
+  --pane-backdrop: var(--material-veil-backdrop);
+  --pane-specular: var(--material-veil-specular);
+}
+.lab-materials[data-lab-transparency='reduced'] .lab-window {
+  --pane: var(--pane-solid);
+  --pane-backdrop: none;
+}
+.lab-window-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.lab-window-field i {
+  position: absolute;
+  inline-size: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cosmos-live);
+  opacity: 0.55;
+}
+.lab-window-field i:nth-child(1) {
+  inset-block-start: -18%;
+  inset-inline-start: 4%;
+}
+.lab-window-field i:nth-child(2) {
+  inset-block-end: -24%;
+  inset-inline-end: 6%;
+  background: var(--cosmos-identity);
+}
+.lab-window-field i:nth-child(3) {
+  inset-block-start: 30%;
+  inset-inline-start: 38%;
+  inline-size: 22%;
+  background: var(--cosmos-action);
+}
+.lab-window-field span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--cosmos-accent-text);
+  font: 700 4.5rem/0.95 'Space Grotesk', sans-serif;
+  opacity: 0.45;
+  overflow-wrap: anywhere;
+}
+.lab-pane {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  max-inline-size: 46ch;
+  padding: 24px 26px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-overlay);
+  background: var(--pane);
+  -webkit-backdrop-filter: var(--pane-backdrop);
+  backdrop-filter: var(--pane-backdrop);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--cosmos-text) calc(var(--pane-specular) * 100%), transparent), var(--shadow-float);
+  color: var(--cosmos-text);
+}
+.lab-pane b {
+  font-size: 1.25rem;
+}
+
+// Form factors: a ruler of the six widths and the budget each one spends.
+.lab-width {
+  display: grid;
+  gap: 6px;
+  min-inline-size: min(100%, 360px);
+}
+.lab-width input {
+  inline-size: 100%;
+  min-block-size: 44px;
+}
+.lab-ruler {
+  --at: 0;
+  position: relative;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  block-size: 40px;
+}
+.lab-ruler li[data-lab-form] {
+  --from: 0;
+  --to: 0;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--from) * 100%);
+  inline-size: calc((var(--to) - var(--from)) * 100%);
+  padding: 10px 8px;
+  overflow: hidden;
+  border-inline-start: 1px solid var(--line);
+  background: var(--hull);
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.lab-ruler li[data-current] {
+  background: color-mix(in srgb, var(--cosmos-action) 22%, var(--hull));
+  color: var(--cosmos-text);
+}
+.lab-ruler-mark {
+  position: absolute;
+  inset-block: -6px;
+  inset-inline-start: calc(var(--at) * 100%);
+  inline-size: 3px;
+  border-radius: 2px;
+  background: var(--cosmos-focus);
+}
+
+// The aliveness budget (C40), class by class. The page spends the header, the
+// dock and the pane (three blur regions) and the aurora (one ambient motion) on
+// a tablet or a desk. A phone or a fold has two blur regions, so the dock turns
+// opaque; a wall with a remote has one, so the dock and the pane do; a watch
+// spends nothing, so every blur, the aurora and the sparks go.
+@media (max-width: 839px) {
+  .lab-dock {
+    background: var(--l-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 1600px) and (pointer: coarse), (min-width: 1600px) and (pointer: none) {
+  .lab-dock,
+  .lab-pane {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .lab-dock {
+    background: var(--l-raised);
+  }
+  .lab-pane {
+    background: var(--pane-solid);
+  }
+}
+@media (max-width: 239px) {
+  .lab-pane {
+    background: var(--pane-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .lab-aurora,
+  .lab-aurora::after {
+    animation: none;
+  }
+  .lab-mark i {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .lab-devices {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lab-browser {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .lab-devices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lab-browser .lab-screen {
+    aspect-ratio: 3 / 4;
+  }
+  .lab-lane {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+}

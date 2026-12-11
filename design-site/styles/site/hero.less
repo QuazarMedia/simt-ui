@@ -118,6 +118,12 @@ h1 em,
 [data-ambient='paused'] .orbit-disc {
   animation-play-state: paused;
 }
+// A window as narrow as a watch spends no ambient motion (C40).
+@media (max-width: 239px) {
+  .orbit-disc {
+    animation: none;
+  }
+}
 // The accretion ring is the focal object's boundary, and C27 says light never
 // carries the only boundary. It stays still: the disc revolves behind it, so the
 // motion reads as the object turning rather than as its outline changing.

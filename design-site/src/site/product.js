@@ -277,6 +277,19 @@ export function createProduct(spec, { isLatest = false } = {}) {
       summary: `The ${family.label.toLowerCase()} family, governed by ${family.rules.join(' and ')}, every component drawn from its registry entry.`,
       inSitemap: true,
     })),
+    ...(spec.living
+      ? [
+          {
+            path: prefix('lab'),
+            relativePath: 'lab',
+            label: 'Living lab',
+            updated: release.updated,
+            summary:
+              'One brand seed themes a browser, a phone and a watch at once, with the springs, materials, haptics and earcons of the living layer running live.',
+            inSitemap: true,
+          },
+        ]
+      : []),
     ...(isLatest
       ? [
           {

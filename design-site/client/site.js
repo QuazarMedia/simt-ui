@@ -159,6 +159,7 @@ const FEATURES = [
   ['[data-observatory]', './observatory.js'],
   ['[data-filmstrip]', './filmstrip.js'],
   ['[data-demo-form]', './workbench.js'],
+  ['[data-lab]', './lab.js'],
 ];
 await Promise.all(
   FEATURES.filter(([hook]) => document.querySelector(hook)).map(([, path]) => import(path).then(({ init }) => init())),

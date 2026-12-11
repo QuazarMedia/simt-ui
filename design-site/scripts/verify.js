@@ -9,6 +9,7 @@ import product, { allRoutes, budgetOf, latest, products, productResourceUrl, pro
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
 import { CORE_SHEET, STYLE_SHEETS, sheetPath, sheetsFor } from '../src/site/stylesheets.js';
 import { previousRelease } from '../src/site/rule-changes.js';
+import { alivenessViolations, cssRules } from './aliveness.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -326,12 +327,17 @@ export function logicalPropertyViolations(sources = stylesheetSources()) {
   );
 }
 
-// Transitional UI animates transform and opacity only (C18), and a state change
-// spends only the properties its motif lists, which for every published motif is
-// those two (C31). Colour, shadow, filter and geometry changes therefore snap. A
-// dialog may also hand display and overlay to the transition, which is how it
-// animates out of the top layer; those two are discrete and never interpolate.
-const MOTION_PROPERTIES = new Set(['transform', 'translate', 'scale', 'rotate', 'opacity']);
+// Transitional UI moves on the properties the latest edition publishes (C18):
+// transform and opacity anywhere, and the layer-only properties (clip-path and
+// filter in 2.5.0) only on a rule that promotes its own layer (isolation or a
+// will-change naming the property) or on a view-transition snapshot, where the
+// compositor animates them without a repaint of what is beneath. Colour, shadow
+// and geometry changes therefore snap. A dialog may also hand display and
+// overlay to the transition, which is how it animates out of the top layer;
+// those two are discrete and never interpolate.
+const governing = products.find((p) => p.version === latest).spec.motion;
+const LAYER_ONLY = new Set(governing.LAYER_ONLY_PROPERTIES ?? []);
+const MOTION_PROPERTIES = new Set([...governing.MOTION_PROPERTIES.filter((name) => !LAYER_ONLY.has(name)), 'translate', 'scale', 'rotate']);
 const DISCRETE_PROPERTIES = new Set(['display', 'overlay', 'none']);
 const topLevelCommas = (value) => {
   const parts = [];
@@ -347,17 +353,49 @@ const topLevelCommas = (value) => {
   }
   return [...parts, part].map((item) => item.trim()).filter(Boolean);
 };
+// The rule a declaration at `index` sits in: its selector and its own body.
+const enclosingRule = (source, index) => {
+  let depth = 0;
+  let open = index;
+  while (open > 0) {
+    open -= 1;
+    if (source[open] === '}') depth += 1;
+    else if (source[open] === '{' && depth-- === 0) break;
+  }
+  let close = index;
+  for (depth = 0; close < source.length; close += 1) {
+    if (source[close] === '{') depth += 1;
+    else if (source[close] === '}' && depth-- === 0) break;
+  }
+  const head = source.slice(0, open);
+  const selector = head.slice(Math.max(head.lastIndexOf('}'), head.lastIndexOf('{'), head.lastIndexOf(';')) + 1).trim();
+  return { selector, body: source.slice(open + 1, close) };
+};
+const onOwnLayer = ({ selector, body }, property) =>
+  /::view-transition-/.test(selector) ||
+  /(?:^|[;\s])isolation\s*:\s*isolate\b/.test(body) ||
+  new RegExp(`(?:^|[;\\s])will-change\\s*:[^;]*\\b${property}\\b`).test(body);
 export function motionPropertyViolations(sources = stylesheetSources()) {
   const found = [];
   for (const [path, raw] of sources) {
     const source = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const [, kind, value] of source.matchAll(/(?<![\w-])(transition(?:-property)?)\s*:\s*([^;]+);/g)) {
+    for (const match of source.matchAll(/(?<![\w-])(transition(?:-property)?)\s*:\s*([^;]+);/g)) {
+      const [, kind, value] = match;
       const list = topLevelCommas(value.replace(/\s*!important\s*$/, ''));
       const names = kind === 'transition' ? list.map((item) => item.split(/\s+/)[0]) : list;
-      for (const name of names) if (!MOTION_PROPERTIES.has(name) && !DISCRETE_PROPERTIES.has(name)) found.push(`${path}: transition on ${name}`);
+      for (const name of names) {
+        if (MOTION_PROPERTIES.has(name) || DISCRETE_PROPERTIES.has(name)) continue;
+        if (LAYER_ONLY.has(name) && onOwnLayer(enclosingRule(source, match.index), name)) continue;
+        found.push(`${path}: transition on ${name}${LAYER_ONLY.has(name) ? ' outside an isolated layer' : ''}`);
+      }
     }
     for (const [, name, body] of source.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)) {
-      for (const [, property] of body.matchAll(/([a-z-]+)\s*:/g)) if (!MOTION_PROPERTIES.has(property)) found.push(`${path}: @keyframes ${name} animates ${property}`);
+      const users = [...source.matchAll(new RegExp(`(?<![\\w-])animation(?:-name)?\\s*:[^;]*\\b${name}\\b`, 'g'))].map((use) => enclosingRule(source, use.index));
+      for (const property of new Set([...body.matchAll(/([a-z-]+)\s*:/g)].map(([, property]) => property))) {
+        if (MOTION_PROPERTIES.has(property)) continue;
+        if (LAYER_ONLY.has(property) && users.length && users.every((rule) => onOwnLayer(rule, property))) continue;
+        found.push(`${path}: @keyframes ${name} animates ${property}${LAYER_ONLY.has(property) ? ' outside an isolated layer' : ''}`);
+      }
     }
   }
   return found;
@@ -368,7 +406,7 @@ function checkAssets(outputs) {
   assert(sources.some(([path]) => path === 'styles/site.less'), 'the stylesheet guard must see the site entry');
   assert(sources.length > 1, 'the stylesheet guard must read the partials as well as the entry');
   assert.deepEqual(logicalPropertyViolations(sources), [], 'stylesheets must use logical properties (C20)');
-  assert.deepEqual(motionPropertyViolations(sources), [], 'transitions and keyframes animate transform and opacity only (C18, C31)');
+  assert.deepEqual(motionPropertyViolations(sources), [], 'transitions and keyframes animate transform and opacity, and clip-path and filter only on their own layer (C18, C31)');
   for (const html of [...outputs].filter(([path]) => path.endsWith('.html')).map(([, value]) => value)) {
     for (const [, path] of html.matchAll(/(?:href|src)="(\/(?:assets|styles|images|fonts|libraries)\/[^" ]+)"/g))
       assert(existsSync(join(root, 'dist', path)), `missing self-hosted asset ${path}`);
@@ -423,6 +461,15 @@ function checkClientBudgets(outputs) {
     const bytes = [...staticClosure(path)].filter((file) => !core.has(file)).reduce((sum, file) => sum + gz(file), 0);
     assert(bytes <= budgetOf('jsLazyModuleGzipBytes'), `${path}: lazy module gzip budget: ${bytes}`);
   }
+  // The seed engine is fetched by the lab on a reader's first colour of their
+  // own, so it is a lazy module like any other, and the lab must still fetch it.
+  if (existsSync(join(CLIENT, 'assets/engine/seed.js'))) {
+    const engine = [...staticClosure('/assets/engine/seed.js')];
+    assert.deepEqual(engine, ['/assets/engine/seed.js', '/assets/engine/color.js'], 'the engine is the seed module and its colour module');
+    const bytes = engine.reduce((sum, file) => sum + gz(file), 0);
+    assert(bytes <= budgetOf('jsLazyModuleGzipBytes'), `seed engine gzip budget: ${bytes}`);
+    assert(outputs.get('lab/index.html')?.includes('"engine":"/assets/engine/seed.js"'), 'the lab names the engine it fetches');
+  }
   // Every published client module is reachable from the entry, so nothing ships
   // that no page can run.
   const reachable = new Set(core);
@@ -447,6 +494,12 @@ function checkStyleBudgets(outputs) {
   assert(bytes.get(CORE_SHEET) <= budgetOf('cssGzipBytes'), `core CSS gzip budget: ${bytes.get(CORE_SHEET)}`);
   for (const { name } of STYLE_SHEETS) assert(bytes.get(name) <= budgetOf('cssSheetGzipBytes'), `${name}.css: sheet CSS gzip budget: ${bytes.get(name)}`);
   const linked = new Set();
+  const parsed = new Map();
+  const rulesOf = (name) => {
+    if (!parsed.has(name)) parsed.set(name, cssRules(readFileSync(join(root, 'dist', sheetPath(name)), 'utf8')));
+    return parsed.get(name);
+  };
+  const aliveness = [];
   for (const [path, html] of outputs) {
     if (!path.endsWith('.html') || !html.includes('src="/assets/site.js"')) continue;
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
@@ -455,7 +508,9 @@ function checkStyleBudgets(outputs) {
     for (const name of sheets) linked.add(name);
     const total = sheets.reduce((sum, name) => sum + bytes.get(name), 0);
     assert(total <= budgetOf('cssRouteGzipBytes'), `${path}: route CSS gzip budget: ${total}`);
+    aliveness.push(...alivenessViolations(path, sheets.flatMap((name) => rulesOf(name)), html));
   }
+  assert.deepEqual(aliveness, [], 'every route spends within its form factor’s aliveness budget (C10, C40)');
   const client = readdirSync(join(root, 'client')).map((file) => readFileSync(join(root, 'client', file), 'utf8')).join('\n');
   for (const { name, lazy } of STYLE_SHEETS) {
     if (lazy) assert(client.includes(`'${sheetPath(name)}'`), `${name}.css: no client module fetches this sheet`);
