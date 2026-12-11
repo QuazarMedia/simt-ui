@@ -1,4 +1,5 @@
 import { normalizeRuleId, reveal, wordStart } from './find.js';
+import { peek } from './rule-peek.js';
 import { acquire, copyText, notify } from './shared.js';
 
 // Rule filter, change filter, match highlighting, rule navigation and the
@@ -8,6 +9,7 @@ const LEVELS = ['all', 'must', 'should', 'may'];
 
 export function init() {
   const content = document.querySelector('.spec-content');
+  peek(content);
   const rules = [...content.querySelectorAll('.rule[data-level]')].map((element) => ({
     element,
     id: element.id.toUpperCase(),

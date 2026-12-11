@@ -3,12 +3,18 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
 import product from '../src/site/product.js';
+import { prose } from '../src/site/render.js';
 
 // The specification pages as a reader meets them: the reference tables, the rule
 // anatomy and the addresses a citation resolves to (review 0002).
 const outputs = generatedOutputs();
 const page = (path) => outputs.get(path);
 const css = (name) => readFileSync(new URL(`../styles/site/${name}.less`, import.meta.url), 'utf8');
+const client = (name) => readFileSync(new URL(`../client/${name}.js`, import.meta.url), 'utf8');
+// A rule's prose, without its "What changed" diff: the diff shows words as they
+// changed, in fragments an ID can be split across, so it stays plain text.
+const ruleProse = (html) =>
+  [...html.matchAll(/<div class="rule-body">[\s\S]*?<\/li>/g)].map(([body]) => body.replace(/<details class="rule-diff">[\s\S]*?<\/details>/, '')).join('');
 
 test('the theme adapters are one table, a profile per column and a role per row', () => {
   const common = page('common/index.html');
@@ -82,4 +88,39 @@ test('Words & pictures is a section a reader can reach from every map of the par
   assert.match(common, /<ol class="summary-spine"[\s\S]*?<a href="#words">[\s\S]*?3 rules<\/small>/);
   assert.match(common, /"name":"Words & pictures","url":"https:\/\/design\.simt\.app\/common#words"/);
   assert.match(outputs.get('common.md'), /## Words & pictures\n\nSection: https:\/\/design\.simt\.app\/common#words/);
+});
+
+test('a rule ID in prose links to its rule, and a backticked span is code (E02)', () => {
+  const cite = (id) => ({ C05: '#c05', C11: '/common#c11' })[id] ?? null;
+  assert.equal(prose('Sky drift (C11) and C05.', cite), 'Sky drift (<a href="/common#c11">C11</a>) and <a href="#c05">C05</a>.');
+  assert.equal(prose('`C05` beside C05', cite), '<code>C05</code> beside <a href="#c05">C05</a>', 'an ID in code stays code');
+  assert.equal(prose('P95 < 200ms, `a<b`', cite), 'P95 &lt; 200ms, <code>a&lt;b</code>', 'an ID no rule holds stays text');
+  const common = page('common/index.html');
+  const c27 = common.slice(common.indexOf('id="c27"'), common.indexOf('</li>', common.indexOf('id="c27"')));
+  assert.match(c27, /Sky drift \(<a href="#c11">C11<\/a>\)/);
+  assert.match(c27, /<code>rotate<\/code> or <code>transform<\/code>/);
+  // A citation of a rule in another part goes to that part, in the same release.
+  assert.match(ruleProse(page('web-app/index.html')), /<a href="\/common#c15">C15<\/a>/);
+  assert.match(ruleProse(page('web-app/index.html')), /<a href="#a09">A09<\/a>/);
+  assert.match(ruleProse(page('v/2.4.0/web-page/index.html')), /<a href="\/v\/2\.4\.0\/common#c21">C21<\/a>/);
+  for (const [path, html] of outputs)
+    if (/(^|\/)(common|web-page|web-app|mobile-app|watch-app)\/index\.html$/.test(path)) {
+      const body = ruleProse(html);
+      assert(!body.includes('`'), `${path}: a backtick in rendered rule prose`);
+      const bare = body.replace(/<a [^>]*>[^<]*<\/a>|<code>[^<]*<\/code>|<[^>]+>/g, ' ').match(/\b[CPAMW]\d\d\b/g) ?? [];
+      assert.deepEqual(bare, [], `${path}: a rule ID in prose that is not a link`);
+    }
+});
+
+test('the citation peek is a tooltip that keyboard, pointer and Escape all reach (E02)', () => {
+  const peek = client('rule-peek');
+  assert.match(client('spec-tools'), /^import \{ peek \} from '\.\/rule-peek\.js';$/m);
+  assert.match(peek, /setAttribute\('role', 'tooltip'\)/);
+  assert.match(peek, /addEventListener\('focusin'/);
+  assert.match(peek, /event\.key === 'Escape'/);
+  assert.match(peek, /setAttribute\('aria-describedby', box\.id\)/);
+  assert.match(peek, /event\.pointerType !== 'touch'/, 'a tap follows the link');
+  assert.match(peek, /box\.addEventListener\('pointerenter'/, 'the pointer can move onto the peek (WCAG 1.4.13)');
+  assert.doesNotMatch(peek, /innerHTML/, 'the peek copies text, never markup');
+  assert.match(css('spec'), /\.rule-peek \{[\s\S]*?position: fixed;[\s\S]*?&\[hidden\] \{\s*display: none;/);
 });

@@ -57,6 +57,24 @@ export function renderTable(t) {
   return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map((c, i) => `<${i ? 'td' : 'th scope="row"'}${swatch(c)}>${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
+// Rule prose is plain text with two marks. A rule ID links to the rule it names
+// (E02): `cite` returns its address, or null when no rule or tombstone holds
+// that ID, so a code like P95 stays text. A backticked span is code, and an ID
+// inside one is never a link. The text is escaped before either is read.
+const RULE_ID = /\b[CPAMW]\d\d\b/g;
+export const prose = (text, cite = () => null) =>
+  esc(text)
+    .split(/`([^`]+)`/)
+    .map((part, i) =>
+      i % 2
+        ? `<code>${part}</code>`
+        : part.replace(RULE_ID, (id) => {
+            const href = cite(id);
+            return href === null ? id : `<a href="${href}">${id}</a>`;
+          }),
+    )
+    .join('');
+
 const FIELD_LABELS = { title: 'Title', level: 'Level', requirement: 'Requirement', acceptance: 'Acceptance' };
 
 // The change a release made to a rule, against the release before it: a badge,
@@ -78,14 +96,14 @@ function renderChange(rule, { changes, diffs, since }) {
 
 // A retired rule's address, kept after the rule that now holds its requirement
 // (C22, R01). It carries no level: it is not a rule a reader has to meet.
-const tombstone = (t, changes) =>
-  `<li class="tombstone" id="${t.id.toLowerCase()}"${changes.get(t.id) ? ' data-change="retired"' : ''}><div class="rule-marker"><a href="#${t.id.toLowerCase()}" aria-label="Rule ${t.id}">${t.id}</a><b>RETIRED</b></div><div class="rule-body"><h3>${esc(t.title)}</h3><p>Retired in ${t.retiredIn} into <a href="#${t.into.toLowerCase()}">${t.into}</a>. ${esc(t.reason)}</p></div></li>`;
+const tombstone = (t, changes, cite) =>
+  `<li class="tombstone" id="${t.id.toLowerCase()}"${changes.get(t.id) ? ' data-change="retired"' : ''}><div class="rule-marker"><a href="#${t.id.toLowerCase()}" aria-label="Rule ${t.id}">${t.id}</a><b>RETIRED</b></div><div class="rule-body"><h3>${esc(t.title)}</h3><p>Retired in ${t.retiredIn} into <a href="#${t.into.toLowerCase()}">${t.into}</a>. ${prose(t.reason, cite)}</p></div></li>`;
 
-export function renderSection(s, index, history = { changes: new Map(), diffs: new Map(), since: null }) {
+export function renderSection(s, index, history = { changes: new Map(), diffs: new Map(), since: null }, cite = () => null) {
   const rule = (r) => {
     const { badge, detail } = renderChange(r, history);
     const change = history.changes.get(r.id);
-    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div>${detail}</div></li>${tombstonesAfter([r], history.tombstones).map((t) => tombstone(t, history.changes)).join('')}`;
+    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${prose(r.requirement, cite)}</p><div class="acceptance"><span>Acceptance</span><p>${prose(r.acceptance, cite)}</p></div>${detail}</div></li>${tombstonesAfter([r], history.tombstones).map((t) => tombstone(t, history.changes, cite)).join('')}`;
   };
   return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
 }

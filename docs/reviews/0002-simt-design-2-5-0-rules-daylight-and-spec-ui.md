@@ -39,8 +39,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | `df60a15` |
 | R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js` | R02 | Fixed | `1ec6a92` |
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Fixed | `5473920` |
-| L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js` | L01 | Fixed | this commit |
-| E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Queued | — |
+| L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js` | L01 | Fixed | `6e58efe` |
+| E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/client/rule-peek.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Fixed | this commit |
 | E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Queued | — |
 
 ### E01 — The theme adapters become one comparison table, and swatches cost no element
@@ -217,9 +217,19 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 
 **Accept.** Every rule reference in prose is a link that resolves (`verify.js` already checks every in-site link). No backtick remains in rendered rule prose. The peek works by keyboard and pointer, and Escape dismisses it. With JavaScript off, the links still work.
 
-**Files.** `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/site-features.test.js`
+**Files.** `design-site/src/site/render.js`, `design-site/scripts/build.js`, `design-site/client/rule-peek.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`
 
 **Verify.** `npm --prefix design-site run check`. In the browser: hover and focus a reference, then press Escape.
+
+**Built.**
+- **The count was wrong.** The 96 above counted every rule ID in the page's HTML: markers, navigation and tables. The rule prose itself cites rules 12 times on `/common` and 15 times across the four platform parts, and two tombstone reasons cite their successors. Every one of those is now a link.
+- **One resolver, one release.** `build.js` maps each ID to the part that publishes it, and a retired ID to its successor's part. A citation on its own part is an anchor. Anywhere else it is the part URL under the same version base, so `/v/2.4.0/web-page` cites `/v/2.4.0/common#c21`. An ID no rule holds stays text. `prose()` in `render.js` escapes the text first, turns backticked spans into `<code>`, and never links an ID inside code. The "What changed" diff stays plain text, because an ID can be split across its fragments.
+- **The peek.**
+  - `client/rule-peek.js` is a 1.4 KB gzip module that `spec-tools.js` imports, so the route budget counts it.
+  - It shows the cited rule's ID, level, title and first sentence in a `role="tooltip"` beside the link, and sets `aria-describedby` on the link while it is open.
+  - Pointing waits 300 ms, focus shows it at once, the pointer can move onto it, and Escape or leaving dismisses it.
+  - A touch tap follows the link instead. It copies text with `textContent`, never markup.
+- **What it cost.** `/common` gained about 270 bytes of links. Tested in both themes by pointer, by keyboard and with Escape. With JavaScript off, a cross-part citation on `/web-app` still navigates to `/common#c15`.
 
 ### E03 — The rule, the acceptance check and the section heading, redrawn
 
