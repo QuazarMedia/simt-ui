@@ -342,14 +342,17 @@ function generateProductOutputs(PRODUCT) {
     return `<section class="spec-section" id="starfield"><header class="section-heading"><span class="section-number">+</span><div><h2>Starfield reference</h2><p>The algorithm behind C11. A port is correct when it reproduces the fixture published in tokens.json.</p></div></header><ol class="algorithm">${starfieldAlgorithm.map((step) => `<li>${esc(step).replace(/`([^`]+)`/g, '<code>$1</code>')}</li>`).join('')}</ol><p class="implementation-note">Fixture: surface <code>${f.surfaceId}</code> at ${f.width} × ${f.height} lands in the ${f.bucket.join(' × ')} bucket, draws ${f.count} stars and accepts ${f.accepted}, ${f.spiked} of them spiked. The first three stars, to six decimals, are in <a href="${PRODUCT_BASE}/tokens.json">tokens.json</a> under <code>starfield</code>.</p></section>`;
   }
 
+  // One table, a profile per column, so a role reads across every light it can
+  // be drawn in. Three stacked tables printed the same twenty role names three
+  // times and left Deep Space, the signature, out of the comparison.
   function adaptersSection() {
-    return `<section class="spec-section" id="theme-adapters"><header class="section-heading"><span class="section-number">+</span><div><h2>Explicit theme adapters</h2><p>Existing palette roles, with accessible on-colors and essential boundaries.</p></div></header>${Object.entries(
-      adapters,
-    )
-      .map(([name, roles]) => renderTable({ caption: name, columns: ['Role', 'Value'], rows: Object.entries(roles) }))
-      .join(
-        '',
-      )}<p class="implementation-note">Astronomy foreground values are specified to retain contrast on the existing red surfaces. Watch ambient black is an explicit OLED exception. Measure all final component pairs; these values do not certify an entire screen.</p></section>`;
+    const profiles = Object.keys(themeProfiles);
+    const roles = [...new Set(profiles.flatMap((name) => Object.keys(themeProfiles[name])))];
+    return `<section class="spec-section" id="theme-adapters"><header class="section-heading"><span class="section-number">+</span><div><h2>Every profile, role by role</h2><p>The same semantic roles in each light a part can run. Deep Space is the signature; the others are adapters with their own measured pairs.</p></div></header>${renderTable({
+      caption: 'Theme profile roles',
+      columns: ['Role', ...profiles.map((name) => THEME_LABELS[name])],
+      rows: roles.map((role) => [role, ...profiles.map((name) => themeProfiles[name][role] ?? '—')]),
+    })}<p class="implementation-note">Astronomy foreground values are specified to retain contrast on the existing red surfaces. Watch ambient black is an explicit OLED exception. Measure all final component pairs; these values do not certify an entire screen.</p></section>`;
   }
 
   function referencesSection() {

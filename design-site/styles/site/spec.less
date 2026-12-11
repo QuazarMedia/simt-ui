@@ -207,21 +207,24 @@
   min-block-size: 44px;
   color: var(--accent-text);
 }
-.rule-marker span {
+// The level keyword is a <b> and the rule's data-level colours it, so the class
+// each one carried to say what its parent already said is gone (33 on /common).
+.rule-marker :is(b, span) {
   display: inline-block;
   padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--line);
   color: var(--faint);
   font-size: 0.625rem;
+  font-weight: inherit;
   letter-spacing: 0.05em;
 }
-.rule-marker .level-must {
+[data-level='must'] > .rule-marker b {
   border-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
   color: var(--accent-text);
   background: color-mix(in srgb, var(--accent-text) 12%, transparent);
 }
-.rule-marker .level-should {
+[data-level='should'] > .rule-marker b {
   border-color: color-mix(in srgb, var(--gold) 45%, transparent);
   color: var(--gold);
   background: color-mix(in srgb, var(--gold) 10%, transparent);
@@ -261,9 +264,10 @@
   padding: 4px;
   scrollbar-width: thin;
 }
-// A table swatch, found by position: render.js opens a cell with an <i> only
-// to draw the value the cell names.
-.table-scroll :is(th, td) > i {
+// A table swatch is drawn by the cell that names the value (render.js sets
+// --swatch on it). The swatch is the value, so forced colours keep it.
+.table-scroll [style]::before {
+  content: '';
   display: inline-block;
   inline-size: 16px;
   block-size: 16px;
@@ -272,8 +276,9 @@
   background: var(--swatch);
   margin-inline-end: 10px;
   vertical-align: -2px;
+  forced-color-adjust: none;
 }
-.table-scroll :is(th, td) > .gradient-swatch {
+.table-scroll .gradient::before {
   display: block;
   inline-size: 48px;
   block-size: 12px;

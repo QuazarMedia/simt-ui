@@ -1,0 +1,249 @@
+# Review 0002 — SIMT Design 2.5.0: rules, Daylight and the spec pages
+
+Status: **in progress**. The findings are complete; the tracker rows are being fixed in order.
+
+Verdict: set when the tracker closes (ADR-008).
+
+Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `0bce936`: the 2.4.0 rules plus four edits, two new motifs and the delivery numbers. It was served from a fresh `npm --prefix design-site run build`. Fixes land on `main` after `8f74a70`, and each row names its commit.
+
+## 1. Scope
+
+- **Surface.** All 90 rules of 2.5.0 across the five parts, read in full. The Daylight profile's roles and its measured contrast pairs. The specification pages of `design-site/`: the part routes, the rule anatomy, the reference tables and the generated document.
+- **Out of scope.** The frozen 2.4.0 and 2.3.0 editions, which stay byte for byte. Astronomy red and watch ambient, except where a common rule touches them. The overview and gallery routes, except where a profile change shows there.
+- **Question the verdict answers.** Is 2.5.0 a smaller, clearer and stronger specification than 2.4.0? Is Daylight a first-class profile rather than an inverted Deep Space? Do the pages make the rules easy to read, follow and cite?
+- **Priority.** P1 is a rule that contradicts or duplicates another, or a profile that breaks a rule the release publishes. P2 is a missing rule, a gap in the reading experience, or a wording defect.
+- **Lane.** Every row is in lane `2.5.0`, because the rows land in order on shared files. The ID prefix carries the kind of change: R for rules, L for the Daylight light, E for the reading experience of the pages.
+- **Tier** is effort: S under an hour, M a few hours, L a day or more.
+
+## 2. Decision basis
+
+- **C22 is the constraint on restructuring.** Rule IDs and section URLs are public contracts. A rule can move between sections, because its address is its ID on its part page. A rule can be retired only if its address keeps resolving and its ID is never issued again. 2.3.0 merged C28 into C09 and declared the ID "free"; 2.4.0 then reissued C28 with a different meaning. 2.5.0 makes that impossible: R01 publishes retirement and C22 forbids reuse.
+- **A rewrite declares its kind (S04).**
+  - A rule whose requirement moves is `normative`.
+  - A rule whose words move and whose requirement does not is `editorial`.
+  - A clause that moves to another rule is editorial for the rule that loses it only when the receiving rule already said the same thing.
+- **Every number is measured.**
+  - Contrast is WCAG 2 relative luminance on opaque sRGB, the published method of `contrast-pairs.json`.
+  - Hue and chroma are oklch from `color.js`.
+  - Byte counts are raw HTML of the generated page, which `htmlBytesPerRoute` (81,920) bounds.
+- **Budgets may move when the measured need is stated (the user's decision, 2026-12-11).** The rows still slim the markup first, and a route budget rises only by what the release measurably adds, with the reason written beside the number.
+- **ADR-002.** The frozen editions are not refactored. A 2.5.0 module that must change a value every export reads is a full copy, with a header that names its differences from 2.4.0. Otherwise it stays a delta that re-exports 2.4.0.
+- **ADR-003 and ADR-006.** Each row names its focused command. `npm --prefix design-spec run check` and `npm --prefix design-site run check` run at each commit, because they are the release gates.
+
+## 3. Tracker
+
+| ID | Slice | Priority | Lane | Tier | Files | Depends on | State | SHA / evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | this commit |
+| R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/client/palette.js`, `design-site/styles/site/tools.less`, `design-site/scripts/site-features.test.js` | E01 | Queued | — |
+| R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Queued | — |
+| R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | R02 | Queued | — |
+| L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Queued | — |
+| L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less` | L01 | Queued | — |
+| E02 | Rule references become links, and code reads as code | P2 | 2.5.0 | M | `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js` | L02 | Queued | — |
+| E03 | The rule, the acceptance check and the section heading, redrawn | P2 | 2.5.0 | M | `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/spec-pages.test.js` | E02, L01 | Queued | — |
+
+### E01 — The theme adapters become one comparison table, and swatches cost no element
+
+**Observed.** "Explicit theme adapters" prints three tables, one per profile, each listing the same twenty roles. The tables take 4,969 bytes of `/v/2.5.0/common`. A reader cannot compare Daylight's `accentText` with astronomy red's without scrolling between tables. Every colour cell carries an empty `<i>` whose only job is to hold a swatch, 64 of them on the page. The route has 1,323 bytes left of `htmlBytesPerRoute`, and R01–R03 add rules to it.
+
+**Change.**
+- One table: a role per row and a profile per column, Deep Space first. Every profile column is read from the published profile table, so the comparison includes the signature.
+- A swatch is drawn by the cell itself, from the `--swatch` the cell carries. Cells without one draw nothing.
+
+**Accept.** One adapter table with a column per profile and a row per role. A role a profile does not publish reads "—". Every colour cell shows a 16 px swatch, in every profile and in forced colours. `/v/2.5.0/common` gets smaller.
+
+**Files.** `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json`
+
+**Verify.** `npm --prefix design-site run check`, which now also runs `scripts/spec-pages.test.js`, the review's own test file (`site-features.test.js` is past 400 lines). In the browser, count the swatches on `/common` and read their computed size.
+
+### R01 — Retire C28, P12 and M16 into the rules that already hold them, with tombstones
+
+**Observed.** Three rules restate others:
+
+- **C28, Shared-element continuity**, specifies one motif, `apertureMorph`, as a rule. `motion.json` publishes that motif's properties, duration, curve and three tiers, and C31 binds every motif to exactly those. C28's two general clauses apply to every motif, not only this one: never block input, and going back mid-transition never traps focus.
+- **P12, Interactive specimen contract**, restates P05 for specimens. Both require inline SVG, native controls, a complete figure without JavaScript and labelled illustrative data.
+- **M16, GPU-cached drawing & shader discipline**, is the third statement on mobile of "cache static drawing; allocate nothing per frame", after M12's acceptance and M13's requirement.
+
+C22 says IDs are stable but not what happens when a rule is retired. The C28 history shows the cost of that silence.
+
+**Change.**
+- **C31 (normative)** takes C28's two clauses as obligations of every motif.
+- **P05 (normative)** becomes "Atlas and live figures" and holds P12's requirements.
+- **M13 (normative)** becomes "Lifecycle, memory & drawing" and holds M16's.
+- **C22 (normative)** adds: a retired rule keeps its address as a tombstone that names the rule now holding its requirement, and its ID is never issued again.
+- **The release record** gains `retired`: each ID with the rule it went into and why.
+- **The site**:
+  - renders a tombstone at the old anchor, after the rule that absorbed it;
+  - badges the absorbing rule;
+  - lets the palette find a retired ID.
+- **The component registry** points the components that cited a retired rule at its successor.
+- **The change detector** refuses a release that drops a rule it does not retire.
+
+**Accept.** `/common#c28`, `/web-page#p12` and `/mobile-app#m16` resolve to a tombstone that links its successor. No component cites a retired rule. Removing a rule from 2.5.0 without a `retired` entry fails the build. Nothing a retired rule required is lost: each clause is found in its successor.
+
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/client/palette.js`, `design-site/styles/site/tools.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-spec run check` (`release.test.js`) and `npm --prefix design-site run check` (the tombstone and detector tests). In the browser, open each tombstone address and search the palette for C28.
+
+### R02 — Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section
+
+**Observed.** The site's signature is "Clarity at the center. Atmosphere at the edge", but no rule says which words belong at the center. C01 asks for "literal operational copy" in one clause, and C16 shapes error copy. Nothing governs a control's label, a unit, a permission prompt, or where the celestial voice stops. Charts have no rule either, although C04 gives categories the spectrum and the overview ships a live chart. C25 (icons, imagery and diagrams) sits under geometry, beside corner radii.
+
+**Change.**
+- A new common section, **Words & pictures**, placed after typography, holding C33, C25 and C35. C25 moves without a word changed.
+- **C33, Plain words at the center.** A control is a verb naming its result. A value carries its unit, and a time its zone when it can differ. No metaphor appears in an error, a permission prompt or a destructive confirmation.
+- **C35, Charts read without colour.** Position and length come before hue, and series are labelled directly. Categories take the spectrum with labels; ordered values take one hue stepped in lightness. Every chart has a table equivalent.
+
+**Accept.**
+- Both rules publish in `rules.json` with their own anchors.
+- C25 keeps its ID, URL and text, and only its section changes.
+- The new section appears in the part's spine, its summary and the palette.
+
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`.
+
+### R03 — Undo before confirm (A16), and two rules said once
+
+**Observed.**
+- C12 and A09 say how to confirm what cannot be undone, but nothing prefers Undo for what can. A dialog in front of a reversible action teaches people to click through dialogs.
+- P10 restates C27's one ambient hero motion in its own words.
+- C32 joins two unrelated obligations, paint isolation and prefetch, in a single run-on sentence.
+
+**Change.**
+- **A16 [should], Undo before confirm.** A reversible action completes at once and offers Undo for at least six seconds.
+- **P10 (editorial)** cites C27 instead of restating it.
+- **C32 (editorial)** is rewritten as three short obligations with the same content.
+
+**Accept.** A16 publishes in the composer section. P10 and C32 carry `editorial` in `release.revisions`, and the site badges them Reworded.
+
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`
+
+**Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`.
+
+### L01 — Daylight rises toward white: one hue per surface ramp (C34) and the new roles
+
+**Observed.** Measured on 2.5.0's Daylight:
+
+| Role | Value | oklch L | Chroma | Hue |
+| --- | --- | --- | --- | --- |
+| background | `#FFF6EC` | 97.7 | 0.016 | 70° |
+| surface | `#FFF9F2` | 98.5 | 0.011 | 72° |
+| raised | `#F6E7DC` | 93.7 | 0.022 | 59° |
+| highest | `#F3E0F7` | 92.9 | 0.037 | **320°** |
+
+- **The header changes hue.** It is painted in `highest`, so it is lilac over a peach page. Deep Space's four surfaces sit within 6° of one hue.
+- **Accent text barely clears AA.** On `highest`, every accent label is between 4.55:1 and 4.61:1.
+- **The action label is near the floor.** It measures 4.64:1.
+- **No rule constrains any of this.**
+
+**Change.**
+- **C34 [must], One hue per surface ramp.** A profile's four surfaces step in lightness and keep the background's hue. A surface with chroma of 0.02 or more stays within 15° of the background's oklch hue.
+- **New Daylight roles.** A near-white warm page, white reading surfaces and header, and a raised tint in the page's own hue. Every text and accent role is darkened to clear at least 5.6:1 on every surface. The action fill moves to `#E0560A`, whose dark label measures 5.10:1 and whose fill still clears 3:1 on every surface.
+- **Release note.** The notes carry the migration from each old value to its new one (C24).
+
+**Accept.**
+- Every profile passes C34, checked in `release.test.js`.
+- Every Daylight text and accent role clears 4.5:1 on all four surfaces in `contrast-pairs.json`, and the lowest accent pair rises from 4.55 to at least 5.6.
+- The Daylight action shadow follows the new fill.
+- The page, the header and the tables read as one light.
+
+**Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`. Screenshots of `/`, `/common` and `/web-page` in Daylight, before and after.
+
+### L02 — Daylight runs the nebula
+
+**Observed.** C27 lets Daylight keep only the horizon and the spectrum, so the hero's focal object and every specimen field sit on a flat page. The nebula's stops are brand anchors at 26% alpha or less (violet, rose, ember). On a light page they read as a dawn haze, not a bruise. C27's only constraint is that the nebula is never behind reading text, and that holds on a light page as on a dark one.
+
+**Change.** C27 (normative): Daylight keeps the horizon, the spectrum and the nebula. The gradient registry adds Daylight to the nebula's profiles.
+
+**Accept.** In Daylight, `--gradient-nebula` resolves to the published gradient, not `none`. The hero and specimens show it, and nothing it lies under is reading text.
+
+**Files.** `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`
+
+**Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`. A Daylight screenshot of `/`.
+
+### E02 — Rule references become links, and code reads as code
+
+**Observed.** The rules cite each other 96 times on `/common` alone: "Sky drift (C11)", "(C21)", "C05". None of these is a link. A reader who meets "C27" inside C10 has to find C27 by hand, even when it is on the same page or in another part. Backticks print as literal characters: "moves only \`rotate\`".
+
+**Change.**
+- Every rule ID in a rule's prose links to its rule: an in-page anchor on the same part, or the part URL with its anchor otherwise.
+- A backticked span renders as `<code>`.
+- On a part page, pointing at or focusing an in-page reference shows the cited rule's title. A reader can then decide whether to follow the link without leaving their place.
+
+**Accept.** Every rule reference in prose is a link that resolves (`verify.js` already checks every in-site link). No backtick remains in rendered rule prose. The peek works by keyboard and pointer, and Escape dismisses it. With JavaScript off, the links still work.
+
+**Files.** `design-site/src/site/render.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run check`. In the browser: hover and focus a reference, then press Escape.
+
+### E03 — The rule, the acceptance check and the section heading, redrawn
+
+**Observed.**
+- The rule body sits on the page without a surface.
+- The acceptance panel is a faint tint that almost vanishes in Daylight.
+- A section heading is a small orange numeral beside a title.
+- Nothing in a rule's anatomy says "this is how you check it" except the word "Acceptance".
+
+**Change.**
+- The acceptance panel becomes a check. It gets a check mark, a boundary line in the success role, and a surface one step above the page.
+- The section heading takes a large numeral, a horizon hairline and its rule count.
+- A rule at its anchor carries the focal rim that C10 allows the selected surface.
+- In Daylight the header is the white `highest` surface, separated by line and shadow (C34).
+
+**Accept.**
+- Every acceptance panel is distinguishable from the page at 3:1 by its boundary, in every profile.
+- The heading and the rule hold their geometry at 320 px and at 200% text.
+- Forced colours keep the boundaries.
+- No transition outside the published motifs is added (C31).
+
+**Files.** `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/chrome.less`, `design-site/scripts/site-features.test.js`
+
+**Verify.** `npm --prefix design-site run check`. Screenshots of `/common` in Deep Space, Daylight and forced colours, at 1366 px and 390 px.
+
+## 4. Findings narrative
+
+### 4.1 The rules
+
+2.5.0 inherits 90 rules. Read end to end, most of them earn their place. They are specific, they state an acceptance check that can fail, and they keep the person's task ahead of the atmosphere.
+
+The weaknesses have a pattern: the **appendix rules**. P12, P13, A14, A15, M15, M16, W13, W14 and C32 were added in 2.4.0 to cover newer platform capabilities. They read differently from the rules around them:
+
+- They are long noun phrases strung together with "via" and "plus".
+- They name APIs before obligations.
+- Their acceptance lines are lists of metrics.
+
+Three of them restate older rules (R01). C32 joins two unrelated duties in one sentence (R03).
+
+What the specification lacks is just as telling. It publishes a palette, a light grammar, a type ramp and eleven motifs, but no rule for:
+
+- the words on a control;
+- how a chart encodes a number;
+- how a profile's surfaces relate to each other.
+
+The last is why Daylight could ship a lilac header without breaking anything. R02 and L01 add those three rules. R03 adds the one interaction pattern most products get wrong: a confirmation dialog in front of an action that could simply be undone.
+
+### 4.2 Daylight
+
+Daylight is not broken: every pair passes AA. It is tired. The page is a saturated peach, the raised step is darker and redder than the page, and the header is lilac. Each surface was chosen on its own, so the profile reads as three colours rather than one light. Deep Space works because its four surfaces are one violet at four lightnesses. L01 gives Daylight the same discipline, and C34 makes that discipline normative for every profile.
+
+### 4.3 The pages
+
+The pages are good documents and weak instruments:
+
+- **Citations are dead ends.** The rules are densely cross-referenced and none of the references is a link.
+- **Comparison is impossible.** The adapter tables make comparing profiles harder than reading the token file.
+- **The acceptance line looks like a footnote,** when it is the part of a rule that someone has to run.
+
+E01 to E03 fix these three in order of reader value. The byte budget is what makes the order matter: E01 pays for the rules the R rows add.
+
+## 5. Evidence
+
+Filled as rows close.
+
+## 6. Residual risk and what was left alone
+
+Filled when the tracker closes.

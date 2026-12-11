@@ -41,19 +41,20 @@ export function tableFields(s) {
   return { tables };
 }
 
-// A swatch is an empty decorative element, so it needs no text alternative; the
-// cell already names the value. 72 swatches on /common made the longer span
-// spelling about 2 KB of that page's HTML budget, and a class on each was
-// another 1.3 KB: a swatch is the only element a cell can open with, so the
-// stylesheet finds it by position and only a gradient carries a class.
+// A swatch is drawn by the cell that names the value: the cell carries the colour
+// in --swatch and the stylesheet paints it before the text. An element per swatch
+// cost 7 bytes each, 64 times on /common, for a box with nothing in it; a cell
+// without a colour carries no style and draws nothing. A gradient is a band
+// rather than a chip, so its cell also carries a class.
+const SWATCH = /^(#[0-9A-F]{6}|rgb\([\d .\/]+\))$/i;
 export function renderTable(t) {
   const swatch = (c) =>
-    /^#[0-9A-F]{6}$/i.test(c)
-      ? `<i style="--swatch:${c}"></i>`
+    SWATCH.test(c)
+      ? ` style="--swatch:${c}"`
       : /^gradient\.[a-z]+$/.test(c)
-        ? `<i class="gradient-swatch" style="--swatch:var(--gradient-${c.slice(9)})"></i>`
+        ? ` class="gradient" style="--swatch:var(--gradient-${c.slice(9)})"`
         : '';
-  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map((c, i) => `<${i ? 'td' : 'th scope="row"'}>${swatch(c)}${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-scroll" tabindex="0" role="region" aria-label="${esc(t.caption)}"><table><caption>${esc(t.caption)}</caption><thead><tr>${t.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((row) => `<tr>${row.map((c, i) => `<${i ? 'td' : 'th scope="row"'}${swatch(c)}>${esc(c)}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 }
 
 const FIELD_LABELS = { title: 'Title', level: 'Level', requirement: 'Requirement', acceptance: 'Acceptance' };
@@ -79,7 +80,7 @@ export function renderSection(s, index, history = { changes: new Map(), diffs: n
   const rule = (r) => {
     const { badge, detail } = renderChange(r, history);
     const change = history.changes.get(r.id);
-    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Link to rule ${r.id}">${r.id}</a><span class="level-${r.level}">${r.level.toUpperCase()}</span>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div>${detail}</div></li>`;
+    return `<li class="rule" id="${r.id.toLowerCase()}" data-level="${r.level}"${change ? ` data-change="${change}"` : ''}><div class="rule-marker"><a href="#${r.id.toLowerCase()}" aria-label="Rule ${r.id}">${r.id}</a><b>${r.level.toUpperCase()}</b>${badge}</div><div class="rule-body"><h3>${esc(r.title)}</h3><p>${esc(r.requirement)}</p><div class="acceptance"><span>Acceptance</span><p>${esc(r.acceptance)}</p></div>${detail}</div></li>`;
   };
   return `<section class="spec-section" id="${s.id}" aria-labelledby="${s.id}-title"><header class="section-heading"><span class="section-number">${String(index + 1).padStart(2, '0')}</span><div><h2 id="${s.id}-title">${esc(s.title)}</h2><p>${esc(s.summary)}</p></div></header><ol class="rule-list">${s.rules.map(rule).join('')}</ol>${tablesOf(s).map(renderTable).join('')}</section>`;
 }
