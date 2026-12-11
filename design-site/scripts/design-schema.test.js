@@ -14,8 +14,10 @@ for (const p of products) {
   for (const name of ['rules', 'specification']) ajv.addSchema(document(`${prefix}${name}.schema`));
 }
 const validate = ajv.getSchema(document('rules.schema').$id);
-const counts = { 'mobile-app': 17, 'web-page': 16, 'web-app': 17, 'watch-app': 16 };
-const scopes = [['rules', 36], ...Object.entries(counts).map(([part, count]) => [`${part}/rules`, count])];
+// 2.5.0 adds one common section, Words & pictures (review 0002, R02), so every
+// scope that carries the common foundations holds one more than 2.4.0 did.
+const counts = { 'mobile-app': 18, 'web-page': 17, 'web-app': 18, 'watch-app': 17 };
+const scopes = [['rules', 37], ...Object.entries(counts).map(([part, count]) => [`${part}/rules`, count])];
 
 test('every generated declared Design schema validates locally', (t) => {
   t.mock.method(globalThis, 'fetch', () => assert.fail('Schema validation must remain offline'));

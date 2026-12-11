@@ -19,8 +19,14 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
   const before = rules(previous);
   const after = rules(current);
   const kept = [...before.keys()].filter((id) => !(id in current.release.retired));
-  assert.deepEqual([...after.keys()], kept, 'no rule is added or reordered, and only retired rules leave');
+  const ADDED = ['C33', 'C35'];
+  assert.deepEqual(
+    [...after.keys()].filter((id) => !ADDED.includes(id)).toSorted(),
+    kept.toSorted(),
+    'only retired rules leave, and only the added rules arrive',
+  );
   const moved = [...after]
+    .filter(([id]) => !ADDED.includes(id))
     .filter(([id, rule]) => ['title', 'level', 'requirement', 'acceptance'].some((field) => rule[field] !== before.get(id)[field]))
     .map(([id]) => id);
   assert.deepEqual(moved.toSorted(), Object.keys(current.release.revisions).toSorted());
@@ -121,4 +127,29 @@ test('the 2.5.0 record carries 2.4.0 into its history', () => {
   assert.deepEqual(current.release.history.map((entry) => entry.version), ['2.3.0', '2.4.0']);
   assert.deepEqual(current.release.history.at(-1).notes, previous.release.notes);
   assert.equal(previous.release.revisions, undefined, '2.4.0 is not rewritten');
+});
+
+test('Words & pictures follows typography and holds the voice and chart rules (R02)', () => {
+  const common = current.pages.find((page) => page.slug === 'common');
+  const ids = common.sections.map((section) => section.id);
+  assert.equal(ids[ids.indexOf('typography') + 1], 'words');
+  const words = common.sections.find((section) => section.id === 'words');
+  assert.deepEqual(words.rules.map((rule) => rule.id), ['C33', 'C25', 'C35']);
+  assert.deepEqual(
+    common.sections.find((section) => section.id === 'geometry').rules.map((rule) => rule.id),
+    ['C09', 'C10', 'C26'],
+  );
+  // C25 moved section and kept every word, so it is no revision.
+  assert.deepEqual(rules(current).get('C25'), rules(previous).get('C25'));
+  assert(!('C25' in current.release.revisions));
+  const [c33, c35] = ['C33', 'C35'].map((id) => rules(current).get(id));
+  assert.equal(c33.level, 'must');
+  assert.match(c33.requirement, /verb that names its result/);
+  assert.match(c33.acceptance, /no celestial metaphor/);
+  assert.match(c35.requirement, /position or length before hue/);
+  assert.match(c35.acceptance, /With colour removed/);
+  // Every rule a new rule cites is a rule this release publishes.
+  for (const rule of [c33, c35])
+    for (const [cited] of `${rule.requirement} ${rule.acceptance}`.matchAll(/\b[CPAMW]\d\d\b/g))
+      assert(rules(current).has(cited), `${rule.id} cites ${cited}`);
 });

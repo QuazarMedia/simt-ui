@@ -8,6 +8,7 @@ import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, budgetOf, latest, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
 import { CORE_SHEET, STYLE_SHEETS, sheetPath, sheetsFor } from '../src/site/stylesheets.js';
+import { previousRelease } from '../src/site/rule-changes.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -179,7 +180,16 @@ function checkResources(outputs) {
       assert.equal(p.updated, authority.updated);
     }
     assert.equal(rules.ruleCount, pages.flatMap((page) => page.sections).flatMap((section) => section.rules).length);
-    assert.equal(rules.sections.length, 36, 'union section contract');
+    // The union publishes every section of every part, and a section URL is a
+    // public contract (C22): a release may add a section, never drop one its
+    // predecessor published.
+    assert.equal(rules.sections.length, pages.flatMap((page) => page.sections).length, 'union section contract');
+    const predecessor = previousRelease(p, products);
+    if (predecessor)
+      for (const page of predecessor.spec.pages) {
+        const kept = new Set(pages.find((candidate) => candidate.slug === page.slug).sections.map((section) => section.id));
+        for (const section of page.sections) assert(kept.has(section.id), `${p.version} drops /${page.slug}#${section.id}, which ${predecessor.version} published`);
+      }
     for (const page of pages.filter((entry) => entry.slug !== 'common')) {
       const scoped = JSON.parse(outputs.get(`${prefix}${page.slug}/rules.json`));
       assert.equal(scoped.majorVersion, p.majorVersion);

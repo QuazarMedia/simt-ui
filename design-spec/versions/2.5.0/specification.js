@@ -194,7 +194,45 @@ const reviseRule = (rule) => {
   return { ...rule, ...fields };
 };
 
-export const pages = published.pages.map((page) => ({
+// Rules this release adds. Each takes the next free ID in its part; a retired
+// ID is never one of them (C22).
+const rule = (id, title, requirement, acceptance, level = 'must') => ({ id, title, level, requirement, acceptance });
+const added = {
+  C33: rule(
+    'C33',
+    'Plain words at the center',
+    'Write controls, states, errors and permission requests in the person’s task language; the celestial voice belongs to display copy at the edge. A control’s label is a verb that names its result (“Save route”, not “OK”, “Submit” or “Launch”). A value carries its unit, and a time carries its zone when the person’s may differ. Use sentence case and no exclamation marks. An error says what happened, what is still safe and how to recover (C16) without blaming the person, and no error, permission prompt or destructive confirmation uses metaphor.',
+    'Reading only a screen’s controls and status text aloud describes its task. No two controls on one screen share a label but do different things. Every interpolated value is localized with its unit and plural (C20). Error, permission and destructive copy carries no celestial metaphor, and a destructive confirmation names its object and consequence (C12).',
+  ),
+  C35: rule(
+    'C35',
+    'Charts read without colour',
+    'Encode a quantity by position or length before hue, and label each series beside its marks rather than in a distant legend. Categories take the spectrum in its published order, each with a label; an ordered quantity takes one hue stepped in lightness, never the spectrum. A bar or an area starts at zero. Marks and essential gridlines clear 3:1 against their surface (C05), numerals are tabular (C08), and every chart has a table or text equivalent with the same values and units.',
+    'With colour removed, every series is still identified and every value still read. The table equivalent and the chart agree to the published precision. A value shown on hover is also reachable by keyboard and touch, and a screen reader hears the chart’s title, summary and table. A live chart follows C18: smoothing never hides a stale point.',
+  ),
+};
+
+// Sections this release adds, each after the section it names (R02).
+const addedSections = {
+  common: [
+    {
+      after: 'typography',
+      id: 'words',
+      title: 'Words & pictures',
+      summary: 'Literal words at the center; real images and honest charts around them.',
+    },
+  ],
+};
+
+// Every section whose rules this release adds to, moves or reorders, with the
+// rule IDs it holds in order. A section not named keeps 2.4.0's rules, less any
+// it retired. C25 moves without a word changed, so it is not a revision.
+const placement = {
+  geometry: ['C09', 'C10', 'C26'],
+  words: ['C33', 'C25', 'C35'],
+};
+
+const revised = published.pages.map((page) => ({
   ...page,
   sections: page.sections.map((section) => ({
     ...section,
@@ -202,6 +240,32 @@ export const pages = published.pages.map((page) => ({
     table: Array.isArray(section.table) ? section.table.map(reviseTable) : reviseTable(section.table),
   })),
 }));
+
+const prefixOf = { common: 'C', 'web-page': 'P', 'web-app': 'A', 'mobile-app': 'M', 'watch-app': 'W' };
+export const pages = revised.map((page) => {
+  const own = new Map([
+    ...page.sections.flatMap((section) => section.rules.map((rule) => [rule.id, rule])),
+    ...Object.entries(added).filter(([id]) => id[0] === prefixOf[page.slug]),
+  ]);
+  const sections = page.sections.flatMap((section) => [
+    section,
+    ...(addedSections[page.slug] ?? [])
+      .filter((entry) => entry.after === section.id)
+      .map(({ id, title, summary }) => ({ id, title, summary, rules: [], table: null })),
+  ]);
+  const placed = sections.map((section) => ({
+    ...section,
+    rules: section.id in placement ? placement[section.id].map((id) => own.get(id)) : section.rules,
+  }));
+  const ids = placed.flatMap((section) => section.rules.map((rule) => rule?.id));
+  if (ids.includes(undefined) || ids.length !== own.size || new Set(ids).size !== own.size)
+    throw new Error(`2.5.0 places the ${page.slug} rules so that one is missing, unknown or placed twice: ${ids.join(', ')}.`);
+  return { ...page, sections: placed };
+});
+
+for (const id of Object.keys(added))
+  if (before.has(id) || id in retired)
+    throw new Error(`2.5.0 adds ${id}, an ID 2.4.0 publishes or this release retires (C22).`);
 
 // The record is 2.4.0's shape. `revisions` is new: every rule this release
 // rewrites and whether the change is editorial or normative, so the site can
@@ -215,6 +279,7 @@ export const release = {
   revisions,
   retired,
   notes: [
+    'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
     'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
     'Adds the contactPress motif: a press sinks its control in the frame it lands and the release returns over the feedback duration. The primary, secondary and destructive actions name it in place of targetAcquired, which stays with the target marker and the watch action capsule.',

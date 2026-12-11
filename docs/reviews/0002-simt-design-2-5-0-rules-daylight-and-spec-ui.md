@@ -35,8 +35,8 @@ Reviewed baseline: `main` at `8f74a70`. That is SIMT Design 2.5.0 as opened in `
 | ID | Slice | Priority | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | E01 | The theme adapters become one comparison table, and swatches cost no element | P2 | 2.5.0 | S | `design-site/scripts/build.js`, `design-site/src/site/render.js`, `design-site/styles/site/spec.less`, `design-site/scripts/spec-pages.test.js`, `design-site/package.json` | — | Fixed | `a7a717e` |
-| R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | this commit |
-| R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Queued | — |
+| R01 | Retire C28, P12 and M16 into the rules that already hold them, with tombstones | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/versions/2.5.0/components.js`, `design-spec/tests/release.test.js`, `design-site/src/site/rule-changes.js`, `design-site/src/site/render.js`, `design-site/src/site/search-index.js`, `design-site/src/site/schemas.js`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/client/spec-tools.js`, `design-site/styles/site/spec.less`, `design-site/styles/site/tools.less`, `design-site/styles/site/palette.less`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | E01 | Fixed | `e92200a` |
+| R02 | Words and pictures: a voice rule (C33) and a chart rule (C35) in a new section | P2 | 2.5.0 | M | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | R01 | Fixed | this commit |
 | R03 | Undo before confirm (A16), and two rules said once | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | R02 | Queued | — |
 | L01 | Daylight rises toward white: one hue per surface ramp (C34) and the new roles | P1 | 2.5.0 | M | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less`, `design-site/scripts/spec-pages.test.js` | R03 | Queued | — |
 | L02 | Daylight runs the nebula | P2 | 2.5.0 | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/styles/tokens.less` | L01 | Queued | — |
@@ -110,9 +110,14 @@ C22 says IDs are stable but not what happens when a rule is retired. The C28 his
 - C25 keeps its ID, URL and text, and only its section changes.
 - The new section appears in the part's spine, its summary and the palette.
 
-**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/src/site/product.js`, `design-site/scripts/verify.js`, `design-site/scripts/design-schema.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js`
 
 **Verify.** `npm --prefix design-spec run check` and `npm --prefix design-site run check`.
+
+**Built.**
+- **Placement is declared.** A `placement` table lists the rule IDs of every section this release adds to, moves or reorders, and an `addedSections` list says where each new section goes. The module refuses a layout that loses, invents or repeats a rule, and it refuses a new ID that 2.4.0 published or this release retired.
+- **One count became a guarantee.** `verify.js` pinned the union at 36 sections. It now requires the union to hold every section of every part, and a release to keep every section URL its predecessor published (C22). The schema test's exact pins move to 37 for the union and one more for each part scope, because each carries the common foundations.
+- **The route budget rose.** The section pushed `/common` to 83,864 bytes, 24.4 KB gzip, past the 81,920 route budget even after E01. At the owner's direction `htmlBytesPerRoute` rises to 98,304 (96 KiB), with the reason written beside the number in `product.js`.
 
 ### R03 — Undo before confirm (A16), and two rules said once
 

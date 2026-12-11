@@ -69,3 +69,17 @@ test('a retired rule keeps its address as a tombstone after the rule that absorb
   assert.match(tools, /empty\.hidden = shown \+ stones !== 0;/);
   assert.match(css('spec'), /\.tombstone \.rule-body \{[^}]*border-inline-start: 1px dashed var\(--boundary\);/s);
 });
+
+test('Words & pictures is a section a reader can reach from every map of the part (R02)', () => {
+  const common = page('common/index.html');
+  const order = [...common.matchAll(/<section class="spec-section" id="([\w-]+)"/g)].map(([, id]) => id);
+  assert.equal(order[order.indexOf('typography') + 1], 'words');
+  const words = common.slice(common.indexOf('id="words"'), common.indexOf('</section>', common.indexOf('id="words"')));
+  assert.deepEqual([...words.matchAll(/<li class="rule" id="(c\d\d)"/g)].map(([, id]) => id), ['c33', 'c25', 'c35']);
+  assert.match(words, /id="c33" data-level="must" data-change="new"/);
+  assert.doesNotMatch(words, /id="c25"[^>]*data-change/, 'a moved rule is not a changed rule');
+  assert.match(common, /<nav class="local-nav"[\s\S]*?<a href="#words"><span>06<\/span>Words &amp; pictures<\/a>/);
+  assert.match(common, /<ol class="summary-spine"[\s\S]*?<a href="#words">[\s\S]*?3 rules<\/small>/);
+  assert.match(common, /"name":"Words & pictures","url":"https:\/\/design\.simt\.app\/common#words"/);
+  assert.match(outputs.get('common.md'), /## Words & pictures\n\nSection: https:\/\/design\.simt\.app\/common#words/);
+});

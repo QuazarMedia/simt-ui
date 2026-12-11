@@ -26,7 +26,13 @@ const partSlug = (s) => s.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase
  * are the one block a routine build does not read (C05, C22).
  */
 export const budgets = {
-  htmlBytesPerRoute: 81920,
+  // Raw HTML per route. 80 KiB held through 2.4.0. 2.5.0's common part adds a
+  // section and new rules (review 0002), and the common part is the
+  // specification itself, so the budget follows the content rather than the
+  // content being cut to fit. Raised to 96 KiB on 2026-12-11 at the owner's
+  // direction, after the markup was slimmed first (E01, 1.4 KB). A reader pays
+  // about 30% of it in transfer: /common is 24.4 KB gzip.
+  htmlBytesPerRoute: 98304,
   // The styles are a core every route loads plus feature sheets a route links
   // when its body holds the feature (src/site/stylesheets.js). One 18 KB sheet
   // used to carry every feature to every route, 2.5 KB under the old 20 KiB
