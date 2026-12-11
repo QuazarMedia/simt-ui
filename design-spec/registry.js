@@ -132,6 +132,10 @@ async function importVersionModules(version) {
     importFrom('starfield.js'),
     importFrom('specification.js'),
   ]);
+  // The living layer (springs, materials, senses, form factors, seeded themes)
+  // arrived in 2.5.0. An edition without it publishes none, rather than a copy
+  // of a later one.
+  const living = existsSync(join(found.dir, 'living.js')) ? await importFrom('living.js') : null;
 
   const bundle = {
     dir: found.dir,
@@ -142,6 +146,7 @@ async function importVersionModules(version) {
     contrast,
     starfield,
     specification,
+    living,
     licenseFiles: {
       license: join(found.dir, 'LICENSE'),
       licenseDocs: join(found.dir, 'LICENSE-DOCS'),
@@ -190,6 +195,7 @@ export async function loadSpec(
     components: raw.components,
     contrast: raw.contrast,
     starfield: raw.starfield,
+    living: raw.living,
     licenseFiles: raw.licenseFiles,
   };
 }
