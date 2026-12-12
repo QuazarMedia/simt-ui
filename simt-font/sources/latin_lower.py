@@ -8,7 +8,7 @@ descender flat and fine (g j y).
 import math
 
 from geom import meet, poly
-from latin_base import ASC, B, DESC, OV, X, rotated180
+from latin_base import ASC, B, DESC, OV, ROUND_K, X, oval_arc_path, rotated180
 
 
 # Centre-to-centre distance between the stems of n, and of each m arch.
@@ -68,7 +68,8 @@ def g_r(P):
     b = B(P)
     xl = _wd(b) / 2
     b.stem(xl, 0, X + 6, top="cut")
-    arch(b, xl, xl + 250, end=(xl + 250, X - 70), end_cap=("tilt", -12))
+    # n's shoulder, cut short: the same crest and the same notch at the stem
+    arch(b, xl, xl + N_SPAN, end=(xl + 260, X - 70), end_cap=("tilt", -12))
     return b.fit("r", 0x72, "S", "T")
 
 
@@ -102,16 +103,17 @@ def g_dotless(P):
     return g_i(P, False, "dotlessi", 0x131)
 
 
-def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10):
+def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10, w=None):
     """A descender: down the stem at x, round into a flat run that tapers to
-    a fine tip at x_tip. The same ending as an Arabic final."""
+    a fine tip at x_tip. The same ending as an Arabic final. w: the stem's
+    width, when it is not the nib's."""
     yb = depth + b.H / 2
     r = min(150, abs(x - x_tip) * 0.55)
     p = b.path((x, y_from)).L((x, yb + r))
     sgn = -1 if x_tip < x else 1
     p.C((x, yb + r * 0.45), (x + sgn * r * 0.45, yb), (x + sgn * r, yb))
     p.C((x + sgn * (r + (abs(x_tip - x) - r) * 0.5), yb), (x_tip - sgn * 20, yb + rise * 0.4), (x_tip, yb + rise))
-    b.stroke(p, profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.42)])
+    b.stroke(p, w, profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.42)])
 
 
 def g_j(P, dotted=True, name="j", uni=0x6A):
@@ -172,16 +174,21 @@ def g_f(P):
 # ---------------------------------------------------------------- bowls
 
 def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None,
-         thin_top=True, thin_bot=True):
+         thin_top=True, thin_bot=True, flush_top=False, w=None):
     """A bowl that leaves the stem centred on xs and returns to it.
 
     toward: 'L' (d q g) or 'R' (b p). The bowl's far side is `width` from the
     stem's centre; it meets the stem thinly unless thin_top/thin_bot is off.
+    flush_top: the bowl's top runs flat from the stem's far edge into a stem
+    that stops at the overshoot (flat, or cut so the cut runs on into the
+    bowl), one corner instead of a join a few units under the stem's top.
+    w: the nib width (font units), when it is not the weight's.
     """
-    W = _wd(b)
+    W = (w or b.W) / b.sx
     sgn = -1 if toward == "L" else 1
-    yt = top + OV - b.H / 2
-    yb = bottom - OV + b.H / 2
+    h = (w or b.W) * b.ratio
+    yt = top + OV - h / 2
+    yb = bottom - OV + h / 2
     xf = xs + sgn * (width - W / 2)          # far side, centre line
     xm = xs + sgn * (width * 0.47)           # crest and trough
     cy = (top + bottom) / 2
@@ -190,14 +197,18 @@ def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None
     s0 = (xs - sgn * W * 0.12, jt)
     s1 = (xs - sgn * W * 0.12, jb)
     k = 0.6
-    p = b.path(s0)
-    p.C((s0[0] + sgn * 8, s0[1] + 90), (xm + (s0[0] - xm) * 0.55, yt), (xm, yt))
+    if flush_top:
+        p = b.path((xs + sgn * W / 2, yt)).L((xm, yt))
+        thin_top = False
+    else:
+        p = b.path(s0)
+        p.C((s0[0] + sgn * 8, s0[1] + 90), (xm + (s0[0] - xm) * 0.55, yt), (xm, yt))
     p.C((xm + (xf - xm) * k, yt), (xf, cy + (yt - cy) * k), (xf, cy))
     p.C((xf, cy + (yb - cy) * k), (xm + (xf - xm) * k, yb), (xm, yb))
     p.C((xm + (s1[0] - xm) * 0.55, yb), (s1[0] + sgn * 8, s1[1] - 90), s1)
     prof = [(0.0, JOIN_SCALE if thin_top else 1.0), (0.17, 1.0), (0.83, 1.0),
             (1.0, JOIN_SCALE if thin_bot else 1.0)]
-    b.stroke(p, profile=prof)
+    b.stroke(p, w, profile=prof)
 
 
 def g_d(P, name="d", uni=0x64, desc=False):
@@ -205,10 +216,10 @@ def g_d(P, name="d", uni=0x64, desc=False):
     W = _wd(b)
     xs = 338
     if desc:
-        b.stem(xs, DESC, X)
+        b.stem(xs, DESC, X + OV)
     else:
         b.stem(xs, 0, ASC + 6, top="cut")
-    bowl(b, xs, "L")
+    bowl(b, xs, "L", flush_top=desc)
     return b.fit(name, uni, "O", "S")
 
 
@@ -220,10 +231,10 @@ def g_b(P, name="b", uni=0x62, desc=False):
     b = B(P)
     xs = _wd(b) / 2
     if desc:
-        b.stem(xs, DESC, X + 6, top="cut")
+        b.stem(xs, DESC, X + OV, top="cut")
     else:
         b.stem(xs, 0, ASC + 6, top="cut")
-    bowl(b, xs, "R")
+    bowl(b, xs, "R", flush_top=desc)
     return b.fit(name, uni, "S", "O")
 
 
@@ -235,8 +246,8 @@ def g_g(P):
     b = B(P)
     W = _wd(b)
     xs = 338
-    bowl(b, xs, "L", join_bot=120)
-    horizon_tail(b, xs, X, xs - 300, rise=14)
+    bowl(b, xs, "L", join_bot=120, flush_top=True)
+    horizon_tail(b, xs, X + OV, xs - 300, rise=14)
     return b.fit("g", 0x67, "O", "S")
 
 
@@ -280,13 +291,28 @@ def g_c(P):
     return b.fit("c", 0x63, "O", "T")
 
 
+def _angle_at_y(b, rx, ry, y):
+    """The angle (below the east point) at which the centre line of a bowl
+    `oval_arc(rx, X/2, rx, ry, ...)` passes through height y."""
+    w, h = b.W, b.H
+    lo, hi = -60.0, 0.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        p = oval_arc_path(b.x(rx), X / 2, b.x(rx) - w / 2, ry - h / 2, mid, mid + 1, ROUND_K)
+        lo, hi = (mid, hi) if p.start[1] < y else (lo, mid)
+    return (lo + hi) / 2
+
+
 def g_e(P):
     b = B(P)
     rx = O_RX - 4
     H = b.H * 0.94
     yb = X / 2 + 12 - H / 2
-    b.oval_arc(rx, X / 2, rx, O_RY, 0, 318, end=("tilt", -14))
-    b.bar(_wd(b) / 2, 2 * rx, yb, H)
+    # the bowl starts cut level with the bar's underside, so the right side
+    # is one curve down to one corner, and the bar ends inside the stroke
+    a0 = _angle_at_y(b, rx, O_RY, yb)
+    b.oval_arc(rx, X / 2, rx, O_RY, a0, 318, start=("cut", 0), end=("tilt", -14))
+    b.bar(_wd(b) / 2, 2 * rx - _wd(b) / 2, yb, H)
     return b.fit("e", 0x65, "O", "T")
 
 

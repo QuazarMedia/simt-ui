@@ -22,8 +22,8 @@ from fontTools.pens.pointPen import AbstractPointPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.recordingPen import RecordingPen
 
-from geom import (Contour, _cubic, contour_from_segments, cubic_extrema, draw_contours, flatten,
-                  signed_area, split_cubic)
+from geom import (Contour, _cubic, _fit_cubic, contour_from_segments, cubic_extrema, draw_contours,
+                  flatten, signed_area, split_cubic)
 
 # Maximum distance between a cubic and its TrueType conversion, in font units.
 CU2QU_MAX_ERR = 1.0
@@ -35,6 +35,12 @@ Point = tuple[float, float]
 COLLINEAR_DEG = 0.6
 # A line closer than this to horizontal or vertical is made exactly so.
 AXIS_TAN = math.tan(math.radians(1.0))
+# Curves that meet smoothly away from an extreme become one curve when a
+# single cubic stays this close to them, in font units: the offset fitter
+# splits wherever it must, and this takes back every split it did not need.
+MERGE_TOL = 1.0
+SMOOTH_COS = math.cos(math.radians(2.0))
+AXIS_SIN = math.sin(math.radians(1.0))
 
 
 def _to_skia(contours):
@@ -167,6 +173,96 @@ def _split_extrema(segs):
                 rest, done = b, t
         out.append(("C",) + rest)
     return out
+
+
+def _joinable(a, b):
+    """True when curve b continues curve a smoothly at a point that is no extreme."""
+    if a[0] != "C" or b[0] != "C":
+        return False
+    din, dout = _dir_in(a), _dir_out(b)
+    if din[0] * dout[0] + din[1] * dout[1] < SMOOTH_COS:
+        return False
+    return abs(dout[0]) > AXIS_SIN and abs(dout[1]) > AXIS_SIN
+
+
+def _chain_points(chain, n=16):
+    pts = [chain[0][1]]
+    for s in chain:
+        pts += [_cubic(*s[1:], i / n) for i in range(1, n + 1)]
+    return pts
+
+
+def _to_polyline(q, pts):
+    """Distance from q to the polyline through pts."""
+    best = math.inf
+    for a, b in zip(pts, pts[1:]):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        l2 = dx * dx + dy * dy
+        u = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2))
+        best = min(best, math.dist(q, (a[0] + u * dx, a[1] + u * dy)))
+    return best
+
+
+def _overshoots(cub, by=0.5):
+    """True when a cubic runs more than `by` past its ends on either axis."""
+    p0, p3 = cub[0], cub[3]
+    for t in cubic_extrema(*cub, 0.001, 0.999):
+        q = _cubic(*cub, t)
+        for ax in (0, 1):
+            if not min(p0[ax], p3[ax]) - by <= q[ax] <= max(p0[ax], p3[ax]) + by:
+                return True
+    return False
+
+
+def _fit_chain(chain):
+    """One cubic for a smooth run of curves, or None when none stays close.
+    An extreme within half a unit of the ends is a run's wobble, not its
+    shape, and `_clamp_handles` takes it out."""
+    p0, p3 = chain[0][1], chain[-1][4]
+    t0 = _dir_out(chain[0])
+    t3 = _dir_in(chain[-1])
+    pts = _chain_points(chain)
+    cub, err = _fit_cubic(pts, p0, p3, t0, (-t3[0], -t3[1]))
+    if err > MERGE_TOL or _overshoots(cub):
+        return None
+    if any(_to_polyline(_cubic(*cub, i / 24), pts) > MERGE_TOL for i in range(1, 24)):
+        return None
+    return ("C",) + cub
+
+
+def _as_curve(segs, i):
+    """A short line that continues a curve smoothly, as a cubic the curve can
+    absorb; `_straighten` makes it a line again if it stays alone."""
+    s = segs[i]
+    if s[0] != "L" or _seg_len(s) > 24:
+        return s
+    a, b = segs[i - 1], segs[(i + 1) % len(segs)]
+    d = _dir_out(s)
+    for nb, nd in ((a, _dir_in(a)), (b, _dir_out(b))):
+        if nb[0] == "C" and nd[0] * d[0] + nd[1] * d[1] >= SMOOTH_COS:
+            return ("C", s[1], _lerp(s[1], s[2], 1 / 3), _lerp(s[1], s[2], 2 / 3), s[2])
+    return s
+
+
+def _merge_smooth(segs):
+    """Join runs of curves that one cubic draws as well (see MERGE_TOL)."""
+    segs = [_as_curve(segs, i) for i in range(len(segs))]
+    n = len(segs)
+    k = next((i for i in range(n) if not _joinable(segs[i - 1], segs[i])), None)
+    if n < 3 or k is None:
+        return segs
+    segs = segs[k:] + segs[:k]
+    out, chain = [segs[0]], [segs[0]]
+    for s in segs[1:]:
+        if _joinable(out[-1], s):
+            merged = _fit_chain(chain + [s])
+            if merged is not None:
+                out[-1] = merged
+                chain.append(s)
+                continue
+        out.append(s)
+        chain = [s]
+    return [_straighten(s) for s in out]
 
 
 def _merge_lines(segs):
@@ -357,6 +453,7 @@ def finalize(contours: Sequence[Contour], zones: Sequence[float] = ()) -> list[C
         segs = _split_extrema(segs)
         segs = _drop_tiny(segs)
         segs = _merge_lines(segs)
+        segs = _merge_smooth(segs)
         if len(segs) < 2:
             continue
         segs = _round_segs(segs, zones)

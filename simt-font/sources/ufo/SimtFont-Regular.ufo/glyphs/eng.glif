@@ -4,9 +4,6 @@
   <unicode hex="014B"/>
   <outline>
     <contour>
-      <point x="332" y="-205" type="curve"/>
-      <point x="336" y="-205"/>
-      <point x="340" y="-205"/>
       <point x="344" y="-205" type="curve" smooth="yes"/>
       <point x="414" y="-205"/>
       <point x="479" y="-153"/>
@@ -43,8 +40,8 @@
       <point x="267" y="-164"/>
       <point x="253" y="-160" type="curve"/>
       <point x="241" y="-188" type="line"/>
-      <point x="271" y="-197"/>
-      <point x="301" y="-202"/>
+      <point x="272" y="-197"/>
+      <point x="311" y="-205"/>
     </contour>
   </outline>
 </glyph>

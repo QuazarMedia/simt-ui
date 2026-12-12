@@ -17,11 +17,8 @@
       <point x="119" y="-148"/>
       <point x="107" y="-29"/>
       <point x="107" y="46" type="curve" smooth="yes"/>
-      <point x="107" y="86"/>
-      <point x="102" y="121"/>
-      <point x="95" y="160" type="curve" smooth="yes"/>
-      <point x="90" y="187"/>
-      <point x="86" y="214"/>
+      <point x="107" y="113"/>
+      <point x="86" y="176"/>
       <point x="86" y="242" type="curve" smooth="yes"/>
       <point x="86" y="250"/>
       <point x="86" y="258"/>

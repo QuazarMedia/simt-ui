@@ -10,7 +10,7 @@ import math
 from geom import Contour, _arc_segs, bbox, contour_from_segments, mirror_x, shift
 from latin_base import (ASC, B, CAP, CUT, OPS_ADV, OV, OVC, Glyph, X, centre, refit,
                         rotated180, scaled)
-from latin_lower import g_a, g_o, s_path, vee
+from latin_lower import bowl, g_a, g_o, s_path, vee
 from latin_upper import g_C, g_M, g_R, g_T
 
 MATH = 300            # centre of the operators
@@ -486,11 +486,13 @@ def g_degree(P):
 def g_at(P):
     b = B(P)
     W = _wd(b)
-    w = b.W * 0.9
+    w = b.W * 0.85
     cx, cy = 300, 250
-    b.oval(cx - 30, cy, 120, 145, w=w)
-    xs = cx - 30 + 120 - w / b.sx / 2
+    xs = cx + 100 - w / b.sx / 2
     yt = CAP - 20
+    # the inner a is q's bowl: its top runs flat into the stem's top
+    bowl(b, xs, "L", top=cy + 145 - OV, bottom=cy - 145 + OV, width=xs - 120,
+         join_bot=cy - 145 + 80, flush_top=True, w=w)
     p = b.path((xs, cy + 145)).L((xs, cy - 70))
     tail = b.spline([(xs, cy - 70, -90), (xs + 90, cy - 150, 0), (cx + 340, cy + 60, 90),
                      (cx, yt, 180), (cx - 330, 200, -90), (cx, -150, 0),
@@ -631,7 +633,7 @@ def g_paragraph(P):
 
 def _ordinal(P, name, uni, fn):
     b = B(P)
-    ink = small(P, fn, 0.6, 0.8)
+    ink = small(P, fn, 0.64, 0.76)
     x0, y0, x1, y1 = bbox(ink)
     base = 330
     b.c += shift(ink, -x0, base - y0 + 4)

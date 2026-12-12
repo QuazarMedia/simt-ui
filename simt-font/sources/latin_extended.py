@@ -208,7 +208,7 @@ def g_Eng(P):
     x0 = b.x(xl) - ws / 2 + hw
     x1 = b.x(xr) + ws / 2 - hw
     b.c += poly((x0 - hw, CAP), (x0 + hw, CAP), (x1 + hw, 0), (x1 - hw, 0))
-    horizon_tail(b, xr, 60, xr - 220, depth=-180)
+    horizon_tail(b, xr, 60, xr - 220, depth=-180, w=ws)
     return _fit(b, "Eng", 0x14A, "S", "S")
 
 

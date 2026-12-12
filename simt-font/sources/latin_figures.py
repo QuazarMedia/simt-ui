@@ -37,14 +37,26 @@ def g_one(P):
     return _fig(b, "one", 0x31)
 
 
+def _cut_half_width(b, deg):
+    """Half the width, in design units, of a stroke heading `deg` cut along a
+    horizontal line: the nib's reach across the stroke over its slope."""
+    a = math.radians(deg)
+    nx, ny = -math.sin(a), math.cos(a)
+    reach = math.hypot(b.W / 2 * nx, b.H / 2 * ny)
+    return reach / abs(math.sin(a)) / b.sx
+
+
 def g_two(P):
     b = B(P)
     W, H = _wd(b), b.H
     yt = FIG + OVC - H / 2
+    # the diagonal runs down to the baseline, cut level with the bar, so its
+    # left edge is the figure's foot: xe puts that edge at x = 0
+    xe = _cut_half_width(b, -124)
     p = b.spline([(W / 2 + 12, FIG - 150, 76), (230, yt, 0), (405, FIG - 190, -90),
-                  (300, 330, -128, 0.95), (W / 2 + 6, H * 0.8, -124)], 1.04)
+                  (300, 330, -128, 0.95), (xe, 0, -124)], 1.04)
     b.stroke(p, start=("tilt", 10), end=("cut", 0))
-    b.bar(W / 2 - W / 2, 452, 0)
+    b.bar(xe + W / 4, 452, 0)
     return _fig(b, "two", 0x32)
 
 

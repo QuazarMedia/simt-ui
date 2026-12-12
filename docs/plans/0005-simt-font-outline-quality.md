@@ -47,8 +47,8 @@ scripts.
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 | Outline engine: nib strokes, overlap removal, extremes, cubic UFO masters, TrueType by cu2qu, outline gate | font | L | `simt-font/sources/geom.py`, `simt-font/sources/outline.py`, `simt-font/sources/build.py`, `simt-font/sources/export_ufo.py`, `simt-font/scripts/check_ufo_sources.py`, `simt-font/scripts/check_outlines.py`, `simt-font/requirements.txt` | — | Done (lands with F02: the new pen replaced helpers the 1.100 Latin drew with) | `bash simt-font/sources/build.sh`: source parity, outline gate, design checks pass |
-| F02 | Latin redrawn on one proportion and spacing system | font | L | `simt-font/sources/latin*.py`, `simt-font/scripts/check_design.py` | F01 | Done | `build.sh` green; proofs at 13, 18, 44 px read `rn`/`m`, `cl`/`d`, `1`/`l`/`I`, `O`/`0` apart |
+| F01 | Outline engine: nib strokes, overlap removal, extremes, cubic UFO masters, TrueType by cu2qu, outline gate | font | L | `simt-font/sources/geom.py`, `simt-font/sources/outline.py`, `simt-font/sources/build.py`, `simt-font/sources/export_ufo.py`, `simt-font/scripts/check_ufo_sources.py`, `simt-font/scripts/check_outlines.py`, `simt-font/requirements.txt` | — | Done (lands with F02: the new pen replaced helpers the 1.100 Latin drew with) | 11dea62; smooth-curve merge and flush joins in the follow-up commit |
+| F02 | Latin redrawn on one proportion and spacing system | font | L | `simt-font/sources/latin*.py`, `simt-font/scripts/check_design.py` | F01 | Done | 11dea62; `build.sh` green; proofs at 13, 18, 44 px read `rn`/`m`, `cl`/`d`, `1`/`l`/`I`, `O`/`0` apart |
 | F03 | Arabic redrawn: tooth height, joins, hah family, bowls and finals | font | L | `simt-font/sources/arabic*.py`, `simt-font/sources/variants.py`, `simt-font/scripts/check_design.py` | F01 | Queued | — |
 | F04 | Release 2.000: binaries, previews, specimen, README, NOTICE, CHANGELOG, Google Fonts article | font | M | `simt-font/`, `CHANGELOG.md`, `NOTICE` | F02, F03 | Queued | — |
 

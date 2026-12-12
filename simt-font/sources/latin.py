@@ -7,7 +7,9 @@ nuqtas, the acute and grave are wedges that thin toward the letter.
 """
 import unicodedata as _ud
 
-from geom import bbox, shift
+from collections.abc import Sequence
+
+from geom import Contour, bbox, flatten, shift
 from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, ZONES, X, B, Glyph
 from outline import finalize
 from latin_extended import EXTENDED
@@ -105,8 +107,11 @@ def _cedilla(b):
 
 
 def _ogonek(b):
-    p = b.spline([(18, 36, -104), (-34, -118, -86), (52, -206, 8)], 1.0)
-    b.stroke(p, b.W * 0.8, end=("tilt", 0), profile=[(0.0, 1.0), (0.55, 1.0), (1.0, 0.5)])
+    """Hangs from the baseline: its top is cut level at y=0, so attached to a
+    letter it continues the letter's foot with no step (see _placement)."""
+    p = b.spline([(9, 0, -104), (-34, -118, -86), (52, -206, 8)], 1.0)
+    b.stroke(p, b.W * 0.8, start=("cut", 0), end=("tilt", 0),
+             profile=[(0.0, 1.0), (0.55, 1.0), (1.0, 0.5)])
 
 
 def _comma(b):
@@ -228,6 +233,17 @@ LATIN_FUNCS = LOWER + UPPER + FIGURES + SIGNS + EXTENDED
 COMMA_CEDILLA = set("GKLNRgklnr")
 
 
+def ink_right_at(contours: Sequence[Contour], y: float) -> float:
+    """The rightmost x of the ink on the horizontal line at height y."""
+    xs = []
+    for c in contours:
+        pts = flatten(c, 24)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+            if (y0 > y) != (y1 > y):
+                xs.append(x0 + (y - y0) * (x1 - x0) / (y1 - y0))
+    return max(xs)
+
+
 # Letters whose marks centre on the stem rather than on the ink.
 STEM_CENTRED = ("I", "L", "l", "r", "f", "i", "dotlessi")
 
@@ -242,10 +258,8 @@ def _placement(bg, ag, base_char, base, W, accent):
     bx, ax = bbox(bg.contours), bbox(ag.contours)
     cx = (bx[0] + bx[2]) / 2
     if accent == "ogonekcomb":
-        cx = bx[2] - W * 0.55
-        if base_char in "iI":
-            cx = bx[0] + W / 2
-        return round(cx), 0
+        # the ogonek's outer edge continues the letter's rightmost foot
+        return round(ink_right_at(bg.contours, 0.5) - ink_right_at(ag.contours, -0.5)), 0
     if base_char == "a" and accent not in BELOW:
         cx = bx[0] + (bx[2] - bx[0]) * 0.46
     elif base in STEM_CENTRED:

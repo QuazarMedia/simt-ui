@@ -9,9 +9,8 @@
       <point x="165" y="660"/>
       <point x="190" y="709" type="curve"/>
       <point x="123" y="743" type="line"/>
-      <point x="120" y="738" type="line"/>
-      <point x="96" y="689"/>
-      <point x="84" y="636"/>
+      <point x="98" y="693"/>
+      <point x="84" y="637"/>
       <point x="60" y="587" type="curve"/>
     </contour>
     <contour>
@@ -20,9 +19,8 @@
       <point x="289" y="660"/>
       <point x="314" y="709" type="curve"/>
       <point x="247" y="743" type="line"/>
-      <point x="244" y="738" type="line"/>
-      <point x="220" y="689"/>
-      <point x="208" y="636"/>
+      <point x="222" y="693"/>
+      <point x="208" y="637"/>
       <point x="184" y="587" type="curve"/>
     </contour>
   </outline>

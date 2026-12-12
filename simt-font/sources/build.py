@@ -14,7 +14,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
 from geom import bbox, Contour, poly
 import latin
-from latin import STEM_CENTRED, stem_half
+from latin import GAP, STEM_CENTRED, stem_half
 from latin_base import Glyph, X, CAP, ZONES
 from outline import draw_truetype, finalize
 
@@ -285,7 +285,7 @@ def latin_marks(glyphs, W):
         elif g.name in ("J", "j"):
             x = bb[2] - width * 0.08
         lines.append(
-            f"  pos base {g.name} <anchor {round(x)} {round(bb[3] + 35)}> "
+            f"  pos base {g.name} <anchor {round(x)} {round(bb[3] + GAP)}> "
             "mark @MC_top;"
         )
     lines += ["} mark;", "feature mkmk {", "  script latn;"]
