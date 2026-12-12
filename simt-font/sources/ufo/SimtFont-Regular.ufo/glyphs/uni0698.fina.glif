@@ -39,13 +39,15 @@
       <point x="119" y="196" type="line"/>
     </contour>
     <contour>
+      <point x="290" y="290" type="line"/>
+      <point x="290" y="380" type="line"/>
+      <point x="200" y="417" type="line"/>
+      <point x="200" y="327" type="line"/>
+    </contour>
+    <contour>
       <point x="326" y="160" type="line"/>
       <point x="326" y="250" type="line"/>
-      <point x="268" y="274" type="line"/>
-      <point x="268" y="353" type="line"/>
-      <point x="178" y="390" type="line"/>
-      <point x="178" y="300" type="line"/>
-      <point x="236" y="276" type="line"/>
+      <point x="236" y="286" type="line"/>
       <point x="236" y="196" type="line"/>
     </contour>
   </outline>

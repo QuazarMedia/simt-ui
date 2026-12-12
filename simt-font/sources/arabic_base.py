@@ -26,7 +26,7 @@ ALEF = CAP       # alef, lam, kaf and tah stand at the capital height
 TOOTH = 360      # beh, noon and yeh teeth: dots above them sit in the x-height
 SEEN = 250       # seen and sad teeth
 TIP = 200        # the rising tip that ends beh, feh and kaf
-HEAD = 330       # centre line of the hah head
+HEAD = 380       # centre line of the hah head
 BOWL = -250      # bottom of the noon, lam, seen, qaf, hah and ain bowls
 YEH = -195       # the yeh bowl is wider and shallower than noon's
 TAIL = -215      # where the reh, waw and meem tails end
@@ -140,19 +140,23 @@ class A(B):
         """The nuqta, leaning the Arabic way."""
         super().dot(xc, yc, size or self.d, lean)
 
-    def dots(self, n: int, xc: float, y: float, below: bool = False) -> None:
+    def dots(self, n: int, xc: float, y: float, below: bool = False,
+             size: Optional[float] = None) -> None:
         """n nuqtas (1-3) centred on xc. y: the edge nearest the letter, the
         bottom of dots above it or the top of dots below it. Three make a
-        triangle pointing away from the letter."""
-        d = self.d
+        triangle pointing away from the letter; its far dot leans with the
+        dots' own slant, so the sloped corners keep clear of the pair.
+        size: the nuqta's width, if not the weight's own."""
+        d = size or self.d
         g = d * 0.3
         s = d * math.tan(math.radians(CUT)) / 2
         sign = -1 if below else 1
         y0 = y + sign * (d / 2 + s)
         pair = [(xc - (d + g) / 2, y0), (xc + (d + g) / 2, y0)]
-        spots = {1: [(xc, y0)], 2: pair, 3: pair + [(xc, y0 + sign * (d + g * 0.5))]}[n]
+        far = (xc + sign * d * 0.25, y0 + sign * d * 1.45)
+        spots = {1: [(xc, y0)], 2: pair, 3: pair + [far]}[n]
         for x, yc in spots:
-            self.dot(x, yc)
+            self.dot(x, yc, d)
 
     # ------------------------------------------------------------ small marks
     def hamza(self, x: float, y: float, s: float = 1.0, w: Optional[float] = None) -> None:

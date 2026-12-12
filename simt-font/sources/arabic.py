@@ -239,47 +239,72 @@ def _c_bowl_nodes(a: A, xl: float, xt: float) -> list[tuple[float, ...]]:
     return [(xl, -40, 270), (xl + 210 + a.e * 0.4, yb, 0), (xt, yb + 70, 38)]
 
 
+def _hah_joined(a: A, form: str) -> tuple[object, float, float, float]:
+    """The joined hah: a '>' over the line. Its hat starts free and high on
+    the left and runs right to a point; from the point the body comes back
+    down and left onto the baseline, which carries the joins. The point on
+    the right is what tells it from the initial ain, round and open to the
+    right. Returns (right side, hat's free end x, point x, landing x)."""
+    h = a.h
+    xl = 34 + a.v / 2
+    xv = xl + 232 + a.e * 0.9
+    yl, yv = HEAD + 24, HEAD - 14
+    xf = xl + 30 + a.e * 0.3
+    hat = a.path((xl, yl)).L((xv, yv))
+    body = a.spline([(xv, yv, 234), (xf, h / 2, 180), (0, h / 2, 180)])
+    a.stroke(a.chain(hat, body), start=("cut", 90 + CUT))
+    right: object = "S"
+    if form == "medi":
+        right = xv + a.v / 2 + 30
+        a.join(xf, right)
+    return right, xl, xv, xf
+
+
 def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> Forms:
-    """hah, jeem, khah, tcheh: a flat head whose left end turns, in one
-    stroke, down into the body (joined on) or the open bowl (alone, final);
-    the turn's mitre is the hah's beak. dot: None, 'below' (jeem), 'above'
-    (khah), 'three' (tcheh)."""
+    """hah, jeem, khah, tcheh. Alone and final: a flat head whose left end
+    turns, in one stroke, into a round open bowl wide enough to hold its
+    dots. Joined on: the '>' of `_hah_joined`. dot: None, 'below' (jeem),
+    'above' (khah), 'three' (tcheh)."""
     out = {}
     for form in FORMS:
         a = A(P)
         h = a.h
-        joined = form in ("init", "medi")
-        xb = (176 if joined else 150) + a.e * 0.5
-        xr = xb + 214 + a.e * 0.6
-        right: object = "S"
+        if form in ("init", "medi"):
+            right, xl, xv, xf = _hah_joined(a, form)
+            a.freeze()
+            under = ((xf + xv) / 2 + 10, -70)
+            if dot == "above":
+                a.dots(1, (xl + xv) / 2 - 10, HEAD + 24 + h / 2 + 60)
+            elif dot in ("below", "three"):
+                a.dots(1 if dot == "below" else 3, under[0], under[1], below=True)
+            a.ax = (xl + xv) / 2
+            out[form] = a.finish(_name(name, form), _uni(uni, form), "join", right)
+            continue
+        xb = 200 + a.e * 1.1
+        xr = xb + 214 + a.e * 1.8
+        right = "S"
         if form == "fina":
             right = xr + 96
             head = a.path((right, h / 2)).L((xr + 40, h / 2)).L((xr, HEAD)).L((xb, HEAD))
         else:
             head = a.path((xr, HEAD)).L((xb, HEAD))
-        if joined:
-            foot = xb - 160
-            body = a.spline([(xb, HEAD, 242), (foot, h / 2, 180), (0, h / 2, 180)])
-            end: object = "butt"
-        else:
-            body = a.spline([(xb, HEAD, 242)] + _c_bowl_nodes(a, a.v / 2, xr + 20))
-            end = a.rise
+        body = a.spline([(xb, HEAD, 208)] + _c_bowl_nodes(a, a.v / 2, xr + 20))
         start: object = "butt" if form == "fina" else ("tilt", -CUT)
-        a.stroke(a.chain(head, body), start=start, end=end)
-        if form == "medi":
-            right = xr + 40
-            a.join(foot, right)
+        a.stroke(a.chain(head, body), start=start, end=a.rise)
         a.freeze()
-        inside = (xb - 40, -70) if joined else (xb + 40, 70 if dot != "three" else 150)
         if dot == "above":
             a.dots(1, (xb + xr) / 2, HEAD + h / 2 + 70)
-        elif dot == "below":
-            a.dots(1, inside[0], inside[1], below=True)
-        elif dot == "three":
-            a.dots(3, inside[0], inside[1], below=True)
+        elif dot in ("below", "three"):
+            # centred on the counter's roomiest point; three give back part
+            # of the weight's growth, as the bold counter grows less than
+            # its dots do
+            n = 1 if dot == "below" else 3
+            d = a.d if n == 1 else a.d - a.e * 0.45
+            cy = 20 + a.e * 1.1
+            top = cy + d * (0.5 + math.tan(math.radians(CUT)) / 2) + (d * 0.725 if n == 3 else 0)
+            a.dots(n, xr - 163 - a.e * 0.9, top, below=True, size=d)
         a.ax = (xb + xr) / 2
-        left = "join" if joined else "O"
-        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "O", right)
     return out
 
 
@@ -292,13 +317,17 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         h = a.h
         right: object = "O"
         if form in ("init", "isol"):
-            rx, ry = 124 + a.e * 0.4, 150
             low = 0.0 if form == "init" else 130.0
-            cx = 40 + rx
             if form == "init":
-                a.oval_arc(cx, low + ry, rx, ry, 42, 272, start=("tilt", 0))
-                a.join(0, cx + 8)
+                # a tall round c standing on the line, open to the right: the
+                # curve on the left is what tells it from the joined hah's point
+                rx, ry = 116 + a.e * 0.6, 186 + a.e * 0.3
+                cx = 40 + rx
+                a.oval_arc(cx, ry, rx, ry, 34, 272, start=("tilt", 0))
+                a.join(0, cx - 6)
             else:
+                rx, ry = 124 + a.e * 0.4, 150
+                cx = 40 + rx
                 arc = oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262)
                 bowl = a.spline([(arc.cur[0], arc.cur[1], 226)]
                                 + _c_bowl_nodes(a, a.v / 2, cx + rx + 40))

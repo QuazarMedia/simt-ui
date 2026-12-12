@@ -48,13 +48,15 @@
       <point x="95" y="265" type="line"/>
     </contour>
     <contour>
+      <point x="351" y="406" type="line"/>
+      <point x="351" y="541" type="line"/>
+      <point x="216" y="595" type="line"/>
+      <point x="216" y="460" type="line"/>
+    </contour>
+    <contour>
       <point x="405" y="210" type="line"/>
       <point x="405" y="345" type="line"/>
-      <point x="317" y="380" type="line"/>
-      <point x="317" y="500" type="line"/>
-      <point x="182" y="555" type="line"/>
-      <point x="182" y="420" type="line"/>
-      <point x="270" y="384" type="line"/>
+      <point x="270" y="400" type="line"/>
       <point x="270" y="265" type="line"/>
     </contour>
   </outline>
