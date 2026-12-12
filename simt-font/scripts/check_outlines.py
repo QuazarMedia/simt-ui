@@ -9,10 +9,12 @@ Checks the drawing itself, the way a type reviewer reads it:
 - no near misses: no on-curve point within a few units of a vertical zone
   (baseline, x-height, cap height, ascender, descender) without sitting on it;
 - no short segments, no jaggy spikes, no collinear line runs, and no lines a
-  fraction of a degree off horizontal or vertical.
+  fraction of a degree off horizontal or vertical;
+- no steps: no segment of a UFO master a few units long between two sharp
+  turns, the notch two strokes leave where they meet a hair apart.
 
-The UFO masters are read for the extremes; every other check reads the
-TrueType outlines the fonts ship, components decomposed.
+The UFO masters are read for the extremes and the steps; every other check
+reads the TrueType outlines the fonts ship, components decomposed.
 """
 
 from __future__ import annotations
@@ -42,6 +44,8 @@ JAGGY_DEG = 9.0        # a turn sharper than this is a spike
 COLLINEAR_DEG = 0.5    # consecutive lines closer than this are one line
 SEMI_DEG = 1.0         # a line this close to horizontal or vertical must be one
 EXTREMA_EPS = 0.5      # how far past its ends a cubic may reach before it is flagged
+STEP = 10.0            # a segment shorter than this between two sharp turns is a step
+STEP_DEG = 30.0        # how sharp a turn either side of a step must be
 
 
 def zones(style: str) -> list[float]:
@@ -169,6 +173,23 @@ def cubic_extremes(p0: Point, p1: Point, p2: Point, p3: Point) -> bool:
     return False
 
 
+def steps(contour: list[Segment]) -> list[Point]:
+    """End points of the short segments that turn sharply in and out again."""
+    found = []
+    for i, seg in enumerate(contour):
+        if seg_len(seg) >= STEP:
+            continue
+        before, after = contour[i - 1], contour[(i + 1) % len(contour)]
+        start, end = seg_dirs(seg)
+        _, into = seg_dirs(before)
+        out, _ = seg_dirs(after)
+        if None in (start, end, into, out):
+            continue
+        if _angle(into, start) > STEP_DEG and _angle(end, out) > STEP_DEG:
+            found.append(seg[1][-1])
+    return found
+
+
 def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
     problems = []
     zone_list = zones(style)
@@ -195,6 +216,8 @@ def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
                 if kind == "C" and cubic_extremes(*pts):
                     problems.append(f"{name} (UFO): curve from {pts[0]} to {pts[-1]} misses an extreme")
                     break
+            for at in steps(c):
+                problems.append(f"{name} (UFO): step at {at}")
     return problems
 
 

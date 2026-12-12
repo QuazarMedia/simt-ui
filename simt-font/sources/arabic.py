@@ -1,681 +1,714 @@
-"""Simt Sextant: Arabic glyphs.
+"""Simt Arabic: the letters.
 
-Glyphs are drawn in the usual left-to-right coordinate frame. A joining glyph
-connects to the previous letter on its right edge (x = advance) and to the
-next letter on its left edge (x = 0), along the baseline connector.
-Wedges rise to the LEFT (the Arabic reading direction), mirroring Latin.
+Each family returns {form: Glyph} for the forms it has (isol, init, medi,
+fina). The shapes share a handful of parts drawn by `arabic_base.A`: the
+tooth whose foot turns into the join, the bowl that rises to a cut tip, the
+lying loop of sad and tah, the hanging loop of meem, and the nuqta. Their
+heights are the frame's: alef at the capital height, teeth at TOOTH, seen's
+at SEEN, bowls down to BOWL.
 """
-from geom import Contour, Path, arc_band, diag, poly
-from arabic_base import A, ARS, CAPA, JOIN_OVL, SB, T, TS
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from typing import Optional
+
+from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, A, overlap
+from geom import Contour, poly
 from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
+from latin_base import CUT, Glyph, oval_arc_path
+
+Forms = dict[str, Glyph]
+Params = Mapping[str, object]
+
+FORMS = ("isol", "init", "medi", "fina")
 
 
-# ====================================================================== letters
-# Each builder returns {form: Glyph}. Forms: isol, init, medi, fina.
+def _name(base: str, form: str) -> str:
+    return base if form == "isol" else f"{base}.{form}"
 
-def beh_family(P, name, dots_n, below, uni):
+
+def _uni(uni: Optional[int], form: str) -> Optional[int]:
+    return uni if form == "isol" else None
+
+
+# ====================================================================== teeth
+
+def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: float = TOOTH,
+                hamza: bool = False) -> Forms:
+    """Initial and medial beh, teh, theh, peh, noon and yeh: one tooth."""
     out = {}
-    # init
-    a = A(P)
-    adv = SB + a.Wa + 140
-    xt = adv - SB - a.Wa / 2
-    a.tooth(xt, T)
-    if dots_n:
-        if below:
-            a.dots(dots_n, xt - 10, -a.d - 75 - (a.d * 1.6 if dots_n == 3 else 0), below=True)
-        else:
-            a.dots(dots_n, xt - 10, T + a.k + 60)
-    out["init"] = a.glyph(name + ".init", adv, xt)
-    # medi
-    a = A(P)
-    adv = a.Wa + 150
-    xt = adv / 2 + 10
-    a.tooth(xt, T, joined_right=True)
-    a.conn(xt, adv)
-    if dots_n:
-        if below:
-            a.dots(dots_n, xt - 5, -a.d - 75 - (a.d * 1.6 if dots_n == 3 else 0), below=True)
-        else:
-            a.dots(dots_n, xt - 5, T + a.k + 60)
-    out["medi"] = a.glyph(name + ".medi", adv, xt)
-    # isol / fina: boat
-    for form in ("isol", "fina"):
+    for form in ("init", "medi"):
         a = A(P)
-        xl = SB + 10
-        if form == "isol":
-            adv = 560 + a.e
-            xr = adv - SB - a.Wa / 2
-            a.boat(None, xl, right_start=(xr, 250))
-        else:
-            adv = 520 + a.e
-            a.boat(adv, xl)
-        xm = (xl + adv) / 2 - 10
-        if dots_n:
+        xc = a.f + 50 + a.v / 2
+        a.tooth(xc, top, exit=0, back=form == "medi")
+        right: object = "S"
+        if form == "medi":
+            right = xc + a.v / 2 + 30
+            a.join(xc, right)
+        a.freeze()
+        if n:
             if below:
-                a.dots(dots_n, xm, -a.d - 85 - (a.d * 1.6 if dots_n == 3 else 0), below=True)
+                a.dots(n, xc - 8, -70, below=True)
             else:
-                a.dots(dots_n, xm, a.Wa + 70)
-        out[form] = a.glyph(name + ("" if form == "isol" else ".fina"), adv, xm, uni=uni if form == "isol" else None)
+                a.dots(n, xc - 6, top + 70)
+        if hamza:
+            a.hamza(xc + 4, top + 84, s=0.78)
+        a.ax = xc
+        out[form] = a.finish(_name(name, form), None, "join", right)
     return out
 
 
-def noon(P):
-    out = beh_family(P, "uni0646", 1, False, 0x646)
+def _left_tip(a: A, xl: float) -> list[tuple[float, ...]]:
+    """Nodes that end a baseline stroke in beh's tip: one quarter turn from
+    the baseline up to a cut end over xl, as high in every weight."""
+    return [(xl + 150 + a.e * 0.5, a.h / 2, 180), (xl - 6, a.top(TIP), 96)]
+
+
+def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
+    """beh: a tooth joined on, a long flat boat alone or at the end."""
+    out = tooth_forms(P, name, n, below)
     for form in ("isol", "fina"):
         a = A(P)
-        xl = SB + 8
+        h, f = a.h, a.f
+        xl, xr = 0.0, 430 + a.e
+        tail = _left_tip(a, xl)
         if form == "isol":
-            adv = 400 + a.e
-            xr = adv - SB - a.Wa / 2
-            a.deep_bowl(xr, 300, xl)
-            a.wedge_stem(xr, 230, 300 + a.k)
-            xm = (xr + xl) / 2
-            a.dot(xm, 150)
+            head = [(xr, a.top(250), -90), (xr, h / 2 + f, -90), (xr - f, h / 2, 180)]
+            a.nodes(head + tail, start=a.rise, end=a.rise)
+            right: object = "S"
         else:
-            adv = 430 + a.e
-            xr = adv - 140
-            a.deep_bowl(xr, None, xl, from_conn=adv)
-            xm = (xr + xl) / 2
-            a.dot(xm, 150)
-        out[form] = a.glyph("uni0646" + ("" if form == "isol" else ".fina"), adv, xm, uni=0x646 if form == "isol" else None)
+            right = xr + 30
+            a.nodes([(right, h / 2, 180)] + tail, end=a.rise)
+        a.freeze()
+        xm = (xl + xr) / 2 - 10
+        if n:
+            if below:
+                a.dots(n, xm, -70, below=True)
+            else:
+                a.dots(n, xm, h + 70)
+        a.ax = xm
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
 
 
-def yeh_family(P, name, uni, dots_below=True, hamza_above=False):
-    out = {}
-    if dots_below or hamza_above:
-        base = beh_family(P, name, 2 if dots_below else 0, True, uni)
-        out["init"], out["medi"] = base["init"], base["medi"]
-        if hamza_above:
-            for f in ("init", "medi"):
-                a = A(P)
-                ax = out[f].anchors["ax"]
-                a.hamza(ax - 5, T + a.k + 50)
-                out[f].contours += a.c
-    else:
-        base = beh_family(P, name, 0, True, uni)
-        out["init"], out["medi"] = base["init"], base["medi"]
+def noon(P: Params) -> Forms:
+    out = tooth_forms(P, "uni0646", 1)
     for form in ("isol", "fina"):
         a = A(P)
-        Wa, cy = a.Wa, a.cy
-        yb = -205 + Wa / 2
+        h, f = a.h, a.f
+        xr = 280 + a.e
         if form == "isol":
-            adv = 560 + a.e
-            xr = adv - SB - Wa / 2
-            hx = xr - 150
-            p = Path((hx, 300)).C((hx - 70, 300), (hx - 130, 262), (hx - 130, 205))
-            p.C((hx - 130, 140), (hx - 40, 118), (hx + 50, 100)).C((xr - 20, 86), (xr, 40), (xr, -30))
-            p.C((xr, -140), (xr - 110, yb), (xr - 230, yb)).C((xr - 340, yb), (SB + 20, -160), (SB, -90))
-            p.C((SB - 4, -60), (SB - 2, -30), (SB + 6, 0))
-            a.taper_tip(p, 0.3, 0.88)
-            a.wedge_stem(hx, 240, 300 + a.k * 0.9)
-            ax = xr - 220
+            entry = [(xr, a.top(300), -90), (xr, 30, -90)]
+            right: object = "S"
+            start = a.rise
         else:
-            adv = 470 + a.e
-            xr = adv - 150
-            p = Path((adv, cy)).L((xr + 60, cy)).C((xr + 10, cy), (xr - 6, cy - 30), (xr - 8, cy - 80))
-            xm = (xr + SB) / 2
-            p.C((xr - 14, -150), (xm + (xr - xm) * 0.55, yb), (xm, yb))
-            p.C((SB + (xm - SB) * 0.45, yb), (SB, -140), (SB, -40))
-            p.C((SB, 10), (SB + 2, 50), (SB + 8, 100))
-            a.taper_tip(p, 0.3, 0.85)
-            ax = xm
-        if dots_below:
-            a.dots(2, ax, -205 - 60 - a.d * 1.62)
-        if hamza_above:
-            a.hamza(ax + 30, 390 if form == "isol" else 150, 0.9)
-        out[form] = a.glyph(name + ("" if form == "isol" else ".fina"), adv, ax, uni=uni if form == "isol" else None)
+            right = xr + f + 40
+            entry = [(right, h / 2, 180), (xr + f * 0.8, h / 2, 180), (xr, h / 2 - f * 0.8, -90)]
+            start = "butt"
+        xm = a.bowl(entry, 0, 170, start=start)
+        a.freeze()
+        a.dots(1, xm + 6, 150)
+        a.ax = xm
+        out[form] = a.finish(_name("uni0646", form), _uni(0x646, form), "T", right)
     return out
 
 
-def hah_family(P, name, uni, dot=None):
-    """dot: None, 'below' (jeem), 'above' (khah), 'three' (tcheh)."""
-    out = {}
-    Tp = 400
-    for form in ("init", "medi"):
-        a = A(P)
-        adv = 420 + a.e * 1.2 + (90 if form == "medi" else 0)
-        bar_l, bar_r = SB + 20, 400 + a.e
-        # top bar with mirrored bearing cut on its right end
-        h = a.Wa
-        a.c += poly((bar_l, Tp - h / 2), (bar_r - a.k * 0.6, Tp - h / 2), (bar_r, Tp + h / 2), (bar_l, Tp + h / 2))
-        xb = 330 + a.e
-        a.c += diag((bar_l + 40, Tp + h / 2), (xb, 0), a.Wa)
-        a.conn(0, xb)
-        if form == "medi":
-            a.c += diag((adv, 0), (bar_r - 50, Tp + h / 2), a.Wa)
-        if dot == "below":
-            a.dot(xb - 140, -a.d - 80)
-        elif dot == "three":
-            a.dots(3, xb - 140, -a.d * 2.9 - 80, below=True)
-        elif dot == "above":
-            a.dot((bar_l + bar_r) / 2, Tp + h / 2 + 70)
-        out[form] = a.glyph(name + "." + form, adv, (bar_l + bar_r) / 2)
+def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int = 2,
+               hamza: bool = False) -> Forms:
+    """yeh, alef maksura, yeh with hamza and the Farsi yeh: a tooth joined
+    on, a wide shallow bowl alone or at the end, with dots under the bowl."""
+    out = tooth_forms(P, name, n_joined, below=True, hamza=hamza)
     for form in ("isol", "fina"):
         a = A(P)
-        h = a.Wa
-        bar_l, bar_r = SB + 90, 400 + a.e
-        adv = 470 + a.e + (80 if form == "fina" else 0)
-        a.c += poly((bar_l, Tp - h / 2), (bar_r - a.k * 0.6, Tp - h / 2), (bar_r, Tp + h / 2), (bar_l, Tp + h / 2))
-        a.hah_bowl(bar_l + 40, Tp, SB, adv - 30)
-        if form == "fina":
-            a.c += diag((adv, 0), (bar_r - 50, Tp + h / 2), a.Wa)
-        if dot == "below":
-            a.dot(240 + a.e / 2, 60)
-        elif dot == "three":
-            a.dots(3, 240 + a.e / 2, -80, below=True)
-        elif dot == "above":
-            a.dot((bar_l + bar_r) / 2, Tp + h / 2 + 70)
-        out[form] = a.glyph(name + ("" if form == "isol" else ".fina"), adv, (bar_l + bar_r) / 2, uni=uni if form == "isol" else None)
-    return out
-
-
-def dal_family(P, name, uni, dot=False):
-    out = {}
-    for form in ("isol", "fina"):
-        a = A(P)
-        adv = 330 + a.e + (60 if form == "fina" else 0)
-        cy = a.cy
-        xc = 270 + a.e
-        p = Path((120, 420)).C((175, 370), (xc, 260), (xc, 150)).C((xc, 70), (xc - 30, cy), (xc - 90, cy)).L((SB, cy))
-        a.st(p)
-        if form == "fina":
-            a.conn(xc - 60, adv)
-        if dot:
-            a.dot(140, 500)
-        out[form] = a.glyph(name + ("" if form == "isol" else ".fina"), adv, 180, uni=uni if form == "isol" else None)
-    return out
-
-
-def reh_family(P, name, uni, ndots=0):
-    out = {}
-    for form in ("isol", "fina"):
-        a = A(P)
-        cy = a.cy
+        h, f = a.h, a.f
+        xr = 430 + a.e
         if form == "isol":
-            adv = 290 + a.e
-            xr = adv - SB - a.Wa / 2
-            p = Path((xr, 240)).L((xr, 110)).C((xr, 10), (xr - 30, -70), (xr - 80, -120)).C((xr - 120, -160), (xr - 170, -190), (xr - 225, -200))
-            a.wedge_stem(xr, 170, 240 + a.k)
-            ax = xr
+            entry = [(xr - 30, 300, 182), (xr - 135, 232, 270), (xr - 50, 156, -12),
+                     (xr, 70, -90)]
+            right: object = "O"
+            start = ("tilt", 0)
         else:
-            adv = 300 + a.e
-            xr = adv - 110
-            p = Path((adv, cy)).L((xr + 50, cy)).C((xr + 5, cy), (xr - 10, -30), (xr - 40, -90)).C((xr - 75, -150), (xr - 130, -190), (xr - 195, -205))
-            ax = xr + 20
-        a.taper_tip(p, 0.3, 0.6)
-        if ndots:
-            a.dots(ndots, ax - 5, 330 if form == "isol" else 150)
-        out[form] = a.glyph(name + ("" if form == "isol" else ".fina"), adv, ax, uni=uni if form == "isol" else None)
+            right = xr + f + 40
+            entry = [(right, h / 2, 180), (xr + f * 0.8, h / 2, 180), (xr, h / 2 - f * 0.8, -90)]
+            start = "butt"
+        xm = a.bowl(entry, 0, 40, depth=YEH, bottom=xr * 0.45, start=start)
+        a.freeze()
+        if n_alone:
+            a.dots(n_alone, xm + 20, YEH - 60, below=True)
+        if hamza:
+            # clear of the S head alone, over the bowl at the end
+            a.hamza(xr - 284 - a.e * 1.3 if form == "isol" else xm - 16, h + 64, s=0.74)
+        a.ax = xm + 20
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
 
 
-def seen_family(P, name, uni, dots3=False):
+def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
+    """seen and sheen: three short teeth, a noon bowl alone or at the end."""
     out = {}
-    for form in ("init", "medi", "isol", "fina"):
+    for form in FORMS:
         a = A(P)
-        sp = a.Wa + 72
-        if form in ("init", "medi"):
-            x1 = SB + 40
-            exit_x = 0
+        pitch = a.v + 76 + a.e * 0.25
+        bowl = form in ("isol", "fina")
+        x1 = 300 + a.e if bowl else a.f + 40 + a.v / 2
+        xs = [x1, x1 + pitch, x1 + 2 * pitch]
+        joined_right = form in ("medi", "fina")
+        if bowl:
+            a.bowl([(x1, a.top(SEEN), -90), (x1, 30, -90)], x1 - 270 - a.e, 160, start=a.rise)
         else:
-            x1 = 330 + a.e
-            exit_x = None
-        xs = [x1, x1 + sp, x1 + 2 * sp]
-        tops = [TS, TS, TS + 40]
-        for i, xt in enumerate(xs):
-            if i == 0 and exit_x is None:
-                continue
-            nxt = 0 if i == 0 else xs[i - 1]
-            jr = i < 2 or form in ("medi", "fina")
-            a.tooth(xt, tops[i], x_exit=nxt, joined_right=jr)
-        if form in ("isol", "fina"):
-            a.deep_bowl(x1, TS - 10, SB, tip_y=220)
-            a.wedge_stem(x1, TS - 70, TS + a.k)
-        right = xs[2] + a.Wa / 2
-        if form in ("init", "isol"):
-            adv = right + SB
-        else:
-            adv = right + 30
-            a.conn(xs[2], adv)
+            a.tooth(x1, SEEN, exit=0, back=True)
+        for i in (1, 2):
+            a.tooth(xs[i], SEEN, exit=xs[i - 1], back=i == 1 or joined_right)
+        right: object = "S"
+        if joined_right:
+            right = xs[2] + a.v / 2 + 30
+            a.join(xs[2], right)
+        a.freeze()
         if dots3:
-            a.dots(3, xs[1], TS + a.k + 60)
-        nm = name if form == "isol" else name + "." + form
-        out[form] = a.glyph(nm, adv, xs[1], uni=uni if form == "isol" else None)
+            a.dots(3, xs[1], SEEN + 70)
+        a.ax = xs[1]
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
     return out
 
 
-def sad_family(P, name, uni, dot=False):
+def _lying_loop(a: A, x0: float) -> tuple[float, float, float]:
+    """The flat loop of sad and tah, standing on the baseline with its outer
+    edge from x0. Returns its centre x, outer width and outer height."""
+    cw, ch = 172 - a.e * 0.6, 92 - a.e * 0.6
+    rx, ry = cw / 2 + a.v, ch / 2 + a.h
+    a.loop(x0 + rx, ry, cw, ch, k=0.66)
+    return x0 + rx, 2 * rx, 2 * ry
+
+
+def sad_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
+    """sad and dad: a small tooth, then a flat loop."""
     out = {}
-    for form in ("init", "medi", "isol", "fina"):
+    for form in FORMS:
         a = A(P)
-        Wa = a.Wa
-        ri_x, ri_y = 92 + a.e * 0.2, 46
-        rox, roy = ri_x + Wa, ri_y + Wa * 0.94
-        lw = 2 * rox
-        if form in ("init", "medi"):
-            xt = SB + 40
+        bowl = form in ("isol", "fina")
+        xt = 300 + a.e if bowl else a.f + 40 + a.v / 2
+        if bowl:
+            a.bowl([(xt, a.top(SEEN - 30), -90), (xt, 30, -90)], xt - 270 - a.e, 160, start=a.rise)
         else:
-            xt = 330 + a.e
-        cx = xt + Wa / 2 + 10 + rox
-        cyl = roy
-        a.ring(cx, cyl, ri_x, ri_y)
-        if form in ("init", "medi"):
-            a.tooth(xt, 260, x_exit=0, joined_right=True)
-        else:
-            a.deep_bowl(xt, 250, SB, tip_y=220)
-            a.wedge_stem(xt, 190, 250 + a.k)
-        a.conn(xt, cx)
-        right = cx + rox
-        if form in ("init", "isol"):
-            adv = right + SB
-        else:
-            adv = right + 20
-            a.conn(cx, adv)
+            a.tooth(xt, SEEN - 30, exit=0, back=True)
+        cx, width, high = _lying_loop(a, xt + a.v / 2 + 34)
+        a.join(xt, cx)
+        right: object = "O"
+        if form in ("medi", "fina"):
+            right = cx + width / 2 + 24
+            a.join(cx, right)
+        a.freeze()
         if dot:
-            a.dot(cx, 2 * roy + 60)
-        nm = name if form == "isol" else name + "." + form
-        out[form] = a.glyph(nm, adv, cx, uni=uni if form == "isol" else None)
+            a.dots(1, cx, high + 70)
+        a.ax = cx
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
     return out
 
 
-def tah_family(P, name, uni, dot=False):
+def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
+    """tah and zah: the flat loop with an upright rising from its left."""
     out = {}
-    for form in ("init", "medi", "isol", "fina"):
+    for form in FORMS:
         a = A(P)
-        Wa = a.Wa
-        ri_x, ri_y = 100 + a.e * 0.2, 48
-        rox, roy = ri_x + Wa, ri_y + Wa * 0.94
-        x0 = SB + (0 if form in ("isol", "fina") else 10)
-        cx = x0 + rox
-        a.ring(cx, roy, ri_x, ri_y)
-        xs = cx - ri_x * 0.55
-        a.wedge_stem(xs, roy, CAPA)
+        x0 = 24.0
+        cx, width, high = _lying_loop(a, x0)
+        xs = x0 + width * 0.3
+        a.stem(xs, high - a.h, ALEF)
         if form in ("init", "medi"):
-            a.conn(0, cx)
-        right = cx + rox
-        if form in ("init", "isol"):
-            adv = right + SB
-        else:
-            adv = right + 20
-            a.conn(cx, adv)
+            a.join(0, cx)
+        right: object = "O"
+        if form in ("medi", "fina"):
+            right = x0 + width + 24
+            a.join(cx, right)
+        a.freeze()
         if dot:
-            a.dot(cx + ri_x * 0.55, 2 * roy + 70)
-        nm = name if form == "isol" else name + "." + form
-        out[form] = a.glyph(nm, adv, cx + 30, uni=uni if form == "isol" else None)
+            a.dots(1, xs + width * 0.36, high + 60)
+        a.ax = cx + 20
+        left = "join" if form in ("init", "medi") else "O"
+        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
     return out
 
 
-def ain_family(P, name, uni, dot=False):
+# ====================================================================== hah, ain
+
+def _c_bowl_nodes(a: A, xl: float, xt: float) -> list[tuple[float, ...]]:
+    """The open bowl of hah and ain after its start: down the left side,
+    along the bottom, and up to a tail on the right."""
+    yb = BOWL + a.h / 2
+    return [(xl, -40, 270), (xl + 210 + a.e * 0.4, yb, 0), (xt, yb + 70, 38)]
+
+
+def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> Forms:
+    """hah, jeem, khah, tcheh: a flat head whose left end turns, in one
+    stroke, down into the body (joined on) or the open bowl (alone, final);
+    the turn's mitre is the hah's beak. dot: None, 'below' (jeem), 'above'
+    (khah), 'three' (tcheh)."""
     out = {}
-    # init: c on the baseline
-    a = A(P)
-    Wa = a.Wa
-    rx, ry = 115 + a.e * 0.3, 140
-    adv = SB + 2 * rx + 30
-    cx = adv - SB - rx + 20
-    cyc = ry + 4
-    a.c += _arc_sector(cx, cyc, rx, ry, Wa, Wa * 0.9, 40, 292)
-    a.conn(0, cx)
-    if dot:
-        a.dot(cx, 2 * ry + 80)
-    out["init"] = a.glyph(name + ".init", adv, cx)
-    # medi: inverted triangle
-    for form in ("medi", "fina"):
+    for form in FORMS:
         a = A(P)
-        Wa = a.Wa
-        top = 330
-        xlt, xrt = SB + 10, 260 + a.e
-        xlb, xrb = 115 + a.e * 0.4, 185 + a.e * 0.6
+        h = a.h
+        joined = form in ("init", "medi")
+        xb = (176 if joined else 150) + a.e * 0.5
+        xr = xb + 214 + a.e * 0.6
+        right: object = "S"
         if form == "fina":
-            xlt += 60
-            xrt += 60
-            xlb += 60
-            xrb += 60
-        adv = xrt + 60
-        a.c += diag((xrb, 0), (xrt, top + Wa / 2), Wa)
-        a.c += diag((xlb, 0), (xlt, top + Wa / 2), Wa)
-        a.c += poly((xlt - Wa * 0.4, top - Wa / 2), (xrt + Wa * 0.4, top - Wa / 2), (xrt + Wa * 0.55, top + Wa / 2), (xlt - Wa * 0.55, top + Wa / 2))
-        a.conn(xrb, adv)
-        if form == "medi":
-            a.conn(0, xlb)
+            right = xr + 96
+            head = a.path((right, h / 2)).L((xr + 40, h / 2)).L((xr, HEAD)).L((xb, HEAD))
         else:
-            w = Wa * 0.88
-            yb = -250 + w / 2
-            left_x = max(SB, w / 2 + 8)
-            left = Path((xlb + 10, 30)).C((xlb - 60, -10), (left_x, -100), (left_x, yb))
-            a.st(left, w)
-            bottom = Path((left_x, yb)).C((left_x + 120, yb - 20), (adv - 150, yb), (adv - 90, yb + 10))
-            bottom.C((adv - 55, yb + 20), (adv - 25, yb + 55), (adv - 10, yb + 100))
-            a.st(bottom, w, w_end=w * 0.3, taper_from=0.45)
-        if dot:
-            a.dot((xlt + xrt) / 2, top + Wa / 2 + 70)
-        out[form] = a.glyph(name + "." + form, adv, (xlt + xrt) / 2)
-    # isol: c head + bowl
-    a = A(P)
-    Wa = a.Wa
-    rx, ry = 110 + a.e * 0.3, 100
-    adv = 470 + a.e
-    cx = adv - SB - rx - 10
-    cyc = 330
-    a.c += _arc_sector(cx, cyc, rx, ry, Wa, Wa * 0.9, 40, 268)
-    a.hah_bowl(cx - 10, cyc - ry + Wa * 0.45, SB, adv - 40)
-    if dot:
-        a.dot(cx, cyc + ry + 70)
-    out["isol"] = a.glyph(name, adv, cx, uni=uni)
+            head = a.path((xr, HEAD)).L((xb, HEAD))
+        if joined:
+            foot = xb - 160
+            body = a.spline([(xb, HEAD, 242), (foot, h / 2, 180), (0, h / 2, 180)])
+            end: object = "butt"
+        else:
+            body = a.spline([(xb, HEAD, 242)] + _c_bowl_nodes(a, a.v / 2, xr + 20))
+            end = a.rise
+        start: object = "butt" if form == "fina" else ("tilt", -CUT)
+        a.stroke(a.chain(head, body), start=start, end=end)
+        if form == "medi":
+            right = xr + 40
+            a.join(foot, right)
+        a.freeze()
+        inside = (xb - 40, -70) if joined else (xb + 40, 70 if dot != "three" else 150)
+        if dot == "above":
+            a.dots(1, (xb + xr) / 2, HEAD + h / 2 + 70)
+        elif dot == "below":
+            a.dots(1, inside[0], inside[1], below=True)
+        elif dot == "three":
+            a.dots(3, inside[0], inside[1], below=True)
+        a.ax = (xb + xr) / 2
+        left = "join" if joined else "O"
+        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
     return out
 
 
-def _arc_sector(cx, cy, rxo, ryo, wx, wy, a0, a1):
-    return arc_band(cx, cy, rxo, ryo, rxo - wx, ryo - wy, a0, a1)
-
-
-def feh_family(P, name, uni, qaf=False, dots_n=1):
+def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
+    """ain and ghain: an open head on the baseline (initial), a closed
+    triangle on the join (medial), each over the hah bowl alone or final."""
     out = {}
-    for form in ("init", "medi", "isol", "fina"):
+    for form in FORMS:
         a = A(P)
-        Wa = a.Wa
-        ri = 46
-        ro = ri + Wa
-        cyl = 300
-        if form in ("init", "medi"):
-            adv = SB + 2 * ro + (10 if form == "init" else -10)
-            cx = adv - (SB if form == "init" else 30) - ro
-            neck = cx - ri - Wa / 2
-            a.ring(cx, cyl, ri, ri)
-            a.tooth(neck, cyl, x_exit=0, wedge=False, joined_right=True)
+        h = a.h
+        right: object = "O"
+        if form in ("init", "isol"):
+            rx, ry = 124 + a.e * 0.4, 150
+            low = 0.0 if form == "init" else 130.0
+            cx = 40 + rx
+            if form == "init":
+                a.oval_arc(cx, low + ry, rx, ry, 42, 272, start=("tilt", 0))
+                a.join(0, cx + 8)
+            else:
+                arc = oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262)
+                bowl = a.spline([(arc.cur[0], arc.cur[1], 226)]
+                                + _c_bowl_nodes(a, a.v / 2, cx + rx + 40))
+                a.stroke(a.chain(arc, bowl), start=("tilt", 0), end=a.rise)
+            top = low + 2 * ry
+            xm = cx
+        else:
+            xa, xb2 = 40 + a.v / 2, 316 + a.e * 2.4
+            xm = (xa + xb2) / 2
+            yt = 344 + a.e * 1.2 - h / 2
+            head = a.path((xm + 56, h / 2)).L((xb2, yt)).L((xa, yt)).L((xm - 56, h / 2))
+            top = yt + h / 2
+            right = xb2 + 56
             if form == "medi":
-                a.conn(neck, adv)
-            ax = cx
-        else:
-            if qaf:
-                adv = 470 + a.e + (40 if form == "fina" else 0)
-                cx = adv - (SB if form == "isol" else 60) - ro
-                neck = cx - ri - Wa / 2
-                a.ring(cx, cyl, ri, ri)
-                a.deep_bowl(neck, cyl, SB, tip_y=230)
+                a.stroke(head, start=("cut", 0), end=("cut", 0))
+                a.join(0, right)
             else:
-                adv = 600 + a.e + (40 if form == "fina" else 0)
-                cx = adv - (SB if form == "isol" else 60) - ro
-                neck = cx - ri - Wa / 2
-                a.ring(cx, cyl, ri, ri)
-                a.tooth(neck, cyl, x_exit=SB + 120, wedge=False)
-                a.boat(neck - a.r, SB + 10)
-            if form == "fina":
-                a.conn(neck, adv)
-            ax = cx
-        a.dots(2 if qaf else dots_n, cx, cyl + ro + 50)
-        nm = name if form == "isol" else name + "." + form
-        out[form] = a.glyph(nm, adv, ax, uni=uni if form == "isol" else None)
+                bowl = a.spline([(xm - 56, h / 2, 236)] + _c_bowl_nodes(a, a.v / 2 - 10, xb2 + 10))
+                a.stroke(a.chain(head, bowl), start=("cut", 0), end=a.rise)
+                a.join(xm, right)
+        a.freeze()
+        if dot:
+            a.dots(1, xm, top + 70)
+        a.ax = xm
+        left = "join" if form in ("init", "medi") else "O"
+        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
     return out
 
 
-def kaf_family(P, name, uni, keheh=False, gaf=False):
+# ====================================================================== dal, reh, waw
+
+def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
     out = {}
-    for form in ("init", "medi"):
-        a = A(P)
-        Wa = a.Wa
-        adv = 400 + a.e + (40 if form == "medi" else 0)
-        top = 620
-        xr_top = adv - SB - 20 - (40 if form == "medi" else 0)
-        xv = SB + 40
-        a.c += diag((xv, 0), (xr_top - 60, top), Wa)
-        a.conn(0, (adv if form == "medi" else xr_top + 20))
-        if gaf:
-            a.c += diag((xv + 150, 150 + 200), (xr_top + 40, top + 150), Wa * 0.8)
-        nm = name + "." + form
-        out[form] = a.glyph(nm, adv, (xv + xr_top) / 2)
     for form in ("isol", "fina"):
         a = A(P)
-        Wa = a.Wa
-        if keheh:
-            adv = 560 + a.e + (20 if form == "fina" else 0)
-            top = 620
-            xv = SB + 40
-            xr_top = adv - 200
-            a.c += diag((xv, 0), (xr_top, top), Wa)
-            if form == "isol":
-                xr = adv - SB - Wa / 2
-                p = Path((SB, a.cy)).L((xr - a.r, a.cy)).C((xr - a.r * 0.45, a.cy), (xr, a.cy + a.r * 0.45), (xr, a.cy + a.r)).L((xr, 200))
-                a.st(p)
-                a.wedge_stem(xr, 140, 200 + a.k)
-            else:
-                a.conn(SB, adv)
-            if gaf:
-                a.c += diag((xv + 150, 350), (xr_top + 40, top + 150), Wa * 0.8)
-            ax = (xv + xr_top) / 2
-        else:
-            adv = 470 + a.e + (20 if form == "fina" else 0)
-            xs = SB + Wa / 2
-            a.wedge_stem(xs, 0, CAPA - 40)
-            if form == "isol":
-                xr = adv - SB - Wa / 2
-                p = Path((xs, a.cy)).L((xr - a.r, a.cy)).C((xr - a.r * 0.45, a.cy), (xr, a.cy + a.r * 0.45), (xr, a.cy + a.r)).L((xr, 210))
-                a.st(p)
-                a.wedge_stem(xr, 150, 210 + a.k)
-            else:
-                a.conn(xs, adv)
-            a.hamza(xs + 170 + a.e * 0.5, a.Wa + 70, s=0.85)
-            ax = xs + 160
-        nm = name if form == "isol" else name + ".fina"
-        out[form] = a.glyph(nm, adv, ax, uni=uni if form == "isol" else None)
-    return out
-
-
-def lam_family(P):
-    out = {}
-    for form in ("init", "medi"):
-        a = A(P)
-        adv = SB + a.Wa + 100 + (0 if form == "init" else -10)
-        xt = adv - (SB if form == "init" else 60) - a.Wa / 2
-        a.tooth(xt, CAPA, joined_right=(form == "medi"))
-        if form == "medi":
-            a.conn(xt, adv)
-        out[form] = a.glyph("uni0644." + form, adv, xt)
-    for form in ("isol", "fina"):
-        a = A(P)
-        adv = 420 + a.e + (40 if form == "fina" else 0)
-        xs = adv - (SB if form == "isol" else 80) - a.Wa / 2
-        a.deep_bowl(xs, CAPA - 20, SB, depth=-215, tip_y=240)
-        a.wedge_stem(xs, CAPA - 90, CAPA)
+        h, f = a.h, a.f
+        xl, xr = 0.0, 220 + a.e
+        a.nodes([(xl + 70, 330, -34), (xr, 150, -90), (xr - f, h / 2, 180), (xl, h / 2, 180)],
+                start=("tilt", 0))
+        right: object = "S"
         if form == "fina":
-            a.conn(xs, adv)
-        out[form] = a.glyph("uni0644" + ("" if form == "isol" else ".fina"), adv, xs, uni=0x644 if form == "isol" else None)
+            right = xr + 50
+            a.join(xr - f, right)
+        a.freeze()
+        if dot:
+            a.dots(1, xl + 80, 400)
+        a.ax = (xl + xr) / 2
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
 
 
-def meem_family(P):
+def _tail(a: A, head: list[tuple[float, ...]], xl: float) -> None:
+    """The reh and waw tail: down and away to the left under the line."""
+    x, y = head[-1][0], head[-1][1]
+    a.nodes(head + [(x - 70, -120, 228), (xl, TAIL + a.h / 2, 196)], start=a.rise,
+            end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+
+
+def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
     out = {}
-    for form in ("init", "medi", "isol", "fina"):
+    for form in ("isol", "fina"):
         a = A(P)
-        Wa = a.Wa
-        ri = 40
-        ro = ri + Wa
-        cyl = ri * 0.95 + Wa * 0.94
-        if form == "init":
-            adv = SB + 2 * ro + 30
-            cx = adv - SB - ro
-            a.ring(cx, cyl, ri, ri * 0.95)
-            a.conn(0, cx)
-        elif form == "medi":
-            adv = 2 * ro + 50
-            cx = adv / 2
-            a.ring(cx, cyl + 10, ri, ri * 0.95)
-            a.conn(0, adv)
+        h = a.h
+        xr = 190 + a.e * 0.6
+        if form == "isol":
+            _tail(a, [(xr, a.top(230), -90), (xr, 60, -90)], 0)
+            right: object = "S"
+            dot_y = 300.0
         else:
-            adv = SB + 2 * ro + (30 if form == "isol" else 70)
-            cx = SB + ro + 10
-            a.ring(cx, cyl, ri, ri * 0.95)
-            xt = cx - ro + Wa / 2
-            p = Path((xt, cyl)).L((xt, -40)).C((xt, -120), (xt - 4, -190), (xt + 8, -260))
-            a.taper_tip(p, 0.32, 0.45)
-            if form == "fina":
-                a.conn(cx, adv)
-        nm = "uni0645" if form == "isol" else "uni0645." + form
-        out[form] = a.glyph(nm, adv, cx, uni=0x645 if form == "isol" else None)
+            right = xr + 70
+            a.nodes([(right, h / 2, 180), (xr + 20, h / 2, 196), (xr - 60, -120, 228),
+                     (0, TAIL + h / 2, 196)], end=("tilt", 0),
+                    profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+            dot_y = h + 80
+        a.freeze()
+        if n:
+            a.dots(n, xr - 6, dot_y)
+        a.ax = xr
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
 
 
-def heh_family(P, name="uni0647", uni=0x647, marbuta=False):
+def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool = False) -> Forms:
     out = {}
-    forms = ("isol", "fina") if marbuta else ("init", "medi", "isol", "fina")
+    for form in ("isol", "fina"):
+        a = A(P)
+        cx, cy = 200 + a.e * 0.5, 230 + a.e * 0.3
+        rx, ry = a.loop(cx, cy, 70 - a.e * 0.5, 50 - a.e * 0.4)
+        xa = cx + rx - a.v / 2
+        a.nodes([(xa, cy, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, TAIL + a.h / 2, 192)],
+                end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+        right: object = "O"
+        if form == "fina":
+            right = xa + 70
+            a.join(xa - 30, right)
+        a.freeze()
+        if hamza:
+            a.hamza(cx, cy + ry + 50, s=0.8)
+        a.ax = cx
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+    return out
+
+
+# ====================================================================== loops
+
+def feh_family(P: Params, name: str, uni: int, qaf: bool = False) -> Forms:
+    """feh and qaf: a raised loop on a neck; feh's boat or qaf's bowl."""
+    out = {}
+    for form in FORMS:
+        a = A(P)
+        h, f = a.h, a.f
+        cw, ch = 64 - a.e * 0.5, 44 - a.e * 0.4
+        rx, ry = cw / 2 + a.v, ch / 2 + a.h
+        cy = 250 + a.e * 0.4
+        joined = form in ("init", "medi")
+        xn = a.f + 40 + a.v / 2 if joined else (300 if qaf else 430) + a.e
+        cx = xn - a.v / 2 + rx
+        a.loop(cx, cy, cw, ch)
+        right: object = "O"
+        if joined:
+            a.tooth(xn, cy, exit=0, back=form == "medi")
+        elif qaf:
+            a.bowl([(xn, cy, -90), (xn, 30, -90)], xn - 290 - a.e, 180)
+        else:
+            a.nodes([(xn, cy, -90), (xn, h / 2 + f, -90), (xn - f, h / 2, 180)] + _left_tip(a, 0),
+                    end=a.rise)
+        if form in ("medi", "fina"):
+            right = cx + rx + 24
+            a.join(xn, right)
+        a.freeze()
+        a.dots(2 if qaf else 1, cx, cy + ry + 60)
+        a.ax = cx
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "join" if joined else "T", right)
+    return out
+
+
+def meem_family(P: Params) -> Forms:
+    """meem: a loop on the join, hanging under it in the middle of a word,
+    with a tail alone or at the end."""
+    out = {}
+    for form in FORMS:
+        a = A(P)
+        h = a.h
+        cw, ch = 70 - a.e * 0.6, 54 - a.e * 0.6
+        rx, ry = cw / 2 + a.v, ch / 2 + h
+        cx = rx + 30
+        cy = h - ry if form == "medi" else ry
+        a.loop(cx, cy, cw, ch)
+        right: object = "O"
+        if form in ("init", "medi"):
+            a.join(0, cx)
+        if form in ("medi", "fina"):
+            right = cx + rx + 24
+            a.join(cx, right)
+        if form in ("isol", "fina"):
+            xt = cx - rx + a.v / 2
+            a.nodes([(xt, cy, -90), (xt, -60, -90), (xt - 8, TAIL - 30, -96)], end=a.rise)
+        a.freeze()
+        a.ax = cx
+        left = "join" if form in ("init", "medi") else "T"
+        out[form] = a.finish(_name("uni0645", form), _uni(0x645, form), left, right)
+    return out
+
+
+def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool = False) -> Forms:
+    """heh and teh marbuta: a pointed loop alone, a tall split loop at the
+    start, two counters across the join in the middle, a loop at the end."""
+    out = {}
+    forms = ("isol", "fina") if marbuta else FORMS
     for form in forms:
         a = A(P)
-        Wa = a.Wa
+        h = a.h
+        right: object = "O"
         if form == "isol":
-            ri_x, ri_y = 70 + a.e * 0.2, 95
-            ro = ri_x + Wa
-            adv = SB + 2 * ro + SB
-            cx = adv / 2
-            a.ring(cx, ri_y + Wa * 0.94, ri_x, ri_y)
-            top = 2 * (ri_y + Wa * 0.94)
+            cw, ch = 100 - a.e * 0.4, 176 - a.e * 0.6
+            rx, ry = cw / 2 + a.v, ch / 2 + h
+            cx = rx
+            a.loop(cx, ry, cw, ch, k=0.6)
+            a.line((cx + rx * 0.1, 2 * ry - h / 2), (cx + rx * 0.42, 2 * ry + 46), end=a.rise)
+            top = 2 * ry + 46
         elif form == "init":
-            ri_x, ri_y = 52, 175
-            ro = ri_x + Wa
-            adv = SB + 2 * ro + 30
-            cx = adv - SB - ro
-            a.ring(cx, ri_y + Wa * 0.94, ri_x, ri_y)
-            a.conn(0, cx)
-            top = 2 * (ri_y + Wa * 0.94)
+            # a tall loop split by a light diagonal into two counters, each
+            # kept open at every weight
+            cw, ch = 124 + a.e * 0.8, 276 + a.e * 1.2
+            rx, ry = cw / 2 + a.v, ch / 2 + h
+            cx = rx + 20
+            a.loop(cx, ry, cw, ch, k=0.62)
+            # ends on the loop's centre line, so the butt corners stay in its stroke
+            ex, ey = rx - a.v / 2, ry - h / 2
+            a.line(*[(cx + ex * math.cos(math.radians(t)), ry + ey * math.sin(math.radians(t)))
+                     for t in (214, 22)], w=a.v * 0.72)
+            a.join(0, cx)
+            top = 2 * ry
         elif form == "medi":
-            ri_x, ri_y = 55, 120
-            ro = ri_x + Wa
-            adv = 2 * ro + 60
-            cx = adv / 2
-            a.ring(cx, a.cy + 30, ri_x, ri_y)
-            a.conn(0, adv)
-            top = a.cy + 30 + ri_y + Wa
+            cw, up, down = 92 - a.e * 0.4, 104 - a.e * 0.5, 112 - a.e * 0.5
+            hi, lo = h + up + h, -(down + h)
+            rx, ry = cw / 2 + a.v, (hi - lo) / 2
+            cx = rx + 24
+            a.loop(cx, (hi + lo) / 2, cw, hi - lo - 2 * h)
+            right = cx + rx + 24
+            a.join(0, right)
+            top = hi
         else:
-            ri_x, ri_y = 62 + a.e * 0.2, 80
-            ro = ri_x + Wa
-            adv = SB + 2 * ro + 80
-            cx = SB + ro
-            a.ring(cx, ri_y + Wa * 0.94, ri_x, ri_y)
-            a.conn(cx, adv)
-            top = 2 * (ri_y + Wa * 0.94)
+            cw, ch = 92 - a.e * 0.4, 130 - a.e * 0.6
+            rx, ry = cw / 2 + a.v, ch / 2 + h
+            cx = rx
+            a.loop(cx, ry, cw, ch)
+            right = cx + rx + 24
+            a.join(cx, right)
+            top = 2 * ry
+        a.freeze()
         if marbuta:
-            a.dots(2, cx, top + 60)
-        nm = name if form == "isol" else name + "." + form
-        out[form] = a.glyph(nm, adv, cx, uni=uni if form == "isol" else None)
+            a.dots(2, cx - 10, top + 60)
+        a.ax = cx
+        left = "join" if form in ("init", "medi") else "O"
+        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
     return out
 
 
-def waw_family(P, name="uni0648", uni=0x648, hamza=False):
-    out = {}
-    for form in ("isol", "fina"):
-        a = A(P)
-        Wa = a.Wa
-        ri = 44
-        ro = ri + Wa
-        cyl = 250
-        adv = SB + 2 * ro + 120 + (40 if form == "fina" else 0)
-        cx = adv - (SB if form == "isol" else 70) - ro
-        a.ring(cx, cyl, ri, ri)
-        xt = cx + ri + Wa / 2
-        p = Path((xt, cyl)).L((xt, 110)).C((xt, -20), (xt - 60, -120), (xt - 150, -170)).C((xt - 200, -195), (xt - 250, -205), (SB - 10, -210))
-        a.taper_tip(p, 0.3, 0.55)
-        if form == "fina":
-            a.conn(xt - 20, adv)
-        if hamza:
-            a.hamza(cx, cyl + ro + 40, 0.9)
-        nm = name if form == "isol" else name + ".fina"
-        out[form] = a.glyph(nm, adv, cx, uni=uni if form == "isol" else None)
-    return out
+# ====================================================================== kaf, lam, alef
+
+def _kaf_arms(a: A, xv: float, after: list[tuple[float, ...]], start_x: Optional[float] = None,
+              gaf: bool = False) -> tuple[float, float]:
+    """The kaf's '<': an arm from the alef height down to a vertex at xv,
+    another down and right to a foot that turns left into the baseline and
+    runs on through the `after` nodes. Returns (top x, foot x)."""
+    h, f = a.h, a.f
+    yv = 250 + a.e * 0.3
+    xu = xv + 200 + a.e * 0.5
+    xf = xv + 150 + a.e * 0.5
+    dx, dy = xf - xv, yv - (h / 2 + f * 0.7)
+    ln = (dx * dx + dy * dy) ** 0.5
+    ang = -math.degrees(math.atan2(dy, dx))
+    foot = a.spline([(xv, yv, ang), (xf, h / 2 + f * 0.7, ang), (xf - f * 0.8, h / 2, 180)]
+                    + after)
+    p = a.path((xu, a.top(ALEF))).L((xv, yv))
+    p.segs += foot.segs
+    p.cur = foot.cur
+    a.stroke(p, start=a.rise, end=a.rise if after and after[-1][2] != 180 else "butt")
+    if gaf:
+        ux, uy = (xu - xv) / ln, (ALEF - yv) / ln
+        n = (a.v + 56)
+        ox, oy = -uy * n, ux * n
+        a.line((xv + (xu - xv) * 0.45 + ox, yv + (ALEF - yv) * 0.45 + oy), (xu + ox + 12, ALEF + oy),
+               w=a.v * 0.9, start=a.rise, end=a.rise)
+    return xu, xf
 
 
-def alef_family(P, name="uni0627", uni=0x627, mark=None):
+def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = False) -> Forms:
+    """kaf, keheh and gaf. Joined on, each is the '<' whose foot turns into
+    the join. Alone or at the end, kaf stands on its own upright with the
+    small mark inside its base, keheh and gaf keep the '<'; either way the
+    base runs left to beh's tip."""
     out = {}
-    for form in ("isol", "fina"):
+    for form in FORMS:
         a = A(P)
-        Wa = a.Wa
-        if form == "isol":
-            adv = SB + Wa + SB + 20
-            xs = adv / 2
+        h, f = a.h, a.f
+        joined = form in ("init", "medi")
+        right: object = "T"
+        if joined or keheh:
+            xv = 26 + a.v / 2 if joined else 300 + a.e
+            after = [(0, h / 2, 180)] if joined else _left_tip(a, 0)
+            xu, xf = _kaf_arms(a, xv, after, gaf=gaf)
+            if form in ("medi", "fina"):
+                right = xu + a.v / 2 + 30
+                a.join(xf - f, right)
+            a.ax = (xv + xu) / 2
         else:
-            adv = SB + Wa + 110 + a.e * 0.5
-            xs = SB + 10 + Wa / 2
-            a.conn(xs, adv)
-        a.wedge_stem(xs, 0, CAPA)
-        if mark == "hamza_above":
-            a.hamza(xs + 10, CAPA + 50)
-        elif mark == "hamza_below":
-            a.hamza(xs + 10, -230)
-        elif mark == "madda":
-            a.madda(xs, CAPA + 50)
-        nm = name if form == "isol" else name + ".fina"
-        out[form] = a.glyph(nm, adv, xs, uni=uni if form == "isol" else None)
+            xs = 330 + a.e
+            a.nodes([(xs, a.top(ALEF), -90), (xs, h / 2 + f, -90), (xs - f, h / 2, 180)]
+                    + _left_tip(a, 0), start=a.rise, end=a.rise)
+            right = "S"
+            if form == "fina":
+                right = xs + a.v / 2 + 30
+                a.join(xs, right)
+                a.c += _square_foot(a, xs)
+            xm = xs * 0.44
+            a.hamza(xm, h + 64, s=0.6, w=a.v * 0.58)
+            a.ax = xm
+        a.freeze()
+        left = "join" if joined else "T"
+        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
     return out
 
 
-def lam_alef(P, suffix, mark=None):
+def _square_foot(a: A, xc: float) -> list[Contour]:
+    """The right side of an upright whose foot turns left, squared where a
+    join arrives from the right."""
+    return poly((xc, 0), (xc + a.v / 2, 0), (xc + a.v / 2, a.h / 2 + a.f), (xc, a.h / 2 + a.f))
+
+
+def lam_family(P: Params) -> Forms:
+    out = {}
+    for form in FORMS:
+        a = A(P)
+        right: object = "S"
+        if form in ("init", "medi"):
+            xc = a.f + 30 + a.v / 2
+            a.tooth(xc, ALEF, exit=0, back=form == "medi")
+            if form == "medi":
+                right = xc + a.v / 2 + 30
+                a.join(xc, right)
+            left = "join"
+        else:
+            xs = 290 + a.e
+            a.bowl([(xs, a.top(ALEF), -90), (xs, 30, -90)], xs - 270 - a.e, 180, start=a.rise)
+            if form == "fina":
+                right = xs + a.v / 2 + 40
+                a.join(xs, right)
+            left = "T"
+            xc = xs
+        a.freeze()
+        a.ax = xc
+        out[form] = a.finish(_name("uni0644", form), _uni(0x644, form), left, right)
+    return out
+
+
+def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
+    if mark == "hamza_above":
+        a.hamza(x + 8, ALEF + 56, s=0.8)
+    elif mark == "hamza_below":
+        a.hamza(x + 8, -76 - 140 * 0.8, s=0.8)
+    elif mark == "madda":
+        a.madda(x, ALEF + 70)
+
+
+def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
+                mark: Optional[str] = None) -> Forms:
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
-        Wa = a.Wa
-        adv = 470 + a.e + (50 if form == "fina" else 0)
-        xs = adv - (SB if form == "isol" else 90) - Wa / 2
-        xab, xat = 205 + a.e * 0.5, SB + 40
-        cy = a.cy
-        p = Path((xs, CAPA - 20)).L((xs, 150)).C((xs, 60), (xs - 40, cy), (xs - 100, cy)).L((xab, cy))
-        a.st(p)
-        a.wedge_stem(xs, CAPA - 90, CAPA)
-        a.c += diag((xab, 0), (xat, CAPA), Wa)
-        if form == "fina":
-            a.conn(xs, adv)
-        if mark == "hamza_above":
-            a.hamza(xat - 10, CAPA + 50)
-        elif mark == "hamza_below":
-            a.hamza(xab - 30, -230)
-        elif mark == "madda":
-            a.madda(xat, CAPA + 50)
-        nm = "uni0644_" + suffix + (".fina" if form == "fina" else "")
-        out[form] = a.glyph(nm, adv, xs, kind="lig")
+        if form == "isol":
+            a.stem(0, 0, ALEF)
+            right: object = "S"
+        else:
+            right = a.f + 46
+            a.tooth(0, ALEF, exit=right, toward=1, back=True)
+        a.freeze()
+        _alef_mark(a, 0, mark)
+        a.ax = 0
+        out[form] = a.finish(_name(name, form), _uni(uni, form), "S", right)
     return out
 
 
-def hamza_glyph(P):
-    a = A(P)
-    a.hamza(170, 30, s=1.45, w=a.Wa * 0.9)
-    return a.glyph("uni0621", 340, 170, uni=0x621)
+def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
+    """Lam-alef: the lam's upright turns into a base that meets the alef
+    slanting down to it."""
+    out = {}
+    for form in ("isol", "fina"):
+        a = A(P)
+        h = a.h
+        xm = 170 + a.e * 0.5
+        xr = xm + 140 + a.e * 0.5
+        xa = a.v / 2
+        a.tooth(xr, ALEF, exit=xm, back=form == "fina")
+        a.line((xa, a.top(ALEF)), (xm, h / 2), start=a.rise, end=("cut", 0))
+        right: object = "S"
+        if form == "fina":
+            right = xr + a.v / 2 + 40
+            a.join(xr, right)
+        a.freeze()
+        _alef_mark(a, xa + 10, mark)
+        a.ax = xr
+        nm = "uni0644_" + suffix + (".fina" if form == "fina" else "")
+        out[form] = a.finish(nm, None, "S", right, kind="lig")
+    return out
 
 
-def tatweel(P):
+def hamza_glyph(P: Params) -> Glyph:
     a = A(P)
-    a.conn(0, 220)
-    return a.glyph("uni0640", 220, 110, uni=0x640)
+    a.hamza(0, 20, s=1.4, w=a.v * 0.86)
+    a.ax = 0
+    return a.finish("uni0621", 0x621, "O", "O")
+
+
+def tatweel(P: Params) -> Glyph:
+    a = A(P)
+    a.join(0, 220)
+    a.ax = 110
+    return a.finish("uni0640", 0x640, "join", 220)
 
 
 # ====================================================================== assembly
 
-DUAL = {}   # base glyph name -> dict of forms
-RIGHT = {}
+DUAL: dict[str, Forms] = {}    # base glyph name -> its forms
+RIGHT: dict[str, Forms] = {}
 
 
-def build_arabic(P):
+def build_arabic(P: Params) -> tuple[list[Glyph], str]:
     import latin as L
-    fam = {}
+    fam: dict[str, Forms] = {}
 
-    def reg(forms, dual=True):
+    def reg(forms: Forms, dual: bool = True) -> None:
         base = forms["isol"].name
         (DUAL if dual else RIGHT)[base] = forms
         fam[base] = forms
 
-    DUAL.clear(); RIGHT.clear()
+    DUAL.clear()
+    RIGHT.clear()
     reg(beh_family(P, "uni0628", 1, True, 0x628))
     reg(beh_family(P, "uni062A", 2, False, 0x62A))
     reg(beh_family(P, "uni062B", 3, False, 0x62B))
     reg(beh_family(P, "uni067E", 3, True, 0x67E))
     reg(noon(P))
-    reg(yeh_family(P, "uni064A", 0x64A, dots_below=True))
-    reg(yeh_family(P, "uni0649", 0x649, dots_below=False))
-    reg(yeh_family(P, "uni0626", 0x626, dots_below=False, hamza_above=True))
-    # Farsi yeh: dotless in isol/fina, dotted in init/medi
-    fy_iso = yeh_family(P, "uni06CC", 0x6CC, dots_below=False)
-    fy_dot = yeh_family(P, "uni06CC", 0x6CC, dots_below=True)
-    fy_iso["init"], fy_iso["medi"] = fy_dot["init"], fy_dot["medi"]
-    reg(fy_iso)
+    reg(yeh_family(P, "uni064A", 0x64A))
+    reg(yeh_family(P, "uni0649", 0x649, n_joined=0, n_alone=0))
+    reg(yeh_family(P, "uni0626", 0x626, n_joined=0, n_alone=0, hamza=True))
+    reg(yeh_family(P, "uni06CC", 0x6CC, n_alone=0))     # Farsi yeh: dotted only when joined on
     reg(hah_family(P, "uni062C", 0x62C, "below"))
-    reg(hah_family(P, "uni062D", 0x62D, None))
+    reg(hah_family(P, "uni062D", 0x62D))
     reg(hah_family(P, "uni062E", 0x62E, "above"))
     reg(hah_family(P, "uni0686", 0x686, "three"))
     reg(dal_family(P, "uni062F", 0x62F), dual=False)
@@ -707,43 +740,27 @@ def build_arabic(P):
     reg(alef_family(P, "uni0625", 0x625, "hamza_below"), dual=False)
     reg(alef_family(P, "uni0622", 0x622, "madda"), dual=False)
 
-    glyphs = []
-    Wa = round(P["W"] * 0.97 / ARS)
-
-    def add_overlap(g, left, right):
-        if left:
-            g.contours += poly((-JOIN_OVL, 0), (8, 0), (8, Wa), (-JOIN_OVL, Wa))
-        if right:
-            g.contours += poly((g.adv - 8, 0), (g.adv + JOIN_OVL, 0), (g.adv + JOIN_OVL, Wa), (g.adv - 8, Wa))
-
-    for base, forms in fam.items():
-        for f in ("isol", "init", "medi", "fina"):
+    h = A(P).h
+    glyphs: list[Glyph] = []
+    for forms in fam.values():
+        for f in FORMS:
             if f in forms:
-                add_overlap(forms[f], f in ("init", "medi"), f in ("medi", "fina"))
+                overlap(forms[f], f in ("init", "medi"), f in ("medi", "fina"), h)
                 glyphs.append(forms[f])
     ligs = {}
-    for alef, suf, mark in (("uni0627", "uni0627", None), ("uni0623", "uni0623", "hamza_above"),
-                            ("uni0625", "uni0625", "hamza_below"), ("uni0622", "uni0622", "madda")):
-        la = lam_alef(P, suf, mark)
+    for alef, mark in (("uni0627", None), ("uni0623", "hamza_above"), ("uni0625", "hamza_below"),
+                       ("uni0622", "madda")):
+        la = lam_alef(P, alef, mark)
         ligs[alef] = la
-        add_overlap(la["fina"], False, True)
+        overlap(la["fina"], False, True, h)
         glyphs += [la["isol"], la["fina"]]
     glyphs.append(hamza_glyph(P))
     tw = tatweel(P)
-    add_overlap(tw, True, True)
+    overlap(tw, True, True, h)
     glyphs.append(tw)
     marks = mark_glyphs(P)
     glyphs += marks
     glyphs += arabic_digits(P)
-    for g in glyphs:
-        g.contours = [Contour([(x * ARS, y * ARS, on) for x, y, on in c.pts], c.hole) for c in g.contours]
-        g.adv = round(g.adv * ARS)
-        if "ax" in g.anchors:
-            g.anchors["ax"] *= ARS
-        if "height" in g.anchors:
-            g.anchors["height"] = round(g.anchors["height"] * ARS)
     latin_by = {g.name: g for g in L.build_latin(P)}
     glyphs += arabic_punct(P, latin_by)
-
-    fea = arabic_features(glyphs, fam, ligs, marks)
-    return glyphs, fea
+    return glyphs, arabic_features(glyphs, fam, ligs, marks)

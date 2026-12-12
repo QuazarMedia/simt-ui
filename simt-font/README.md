@@ -34,11 +34,12 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
-- `requirements.txt` — pinned build dependencies (fontTools, skia-pathops)
+- `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
 - `scripts/check-integrity.py` — offline verification script (checksums, name table, cmap, license)
 - `scripts/check_ufo_sources.py` — verifies that each TTF glyph is the build's conversion of its UFO master, and the metrics, Unicode mappings, metadata and features
-- `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments
-- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins
+- `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments, no steps where strokes meet
+- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear
+- `scripts/check_shaping.py` — Arabic shaping through HarfBuzz: joining forms and lam-alef, and no collision between dots, marks and neighbouring letters
 - `scripts/check_fontspector_report.py` — narrow QA gate for the documented U+0331 subset-data issue
 - `scripts/package_google_fonts.py` — builds the exact `ofl/simtfont` contribution package
 - `google-fonts/` — Google Fonts metadata and article templates

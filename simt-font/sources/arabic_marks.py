@@ -1,146 +1,170 @@
-"""Simt Sextant: Arabic marks, digits and punctuation.
+"""Simt Arabic: marks, digits and punctuation.
 
-Also the anchors and features that place marks and join forms.
+Also the anchors and features that place the marks and join the forms.
 """
+from __future__ import annotations
+
 import math
-from geom import (Contour, Path, _arc_segs, bbox, contour_from_segments, diag, mirror_x,
-                  poly, ring, shift, stroke)
-from latin_base import Glyph, X, centre_ink
-from arabic_base import A, ARS
+from collections.abc import Mapping, Sequence
+
+from arabic_base import A
+from geom import Contour, bbox, mirror_x
+from latin_base import CUT, FIGW, Glyph, X, centre_ink, oval_arc_path
+
+Params = Mapping[str, object]
+DIGIT = 620      # Arabic-Indic digits: shorter than the Latin figures, as alef is to cap
 
 
 # ====================================================================== marks
 
-def mark_glyphs(P):
+def mark_glyphs(P: Params) -> list[Glyph]:
+    """The harakat, the hamzas, madda and the dagger alef. Each is drawn on
+    its anchor at (0, 0): above it for marks above, under it for marks below."""
     gl = []
-    Wa = round(P["W"] * 0.97 / ARS)
-    w = Wa * 0.72
 
-    def mk(name, uni, cs, where, height):
-        g = Glyph(name, uni, 0, cs, kind="mark")
+    def mk(name: str, uni: int, a: A, where: str, height: float) -> None:
+        g = Glyph(name, uni, 0, a.c, kind="mark")
         g.anchors["where"] = where
-        g.anchors["height"] = height
+        g.anchors["height"] = round(height)
         gl.append(g)
 
-    fat = lambda dy=0: diag((-62, 0 + dy), (62, 72 + dy), w)
-    mk("uni064E", 0x64E, fat(), "top", 72)                      # fatha
-    mk("uni064B", 0x64B, fat() + fat(95), "top", 167)           # fathatan
-    mk("uni0650", 0x650, diag((-62, -72), (62, 0), w), "bottom", 72)   # kasra
-    mk("uni064D", 0x64D, diag((-62, -72), (62, 0), w) + diag((-62, -167), (62, -95), w), "bottom", 167)
-
-    def damma(x0=0, s=1.0):
-        cs = ring(x0 + 10 * s, 110 * s, 52 * s, 50 * s, 52 * s - w * 0.9, 50 * s - w * 0.9)
-        p = Path((x0 + 62 * s - w * 0.45, 110 * s)).L((x0 + 62 * s - w * 0.45, 60 * s)).C((x0 + 62 * s - w * 0.45, 20 * s), (x0 + 10 * s, 0), (x0 - 60 * s, -4 * s))
-        cs += stroke(p, w * 0.9, w_end=w * 0.35, taper_from=0.4)
-        return cs
-    mk("uni064F", 0x64F, shift(damma(), 0, 10), "top", 170)     # damma
-    mk("uni064C", 0x64C, shift(damma(-60, 0.85) + damma(70, 0.85), 0, 10), "top", 160)  # dammatan
-
-    sk = ring(0, 70, 62, 62, 62 - w * 0.85, 62 - w * 0.85)
-    mk("uni0652", 0x652, sk, "top", 132)                        # sukun
-
-    p1 = Path((-100, 110)).L((-100, 50)).C((-100, 15), (-78, 4), (-50, 4)).C((-22, 4), (0, 15), (0, 50)).L((0, 110))
-    p2 = Path((0, 50)).C((0, 15), (22, 4), (50, 4)).C((78, 4), (100, 15), (100, 50)).L((100, 110))
-    mk("uni0651", 0x651, stroke(p1, w * 0.85) + stroke(p2, w * 0.85), "top", 110)  # shadda
-
-    a = A(P)
-    a.hamza(0, 0, s=0.95)
-    mk("uni0654", 0x654, a.c, "top", 165)
-    a = A(P)
-    a.hamza(0, -170, s=0.95)
-    mk("uni0655", 0x655, a.c, "bottom", 170)
-    a = A(P)
-    a.madda(0, 0)
-    mk("uni0653", 0x653, shift(a.c, 0, -10), "top", 95)
-    mk("uni0670", 0x670, [Contour([(-w / 2, 0, True), (w / 2, 0, True), (w / 2, 150, True), (-w / 2, 175, True)])], "top", 175)
-    return gl
-
-
-# ====================================================================== digits, punctuation
-
-def arabic_digits(P):
-    gl = []
-    FW = 590 / ARS
-    H = 680 / ARS
-
-    def g(name, uni, fn, center=False):
+    def pen() -> tuple[A, float]:
         a = A(P)
-        fn(a)
-        if center:
-            a.c = centre_ink(a.c, FW)
-        gl.append(a.glyph(name, FW, FW / 2, uni=uni))
-    cx = FW / 2
+        return a, a.v * 0.66
 
-    g("uni0660", 0x660, lambda a: a.dot(cx, 230))
-    g("uni0661", 0x661, lambda a: a.wedge_stem(cx, 0, H))
+    def slash(a: A, w: float, y: float) -> None:
+        a.line((-56, y), (56, y + 52), w=w, start=("cut", -CUT), end=("cut", -CUT))
 
-    def two(a):
-        w = a.Wa * 0.82
-        y = H - w / 2
-        p = Path((cx - 70, 0)).L((cx - 70, 430)).L((cx + 70, y)).L((cx + 160, y))
-        a.st(p, w)
-    g("uni0662", 0x662, two, center=True)
+    a, w = pen()
+    slash(a, w, w / 2)
+    mk("uni064E", 0x64E, a, "top", 52 + w)                       # fatha
+    a, w = pen()
+    slash(a, w, w / 2)
+    slash(a, w, w / 2 + 92)
+    mk("uni064B", 0x64B, a, "top", 144 + w)                      # fathatan
+    a, w = pen()
+    slash(a, w, -52 - w / 2)
+    mk("uni0650", 0x650, a, "bottom", 52 + w)                    # kasra
+    a, w = pen()
+    slash(a, w, -52 - w / 2)
+    slash(a, w, -144 - w / 2)
+    mk("uni064D", 0x64D, a, "bottom", 144 + w)                   # kasratan
 
-    def three(a):
-        w = a.Wa * 0.82
-        y = H - w / 2
-        p = Path((cx - 110, 0)).L((cx - 110, 450)).L((cx - 10, y)).L((cx + 160, y))
-        a.st(p, w)
-        p = Path((cx + 45, H * 0.58)).L((cx + 160, H * 0.36))
-        a.st(p, w)
-    g("uni0663", 0x663, three, center=True)
+    def damma(a: A, w: float, x: float, s: float) -> float:
+        """A small waw: its loop's counter fixed, so a heavier pen grows it.
+        Returns its height."""
+        r = 22 * s + w
+        cx, cy = x + 14 * s, r + w + 12 * s
+        a.oval(cx, cy, r, r, w=w)
+        xa = cx + r - w / 2
+        a.nodes([(xa, cy, -90), (xa - 16 * s, cy - r, 236), (x - 56 * s - w * 0.4, w / 2, 196)],
+                w=w, end=("tilt", 0))
+        return cy + r
+    a, w = pen()
+    mk("uni064F", 0x64F, a, "top", damma(a, w, 0, 1.0))         # damma
+    a, w = pen()
+    damma(a, w, -40 - w, 0.84)
+    mk("uni064C", 0x64C, a, "top", damma(a, w, 40 + w, 0.84))  # dammatan
 
-    def four(a):
-        w = a.Wa * 0.82
-        y = H - w / 2
-        base = w / 2
-        p = Path((cx + 150, y)).L((cx - 110, y)).L((cx - 110, 470)).L((cx + 40, 360))
-        p.L((cx - 160, 190)).L((cx - 160, base)).L((cx + 150, base))
-        a.st(p, w)
-    g("uni0664", 0x664, four, center=True)
+    a, w = pen()
+    r = 46 + w / 2
+    a.oval(0, r, r, r, w=w * 0.86)
+    mk("uni0652", 0x652, a, "top", 2 * r)                        # sukun
 
-    g("uni0665", 0x665, lambda a: a.ring(cx, 220, 70, 120))
+    a, w = pen()
+    w *= 0.85
+    u = 16 + w * 0.6
+    for x0 in (-2 * u, 0):
+        a.nodes([(x0, a.top(60 + w), -90), (x0 + u, w / 2, 0), (x0 + 2 * u, a.top(60 + w), 90)],
+                w=w, start=("cut", -CUT), end=("cut", -CUT))
+    mk("uni0651", 0x651, a, "top", 60 + w)                       # shadda
 
-    def six(a):
-        # the stem sits right of centre and the arm runs left of it, so the built
-        # ink sat 15 (Regular) / 5 (Bold) units left of the box and is centred:
-        # air 136/136 and 126/126 in the 590 advance, which does not move
-        a.wedge_stem(cx + 90, 0, H)
-        a.c += poly((cx - 150, H - a.Wa), (cx + 90, H - a.Wa), (cx + 90, H), (cx - 150, H - a.k * 0.4))
-    g("uni0666", 0x666, six, center=True)
-
-    def seven(a):
-        a.c += diag((cx - 170, H), (cx - 20, 0), a.Wa)
-        a.c += diag((cx + 170, H), (cx + 20, 0), a.Wa)
-        a.c += poly((cx - 20 - a.Wa * 0.55, 1), (cx + 20 + a.Wa * 0.55, 1), (cx + 20, 60), (cx - 20, 60))
-    g("uni0667", 0x667, seven)
-
-    def eight(a):
-        a.c += diag((cx - 170, 0), (cx - 20, H), a.Wa)
-        a.c += diag((cx + 170, 0), (cx + 20, H), a.Wa)
-        a.c += poly((cx - 20 - a.Wa * 0.55, H - 1), (cx + 20 + a.Wa * 0.55, H - 1), (cx + 20, H - 60), (cx - 20, H - 60))
-    g("uni0668", 0x668, eight)
-
-    def nine(a):
-        width = a.Wa * 0.58
-        outer = 62 + width
-        bx, by = cx - 15, H - outer
-        tail = width * 0.72
-        right = bx + outer
-        left = right - tail
-        angle = 360 - math.degrees(math.acos((left - bx) / outer))
-        arc = _arc_segs(bx, by, outer, outer, 0, angle)
-        join = arc[-1][-1]
-        inner = Contour(ring(bx, by, 62, 62, 0, 0)[0].pts, hole=True)
-        outer_contour = contour_from_segments(
-            arc + [("L", join, (left, 0)), ("L", (left, 0), (right, 0)), ("L", (right, 0), (right, by))]
-        )
-        a.c = [inner, outer_contour]
-    g("uni0669", 0x669, nine, center=True)
+    a, w = pen()
+    a.hamza(0, 0, s=0.8)
+    mk("uni0654", 0x654, a, "top", 0.8 * 140 + w / 2)            # hamza above
+    a, w = pen()
+    a.hamza(0, -0.8 * 140 - w / 2, s=0.8)
+    mk("uni0655", 0x655, a, "bottom", 0.8 * 140 + w / 2)         # hamza below
+    a, w = pen()
+    a.madda(0, w / 2)
+    mk("uni0653", 0x653, a, "top", 60 + w)                       # madda
+    a, w = pen()
+    a.v = w
+    a.stem(0, 0, 170)
+    mk("uni0670", 0x670, a, "top", 170)                          # dagger alef
     return gl
 
 
-def arabic_punct(P, latin_by):
+# ====================================================================== digits
+
+def arabic_digits(P: Params) -> list[Glyph]:
+    """Arabic-Indic digits, centred on the Latin figures' tabular advance."""
+    gl = []
+    adv = FIGW * P["sx"]
+    T = DIGIT
+
+    def g(name: str, uni: int, draw) -> None:
+        a = A(P)
+        draw(a)
+        a.c = centre_ink(a.c, adv)
+        gl.append(Glyph(name, uni, round(adv), a.c))
+
+    def zero(a: A) -> None:
+        a.dot(0, T * 0.4, size=a.d * 1.05)
+
+    def one(a: A) -> None:
+        a.nodes([(-6, a.top(T), -84), (0, T * 0.5, -90), (0, 0, -90)], start=a.rise)
+
+    def two(a: A) -> None:
+        a.nodes([(0, 0, 90), (0, T * 0.62, 90), (60, T - a.h / 2 - 18, 22), (150, a.top(T) + 4, 40)],
+                end=a.rise)
+
+    def three(a: A) -> None:
+        a.nodes([(0, 0, 90), (0, T * 0.62, 90), (40, T - a.h / 2 - 22, 30), (82, a.top(T - 70), 70)],
+                end=a.rise)
+        a.nodes([(78, T * 0.74, 30), (120, T - a.h / 2 - 22, 30), (170, a.top(T) + 4, 70)],
+                end=a.rise)
+
+    def four(a: A) -> None:
+        # two bowls open to the right, meeting at one cusp
+        waist = (70, T * 0.56)
+        upper = a.spline([(150, T - a.h / 2 - 10, 160), (20, T - 120, 270), (waist[0], waist[1], -20)])
+        lower = a.spline([(waist[0], waist[1], 205), (-20, T * 0.26, 270), (50, a.h / 2, 0),
+                          (160, a.h / 2, 0)])
+        a.stroke(a.chain(upper, lower), start=("tilt", 0))
+
+    def five(a: A) -> None:
+        ch = 200 - a.e * 0.6
+        a.loop(0, ch / 2 + a.h, 118 - a.e * 0.6, ch, k=0.62)
+
+    def six(a: A) -> None:
+        a.stem(120, 0, T)
+        a.nodes([(120, T - a.h / 2, 180), (0, T - a.h / 2 - 12, 200), (-30, T - 70, 220)],
+                end=("tilt", 0))
+
+    def seven(a: A) -> None:
+        a.line((-150, a.top(T)), (0, a.h / 2), (150, a.top(T)), start=a.rise, end=a.rise)
+
+    def eight(a: A) -> None:
+        a.line((-150, a.h / 2), (0, T - a.h / 2), (150, a.h / 2), start=("cut", 0),
+               end=("cut", 0))
+
+    def nine(a: A) -> None:
+        # one stroke: up the stem and once round the loop it carries
+        rx, ry = 60 + a.v / 2, 52 + a.h / 2
+        cx, cy = 0.0, T - ry - a.h / 2
+        xs = cx + rx
+        loop = oval_arc_path(cx, cy, rx, ry, 0, 368)
+        a.stroke(a.chain(a.path((xs, 0)).L((xs, cy)), loop))
+
+    for i, fn in enumerate((zero, one, two, three, four, five, six, seven, eight, nine)):
+        g(f"uni066{i}", 0x660 + i, fn)
+    return gl
+
+
+# ====================================================================== punctuation
+
+def arabic_punct(P: Params, latin_by: Mapping[str, Glyph]) -> list[Glyph]:
     """Arabic comma and semicolon use the comma turned 180 degrees;
     the Arabic question mark is the Latin one mirrored."""
     gl = []
@@ -150,15 +174,37 @@ def arabic_punct(P, latin_by):
     turn = lambda cs: [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in k.pts]) for k in cs]
     gl.append(Glyph("uni060C", 0x60C, c.adv, turn(c.contours)))
     a = A(P)
-    a.dot(cx, X - P["dot"] * 1.3)
+    a.dot(cx, X - P["dot"] * 0.8)
     gl.append(Glyph("uni061B", 0x61B, c.adv, turn(c.contours) + a.c))
     q = latin_by["question"]
     gl.append(Glyph("uni061F", 0x61F, q.adv, mirror_x(q.contours, q.adv / 2)))
     return gl
 
 
-def _anchor(g, where, window=115):
-    pts = [(x, y) for c in g.contours for x, y, on in c.pts]
+def _samples(g: Glyph) -> list[tuple[float, float]]:
+    """Points along every segment of a glyph's outline, so a long line or a
+    flat curve is seen along its length, not only at its ends."""
+    out = []
+    for c in g.contours:
+        for seg in c.segments():
+            pts = seg[1:]
+            for i in range(12):
+                t = i / 12
+                if seg[0] == "L":
+                    (x0, y0), (x1, y1) = pts
+                    out.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t))
+                else:
+                    mt = 1 - t
+                    k = (mt ** 3, 3 * mt * mt * t, 3 * mt * t * t, t ** 3)
+                    out.append((sum(w * p[0] for w, p in zip(k, pts)),
+                                sum(w * p[1] for w, p in zip(k, pts))))
+    return out
+
+
+def _anchor(g: Glyph, where: str, window: float = 115) -> tuple[int, int]:
+    """Where a mark above or below sits on a base: clear of the ink found
+    within `window` of the base's mark axis."""
+    pts = _samples(g)
     ax = g.anchors.get("ax")
     if ax is None:
         bx = bbox(g.contours)
@@ -169,7 +215,45 @@ def _anchor(g, where, window=115):
     return round(ax), round(min(min(near), 0) - 50)
 
 
-def arabic_features(glyphs, fam, ligs, marks):
+TAILS = ("uni0631", "uni0632", "uni0698", "uni0648", "uni0624")   # reh, zain, jeh, waw, waw hamza
+TAIL_CLEAR = 40      # least room between a tail and the ink below the line after it
+
+
+def _tail_kerning(fam: Mapping[str, Mapping[str, Glyph]],
+                  ligs: Mapping[str, Mapping[str, Glyph]]) -> str:
+    """Reh, zain, jeh and waw end in a tail under the line, and join nothing
+    on the left: the letter after them starts a new word part, whose dots and
+    bowls below would meet the tail. Open the pair just enough to clear it."""
+    def below(g: Glyph) -> list[float]:
+        return [x for x, y in _samples(g) if y < -40]
+
+    after = [f[k] for f in fam.values() for k in ("isol", "init") if k in f]
+    after += [la["isol"] for la in ligs.values()]
+    rules = []
+    for base in TAILS:
+        for tail in (fam[base]["isol"], fam[base]["fina"]):
+            xs = below(tail)
+            if not xs:
+                continue
+            for g in after:
+                ys = below(g)
+                if not ys:
+                    continue
+                room = min(xs) - (max(ys) - g.adv)
+                if room < TAIL_CLEAR:
+                    # right to left: widen the tail's advance and move it into
+                    # the new room, so the space opens on its left
+                    k = math.ceil(TAIL_CLEAR - room)
+                    rules.append(f"    pos {tail.name} {g.name} <{k} 0 {k} 0>;")
+    if not rules:
+        return ""
+    return ("feature kern {\n  script arab;\n  lookup kern_arab {\n    lookupflag IgnoreMarks;\n"
+            + "\n".join(rules) + "\n  } kern_arab;\n} kern;\n")
+
+
+def arabic_features(glyphs: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyph]],
+                    ligs: Mapping[str, Mapping[str, Glyph]], marks: Sequence[Glyph]) -> str:
+    """The joining, lam-alef, mark and GDEF feature code for the Arabic."""
     init, medi, fina = [], [], []
     for base, forms in fam.items():
         for f, lst in (("init", init), ("medi", medi), ("fina", fina)):
@@ -190,10 +274,12 @@ def arabic_features(glyphs, fam, ligs, marks):
     tops = [m for m in marks if m.anchors["where"] == "top"]
     bots = [m for m in marks if m.anchors["where"] == "bottom"]
     mc = []
-    mc.append(f"markClass [{' '.join(m.name for m in tops)}] <anchor 0 0> @MC_top;")
-    mc.append(f"markClass [{' '.join(m.name for m in bots)}] <anchor 0 0> @MC_bottom;")
+    mc.append(f"markClass [{' '.join(m.name for m in tops)}] <anchor 0 0> @MC_arab_top;")
+    mc.append(f"markClass [{' '.join(m.name for m in bots)}] <anchor 0 0> @MC_arab_bottom;")
     bases = [g for g in glyphs if g.kind in ("base", "lig") and g.name.startswith("uni06") or
              (g.kind in ("base", "lig") and g.name.startswith("uni064") and g.contours)]
+    # a base's top anchor clears its ink as far out as the widest mark above reaches
+    reach = max((x1 - x0) / 2 for x0, _, x1, _ in (bbox(m.contours) for m in tops)) + 10
     seen = set()
     base_rules = []
     for g in glyphs:
@@ -204,16 +290,17 @@ def arabic_features(glyphs, fam, ligs, marks):
         if g.name.startswith("uni066") or g.name.startswith("uni060") or g.name.startswith("uni061"):
             continue
         seen.add(g.name)
-        tx, ty = _anchor(g, "top")
+        tx, ty = _anchor(g, "top", max(115, reach))
         bx_, by_ = _anchor(g, "bottom")
-        base_rules.append(f"    pos base {g.name} <anchor {tx} {ty}> mark @MC_top <anchor {bx_} {by_}> mark @MC_bottom;")
+        base_rules.append(f"    pos base {g.name} <anchor {tx} {ty}> mark @MC_arab_top <anchor {bx_} {by_}> mark @MC_arab_bottom;")
     out.append("\n".join(mc) + "\n")
+    out.append(_tail_kerning(fam, ligs))
     out.append("feature mark {\n  script arab;\n  lookup mark_arab {\n" + "\n".join(base_rules) + "\n  } mark_arab;\n} mark;\n")
     mk = []
     for m in tops:
-        mk.append(f"    pos mark {m.name} <anchor 0 {m.anchors['height'] + 45}> mark @MC_top;")
+        mk.append(f"    pos mark {m.name} <anchor 0 {m.anchors['height'] + 45}> mark @MC_arab_top;")
     for m in bots:
-        mk.append(f"    pos mark {m.name} <anchor 0 {-m.anchors['height'] - 45}> mark @MC_bottom;")
+        mk.append(f"    pos mark {m.name} <anchor 0 {-m.anchors['height'] - 45}> mark @MC_arab_bottom;")
     out.append("feature mkmk {\n  script arab;\n  lookup mkmk_arab {\n" + "\n".join(mk) + "\n  } mkmk_arab;\n} mkmk;\n")
 
     # GDEF

@@ -26,3 +26,4 @@ python_bin="${python_bin:-python3}"
 .venv/bin/python scripts/check_ufo_sources.py
 .venv/bin/python scripts/check_outlines.py
 .venv/bin/python scripts/check_design.py
+.venv/bin/python scripts/check_shaping.py

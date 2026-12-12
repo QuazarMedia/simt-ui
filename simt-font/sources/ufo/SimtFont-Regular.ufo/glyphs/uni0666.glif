@@ -1,20 +1,22 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni0666" format="2">
-  <advance width="590"/>
+  <advance width="580"/>
   <unicode hex="0666"/>
   <outline>
     <contour>
-      <point x="372" y="0" type="line"/>
-      <point x="455" y="0" type="line"/>
-      <point x="455" y="621" type="line"/>
-      <point x="413" y="651" type="line"/>
-      <point x="413" y="680" type="line"/>
-      <point x="376" y="677" type="line"/>
-      <point x="372" y="680" type="line"/>
-      <point x="372" y="676" type="line"/>
-      <point x="135" y="656" type="line"/>
-      <point x="135" y="596" type="line"/>
-      <point x="372" y="596" type="line"/>
+      <point x="322" y="0" type="line"/>
+      <point x="396" y="0" type="line"/>
+      <point x="396" y="590" type="line"/>
+      <point x="359" y="605" type="line"/>
+      <point x="359" y="620" type="line"/>
+      <point x="332" y="620" type="line" smooth="yes"/>
+      <point x="280" y="620"/>
+      <point x="228" y="617"/>
+      <point x="186" y="582" type="curve"/>
+      <point x="234" y="520" type="line"/>
+      <point x="257" y="538"/>
+      <point x="294" y="540"/>
+      <point x="322" y="540" type="curve"/>
     </contour>
   </outline>
 </glyph>

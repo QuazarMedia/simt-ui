@@ -8,12 +8,12 @@
       <point x="160" y="180" type="line"/>
       <point x="160" y="280" type="line"/>
       <point x="121" y="264" type="line"/>
-      <point x="125" y="405" type="line"/>
-      <point x="149" y="390" type="line"/>
-      <point x="149" y="468" type="line"/>
-      <point x="71" y="516" type="line"/>
-      <point x="71" y="438" type="line"/>
-      <point x="102" y="419" type="line"/>
+      <point x="125" y="389" type="line"/>
+      <point x="155" y="377" type="line"/>
+      <point x="155" y="467" type="line"/>
+      <point x="65" y="503" type="line"/>
+      <point x="65" y="413" type="line"/>
+      <point x="97" y="400" type="line"/>
       <point x="60" y="240" type="line"/>
     </contour>
   </outline>

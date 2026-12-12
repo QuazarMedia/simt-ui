@@ -1,6 +1,6 @@
 # Plan 0005 — Simt Font 2.000: outline quality, proportions and a second drawing
 
-Status: **in progress** (F01, F02 done; F03 next). Opened 2026-12-12 at the owner's direction, after the Google Fonts
+Status: **in progress** (F01, F02, F03 done; F04 next). Opened 2026-12-12 at the owner's direction, after the Google Fonts
 review declined the 1.100 submission: "outlines quality doesn't meet our expectations or the
 minimum standard required … many issues regarding consistency, such as in the proportions,
 the consistency and the overall outlines drawing." The owner asked for the review to be
@@ -49,7 +49,7 @@ scripts.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | F01 | Outline engine: nib strokes, overlap removal, extremes, cubic UFO masters, TrueType by cu2qu, outline gate | font | L | `simt-font/sources/geom.py`, `simt-font/sources/outline.py`, `simt-font/sources/build.py`, `simt-font/sources/export_ufo.py`, `simt-font/scripts/check_ufo_sources.py`, `simt-font/scripts/check_outlines.py`, `simt-font/requirements.txt` | — | Done (lands with F02: the new pen replaced helpers the 1.100 Latin drew with) | 11dea62; smooth-curve merge and flush joins in the follow-up commit |
 | F02 | Latin redrawn on one proportion and spacing system | font | L | `simt-font/sources/latin*.py`, `simt-font/scripts/check_design.py` | F01 | Done | 11dea62; `build.sh` green; proofs at 13, 18, 44 px read `rn`/`m`, `cl`/`d`, `1`/`l`/`I`, `O`/`0` apart |
-| F03 | Arabic redrawn: tooth height, joins, hah family, bowls and finals | font | L | `simt-font/sources/arabic*.py`, `simt-font/sources/variants.py`, `simt-font/scripts/check_design.py` | F01 | Queued | — |
+| F03 | Arabic redrawn: tooth height, joins, hah family, bowls and finals | font | L | `simt-font/sources/arabic*.py`, `simt-font/sources/variants.py` (removed), `simt-font/sources/build.py`, `simt-font/scripts/check_design.py`, `simt-font/scripts/check_outlines.py`, `simt-font/scripts/check_shaping.py`, `simt-font/requirements.txt` | F01 | Done | `build.sh` green with the new step and shaping gates; teeth at 360 (0.69 of the 520 x-height); 103 joining forms reach their joins; 11 HarfBuzz proof strings shape with no collision at 12 units in either weight |
 | F04 | Release 2.000: binaries, previews, specimen, README, NOTICE, CHANGELOG, Google Fonts article | font | M | `simt-font/`, `CHANGELOG.md`, `NOTICE` | F02, F03 | Queued | — |
 
 ## 4. Slices

@@ -70,11 +70,7 @@ def collect(P, with_arabic=True):
     feats = ""
     if with_arabic:
         import arabic
-        import variants
 
-        # v0.2: redesigned hah family (ج ح خ چ) and kaf family (ك ک گ), option A
-        arabic.hah_family = variants.hah_A
-        arabic.kaf_family = variants.kaf_A
         ag, feats = arabic.build_arabic(P)
         glyphs += ag
     # zero-width controls
@@ -226,12 +222,14 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
 
 
 def fix_mark_mark_anchors(font):
-    """Put each mark's drawn top on its mark-over-mark anchor.
+    """Put each Latin mark's drawn top on its mark-over-mark anchor.
 
     feaLib compiles `pos mark X <anchor 0 top> mark @M` with a zero Y on the
     lower mark's anchor, so a stacked accent attached at the baseline instead of
     above the mark below it. The top is what the source means, and it is exact
     for this weight (the same constants are not, Bold's marks are taller).
+    Only the Latin accents, which are drawn in place: the Arabic harakat are
+    drawn up from their anchor and stack on theirs as compiled.
     """
     glyf = font["glyf"]
     for lookup in font["GPOS"].table.LookupList.Lookup:
@@ -240,7 +238,8 @@ def fix_mark_mark_anchors(font):
         for sub in lookup.SubTable:
             for i, record in enumerate(sub.Mark1Array.MarkRecord):
                 name = sub.Mark1Coverage.glyphs[i]
-                record.MarkAnchor.YCoordinate = glyf[name].yMax
+                if name in LATIN_MARK_ANCHORS:
+                    record.MarkAnchor.YCoordinate = glyf[name].yMax
 
 
 def features(glyphs, arabic_fea, W):

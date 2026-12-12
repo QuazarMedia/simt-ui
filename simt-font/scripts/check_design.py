@@ -11,7 +11,7 @@ change to the design, not a detail:
 - the letters that are easiest to confuse stay apart (I l 1, O 0);
 - the quotes are the comma, raised;
 - marks attach where the precomposed letters have them, and stack on the mark
-  below;
+  below; harakat stack clear of the haraka below;
 - every spacing glyph draws inside its advance;
 - every joining Arabic form reaches the edge it joins on.
 """
@@ -274,10 +274,11 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 # ---------------------------------------------------------------- marks
 
 def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    """An attached mark lands where the precomposed letter has it, and a
-    stacked mark attaches at the drawn top of the mark below."""
+    """An attached mark lands where the precomposed letter has it, a stacked
+    Latin accent attaches at the drawn top of the accent below, and a stacked
+    haraka is drawn up from its anchor and attaches clear of the one below."""
     cmap, glyf = font.getBestCmap(), font["glyf"]
-    anchors, tops = {}, {}
+    anchors, tops, holds = {}, {}, {}
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType == 4:
             for sub in lookup.SubTable:
@@ -287,6 +288,9 @@ def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None
             for sub in lookup.SubTable:
                 for i, record in enumerate(sub.Mark1Array.MarkRecord):
                     tops[sub.Mark1Coverage.glyphs[i]] = record.MarkAnchor.YCoordinate
+                for i, record in enumerate(sub.Mark2Array.Mark2Record):
+                    holds[sub.Mark2Coverage.glyphs[i]] = [a.YCoordinate for a in record.Mark2Anchor if a]
+    latin = set(font_build.LATIN_MARK_ANCHORS)
     differ = []
     for base, accented in (("I", "Î"), ("i", "î"), ("A", "Á"), ("o", "ó")):
         glyph = glyf[cmap[ord(accented)]]
@@ -296,8 +300,16 @@ def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None
             differ.append(f"{base} anchor {anchors.get(cmap[ord(base)])} not {placed[0]}")
     check(f"{style} attached marks land where the composite has them", not differ, ", ".join(differ))
     floating = [f"{n} {y} not {bounds(glyphset, n)[3]:.0f}" for n, y in sorted(tops.items())
-                if abs(y - bounds(glyphset, n)[3]) > 1]
+                if n in latin and abs(y - bounds(glyphset, n)[3]) > 1]
     check(f"{style} stacked marks sit on the mark below", not floating, ", ".join(floating))
+    clash = [f"{n} attaches at {y}" for n, y in sorted(tops.items()) if n not in latin and y != 0]
+    for n, ys in sorted(holds.items()):
+        if n in latin:
+            continue
+        _, y0, _, y1 = bounds(glyphset, n)
+        clash += [f"{n} holds the next at {y} inside {y0:.0f}..{y1:.0f}" for y in ys
+                  if (y > 0 and y <= y1) or (y < 0 and y >= y0)]
+    check(f"{style} stacked harakat clear the haraka below", not clash, ", ".join(clash))
 
 
 # ---------------------------------------------------------------- advances
