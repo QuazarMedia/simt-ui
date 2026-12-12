@@ -8,6 +8,8 @@
 - Static publishing-workflow tests for immutable Action pins, exact package/version guards, pre-publication changelog validation, OIDC-only npm publication, step-scoped Maven credentials, retry behavior and npm Dependabot coverage.
 - npm Dependabot entries for `web-ui`, `design-spec` and `design-site`.
 
+- Font CDN on the design site: every package in `design-site/fonts.json` is published under `/font/<id>/` with a `font.css`, a `font.json` manifest, content-hashed immutable files, release-name aliases and its license, plus `/font/index.json`; family, weights, styles, variable axes and version are read from the font files themselves. `/font/*` answers with `Access-Control-Allow-Origin: *` so any origin can load the fonts. Simt Font is the first entry.
+
 ### Changed
 
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.

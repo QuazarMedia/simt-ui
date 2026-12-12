@@ -1,6 +1,7 @@
 import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { esc } from '../src/site/html.js';
+import { FONT_BASE, fontCdn } from '../src/site/font-cdn.js';
 
 export { esc };
 const xml = (value) => esc(value).replaceAll("'", '&apos;');
@@ -96,6 +97,7 @@ ${product.llms()}
 - [Full text](${canonicalUrl(authority.discovery.fullText)}): the complete specification and agent brief in one document.
 - [Release feed](${canonicalUrl(authority.feed)}): Atom release history.
 - [Resource catalog](${canonicalUrl(authority.discovery.ard)}): machine-readable discovery entries.
+- [Font CDN](${canonicalUrl(`${FONT_BASE}/index.json`)}): web fonts to load by URL; each font has a \`font.css\` to link and a \`font.json\` manifest.
 - [Legacy reference](${authority.parent}): the original SIMT Cosmos reference context.
 `;
 }
@@ -184,6 +186,7 @@ function headers() {
     ['/.well-known/*.json', 'Content-Type: application/json; charset=utf-8\nCache-Control: public, max-age=0, must-revalidate\nX-Content-Type-Options: nosniff'],
     ['/.well-known/security.txt', 'Content-Type: text/plain; charset=utf-8\nCache-Control: public, max-age=86400, must-revalidate\nX-Content-Type-Options: nosniff'],
     ...products.flatMap((p) => p.headerRules().map((rule) => rule.split('\n'))),
+    ...fontCdn().headerRules,
     ...allRoutes
       .filter((route) => route.markdown)
       .map((route) => [`/${route.markdown}`, `Link: <${productRouteUrl(route)}>; rel="canonical"`]),

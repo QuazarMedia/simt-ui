@@ -113,6 +113,26 @@ npm --prefix design-site run check
 ./gradlew --no-daemon --max-workers=2 :design-site:check
 ```
 
+### Font CDN
+
+The site also serves the web fonts of every package listed in `design-site/fonts.json` under `https://design.simt.app/font/<id>/`, so any site can load them by URL instead of committing the files. Each build reads the package's own release files, so a font release is published by the next site deploy:
+
+```html
+<link rel="stylesheet" href="https://design.simt.app/font/simt-font/font.css">
+<style>body { font-family: "Simt Font", system-ui, sans-serif; }</style>
+```
+
+| Path | What it is | Cache |
+| --- | --- | --- |
+| `/font/index.json` | every published font, its version and URLs | revalidated |
+| `/font/<id>/font.css` | `@font-face` rules for every face, `font-display: swap` | revalidated |
+| `/font/<id>/font.json` | family, version, faces, weights, styles, axes and each file's SHA-256 | revalidated |
+| `/font/<id>/<stem>.<hash>.<ext>` | the font file, content-addressed | one year, immutable |
+| `/font/<id>/<stem>.<ext>` | the same file under its release name | one day |
+| `/font/<id>/<license>` | the license the package ships | one hour |
+
+Every `/font/` response carries `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`, which browsers require for cross-origin fonts. To publish another font, add an entry with an `id` slug, its `packageDirectory`, the `webfonts` folder and the `license` file: family, weight, style, variable `wght`/`wdth` ranges and version are read from each WOFF2, WOFF, TTF or OTF file's own tables, and faces of one package must share a version.
+
 The Gradle task uses already installed locked npm dependencies and never installs them. `dist` is generated and ignored. Deployment remains a separate, explicitly authorized operation; verification does not upload or alter Cloudflare or `simt-space`.
 
 ## Release automation

@@ -5,6 +5,7 @@ import less from 'less';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
 import { CORE_SHEET, STYLE_SHEETS } from '../src/site/stylesheets.js';
 import { latestVersion } from '../../design-spec/registry.js';
+import { fontCdn } from '../src/site/font-cdn.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(root, 'dist');
@@ -79,6 +80,10 @@ export async function buildAssets({ check = false } = {}) {
   // colour of their own. It is the specification's own module, so the lab derives
   // a theme with exactly the code the documents publish.
   for (const [file, source] of livingEngine()) outputs.set(`assets/engine/${file}`, source);
+
+  // The font CDN (/font/): every package in fonts.json, read from its own
+  // release files, so a font release reaches any site on the next build.
+  for (const [path, contents] of fontCdn().outputs) outputs.set(path, contents);
 
   outputs.set('assets/library-preview.js', readFileSync(resolve(root, 'client', 'library-preview.js'), 'utf8'));
   outputs.set('styles/library-preview.css', readFileSync(resolve(root, 'styles', 'library-preview.css'), 'utf8'));

@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import test from 'node:test';
+import { brotliCompressSync } from 'node:zlib';
+import { describeFont, fontCdn, loadRegistry } from '../src/site/font-cdn.js';
+
+const root = resolve(import.meta.dirname, '..');
+
+// --- a minimal font writer, so the WOFF2 and variable paths are exercised ----
+
+function nameTable(names) {
+  const entries = Object.entries(names).map(([id, text]) => [Number(id), Buffer.from(text, 'utf16le').swap16()]);
+  const head = Buffer.alloc(6 + entries.length * 12);
+  head.writeUInt16BE(entries.length, 2);
+  head.writeUInt16BE(head.length, 4);
+  let offset = 0;
+  entries.forEach(([id, raw], i) => {
+    const at = 6 + i * 12;
+    [3, 1, 0x409, id, raw.length, offset].forEach((value, k) => head.writeUInt16BE(value, at + k * 2));
+    offset += raw.length;
+  });
+  return Buffer.concat([head, ...entries.map(([, raw]) => raw)]);
+}
+
+function os2Table(weight, italic) {
+  const table = Buffer.alloc(96);
+  table.writeUInt16BE(weight, 4);
+  table.writeUInt16BE(italic ? 0x01 : 0x40, 62);
+  return table;
+}
+
+function fvarTable(axes) {
+  const table = Buffer.alloc(16 + axes.length * 20);
+  table.writeUInt16BE(1, 0);
+  table.writeUInt16BE(16, 4);
+  table.writeUInt16BE(axes.length, 8);
+  table.writeUInt16BE(20, 10);
+  axes.forEach(([tag, min, def, max], i) => {
+    const at = 16 + i * 20;
+    table.write(tag, at, 'latin1');
+    [min, def, max].forEach((value, k) => table.writeInt32BE(value * 65536, at + 4 + k * 4));
+  });
+  return table;
+}
+
+function sfnt(tables) {
+  const tags = Object.keys(tables).sort();
+  const header = Buffer.alloc(12 + tags.length * 16);
+  header.writeUInt32BE(0x00010000, 0);
+  header.writeUInt16BE(tags.length, 4);
+  let offset = header.length;
+  tags.forEach((tag, i) => {
+    const at = 12 + i * 16;
+    header.write(tag, at, 'latin1');
+    header.writeUInt32BE(offset, at + 8);
+    header.writeUInt32BE(tables[tag].length, at + 12);
+    offset += tables[tag].length;
+  });
+  return Buffer.concat([header, ...tags.map((tag) => tables[tag])]);
+}
+
+function woff2(tables) {
+  const known = { name: 5, 'OS/2': 6 };
+  const tags = Object.keys(tables);
+  const directory = tags.flatMap((tag) => {
+    const flags = known[tag] ?? 63;
+    const length = tables[tag].length;
+    const base128 = [];
+    for (let value = length; ; value = Math.floor(value / 128)) {
+      base128.unshift((value & 0x7f) | (base128.length ? 0x80 : 0));
+      if (value < 128) break;
+    }
+    return [flags, ...(flags === 63 ? [...Buffer.from(tag, 'latin1')] : []), ...base128];
+  });
+  const stream = brotliCompressSync(Buffer.concat(tags.map((tag) => tables[tag])));
+  const header = Buffer.alloc(48);
+  header.write('wOF2', 0, 'latin1');
+  header.writeUInt32BE(0x00010000, 4);
+  header.writeUInt16BE(tags.length, 12);
+  header.writeUInt32BE(stream.length, 20);
+  return Buffer.concat([header, Buffer.from(directory), stream]);
+}
+
+const variableTables = {
+  name: nameTable({ 0: 'Copyright Test', 1: 'Test Sans', 2: 'Italic', 5: 'Version 3.014; build', 16: 'Test Sans Var' }),
+  'OS/2': os2Table(400, true),
+  fvar: fvarTable([['wght', 100, 400, 900], ['wdth', 75, 100, 125]]),
+};
+
+// --- reading fonts ----------------------------------------------------------
+
+test('a released WOFF names its family, weight, style and version', () => {
+  const font = describeFont(readFileSync(resolve(root, '../simt-font/fonts/webfonts/SimtFont-Bold.woff')));
+  assert.equal(font.family, 'Simt Font');
+  assert.deepEqual(font.weight, [700]);
+  assert.equal(font.style, 'normal');
+  assert.match(font.version, /^\d+\.\d{3}$/);
+});
+
+test('variable axes, italics and the typographic family come from the font', () => {
+  for (const bytes of [sfnt(variableTables), woff2(variableTables)]) {
+    const font = describeFont(bytes);
+    assert.equal(font.family, 'Test Sans Var');
+    assert.deepEqual(font.weight, [100, 900]);
+    assert.deepEqual(font.stretch, [75, 125]);
+    assert.equal(font.style, 'italic');
+    assert.equal(font.version, '3.014');
+  }
+});
+
+test('a file that is not a font is refused', () => {
+  assert.throws(() => describeFont(Buffer.from('not a font at all')), /not a font file/);
+});
+
+// --- publishing -------------------------------------------------------------
+
+function fixturePackage(files, registryExtra = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'font-cdn-'));
+  mkdirSync(join(dir, 'pkg/web'), { recursive: true });
+  for (const [file, bytes] of Object.entries(files)) writeFileSync(join(dir, 'pkg/web', file), bytes);
+  writeFileSync(join(dir, 'pkg/LICENSE.txt'), 'License text\n');
+  const registry = join(dir, 'fonts.json');
+  writeFileSync(registry, JSON.stringify({ fonts: [{ id: 'test-sans', packageDirectory: 'pkg', webfonts: 'web', license: 'LICENSE.txt', ...registryExtra }] }));
+  return registry;
+}
+
+test('every registered package publishes hashed files, aliases, a stylesheet, a manifest and its license', () => {
+  const variable = woff2(variableTables);
+  const fallback = sfnt(variableTables);
+  const { outputs, headerRules, index } = fontCdn(loadRegistry(fixturePackage({ 'TestVar.woff2': variable, 'TestVar.ttf': fallback })));
+  const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+  const hashed = `font/test-sans/TestVar.${hash(variable).slice(0, 10)}.woff2`;
+  assert(outputs.get(hashed).equals(variable));
+  assert(outputs.get('font/test-sans/TestVar.woff2').equals(variable));
+  assert.equal(outputs.get('font/test-sans/LICENSE.txt').toString(), 'License text\n');
+  const css = outputs.get('font/test-sans/font.css');
+  assert.match(css, /font-family: "Test Sans Var";/);
+  assert.match(css, /font-weight: 100 900;/);
+  assert.match(css, /font-stretch: 75% 125%;/);
+  assert.match(css, /font-style: italic;/);
+  // WOFF2 is offered before the TrueType fallback.
+  assert.match(css, /src: url\("TestVar\.[0-9a-f]{10}\.woff2"\) format\("woff2"\),\s+url\("TestVar\.[0-9a-f]{10}\.ttf"\) format\("truetype"\);/);
+  const manifest = JSON.parse(outputs.get('font/test-sans/font.json'));
+  assert.equal(manifest.version, '3.014');
+  assert.equal(manifest.faces[0].files[0].sha256, hash(variable));
+  assert.deepEqual(index.map((font) => font.id), ['test-sans']);
+  assert.deepEqual(JSON.parse(outputs.get('font/index.json')).fonts, index);
+  const rules = new Map(headerRules.map(([path, ...values]) => [path, values]));
+  assert(rules.get('/font/*').includes('Access-Control-Allow-Origin: *'));
+  assert.deepEqual(rules.get(`/${hashed}`), ['Cache-Control: public, max-age=31536000, immutable']);
+  assert.deepEqual(rules.get('/font/test-sans/TestVar.woff2'), ['Cache-Control: public, max-age=86400']);
+  // The stylesheet and manifests take the site-wide revalidating .css/.json rule, so none of
+  // their own may add a second cache policy; the CORS rule sets none either.
+  for (const path of ['/font/test-sans/font.css', '/font/test-sans/font.json', '/font/index.json']) assert(!rules.has(path), path);
+  assert(!rules.get('/font/*').some((value) => value.startsWith('Cache-Control')));
+});
+
+test('a registry entry must be a slug with a package, a web font folder and a license', () => {
+  assert.throws(() => loadRegistry(fixturePackage({}, { id: 'Not A Slug' })), /lowercase slug/);
+  assert.throws(() => loadRegistry(fixturePackage({}, { license: '' })), /needs "license"/);
+  assert.throws(() => fontCdn(loadRegistry(fixturePackage({}))), /no web fonts/);
+});
+
+test('faces of one package must share one version', () => {
+  const older = { ...variableTables, name: nameTable({ 1: 'Test Sans', 5: 'Version 3.013' }) };
+  const registry = fixturePackage({ 'A.ttf': sfnt(variableTables), 'B.ttf': sfnt(older) });
+  assert.throws(() => fontCdn(loadRegistry(registry)), /disagree on the version/);
+});
+
+test('the site registry publishes Simt Font at its released version', () => {
+  const { outputs, index } = fontCdn();
+  const simt = index.find((font) => font.id === 'simt-font');
+  const notice = readFileSync(resolve(root, '../simt-font/NOTICE'), 'utf8');
+  assert.equal(simt.version, /font software version (\d+\.\d+)/.exec(notice)[1]);
+  assert.equal(simt.stylesheet, 'https://design.simt.app/font/simt-font/font.css');
+  for (const file of ['SimtFont-Regular.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json'])
+    assert(outputs.has(`font/simt-font/${file}`), file);
+});

@@ -146,6 +146,15 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
 
 ## Using it on the web
 
+Link the hosted stylesheet; the files are served from the SIMT Design site, always at the
+current release, with cross-origin headers:
+
+```html
+<link rel="stylesheet" href="https://design.simt.app/font/simt-font/font.css">
+```
+
+Or self-host the WOFF files:
+
 ```css
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }

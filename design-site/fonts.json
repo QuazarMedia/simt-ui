@@ -1,0 +1,10 @@
+{
+  "fonts": [
+    {
+      "id": "simt-font",
+      "packageDirectory": "../simt-font",
+      "webfonts": "fonts/webfonts",
+      "license": "OFL.txt"
+    }
+  ]
+}
