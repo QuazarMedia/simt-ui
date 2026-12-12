@@ -5,8 +5,7 @@ connects to the previous letter on its right edge (x = advance) and to the
 next letter on its left edge (x = 0), along the baseline connector.
 Wedges rise to the LEFT (the Arabic reading direction), mirroring Latin.
 """
-import math
-from geom import Contour, Path, diag, poly
+from geom import Contour, Path, arc_band, diag, poly
 from arabic_base import A, ARS, CAPA, JOIN_OVL, SB, T, TS
 from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
 
@@ -368,15 +367,7 @@ def ain_family(P, name, uni, dot=False):
 
 
 def _arc_sector(cx, cy, rxo, ryo, wx, wy, a0, a1):
-    rxi, ryi = rxo - wx, ryo - wy
-    n = max(8, int((a1 - a0) / 5))
-    outer, inner = [], []
-    for i in range(n + 1):
-        t = math.radians(a0 + (a1 - a0) * i / n)
-        on = i in (0, n)
-        outer.append((cx + rxo * math.cos(t), cy + ryo * math.sin(t), on))
-        inner.append((cx + rxi * math.cos(t), cy + ryi * math.sin(t), on))
-    return [Contour(outer + inner[::-1])]
+    return arc_band(cx, cy, rxo, ryo, rxo - wx, ryo - wy, a0, a1)
 
 
 def feh_family(P, name, uni, qaf=False, dots_n=1):

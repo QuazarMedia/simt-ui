@@ -1,124 +1,123 @@
-"""Simt Sextant: Latin glyphs.
+"""Simt Latin: accents, composed letters and the glyph list.
 
-Accents, composed letters and the glyph list. The drawings live in latin_lower,
-latin_upper and latin_signs; the frame they share lives in latin_base.
+The drawings live in latin_lower, latin_upper, latin_figures, latin_signs and
+latin_extended; the frame they share lives in latin_base. Accents are drawn
+with the same nib and the same nuqta: the dieresis and the dot accent are
+nuqtas, the acute and grave are wedges that thin toward the letter.
 """
+import unicodedata as _ud
+
 from geom import bbox, shift
-from latin_base import B, Glyph, LATIN_CORE_CODEPOINTS
-from latin_lower import (g_a, g_b, g_c, g_d, g_dotless, g_e, g_f, g_g, g_h, g_i, g_j,
-                         g_k, g_l, g_m, g_n, g_o, g_p, g_q, g_r, g_s, g_t, g_u, g_v,
-                         g_w, g_x, g_y, g_z)
-from latin_upper import (g_A, g_B, g_C, g_D, g_Dcroat, g_E, g_Eng, g_Eth, g_F, g_G,
-                         g_Germandbls, g_H, g_Hbar, g_I, g_J, g_K, g_L, g_Lslash, g_M,
-                         g_N, g_O, g_Oslash, g_P, g_Q, g_R, g_S, g_T, g_Thorn, g_U, g_V,
-                         g_W, g_X, g_Y, g_Z, g_dcroat, g_eng, g_eth, g_germandbls,
-                         g_hbar, g_jdotless, g_lslash, g_ordfeminine, g_ordmasculine,
-                         g_oslash, g_thorn)
-from latin_signs import (g_ampersand, g_apostrophemod, g_asciicircum, g_asciitilde,
-                         g_asterisk, g_at, g_backslash, g_bar, g_brace, g_braceright,
-                         g_bracket, g_bracketright, g_bullet, g_cent, g_colon, g_comma,
-                         g_copyright, g_degree, g_divide, g_dollar, g_eight, g_ellipsis,
-                         g_emdash, g_endash, g_equal, g_euro, g_exclam, g_exclamdown,
-                         g_five, g_four, g_grave, g_greater, g_guil, g_guilright,
-                         g_guilsinglleft, g_guilsinglright, g_hyphen, g_less, g_minus,
-                         g_multiply, g_nbsp, g_nine, g_numbersign, g_one, g_paragraph,
-                         g_paren, g_parenright, g_percent, g_period, g_periodcentered,
-                         g_plus, g_question, g_questiondown, g_quotedbl, g_quotedblbase,
-                         g_quotedblleft, g_quotedblright, g_quoteleft, g_quoteright,
-                         g_quotesinglbase, g_quotesingle, g_registered, g_section,
-                         g_semicolon, g_seven, g_six, g_slash, g_space, g_sterling,
-                         g_three, g_trademark, g_two, g_underscore, g_yen, g_zero)
+from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, ZONES, X, B, Glyph
+from outline import finalize
+from latin_extended import EXTENDED
+from latin_figures import FIGURES
+from latin_lower import LOWER
+from latin_signs import SIGNS, comma_at, dot_y
+from latin_upper import CW, UPPER
+
+# Air between a mark's ink and its base's advance on each side, and the gap
+# between a base's top and the mark above it.
+AIR = 10
+GAP = 56
 
 
 # ---------------------------------------------------------------- accents
-# Accents are drawn centred on x=0 with their base at y=0.
+# Drawn centred on x=0 with their base at y=0 (above marks) or their top at
+# y=0 (below marks).
 
-def acc(P, name, uni, fn):
-    b = B(P)
-    fn(b)
-    g = Glyph(name, uni, 0, b.c, kind="accent")
-    return g
+def _wedge(b, x0, x1, top=150):
+    """The acute: a stroke rising from x0 to x1 that thins toward its foot."""
+    p = b.path((x0, 0)).L((x1, top))
+    b.stroke(p, b.W * 0.9, start=("tilt", 0), end=("tilt", 0),
+             profile=[(0.0, 0.66), (1.0, 1.0)])
 
-
-# The marks are drawn to fit the narrowest base they sit on (i, 198 units in
-# Regular): 176 wide, so the composer's 10 units of air each side leave the
-# base's own advance, in precomposed forms and in attached (shaped) marks alike.
-# The strokes keep their weight; only the span is narrowed.
 
 def _acute(b):
-    b.diag((-43, 0), (43, 150), b.W * 0.9)
+    _wedge(b, -34, 40)
 
 
 def _grave(b):
-    b.diag((43, 0), (-43, 150), b.W * 0.9)
+    _wedge(b, 34, -40)
+
+
+def _chevron(b, up=True, half=80, h=120):
+    y0, y1 = (0, h) if up else (h, 0)
+    p = b.path((-half, y0)).L((0, y1)).L((half, y0))
+    b.stroke(p, b.W * 0.84, start=("cut", 0), end=("cut", 0))
 
 
 def _circ(b):
-    p = b.path((-56, 0)).L((0, 120)).L((56, 0))
-    b.stroke(p, b.W * 0.85)
-
-
-def _dier(b):
-    d = 60
-    for x in (-58, 58):
-        b.poly((x - d / 2 / b.sx, 0), (x + d / 2 / b.sx, d * 0.62),
-               (x + d / 2 / b.sx, d * 1.62), (x - d / 2 / b.sx, d))
-
-
-def _ring(b):
-    b.ring(0, 90, 95, 95, b.W * 0.75, b.W * 0.75)
-
-
-def _tilde(b):
-    p = b.path((-160, 20)).C((-120, 120), (-60, 120), (0, 70))
-    p.C((60, 20), (120, 20), (160, 120))
-    b.stroke(p, b.W * 0.8)
-
-
-def _cedilla(b):
-    p = b.path((0, 0)).L((0, -60)).C((60, -60), (110, -90), (110, -140))
-    p.C((110, -200), (40, -220), (-70, -205))
-    b.stroke(p, b.W * 0.7)
-
-
-def _dot(b):
-    d = b.P["dot"]
-    b.poly((-d / 2 / b.sx, 0), (d / 2 / b.sx, d * 0.62),
-           (d / 2 / b.sx, d * 1.62), (-d / 2 / b.sx, d))
-
-
-def _macron(b):
-    b.hbar(-88, 88, 90, b.W * 0.75)
-
-
-def _macronbelow(b):
-    b.hbar(-88, 88, -90, b.W * 0.75)
-
-
-def _breve(b):
-    p = b.path((-140, 0)).C((-100, 130), (-45, 150), (0, 150))
-    p.C((45, 150), (100, 130), (140, 0))
-    b.stroke(p, b.W * 0.8)
-
-
-def _hungar(b):
-    b.diag((-190, 0), (-60, 155), b.W * 0.85)
-    b.diag((60, 0), (190, 155), b.W * 0.85)
+    _chevron(b, True)
 
 
 def _caron(b):
-    b.poly((-88, 0), (0, 170), (88, 0), (0, 90))
+    _chevron(b, False)
 
 
-def _comma(b):
-    b.poly((-60, 20), (50, 20), (50, -100), (-30, -170))
+def _caron_alt(b):
+    """The vertical caron of ď ľ ť Ľ: a raised comma, its top at y=0."""
+    d = b.P["dot"]
+    comma_at(b, 0, -2 * dot_y(d))
+
+
+def _dier(b):
+    d = b.P["dot"] * 0.92
+    gap = (d + 72) / 2 / b.sx
+    for x in (-gap, gap):
+        b.dot(x, dot_y(d), d)
+
+
+def _dot(b):
+    b.dot(0, dot_y(b.P["dot"]))
+
+
+def _ring(b):
+    b.oval(0, 92, 88, 92, w=b.W * 0.72)
+
+
+def _tilde(b):
+    p = b.spline([(-92, 18, 62), (-38, 92, 0), (38, 26, 0), (92, 100, 62)], 1.0)
+    b.stroke(p, b.W * 0.8, start=("tilt", 0), end=("tilt", 0))
+
+
+def _macron(b):
+    b.bar(-86, 86, 0, b.H * 0.92)
+
+
+def _macronbelow(b):
+    b.bar(-86, 86, -b.H * 0.92, b.H * 0.92)
+
+
+def _breve(b):
+    p = b.spline([(-82, 118, -76), (0, b.H * 0.45, 0), (82, 118, 76)], 1.0)
+    b.stroke(p, b.W * 0.8, start=("cut", 0), end=("cut", 0))
+
+
+def _hungar(b):
+    _wedge(b, -96, -22)
+    _wedge(b, 28, 102)
+
+
+def _cedilla(b):
+    p = b.spline([(0, 14, -90), (68, -112, -90), (-62, -204, 180)], 1.0)
+    b.stroke(p, b.W * 0.78, end=("tilt", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, 0.6)])
 
 
 def _ogonek(b):
-    # swept tail, drawn 7 units left of centre so its right edge (the edge that
-    # faces the next letter) stays inside the narrow bases' advance
-    p = b.path((55, 140)).C((61, 20), (24, -100), (-69, -170))
-    b.stroke(p, b.W * 0.8)
+    p = b.spline([(18, 36, -104), (-34, -118, -86), (52, -206, 8)], 1.0)
+    b.stroke(p, b.W * 0.8, end=("tilt", 0), profile=[(0.0, 1.0), (0.55, 1.0), (1.0, 0.5)])
+
+
+def _comma(b):
+    """The comma below, its top at y=0 so it hangs from the baseline."""
+    d = b.P["dot"] * 0.9
+    Q = dict(b.P)
+    Q["dot"] = d
+    c = B(Q)
+    # clear of the round letters' overshoot below the baseline
+    comma_at(c, 0, -2 * dot_y(d) - 44)
+    b.c += c.c
 
 
 ACCENTS = {
@@ -133,12 +132,14 @@ ACCENTS = {
 }
 
 COMBINING_ACCENTS = {
-    "\u0300": "gravecomb", "\u0301": "acutecomb", "\u0302": "circumflexcomb",
-    "\u0303": "tildecomb", "\u0304": "macroncomb", "\u0306": "brevecomb",
-    "\u0307": "dotaccentcomb", "\u0308": "dieresiscomb", "\u030A": "ringcomb",
-    "\u030B": "hungarumlautcomb", "\u030C": "caroncomb", "\u0326": "commaaccentcomb",
-    "\u0327": "cedillacomb", "\u0328": "ogonekcomb",
+    "̀": "gravecomb", "́": "acutecomb", "̂": "circumflexcomb",
+    "̃": "tildecomb", "̄": "macroncomb", "̆": "brevecomb",
+    "̇": "dotaccentcomb", "̈": "dieresiscomb", "̊": "ringcomb",
+    "̋": "hungarumlautcomb", "̌": "caroncomb", "̦": "commaaccentcomb",
+    "̧": "cedillacomb", "̨": "ogonekcomb",
 }
+
+BELOW = {"cedillacomb", "commaaccentcomb", "ogonekcomb", "macronbelowcomb"}
 
 SPACING_ACCENTS = (
     ("dieresis", 0x00A8, _dier), ("macron", 0x00AF, _macron),
@@ -150,14 +151,19 @@ SPACING_ACCENTS = (
 )
 
 
+def acc(P, name, uni, fn):
+    b = B(P)
+    fn(b)
+    return Glyph(name, uni, 0, b.c, kind="accent")
+
+
 def spacing_accent(P, name, uni, fn):
+    """A spacing copy of a mark, standing where it would over an x-height
+    letter (or hanging from the baseline, for the cedilla and the ogonek)."""
     g = acc(P, name, uni, fn)
     bb = bbox(g.contours)
-    g.contours = shift(
-        g.contours,
-        60 - bb[0],
-        430 - (bb[1] + bb[3]) / 2,
-    )
+    below = name in ("cedilla", "ogonek")
+    g.contours = shift(g.contours, 60 - bb[0], 0 if below else X + GAP)
     g.adv = round(bb[2] - bb[0] + 120)
     g.kind = "base"
     return g
@@ -171,8 +177,7 @@ def accent_for(ch):
     return COMBINING_ACCENTS[mark]
 
 
-import unicodedata as _ud
-
+# ---------------------------------------------------------------- names
 
 _NAME_OVERRIDES = {
     0x00A0: "nbspace", 0x00A2: "cent", 0x00A3: "sterling", 0x00A5: "yen",
@@ -188,11 +193,11 @@ _NAME_OVERRIDES = {
 }
 
 _MARK_SUFFIXES = {
-    "\u0300": "grave", "\u0301": "acute", "\u0302": "circumflex",
-    "\u0303": "tilde", "\u0304": "macron", "\u0306": "breve",
-    "\u0307": "dotaccent", "\u0308": "dieresis", "\u030A": "ring",
-    "\u030B": "hungarumlaut", "\u030C": "caron", "\u0326": "commaaccent",
-    "\u0327": "cedilla", "\u0328": "ogonek",
+    "̀": "grave", "́": "acute", "̂": "circumflex",
+    "̃": "tilde", "̄": "macron", "̆": "breve",
+    "̇": "dotaccent", "̈": "dieresis", "̊": "ring",
+    "̋": "hungarumlaut", "̌": "caron", "̦": "commaaccent",
+    "̧": "cedilla", "̨": "ogonek",
 }
 
 
@@ -213,92 +218,71 @@ def _name_for(ch):
     return "uni%04X" % ord(ch)
 
 
-LATIN_FUNCS = [
-    g_a, g_b, g_c, g_d, g_e, g_f, g_g, g_h, g_i, g_j, g_k, g_l, g_m, g_n, g_o, g_p, g_q, g_r,
-    g_s, g_t, g_u, g_v, g_w, g_x, g_y, g_z, g_dotless,
-    g_A, g_B, g_C, g_D, g_E, g_F, g_G, g_H, g_I, g_J, g_K, g_L, g_M, g_N, g_O, g_P, g_Q, g_R,
-    g_S, g_T, g_U, g_V, g_W, g_X, g_Y, g_Z,
-    g_zero, g_one, g_two, g_three, g_four, g_five, g_six, g_seven, g_eight, g_nine,
-    g_space, g_nbsp, g_period, g_comma, g_colon, g_semicolon, g_exclam, g_question,
-    g_quotesingle, g_quotedbl, g_quoteleft, g_quoteright, g_quotedblleft, g_quotedblright,
-    g_quotesinglbase, g_quotedblbase,
-    g_hyphen, g_endash, g_emdash, g_paren, g_parenright, g_bracket, g_bracketright,
-    g_slash, g_backslash, g_bar, g_underscore, g_plus, g_minus, g_equal, g_multiply,
-    g_less, g_greater, g_guil, g_guilright, g_asterisk, g_bullet, g_periodcentered,
-    g_ellipsis, g_numbersign, g_percent, g_degree, g_at, g_ampersand, g_dollar, g_euro,
-    g_asciitilde, g_asciicircum, g_grave, g_brace, g_braceright,
-    g_Eth, g_eth, g_Oslash, g_oslash, g_Thorn, g_thorn, g_Dcroat, g_dcroat,
-    g_Hbar, g_hbar, g_Lslash, g_lslash, g_germandbls, g_Germandbls, g_jdotless,
-    g_Eng, g_eng, g_apostrophemod,
-    g_ordfeminine, g_ordmasculine, g_cent, g_sterling, g_yen, g_section,
-    g_copyright, g_registered, g_paragraph, g_divide, g_trademark,
-    g_exclamdown, g_questiondown, g_guilsinglleft, g_guilsinglright,
-]
+LATIN_FUNCS = LOWER + UPPER + FIGURES + SIGNS + EXTENDED
 
 
-# Air the composer leaves between an accent's ink and the advance on each side.
-# The marks are 176 wide, so 10 units of air still fit the i's 198-unit box.
-AIR = 10
+# ---------------------------------------------------------------- composing
+
+# The cedilla of the Latvian and Livonian letters is drawn as a comma below
+# (as a turned comma above on g, whose descender leaves no room under it).
+COMMA_CEDILLA = set("GKLNRgklnr")
 
 
-def _accent_placement(bg, ag, base_char, base, W):
-    """Where the composer puts a mark, as (x, mark bbox).
+# Letters whose marks centre on the stem rather than on the ink.
+STEM_CENTRED = ("I", "L", "l", "r", "f", "i", "dotlessi")
 
-    Over the stem for I L l r f, 46% across a, the ink's middle otherwise, and
-    never closer to the left edge than AIR.
-    """
+
+def stem_half(base: str, W: float) -> float:
+    """Half the stem the mark centres on: capitals carry the capital nib."""
+    return W * (CW if base.isupper() else 1) / 2
+
+
+def _placement(bg, ag, base_char, base, W, accent):
+    """Where a mark goes over (or under) a base, as (dx, dy)."""
     bx, ax = bbox(bg.contours), bbox(ag.contours)
     cx = (bx[0] + bx[2]) / 2
-    if base_char == "a":
+    if accent == "ogonekcomb":
+        cx = bx[2] - W * 0.55
+        if base_char in "iI":
+            cx = bx[0] + W / 2
+        return round(cx), 0
+    if base_char == "a" and accent not in BELOW:
         cx = bx[0] + (bx[2] - bx[0]) * 0.46
-    elif base in ("I", "L", "l", "r", "f"):
-        cx = bx[0] + W / 2
-    return max(cx, AIR - ax[0]), ax
+    elif base in STEM_CENTRED:
+        cx = bx[0] + stem_half(base, W)
+    if accent == "caroncomb.alt":
+        x = bx[2] + 34 - ax[0]
+        top = {"t": X + 120}.get(base_char, bx[3])
+        return round(x), round(top)
+    if accent in BELOW:
+        return round(cx), 0
+    return round(cx), round(bx[3] + GAP)
+
+
+def _clear_of_zones(ag, dy):
+    """The mark's height nudged by a few units so that none of its points
+    lands just off a zone: on one, or clear of it."""
+    ys = {y for c in ag.contours for _, y, on in c.pts if on}
+    for d in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7):
+        if all(abs(y + dy + d - z) > ZONE_NEAR or y + dy + d == z for y in ys for z in ZONES):
+            return dy + d
+    return dy
 
 
 def build_latin(P):
     glyphs = [f(P) for f in LATIN_FUNCS]
-    for name, (u, fn) in ACCENTS.items():
-        glyphs.append(acc(P, name, u, fn))
+    marks = [acc(P, name, u, fn) for name, (u, fn) in ACCENTS.items()]
+    marks.append(acc(P, "caroncomb.alt", None, _caron_alt))
+    for m in marks:
+        # placed from their final outline, so the offsets below are exact
+        m.contours = finalize(m.contours, ())
+    glyphs += marks
     for name, u, fn in SPACING_ACCENTS:
         glyphs.append(spacing_accent(P, name, u, fn))
-    glyphs.append(Glyph(
-        "caroncomb.alt", None, 0,
-        next(g.contours for g in glyphs if g.name == "caroncomb"),
-        kind="accent",
-    ))
     by = {g.name: g for g in glyphs}
-    # Wide copies, for the bases that can carry them. The drawn marks are narrow
-    # so that i can hold them inside its own advance; A E O and the other wide
-    # letters keep the fuller accent, because the composer only takes a wide copy
-    # when the advance still comes out as the base's own.
-    wide_shapes = {
-        "acutecomb": lambda b: b.diag((-60, 0), (60, 150), b.W * 0.9),
-        "gravecomb": lambda b: b.diag((60, 0), (-60, 150), b.W * 0.9),
-        "circumflexcomb": lambda b: b.stroke(
-            b.path((-150, 0)).L((0, 140)).L((150, 0)), b.W * 0.85),
-        "dieresiscomb": lambda b: [
-            b.poly((x - b.P["dot"] / 2 / b.sx, 0), (x + b.P["dot"] / 2 / b.sx, b.P["dot"] * 0.62),
-                   (x + b.P["dot"] / 2 / b.sx, b.P["dot"] * 1.62), (x - b.P["dot"] / 2 / b.sx, b.P["dot"]))
-            for x in (-105, 105)
-        ],
-        "macroncomb": lambda b: b.hbar(-150, 150, 90, b.W * 0.75),
-        "caroncomb": lambda b: b.poly((-160, 0), (0, 170), (160, 0), (0, 90)),
-        "ogonekcomb": lambda b: b.stroke(
-            b.path((100, 140)).C((110, 20), (50, -100), (-100, -170)), b.W * 0.8),
-    }
-    for name, fn in wide_shapes.items():
-        w = acc(P, name + ".wide", None, fn)
-        glyphs.append(w)
-        by[w.name] = w
-    glyphs.append(Glyph(
-        "caroncomb.alt.wide", None, 0,
-        by["caroncomb.wide"].contours,
-        kind="accent",
-    ))
-    by["caroncomb.alt.wide"] = glyphs[-1]
+
     comps = []
-    bottom_accents = {"cedillacomb", "commaaccentcomb", "ogonekcomb"}
+    W = P["W"]
     for cp in sorted(LATIN_CORE_CODEPOINTS):
         ch = chr(cp)
         decomposed = _ud.normalize("NFD", ch)
@@ -307,42 +291,55 @@ def build_latin(P):
         base_char, mark = decomposed
         if base_char not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz":
             continue
-        base = "dotlessi" if base_char == "i" else base_char
         accent = COMBINING_ACCENTS[mark]
-        component_accent = accent
-        if accent == "caroncomb" and base_char in "DdLlTt":
-            component_accent = "caroncomb.alt"
-        bg, ag = by[base], by[component_accent]
-        cx, ax = _accent_placement(bg, ag, base_char, base, P["W"])
-        adv = max(bg.adv, round(cx + ax[2] + AIR))
-        wide = by.get(component_accent + ".wide")
-        if wide is not None:
-            wcx, wax = _accent_placement(bg, wide, base_char, base, P["W"])
-            if max(bg.adv, round(wcx + wax[2] + AIR)) <= bg.adv:
-                component_accent, ag, ax, cx = component_accent + ".wide", wide, wax, wcx
-        bx = bbox(bg.contours)
-        if accent in bottom_accents:
-            dy = 10 if accent == "commaaccentcomb" else 0
+        if accent == "cedillacomb" and base_char in COMMA_CEDILLA:
+            accent = "commaaccentcomb"
+        if accent == "caroncomb" and base_char in "dltL":
+            accent = "caroncomb.alt"
+        base = base_char
+        if base_char == "i" and accent not in BELOW:
+            base = "dotlessi"
+        bg, ag = by[base], by[accent]
+        if base_char == "g" and accent == "commaaccentcomb":
+            # a turned comma above the g
+            from latin_base import rotated180
+            ab = bbox(ag.contours)
+            turned = rotated180(ag.contours, (ab[0] + ab[2]) / 2, (ab[1] + ab[3]) / 2)
+            tb = bbox(turned)
+            bx = bbox(bg.contours)
+            cx = bx[0] + (bx[2] - bx[0]) * 0.5
+            ink = bg.contours + shift(turned, cx - (tb[0] + tb[2]) / 2, bx[3] + GAP - tb[1])
+            comps.append(Glyph(_name_for(ch), cp, bg.adv, ink))
+            continue
+        dx, dy = _placement(bg, ag, base_char, base, W, accent)
+        dy = _clear_of_zones(ag, dy)
+        ax = bbox(ag.contours)
+        # a mark wider than a narrow letter widens the letter on both sides:
+        # the base moves right, and the mark keeps its place on the base, the
+        # same place the mark feature gives it in decomposed text
+        lead = max(0, round(AIR - ax[0] - dx))
+        adv = max(bg.adv + lead, round(lead + dx + ax[2] + AIR))
+        if accent in ("cedillacomb", "ogonekcomb"):
+            # attached marks are merged into the letter's own outline
+            ink = shift(bg.contours, lead) + shift(ag.contours, lead + dx, dy)
+            comps.append(Glyph(_name_for(ch), cp, adv, ink))
         else:
-            dy = round(bx[3] + 35)
-        adv = max(bg.adv, round(cx + ax[2] + AIR))
-        comps.append(Glyph(
-            _name_for(ch), cp, adv,
-            components=[(base, 0, 0), (component_accent, round(cx), dy)],
-        ))
+            comps.append(Glyph(_name_for(ch), cp, adv,
+                               components=[(base, lead, 0), (accent, lead + dx, dy)]))
 
-    o, e, A, E, a_ = by["o"], by["e"], by["A"], by["E"], by["a"]
-    W = P["W"]
-    ob, eb, Ob, Eb, ab = (bbox(g.contours) for g in (o, e, by["O"], E, a_))
-    dx = round(ob[2] - W - eb[0] + 6)
-    comps.append(Glyph("oe", 0x153, dx + e.adv, components=[("o", 0, 0), ("e", dx, 0)]))
-    dx = round(Ob[2] - W - Eb[0] + 4)
-    comps.append(Glyph("OE", 0x152, dx + E.adv, components=[("O", 0, 0), ("E", dx, 0)]))
-    Ab = bbox(by["A"].contours)
-    dx = round(Ab[2] - W - Eb[0] + 4)
-    comps.append(Glyph("AE", 0x00C6, dx + E.adv, components=[("A", 0, 0), ("E", dx, 0)]))
-    dx = round(ab[2] - W - eb[0] + 6)
-    comps.append(Glyph("ae", 0xE6, dx + e.adv, components=[("a", 0, 0), ("e", dx, 0)]))
+    # ligated vowels, merged into one outline: the second letter's stem side
+    # sits on the first letter's right side
+    def join(n1, n2, name, uni, overlap):
+        a, b2 = by[n1], by[n2]
+        ab, bb = bbox(a.contours), bbox(b2.contours)
+        dx = round(ab[2] - overlap - bb[0])
+        ink = a.contours + shift(b2.contours, dx)
+        return Glyph(name, uni, dx + b2.adv, ink)
+
+    comps.append(join("o", "e", "oe", 0x153, W))
+    comps.append(join("a", "e", "ae", 0xE6, W))
+    comps.append(join("O", "E", "OE", 0x152, W * 1.06))
+    comps.append(join("A", "E", "AE", 0xC6, W * 1.9))
     glyphs += comps
     covered = {u for g in glyphs for u in g.uni}
     missing = LATIN_CORE_CODEPOINTS - covered

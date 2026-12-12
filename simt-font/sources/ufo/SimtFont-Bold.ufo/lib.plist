@@ -32,6 +32,7 @@
       <string>y</string>
       <string>z</string>
       <string>dotlessi</string>
+      <string>jdotless</string>
       <string>A</string>
       <string>B</string>
       <string>C</string>
@@ -74,51 +75,67 @@
       <string>comma</string>
       <string>colon</string>
       <string>semicolon</string>
+      <string>ellipsis</string>
+      <string>periodcentered</string>
+      <string>bullet</string>
       <string>exclam</string>
       <string>question</string>
-      <string>quotesingle</string>
-      <string>quotedbl</string>
-      <string>quoteleft</string>
+      <string>exclamdown</string>
+      <string>questiondown</string>
       <string>quoteright</string>
-      <string>quotedblleft</string>
+      <string>quoteleft</string>
       <string>quotedblright</string>
+      <string>quotedblleft</string>
       <string>quotesinglbase</string>
       <string>quotedblbase</string>
+      <string>apostrophemod</string>
+      <string>quotesingle</string>
+      <string>quotedbl</string>
+      <string>guilsinglleft</string>
+      <string>guilsinglright</string>
+      <string>guillemotleft</string>
+      <string>guillemotright</string>
       <string>hyphen</string>
       <string>endash</string>
       <string>emdash</string>
+      <string>underscore</string>
       <string>parenleft</string>
       <string>parenright</string>
       <string>bracketleft</string>
       <string>bracketright</string>
+      <string>braceleft</string>
+      <string>braceright</string>
       <string>slash</string>
       <string>backslash</string>
       <string>bar</string>
-      <string>underscore</string>
       <string>plus</string>
       <string>minus</string>
       <string>equal</string>
       <string>multiply</string>
+      <string>divide</string>
       <string>less</string>
       <string>greater</string>
-      <string>guillemotleft</string>
-      <string>guillemotright</string>
+      <string>asciitilde</string>
+      <string>asciicircum</string>
+      <string>grave</string>
       <string>asterisk</string>
-      <string>bullet</string>
-      <string>periodcentered</string>
-      <string>ellipsis</string>
       <string>numbersign</string>
       <string>percent</string>
       <string>degree</string>
       <string>at</string>
       <string>ampersand</string>
       <string>dollar</string>
+      <string>cent</string>
       <string>Euro</string>
-      <string>asciitilde</string>
-      <string>asciicircum</string>
-      <string>grave</string>
-      <string>braceleft</string>
-      <string>braceright</string>
+      <string>sterling</string>
+      <string>yen</string>
+      <string>section</string>
+      <string>copyright</string>
+      <string>registered</string>
+      <string>trademark</string>
+      <string>paragraph</string>
+      <string>ordfeminine</string>
+      <string>ordmasculine</string>
       <string>Eth</string>
       <string>eth</string>
       <string>Oslash</string>
@@ -133,25 +150,8 @@
       <string>lslash</string>
       <string>germandbls</string>
       <string>Germandbls</string>
-      <string>jdotless</string>
       <string>Eng</string>
       <string>eng</string>
-      <string>apostrophemod</string>
-      <string>ordfeminine</string>
-      <string>ordmasculine</string>
-      <string>cent</string>
-      <string>sterling</string>
-      <string>yen</string>
-      <string>section</string>
-      <string>copyright</string>
-      <string>registered</string>
-      <string>paragraph</string>
-      <string>divide</string>
-      <string>trademark</string>
-      <string>exclamdown</string>
-      <string>questiondown</string>
-      <string>guilsinglleft</string>
-      <string>guilsinglright</string>
       <string>acutecomb</string>
       <string>gravecomb</string>
       <string>circumflexcomb</string>
@@ -167,6 +167,7 @@
       <string>cedillacomb</string>
       <string>ogonekcomb</string>
       <string>macronbelowcomb</string>
+      <string>caroncomb.alt</string>
       <string>dieresis</string>
       <string>macron</string>
       <string>acute</string>
@@ -179,15 +180,6 @@
       <string>ogonek</string>
       <string>tilde</string>
       <string>hungarumlaut</string>
-      <string>caroncomb.alt</string>
-      <string>acutecomb.wide</string>
-      <string>gravecomb.wide</string>
-      <string>circumflexcomb.wide</string>
-      <string>dieresiscomb.wide</string>
-      <string>macroncomb.wide</string>
-      <string>caroncomb.wide</string>
-      <string>ogonekcomb.wide</string>
-      <string>caroncomb.alt.wide</string>
       <string>Agrave</string>
       <string>Aacute</string>
       <string>Acircumflex</string>
@@ -334,9 +326,9 @@
       <string>Ygrave</string>
       <string>ygrave</string>
       <string>oe</string>
+      <string>ae</string>
       <string>OE</string>
       <string>AE</string>
-      <string>ae</string>
       <string>uni0628</string>
       <string>uni0628.init</string>
       <string>uni0628.medi</string>

@@ -3,10 +3,16 @@
   <unicode hex="0301"/>
   <outline>
     <contour>
-      <point x="-18" y="150" type="line"/>
-      <point x="-110" y="0" type="line"/>
-      <point x="18" y="0" type="line"/>
-      <point x="110" y="150" type="line"/>
+      <point x="-1" y="-19" type="line"/>
+      <point x="2" y="-12" type="line"/>
+      <point x="28" y="37"/>
+      <point x="69" y="74"/>
+      <point x="96" y="122" type="curve"/>
+      <point x="-11" y="178" type="line"/>
+      <point x="-15" y="170" type="line" smooth="yes"/>
+      <point x="-40" y="122"/>
+      <point x="-48" y="68"/>
+      <point x="-72" y="19" type="curve"/>
     </contour>
   </outline>
 </glyph>

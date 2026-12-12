@@ -1,15 +1,40 @@
-"""Simt Sextant: the Latin frame.
+"""Simt Latin: the frame.
 
-Metrics, the core codepoints, the glyph builder and its fitting helpers.
+Metrics, the core codepoints, the glyph record and the builder every Latin
+drawing uses. The builder holds the system the drawings share:
+
+- one nib per weight: verticals `W` thick, horizontals `H` thick, every other
+  direction in between;
+- the bearing cut: a stem's entry is cut along a line rising `CUT` degrees
+  toward the reading direction;
+- the nuqta: one parallelogram dot, its long edges sloped at the bearing;
+- one spacing table: each side of a glyph is straight, round, diagonal or a
+  terminal, and takes that class's sidebearing in both cases and the figures.
 """
+from __future__ import annotations
+
 import math
-from geom import Contour, Path, bbox, diag, disc, poly, ring, shift, stroke
+from collections.abc import Mapping, Sequence
+from typing import Optional, Union
+
+from geom import (Cap, Point, Contour, Nib, Path, _cubic, _fit_offset, _norm, _seg_deriv, _seg_point,
+                  _split_at_extrema, bbox, contour_area, contour_from_segments, poly, shift,
+                  spline, split_cubic, stroke)
 
 
-X, CAP, ASC, DESC, OV = 500, 700, 730, -210, 12
+X, CAP, ASC, DESC = 520, 700, 750, -220
+OV = 12          # overshoot of round lowercase at the baseline and x-height
+OVC = 14         # overshoot of round capitals and figures
+CUT = 22         # bearing cut, degrees above horizontal
+FIG = 700        # figure height
+FIGW = 580       # tabular figure advance (Regular; Bold scales with the weight)
+# The heights the outlines snap to: the metrics and the round letters' overshoots.
+ZONES = (0, X, CAP, ASC, DESC, -OV, X + OV, -OVC, CAP + OVC)
+# A point this close to a zone must sit on it (the outline gate's tolerance).
+ZONE_NEAR = 3
 # One advance for the operator block (+ - = x / < >), so comparisons and
-# arithmetic tabulate together. Bold's 599 is this times its scale.
-OPS_ADV = 560
+# arithmetic tabulate together.
+OPS_ADV = 580
 
 LATIN_CORE_CODEPOINTS = frozenset(range(0x20, 0x7F)) | frozenset((
     0x00A2, 0x00A3, 0x00A5, 0x00A7, 0x00A9, 0x00AE, 0x00B0, 0x00B6, 0x00D7, 0x00F7,
@@ -39,39 +64,43 @@ LATIN_CORE_CODEPOINTS = frozenset(range(0x20, 0x7F)) | frozenset((
 
 
 class Glyph:
-    def __init__(self, name, uni=None, adv=0, contours=None, components=None,
-                 kind="base", anchors=None, overlap=False):
+    def __init__(self, name: str, uni: Union[int, Sequence[int], None] = None, adv: float = 0,
+                 contours: Optional[list[Contour]] = None,
+                 components: Optional[list[tuple[str, float, float]]] = None, kind: str = "base",
+                 anchors: Optional[dict[str, Point]] = None) -> None:
         self.name = name
         self.uni = uni if isinstance(uni, (list, tuple)) else ([uni] if uni else [])
         self.adv = adv
         self.contours = contours or []
-        # A contour that doubles back on itself must be hinted as overlapping.
-        self.overlap = overlap
         self.components = components or []  # (name, dx, dy)
         self.kind = kind
         self.anchors = anchors or {}
 
 
-class B:
-    """Glyph builder in design space; scales horizontal positions by sx."""
+# Superellipse handle ratio of the round letters: a touch squarer than a circle.
+ROUND_K = 0.58
 
-    def __init__(self, P):
+
+class B:
+    """Glyph builder. Design x coordinates are scaled by the weight's `sx`, so
+    Bold widens its counters a little as its strokes thicken; y never scales."""
+
+    def __init__(self, P: Mapping[str, object]) -> None:
         self.P = P
         self.sx = P["sx"]
         self.W = P["W"]
         self.H = P["H"]
-        self.g = P["g"]
-        self.k = P["k"]
+        self.ratio = P["H"] / P["W"]
         self.c = []
 
-    # --- coordinate helpers
-    def x(self, v):
+    # ------------------------------------------------------------ coordinates
+    def x(self, v: float) -> float:
         return v * self.sx
 
-    def pt(self, p):
+    def pt(self, p: Point) -> Point:
         return (p[0] * self.sx, p[1])
 
-    def path(self, start):
+    def path(self, start: Point) -> Path:
         sx = self.sx
 
         class SP(Path):
@@ -82,145 +111,227 @@ class B:
                 return Path.C(s, (c1[0] * sx, c1[1]), (c2[0] * sx, c2[1]), (p[0] * sx, p[1]))
         return SP((start[0] * sx, start[1]))
 
-    # --- primitives
-    def stroke(self, path, w=None, **kw):
-        self.c += stroke(path, w or self.W, **kw)
+    def spline(self, nodes: Sequence[tuple[float, ...]], tension: float = 1.0) -> Path:
+        """`geom.spline` in design coordinates. A node's angle is drawn as
+        given, so a curve that must stay round in Bold says so in its angles."""
+        sx = self.sx
+        sp = spline([(n[0] * sx,) + tuple(n[1:]) for n in nodes], tension)
+        p = self.path((nodes[0][0], nodes[0][1]))
+        p.segs, p.cur = sp.segs, sp.cur
+        return p
 
-    def stem(self, xc, y0, y1, wedge=None, w=None):
-        """Vertical stem centred on xc. wedge 'R': top rises to the right
-        (Latin reading direction); 'L': rises to the left (Arabic)."""
+    @property
+    def drop(self) -> float:
+        """How far a stem's bearing cut falls across the stem's width."""
+        return self.W * math.tan(math.radians(CUT))
+
+    # ------------------------------------------------------------ strokes
+    def stroke(self, path: Path, w: Optional[float] = None, start: Cap = "butt", end: Cap = "butt",
+               profile: Optional[Sequence[tuple[float, float]]] = None,
+               ratio: Optional[float] = None, **kw: float) -> None:
+        self.c += stroke(path, w or self.W, cap_start=start, cap_end=end,
+                         ratio=self.ratio if ratio is None else ratio, profile=profile, **kw)
+
+    def stem(self, xc: float, y0: float, y1: float, top: str = "flat", bottom: str = "flat",
+             w: Optional[float] = None) -> None:
+        """Vertical stem centred on design x `xc`. top/bottom: 'flat', or
+        'cut' for the bearing cut (the top rises to the right)."""
         w = w or self.W
         xc = self.x(xc)
         a, b = xc - w / 2, xc + w / 2
-        k = self.k * (w / self.W)
-        if wedge == "R":
-            self.c += poly((a, y0), (b, y0), (b, y1), (a, y1 - k))
-        elif wedge == "L":
-            self.c += poly((a, y0), (b, y0), (b, y1 - k), (a, y1))
-        else:
-            self.c += poly((a, y0), (b, y0), (b, y1), (a, y1))
+        d = w * math.tan(math.radians(CUT))
+        tl = tr = y1
+        if top == "cut":
+            tl = y1 - d
+        bl = br = y0
+        if bottom == "cut":
+            br = y0 + d
+        self.c += poly((a, bl), (b, br), (b, tr), (a, tl))
 
-    def hbar(self, x0, x1, yc, h=None, slit_left=False, slit_right=False):
+    def bar(self, x0: float, x1: float, y0: float, h: Optional[float] = None) -> None:
+        """Horizontal bar from design x0 to x1 with its bottom edge at y0."""
         h = h or self.H
-        x0, x1 = self.x(x0), self.x(x1)
-        s = h * 0.55
-        y0, y1 = yc - h / 2, yc + h / 2
-        p0 = (x0, y0)
-        p3 = (x0 + (s if slit_left else 0), y1)
-        p1 = (x1, y0)
-        p2 = (x1 - (s if slit_right else 0), y1)
-        self.c += poly(p0, p1, p2, p3)
+        self.c += poly((self.x(x0), y0), (self.x(x1), y0), (self.x(x1), y0 + h), (self.x(x0), y0 + h))
 
-    def ring(self, cx, cy, rxo, ryo, wx=None, wy=None):
-        wx, wy = wx or self.W, wy or self.H
-        rxo_s = rxo * self.sx
-        self.c += ring(self.x(cx), cy, rxo_s, ryo, rxo_s - wx, ryo - wy)
+    def diag(self, p0: Point, p1: Point, w: Optional[float] = None,
+             ends: tuple[float, float] = (0, 0)) -> None:
+        """Straight stroke drawn with the nib, its ends cut along the given
+        angles (0 = horizontal cut, the usual end of a diagonal)."""
+        p = self.path(p0).L(p1)
+        self.stroke(p, w, start=("cut", ends[0]), end=("cut", ends[1]))
 
-    def sector(self, cx, cy, rxo, ryo, a0, a1, wx=None, wy=None, n=None):
-        """Part of an elliptical ring from angle a0 to a1 (degrees, CCW)."""
-        wx, wy = wx or self.W, wy or self.H
-        cx = self.x(cx)
-        rxo = rxo * self.sx
-        rxi, ryi = rxo - wx, ryo - wy
-        if a1 < a0:
-            a1 += 360
-        n = n or max(8, int((a1 - a0) / 5))
-        outer, inner = [], []
-        for i in range(n + 1):
-            a = math.radians(a0 + (a1 - a0) * i / n)
-            on = i in (0, n)
-            outer.append((cx + rxo * math.cos(a), cy + ryo * math.sin(a), on))
-            inner.append((cx + rxi * math.cos(a), cy + ryi * math.sin(a), on))
-        self.c.append(Contour(outer + inner[::-1]))
-
-    def diag(self, p0, p1, w=None):
-        self.c += diag(self.pt(p0), self.pt(p1), w or self.W)
-
-    def poly(self, *pts):
+    def poly(self, *pts: Point) -> None:
         self.c += poly(*[self.pt(p) for p in pts])
 
-    def dot(self, xc, y0, side="R", size=None):
-        """Parallelogram dot: the signature Sextant dot."""
+    def oval(self, cx: float, cy: float, rx: float, ry: float, k: float = ROUND_K,
+             w: Optional[float] = None) -> None:
+        """Closed round stroke whose OUTER edge spans rx by ry around (cx, cy)."""
+        w = w or self.W
+        h = w * self.ratio
+        p = oval_path(self.x(cx), cy, self.x(rx) - w / 2, ry - h / 2, k)
+        self.c += closed_stroke(p, w, self.ratio)
+
+    def oval_arc(self, cx: float, cy: float, rx: float, ry: float, a0: float, a1: float,
+                 start: Cap = "butt", end: Cap = "butt", k: float = ROUND_K,
+                 profile: Optional[Sequence[tuple[float, float]]] = None,
+                 w: Optional[float] = None) -> None:
+        """Open part of `oval` from angle a0 to a1 (degrees, counter-clockwise
+        when a1 > a0), with its own end caps."""
+        w = w or self.W
+        h = w * self.ratio
+        p = oval_arc_path(self.x(cx), cy, self.x(rx) - w / 2, ry - h / 2, a0, a1, k)
+        self.stroke(p, w, start=start, end=end, profile=profile)
+
+    def dot(self, xc: float, yc: float, size: Optional[float] = None, lean: int = 1) -> None:
+        """The nuqta: a parallelogram centred on (xc, yc), its top and bottom
+        edges sloped at the bearing (lean -1 mirrors it, for Arabic)."""
         d = size or self.P["dot"]
-        s = d * 0.62
+        s = d * math.tan(math.radians(CUT)) / 2 * lean
         xc = self.x(xc)
         a, b = xc - d / 2, xc + d / 2
-        if side == "R":
-            self.c += poly((a, y0), (b, y0 + s), (b, y0 + s + d), (a, y0 + d))
-        else:
-            self.c += poly((a, y0 + s), (b, y0), (b, y0 + d), (a, y0 + s + d))
+        h = d * 0.5
+        self.c += poly((a, yc - h - s), (b, yc - h + s), (b, yc + h + s), (a, yc + h - s))
 
-    def disc(self, cx, cy, r):
-        self.c += disc(self.x(cx), cy, r)
-
-    def glyph(self, name, uni, adv, **kw):
+    def glyph(self, name: str, uni: Union[int, Sequence[int], None], adv: float,
+              **kw: object) -> Glyph:
         return Glyph(name, uni, round(adv * self.sx), self.c, **kw)
 
-
-def fit_advance(b, lsb, rsb, name, uni):
-    """Put the ink at `lsb` and set the advance so the right bearing is `rsb`.
-
-    Advances used to be taken from the path spine, which lost half a stroke on
-    each side: the drawing was right but the box was narrow. Deriving the box
-    from the drawn ink keeps both weights honest, because Bold thickens the
-    stroke without moving the design coordinates.
-    """
-    x0, _, x1, _ = bbox(b.c)
-    b.c = shift(b.c, lsb - x0)
-    return b.glyph(name, uni, (lsb + (x1 - x0) + rsb) / b.sx)
+    def fit(self, name: str, uni: Union[int, Sequence[int], None], left: float, right: float,
+            **kw: object) -> Glyph:
+        """Place the ink by the spacing table: `left` and `right` are side
+        classes (S straight, O round, V diagonal, T terminal) or units."""
+        sp = self.P["sp"]
+        lsb = sp[left] if isinstance(left, str) else left
+        rsb = sp[right] if isinstance(right, str) else right
+        x0, _, x1, _ = bbox(self.c)
+        self.c = shift(self.c, lsb - x0)
+        return Glyph(name, uni, round(lsb + (x1 - x0) + rsb), self.c, **kw)
 
 
-def centre_ink(contours, advance):
-    """Shift drawn ink so its box is centred in `advance`, which does not change.
+# ---------------------------------------------------------------- round paths
 
-    The box keeps its width and the ink moves inside it, which is what a symbol
-    drawn off its own margins needs; `centre()` and the angle brackets both use
-    this so the rule has one owner.
-    """
+def oval_path(cx: float, cy: float, rx: float, ry: float, k: float = ROUND_K) -> Path:
+    """Closed superellipse centre line, counter-clockwise from its right extreme."""
+    E, N, W_, S = (cx + rx, cy), (cx, cy + ry), (cx - rx, cy), (cx, cy - ry)
+    p = Path(E)
+    p.C((cx + rx, cy + k * ry), (cx + k * rx, cy + ry), N)
+    p.C((cx - k * rx, cy + ry), (cx - rx, cy + k * ry), W_)
+    p.C((cx - rx, cy - k * ry), (cx - k * rx, cy - ry), S)
+    p.C((cx + k * rx, cy - ry), (cx + rx, cy - k * ry), E)
+    return p
+
+
+def _quarter(cx, cy, rx, ry, q, k):
+    """Control points of quarter q (0: E->N, 1: N->W, 2: W->S, 3: S->E)."""
+    E, N, W_, S = (cx + rx, cy), (cx, cy + ry), (cx - rx, cy), (cx, cy - ry)
+    return [
+        (E, (cx + rx, cy + k * ry), (cx + k * rx, cy + ry), N),
+        (N, (cx - k * rx, cy + ry), (cx - rx, cy + k * ry), W_),
+        (W_, (cx - rx, cy - k * ry), (cx - k * rx, cy - ry), S),
+        (S, (cx + k * rx, cy - ry), (cx + rx, cy - k * ry), E),
+    ][q % 4]
+
+
+def _angle_t(seg, cx, cy, rx, ry, base, rel_target):
+    """Parameter on a quarter where the point sits rel_target degrees past base,
+    measured as a polar angle on the circle the oval is stretched from."""
+    lo, hi = 0.0, 1.0
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        x, y = _cubic(*seg, mid)
+        rel = (math.degrees(math.atan2((y - cy) / ry, (x - cx) / rx)) - base) % 360
+        if rel > 270:
+            rel -= 360
+        if rel < rel_target:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def oval_arc_path(cx: float, cy: float, rx: float, ry: float, a0: float, a1: float,
+                  k: float = ROUND_K) -> Path:
+    """Part of `oval_path` between angles a0 and a1 (degrees). Runs
+    counter-clockwise when a1 > a0, clockwise when a1 < a0."""
+    forward = a1 >= a0
+    lo, hi = (a0, a1) if forward else (a1, a0)
+    shift_ = math.floor(lo / 360) * 360
+    lo, hi = lo - shift_, hi - shift_
+    segs = []
+    q = math.floor(lo / 90)
+    while q * 90 < hi - 1e-9:
+        base = q * 90
+        s0, s1 = max(lo, base) - base, min(hi, base + 90) - base
+        if s1 - s0 > 1e-6:
+            seg = _quarter(cx, cy, rx, ry, q, k)
+            t0 = 0.0 if s0 <= 1e-9 else _angle_t(seg, cx, cy, rx, ry, (q % 4) * 90, s0)
+            t1 = 1.0 if s1 >= 90 - 1e-9 else _angle_t(seg, cx, cy, rx, ry, (q % 4) * 90, s1)
+            if t1 < 1.0:
+                seg, _ = split_cubic(*seg, t1)
+            if t0 > 0.0:
+                _, seg = split_cubic(*seg, t0 / t1)
+            segs.append(seg)
+        q += 1
+    if not forward:
+        segs = [(g[3], g[2], g[1], g[0]) for g in reversed(segs)]
+    p = Path(segs[0][0])
+    for g in segs:
+        p.C(g[1], g[2], g[3])
+    return p
+
+
+def closed_stroke(path: Path, w: float, ratio: float) -> list[Contour]:
+    """A closed centre line drawn with the nib: an outer contour and its hole."""
+    nib = Nib(w, ratio)
+    segs = _split_at_extrema(path.segs)
+    sides = []
+    for sign in (1, -1):
+        out = []
+        for s in segs:
+            def fn(t, s=s):
+                p = _seg_point(s, t)
+                d = _norm(_seg_deriv(s, t))
+                o = nib.offset(-d[1], d[0])
+                return (p[0] + sign * o[0], p[1] + sign * o[1])
+            out += _fit_offset(fn, 0.0, 1.0)
+        sides.append(contour_from_segments(out))
+    a, b = sides
+    if abs(contour_area(a)) < abs(contour_area(b)):
+        a.hole = True
+    else:
+        b.hole = True
+    return [a, b]
+
+
+# ---------------------------------------------------------------- placement
+
+def centre_ink(contours: Sequence[Contour], advance: float) -> list[Contour]:
+    """Shift drawn ink so its box is centred in `advance`, which does not change."""
     x0, _, x1, _ = bbox(contours)
     return shift(contours, (advance - (x1 - x0)) / 2 - x0)
 
 
-def centre(b, advance, name, uni):
-    """Centre the drawn ink in a fixed advance."""
+def centre(b: B, advance: float, name: str, uni: Union[int, Sequence[int], None]) -> Glyph:
+    """Centre the drawn ink in a fixed advance (font units)."""
     b.c = centre_ink(b.c, advance)
-    return b.glyph(name, uni, advance / b.sx)
+    return Glyph(name, uni, round(advance), b.c)
 
 
-def rescue_bleed(b, advance, margin=0):
-    """Pull ink that has escaped its advance back inside it.
-
-    `advance` is in font units. Ink over the left edge is shifted in (the
-    glyph moves, the box does not); ink over the right edge grows the advance.
-    """
-    x0, _, x1, _ = bbox(b.c)
-    if x0 < margin:
-        b.c = shift(b.c, margin - x0)
-        x1 += margin - x0
-    if x1 > advance - margin:
-        advance = x1 + margin
-    return advance
+def refit(g: Glyph, left: float, right: float) -> Glyph:
+    """Re-place a built glyph's ink with new sidebearings (font units)."""
+    x0, _, x1, _ = bbox(g.contours)
+    g.contours = shift(g.contours, left - x0)
+    g.adv = round(left + (x1 - x0) + right)
+    return g
 
 
-def _scaled_contours(contours, sx, sy, dx=0, dy=0):
+def scaled(contours: Sequence[Contour], sx: float, sy: float, dx: float = 0,
+           dy: float = 0) -> list[Contour]:
     return [
         Contour([(x * sx + dx, y * sy + dy, on) for x, y, on in c.pts], c.hole)
         for c in contours
     ]
 
 
-def _centered_scaled(contours, cx, cy, width, height):
-    bb = bbox(contours)
-    scale = min(width / (bb[2] - bb[0]), height / (bb[3] - bb[1]))
-    dx = cx - (bb[0] + bb[2]) * scale / 2
-    dy = cy - (bb[1] + bb[3]) * scale / 2
-    return _scaled_contours(contours, scale, scale, dx, dy)
-
-
-def _flipped_y(contours):
-    bb = bbox(contours)
-    axis = (bb[1] + bb[3]) / 2
-    return [
-        Contour([(x, 2 * axis - y, on) for x, y, on in c.pts], c.hole)
-        for c in contours
-    ]
+def rotated180(contours: Sequence[Contour], cx: float, cy: float) -> list[Contour]:
+    return [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in c.pts], c.hole) for c in contours]

@@ -10,14 +10,13 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import newTable
-from fontTools.ttLib.tables._g_l_y_f import OVERLAP_COMPOUND
-
-OVERLAP_SIMPLE = 0x40
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 
-from geom import draw_contours, bbox, Contour, poly
+from geom import bbox, Contour, poly
 import latin
-from latin_base import Glyph, X, CAP, ASC, DESC
+from latin import STEM_CENTRED, stem_half
+from latin_base import Glyph, X, CAP, ZONES
+from outline import draw_truetype, finalize
 
 VERSION = "1.100"
 FAMILY = "Simt Font"
@@ -36,9 +35,14 @@ LICENSE_URL = "https://openfontlicense.org"
 SOURCE_DATE_EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1795737600"))
 BUILD_TIMESTAMP = timestampSinceEpoch(SOURCE_DATE_EPOCH)
 
+# One nib per weight: W is a vertical stem, H a horizontal stroke. sx widens
+# Bold's design so its counters keep their room. sp is the spacing table:
+# the sidebearing of a straight, round, diagonal or terminal side.
 WEIGHTS = {
-    "Regular": dict(W=82, H=74, g=22, k=62, dot=92, sx=1.0, wght=400),
-    "Bold": dict(W=122, H=108, g=26, k=88, dot=126, sx=1.07, wght=700),
+    "Regular": dict(W=86, H=72, dot=100, sx=1.0, wght=400, g=22, k=62,
+                    sp=dict(S=60, O=40, V=12, T=30)),
+    "Bold": dict(W=140, H=114, dot=150, sx=1.07, wght=700, g=26, k=88,
+                 sp=dict(S=52, O=34, V=8, T=24)),
 }
 
 TYPO_ASC, TYPO_DESC, TYPO_GAP = 980, -400, 0
@@ -84,9 +88,18 @@ def collect(P, with_arabic=True):
     return glyphs, feats
 
 
+def final_glyphs(style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
+    """Every glyph of a weight with its drawing merged into one clean outline."""
+    glyphs, arabic_fea = collect(WEIGHTS[style], with_arabic)
+    for g in glyphs:
+        if g.contours and not g.components:
+            g.contours = finalize(g.contours, ZONES)
+    return glyphs, arabic_fea
+
+
 def build(style, out_dir, with_arabic=True, extra_cmap=None):
     P = WEIGHTS[style]
-    glyphs, arabic_fea = collect(P, with_arabic)
+    glyphs, arabic_fea = final_glyphs(style, with_arabic)
     order = [g.name for g in glyphs]
     assert len(order) == len(set(order)), [n for n in order if order.count(n) > 1]
     by = {g.name: g for g in glyphs}
@@ -112,18 +125,10 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
             for cn, dx, dy in g.components:
                 pen.addComponent(cn, (1, 0, 0, 1, dx, dy))
         else:
-            draw_contours(pen, g.contours)
+            draw_truetype(g.contours, pen)
         tt[g.name] = pen.glyph()
     fb.setupGlyf(tt)
     glyf = fb.font["glyf"]
-    for name in order:
-        gl = glyf[name]
-        if gl.isComposite():
-            for comp in gl.components:
-                comp.flags |= OVERLAP_COMPOUND
-                break
-        elif gl.numberOfContours > 1 or by[name].overlap:
-            gl.flags[0] |= OVERLAP_SIMPLE
 
     metrics = {}
     for name in order:
@@ -273,10 +278,10 @@ def latin_marks(glyphs, W):
         bb = bbox(g.contours)
         width = bb[2] - bb[0]
         x = (bb[0] + bb[2]) / 2
-        if g.name in ("I", "L", "l", "r", "f"):
+        if g.name in STEM_CENTRED:
             # the stem's own centre, the same place the composer puts a mark on
             # these letters, so an attached mark and a precomposed one agree
-            x = bb[0] + W / 2
+            x = bb[0] + stem_half(g.name, W)
         elif g.name in ("J", "j"):
             x = bb[2] - width * 0.08
         lines.append(

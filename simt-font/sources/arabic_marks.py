@@ -3,7 +3,8 @@
 Also the anchors and features that place marks and join forms.
 """
 import math
-from geom import Contour, Path, bbox, diag, mirror_x, poly, ring, shift, stroke
+from geom import (Contour, Path, _arc_segs, bbox, contour_from_segments, diag, mirror_x,
+                  poly, ring, shift, stroke)
 from latin_base import Glyph, X, centre_ink
 from arabic_base import A, ARS
 
@@ -127,16 +128,12 @@ def arabic_digits(P):
         tail = width * 0.72
         right = bx + outer
         left = right - tail
-        angle = 2 * math.pi - math.acos((left - bx) / outer)
-        arc = [
-            (bx + outer * math.cos(angle * i / 56),
-             by + outer * math.sin(angle * i / 56), False)
-            for i in range(1, 56)
-        ]
-        join = (left, by + outer * math.sin(angle), True)
+        angle = 360 - math.degrees(math.acos((left - bx) / outer))
+        arc = _arc_segs(bx, by, outer, outer, 0, angle)
+        join = arc[-1][-1]
         inner = Contour(ring(bx, by, 62, 62, 0, 0)[0].pts, hole=True)
-        outer_contour = Contour(
-            [(right, by, True), *arc, join, (left, 0, True), (right, 0, True)]
+        outer_contour = contour_from_segments(
+            arc + [("L", join, (left, 0)), ("L", (left, 0), (right, 0)), ("L", (right, 0), (right, by))]
         )
         a.c = [inner, outer_contour]
     g("uni0669", 0x669, nine, center=True)

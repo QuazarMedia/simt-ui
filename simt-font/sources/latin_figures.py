@@ -1,0 +1,142 @@
+"""Simt Latin: figures.
+
+Lining figures at capital height on one tabular advance, so columns of
+numbers align. They take the lowercase nib, the round letters' superellipse
+and the shared terminals; the zero carries the nuqta so it never reads as O.
+"""
+import math
+
+from latin_base import B, FIG, FIGW, OVC, centre, rotated180
+
+
+def _wd(b):
+    return b.W / b.sx
+
+
+def _fig(b, name, uni):
+    """Centre the ink on the tabular advance (Bold widens with its design)."""
+    return centre(b, FIGW * b.sx, name, uni)
+
+
+def g_zero(P):
+    b = B(P)
+    b.oval(226, FIG / 2, 226, FIG / 2 + OVC, k=0.62)
+    counter = 2 * b.x(226) - 2 * b.W
+    b.dot(226, FIG / 2, min(b.P["dot"] * 0.9, counter * 0.42))
+    return _fig(b, "zero", 0x30)
+
+
+def g_one(P):
+    b = B(P)
+    W = _wd(b)
+    xs = 330
+    b.stem(xs, 0, FIG + 4, top="cut")
+    # the flag leaves the stem's upper left and falls to a square tip
+    p = b.path((xs - W * 0.2, FIG - 40)).L((xs - 205, FIG - 200))
+    b.stroke(p, b.W * 0.92, end=("tilt", 0))
+    return _fig(b, "one", 0x31)
+
+
+def g_two(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    yt = FIG + OVC - H / 2
+    p = b.spline([(W / 2 + 12, FIG - 150, 76), (230, yt, 0), (405, FIG - 190, -90),
+                  (300, 330, -128, 0.95), (W / 2 + 6, H * 0.8, -124)], 1.04)
+    b.stroke(p, start=("tilt", 10), end=("cut", 0))
+    b.bar(W / 2 - W / 2, 452, 0)
+    return _fig(b, "two", 0x32)
+
+
+def g_three(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    yt = FIG + OVC - H / 2
+    yb = -OVC + H / 2
+    ym = FIG * 0.56
+    up = b.spline([(W / 2 + 6, FIG - 140, 78), (220, yt, 0), (396, FIG - 170, -90),
+                   (210, ym, 180)], 1.04)
+    b.stroke(up, start=("tilt", 10))
+    lo = b.spline([(200, ym, 0), (416, FIG * 0.27, -90), (215, yb, 180),
+                   (W / 2 - 4, 132, 120)], 1.04)
+    b.stroke(lo, end=("tilt", -8))
+    return _fig(b, "three", 0x33)
+
+
+def g_four(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    xs = 360
+    yb = 190
+    b.stem(xs, 0, FIG)
+    b.bar(0, 470, yb)
+    w = b.W * 0.92
+    top, foot_y = (xs - 8, FIG - 10), yb + H * 0.6
+    run = b.x(top[0]) - 0
+    hw = w / 2 / math.sin(math.atan2(top[1] - foot_y, run))
+    # the diagonal's outer edge lands on the bar's left end
+    p = b.path(top).L((hw / b.sx, foot_y))
+    b.stroke(p, w, start=("cut", 0), end=("cut", 0))
+    return _fig(b, "four", 0x34)
+
+
+def g_five(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    yb = -OVC + H / 2
+    x0 = 70
+    b.bar(x0 - W / 2, 420, FIG - H)
+    # one stroke: down the upright, a corner, then round the bowl
+    p = b.path((x0, FIG - H / 2)).L((x0 - 12, 395))
+    bowl = b.spline([(x0 - 12, 395, 40), (235, 452, 0), (420, 232, -90), (215, yb, 180),
+                     (W / 2 - 8, 125, 124)], 1.04)
+    p.segs += bowl.segs
+    p.cur = bowl.cur
+    b.stroke(p, start=("cut", 0), end=("tilt", -8))
+    return _fig(b, "five", 0x35)
+
+
+def _six(b):
+    W, H = _wd(b), b.H
+    cx, ry = 226, 236
+    b.oval(cx, ry - OVC, cx, ry)
+    yt = FIG + OVC - H / 2
+    p = b.spline([(W / 2, 230, 90), (250, yt, 0, 1.0), (420, FIG - 120, -42)], 1.0)
+    b.stroke(p, end=("tilt", 8))
+
+
+def g_six(P):
+    b = B(P)
+    _six(b)
+    return _fig(b, "six", 0x36)
+
+
+def g_nine(P):
+    b = B(P)
+    _six(b)
+    b.c = rotated180(b.c, b.x(226), FIG / 2)
+    return _fig(b, "nine", 0x39)
+
+
+def g_seven(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    b.bar(0, 452, FIG - H)
+    p = b.path((452 - W * 0.4, FIG - H + 4)).L((165, 0))
+    b.stroke(p, b.W * 0.96, start=("cut", 0), end=("cut", 0))
+    return _fig(b, "seven", 0x37)
+
+
+def g_eight(P):
+    b = B(P)
+    H = b.H
+    cx = 226
+    rt, rb = 190, 220
+    top_ry = 176 + OVC
+    bot_ry = 200 + OVC
+    b.oval(cx, FIG + OVC - top_ry, rt, top_ry)
+    b.oval(cx, bot_ry - OVC, rb, bot_ry)
+    return _fig(b, "eight", 0x38)
+
+
+FIGURES = [g_zero, g_one, g_two, g_three, g_four, g_five, g_six, g_seven, g_eight, g_nine]

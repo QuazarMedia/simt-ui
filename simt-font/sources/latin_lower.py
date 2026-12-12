@@ -1,38 +1,54 @@
-"""Simt Sextant: Latin lowercase letters."""
+"""Simt Latin: lowercase.
+
+Every letter is built from a few shared parts so its proportions follow the
+others: the arch (n m h r, turned for u), the bowl that meets a stem (b d p q
+g a), the oval (o c e), the vee (v w y) and the horizon tail that ends every
+descender flat and fine (g j y).
+"""
 import math
-from geom import (Contour, TUCK, band_hidden, band_on_stem, diag_quad, inside_quad,
-                  poly, stroke)
-from latin_base import ASC, B, DESC, OV, X, fit_advance
+
+from geom import meet, poly
+from latin_base import ASC, B, DESC, OV, X, rotated180
 
 
-# ---------------------------------------------------------------- lowercase
+# Centre-to-centre distance between the stems of n, and of each m arch.
+N_SPAN = 334
+M_SPAN = 296
+# Where an arch or a bowl leaves its stem, and how thin it is there.
+JOIN_SCALE = 0.4
+ARCH_FROM = X - 205
 
-def arch(b, x_left_center, x_right_center, ytop=X, end_down=True, end_x=None):
-    """n-style arch leaving the left stem through a bearing slit."""
-    W = b.W
-    xe = x_left_center + W / 2 / b.sx  # stem right edge (design space)
-    x0 = xe + (0.8 * W / 2 - 5) / b.sx
-    y0 = ytop * 0.62
-    yt = ytop + OV - W / 2
-    xm = (x0 + x_right_center) / 2 + 8
-    p = b.path((x0, y0)).C((x0 + 45, y0 + 60), (xm - 95, yt), (xm, yt))
-    if end_down:
-        p.C((xm + 100, yt), (x_right_center, yt - 34), (x_right_center, yt - 150))
-        p.L((x_right_center, 0))
+
+def _wd(b):
+    """Stem width in design (unscaled) units."""
+    return b.W / b.sx
+
+
+def arch(b, xl, xr, leg=True, end=None, end_cap="butt"):
+    """The n arch: leaves the stem centred on xl thinly, crests just right of
+    the middle, and runs down the stem at xr (or stops at `end`)."""
+    W = _wd(b)
+    yA = X + OV - b.H / 2
+    s = (xl + W * 0.12, ARCH_FROM)
+    xm = xl + (xr - xl) * 0.5 + 10
+    p = b.path(s).C((s[0] + 6, s[1] + 105), (xm - (xm - s[0]) * 0.62, yA), (xm, yA))
+    if end is None:
+        yR = X - 215
+        p.C((xm + (xr - xm) * 0.6, yA), (xr, yR + (yA - yR) * 0.6), (xr, yR))
+        if leg:
+            p.L((xr, 0))
     else:
-        ex = end_x
-        p.C((xm + 55, yt), (ex - 20, yt - 6), (ex, yt - 34))
-    b.stroke(p)
+        ex, ey = end
+        p.C((xm + (ex - xm) * 0.55, yA), (ex - 12, ey + 18), (ex, ey))
+    b.stroke(p, start="butt", end=end_cap, profile=[(0.0, JOIN_SCALE), (0.24, 1.0)])
 
 
 def g_n(P, name="n", uni=0x6E, asc=False):
     b = B(P)
-    W = b.W / b.sx
-    xl = 58 + W / 2
-    xr = xl + 336
-    b.stem(xl, 0, ASC if asc else X, "R")
-    arch(b, xl, xr)
-    return b.glyph(name, uni, xr + W / 2 + 58)
+    xl = _wd(b) / 2
+    b.stem(xl, 0, (ASC if asc else X) + 6, top="cut")
+    arch(b, xl, xl + N_SPAN)
+    return b.fit(name, uni, "S", "S")
 
 
 def g_h(P):
@@ -41,137 +57,159 @@ def g_h(P):
 
 def g_m(P):
     b = B(P)
-    W = b.W / b.sx
-    xl = 58 + W / 2
-    x2 = xl + 292
-    x3 = x2 + 292
-    b.stem(xl, 0, X, "R")
-    arch(b, xl, x2)
-    arch(b, x2, x3)
-    return b.glyph("m", 0x6D, x3 + W / 2 + 58)
+    xl = _wd(b) / 2
+    b.stem(xl, 0, X + 6, top="cut")
+    arch(b, xl, xl + M_SPAN)
+    arch(b, xl + M_SPAN, xl + 2 * M_SPAN)
+    return b.fit("m", 0x6D, "S", "S")
 
 
 def g_r(P):
     b = B(P)
-    W = b.W / b.sx
-    xl = 58 + W / 2
-    b.stem(xl, 0, X, "R")
-    # short arch
-    xe = xl + W / 2
-    x0 = xe + (0.8 * b.W / 2 - 5) / b.sx
-    y0 = X * 0.62
-    yt = X + OV - b.W / 2
-    p = b.path((x0, y0)).C((x0 + 45, y0 + 60), (x0 + 80, yt), (x0 + 140, yt)).L((x0 + 190, yt))
-    b.stroke(p)
-    return b.glyph("r", 0x72, x0 + 190 + 30)
+    xl = _wd(b) / 2
+    b.stem(xl, 0, X + 6, top="cut")
+    arch(b, xl, xl + 250, end=(xl + 250, X - 70), end_cap=("tilt", -12))
+    return b.fit("r", 0x72, "S", "T")
 
 
 def g_u(P):
-    """u is the n arch rotated 180 degrees, so both share one curve."""
     b = B(P)
-    W = b.W / b.sx
-    xl = 58 + W / 2
-    xr = xl + 336
-    tmp = B(P)
-    arch(tmp, xl, xr)
-    cx = (xl + xr) / 2 * b.sx
-    b.c += [Contour([(2 * cx - x, X - y, on) for x, y, on in c.pts], c.hole) for c in tmp.c]
-    b.stem(xr, 0, X, "R")
-    b.stem(xl, 250, X, "R")
-    return b.glyph("u", 0x75, xr + W / 2 + 58)
+    W = _wd(b)
+    xl = W / 2
+    xr = xl + N_SPAN
+    t = B(P)
+    arch(t, xl, xr, leg=False)
+    b.c += _turned(t.c, b.x((xl + xr) / 2), X / 2)
+    b.stem(xr, 0, X + 6, top="cut")
+    b.stem(xl, X - ARCH_FROM - 30, X + 6, top="cut")
+    return b.fit("u", 0x75, "S", "S")
+
+
+def _turned(contours, cx, cy):
+    return rotated180(contours, cx, cy)
 
 
 def g_i(P, dotted=True, name="i", uni=0x69):
     b = B(P)
-    W = b.W / b.sx
-    xc = 58 + W / 2
-    b.stem(xc, 0, X, "R")
+    xl = _wd(b) / 2
+    b.stem(xl, 0, X + 6, top="cut")
     if dotted:
-        b.dot(xc, X + 95)
-    return b.glyph(name, uni, xc + W / 2 + 58)
+        b.dot(xl, X + 160)
+    return b.fit(name, uni, "S", "S")
 
 
 def g_dotless(P):
     return g_i(P, False, "dotlessi", 0x131)
 
 
-def g_j(P):
+def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10):
+    """A descender: down the stem at x, round into a flat run that tapers to
+    a fine tip at x_tip. The same ending as an Arabic final."""
+    yb = depth + b.H / 2
+    r = min(150, abs(x - x_tip) * 0.55)
+    p = b.path((x, y_from)).L((x, yb + r))
+    sgn = -1 if x_tip < x else 1
+    p.C((x, yb + r * 0.45), (x + sgn * r * 0.45, yb), (x + sgn * r, yb))
+    p.C((x + sgn * (r + (abs(x_tip - x) - r) * 0.5), yb), (x_tip - sgn * 20, yb + rise * 0.4), (x_tip, yb + rise))
+    b.stroke(p, profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.42)])
+
+
+def g_j(P, dotted=True, name="j", uni=0x6A):
     b = B(P)
-    W = b.W / b.sx
-    xc = 150
-    yb = DESC + b.W / 2
-    p = b.path((xc, X - 60)).L((xc, DESC + 140)).C((xc, yb + 30), (xc - 30, yb), (xc - 90, yb)).L((xc - 150, yb))
-    b.stroke(p)
-    b.stem(xc, 0, X, "R")
-    b.dot(xc, X + 95)
-    return b.glyph("j", 0x6A, xc + W / 2 + 58)
+    W = _wd(b)
+    xl = 170
+    b.stem(xl, X - 60, X + 6, top="cut")
+    horizon_tail(b, xl, X - 40, xl - 190)
+    if dotted:
+        b.dot(xl, X + 160)
+    return b.fit(name, uni, 4, "S")
+
+
+def g_jdotless(P):
+    return g_j(P, False, "jdotless", 0x237)
+
+
+def foot(b, x, y_top, x_end, y_end=None, top="cut"):
+    """A stem that turns right at the baseline into a short tapered foot (l t)."""
+    yb = b.H / 2
+    y_end = yb + 8 if y_end is None else y_end
+    r = 105
+    p = b.path((x, y_top)).L((x, yb + r))
+    p.C((x, yb + r * 0.4), (x + r * 0.42, yb), (x + r, yb))
+    p.C((x_end - 40, yb), (x_end - 12, y_end - 3), (x_end, y_end))
+    b.stroke(p, end=("tilt", 10), profile=[(0.0, 1.0), (0.75, 1.0), (1.0, 0.78)])
 
 
 def g_l(P):
     b = B(P)
-    W = b.W / b.sx
-    xc = 58 + W / 2
-    yb = b.W / 2
-    p = b.path((xc, ASC - 60)).L((xc, 150)).C((xc, yb + 40), (xc + 30, yb), (xc + 90, yb)).L((xc + 140, yb))
-    b.stroke(p)
-    b.stem(xc, 200, ASC, "R")
-    return b.glyph("l", 0x6C, xc + 140 + 34)
+    xl = _wd(b) / 2
+    b.stem(xl, 200, ASC + 6, top="cut")
+    foot(b, xl, 260, xl + 175)
+    return b.fit("l", 0x6C, "S", "T")
 
 
 def g_t(P):
     b = B(P)
-    W = b.W / b.sx
-    xc = 130
-    yb = b.W / 2
-    p = b.path((xc, 600)).L((xc, 150)).C((xc, yb + 40), (xc + 30, yb), (xc + 90, yb)).L((xc + 150, yb))
-    b.stroke(p)
-    b.stem(xc, 250, 650, "R")
-    b.hbar(xc - 108, xc + 150, X - b.H / 2)
-    return b.glyph("t", 0x74, xc + 150 + 30)
+    xl = 120
+    b.stem(xl, 200, 660, top="cut")
+    foot(b, xl, 260, xl + 195)
+    b.bar(xl - 118, xl + 172, X - b.H)
+    return b.fit("t", 0x74, "T", "T")
 
 
 def g_f(P):
     b = B(P)
-    xc = 140
-    yt = ASC + OV - b.W / 2
-    p = b.path((xc, 0)).L((xc, 520)).C((xc, 660), (xc + 40, yt), (xc + 120, yt)).L((xc + 185, yt))
-    b.stroke(p)
-    b.hbar(xc - 108, xc + 160, X - b.H / 2)
-    return b.glyph("f", 0x66, xc + 185 + 20)
+    xl = 122
+    yt = ASC + OV - b.H / 2
+    p = b.path((xl, 0)).L((xl, ASC - 190))
+    p.C((xl, ASC - 70), (xl + 50, yt), (xl + 130, yt))
+    p.C((xl + 175, yt), (xl + 205, yt - 8), (xl + 226, yt - 26))
+    b.stroke(p, end=("tilt", -12))
+    b.bar(xl - 120, xl + 172, X - b.H)
+    return b.fit("f", 0x66, "T", "T")
 
 
-def bowl_side(b, stem_c, cx_side, ybot, ytop, rxo, toward="L"):
-    """Bowl attached to a stem with bearing slits. toward: side the bowl
-    extends to ('L' for d/q, 'R' for b/p)."""
-    W = b.W
-    cy = (ybot + ytop) / 2
-    ryo = (ytop - ybot) / 2 + OV
-    if toward == "L":
-        sl = stem_c * b.sx - W / 2
-        cx = (sl + W / 2 - rxo * b.sx) / b.sx
-        cos_t = (rxo * b.sx - W / 2 + 10) / (rxo * b.sx)
-        t = math.degrees(math.acos(max(-1, min(1, cos_t))))
-        b.sector(cx, cy, rxo, ryo, t, 360 - t)
-    else:
-        sr = stem_c * b.sx + W / 2
-        cx = (sr - W / 2 + rxo * b.sx) / b.sx
-        cos_t = (rxo * b.sx - W / 2 + 10) / (rxo * b.sx)
-        t = math.degrees(math.acos(max(-1, min(1, cos_t))))
-        b.sector(cx, cy, rxo, ryo, 180 + t, 180 - t + 360)
-    return cx
+# ---------------------------------------------------------------- bowls
+
+def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None,
+         thin_top=True, thin_bot=True):
+    """A bowl that leaves the stem centred on xs and returns to it.
+
+    toward: 'L' (d q g) or 'R' (b p). The bowl's far side is `width` from the
+    stem's centre; it meets the stem thinly unless thin_top/thin_bot is off.
+    """
+    W = _wd(b)
+    sgn = -1 if toward == "L" else 1
+    yt = top + OV - b.H / 2
+    yb = bottom - OV + b.H / 2
+    xf = xs + sgn * (width - W / 2)          # far side, centre line
+    xm = xs + sgn * (width * 0.47)           # crest and trough
+    cy = (top + bottom) / 2
+    jt = top - 150 if join_top is None else join_top
+    jb = bottom + 140 if join_bot is None else join_bot
+    s0 = (xs - sgn * W * 0.12, jt)
+    s1 = (xs - sgn * W * 0.12, jb)
+    k = 0.6
+    p = b.path(s0)
+    p.C((s0[0] + sgn * 8, s0[1] + 90), (xm + (s0[0] - xm) * 0.55, yt), (xm, yt))
+    p.C((xm + (xf - xm) * k, yt), (xf, cy + (yt - cy) * k), (xf, cy))
+    p.C((xf, cy + (yb - cy) * k), (xm + (xf - xm) * k, yb), (xm, yb))
+    p.C((xm + (s1[0] - xm) * 0.55, yb), (s1[0] + sgn * 8, s1[1] - 90), s1)
+    prof = [(0.0, JOIN_SCALE if thin_top else 1.0), (0.17, 1.0), (0.83, 1.0),
+            (1.0, JOIN_SCALE if thin_bot else 1.0)]
+    b.stroke(p, profile=prof)
 
 
 def g_d(P, name="d", uni=0x64, desc=False):
     b = B(P)
-    W = b.W / b.sx
-    rxo = 232
-    xs = 40 + 2 * rxo - W / 2 - 10
+    W = _wd(b)
+    xs = 338
     if desc:
         b.stem(xs, DESC, X)
     else:
-        b.stem(xs, 0, ASC, "R")
-    bowl_side(b, xs, None, 0, X, rxo, "L")
-    return fit_advance(b, 40, 58, name, uni)
+        b.stem(xs, 0, ASC + 6, top="cut")
+    bowl(b, xs, "L")
+    return b.fit(name, uni, "O", "S")
 
 
 def g_q(P):
@@ -180,15 +218,13 @@ def g_q(P):
 
 def g_b(P, name="b", uni=0x62, desc=False):
     b = B(P)
-    W = b.W / b.sx
-    xs = 58 + W / 2
-    rxo = 232
+    xs = _wd(b) / 2
     if desc:
-        b.stem(xs, DESC, X, "R")
+        b.stem(xs, DESC, X + 6, top="cut")
     else:
-        b.stem(xs, 0, ASC, "R")
-    cx = bowl_side(b, xs, None, 0, X, rxo, "R")
-    return b.glyph(name, uni, cx + rxo + 40)
+        b.stem(xs, 0, ASC + 6, top="cut")
+    bowl(b, xs, "R")
+    return b.fit(name, uni, "S", "O")
 
 
 def g_p(P):
@@ -197,148 +233,191 @@ def g_p(P):
 
 def g_g(P):
     b = B(P)
-    W = b.W / b.sx
-    rxo = 232
-    xs = 40 + 2 * rxo - W / 2 - 10
-    b.stem(xs, 120, X)
-    cx = bowl_side(b, xs, None, 0, X, rxo, "L")
-    yb = DESC + b.W / 2
-    p = b.path((xs, 200)).L((xs, DESC + 150)).C((xs, yb + 40), (xs - 50, yb), (cx + 20, yb))
-    # the tail stops level with the bowl's left side, so g keeps d's advance
-    tail = (40 + b.W / 2) / b.sx
-    p.C((cx - 120, yb), (tail + 8 / b.sx, yb + 30), (tail, yb + 80))
-    b.stroke(p)
-    return fit_advance(b, 40, 58, "g", 0x67)
-
-
-def g_o(P):
-    b = B(P)
-    rxo = 236
-    cx = 40 + rxo
-    b.ring(cx, X / 2, rxo, X / 2 + OV)
-    return b.glyph("o", 0x6F, cx + rxo + 40)
-
-
-def g_c(P):
-    b = B(P)
-    rxo = 226
-    cx = 40 + rxo
-    b.sector(cx, X / 2, rxo, X / 2 + OV, 42, 318)
-    return b.glyph("c", 0x63, cx + rxo * 0.78 + 40)
-
-
-def g_e(P):
-    b = B(P)
-    rxo = 234
-    cx = 40 + rxo
-    cy = X / 2
-    b.sector(cx, cy, rxo, X / 2 + OV, 0, 322)
-    h = b.H * 0.92
-    b.hbar(cx - rxo + b.W / b.sx - 4, cx + rxo, cy - 8, h)
-    return b.glyph("e", 0x65, cx + rxo + 40)
+    W = _wd(b)
+    xs = 338
+    bowl(b, xs, "L", join_bot=120)
+    horizon_tail(b, xs, X, xs - 300, rise=14)
+    return b.fit("g", 0x67, "O", "S")
 
 
 def g_a(P):
     b = B(P)
-    W = b.W / b.sx
-    xs = 400
-    yt = X + OV - b.W / 2
-    p = b.path((70, 430)).C((95, 480), (160, yt), (240, yt)).C((340, yt), (xs, yt - 50), (xs, 330)).L((xs, 0))
-    b.stroke(p)
-    # bowl
-    yb = -OV + b.W / 2
-    ybar = 300
-    x_end = xs - W / 2 + 6 / b.sx
-    p2 = b.path((x_end, ybar)).L((210, ybar)).C((115, ybar), (55, 250), (55, 160))
-    p2.C((55, 65), (120, yb), (210, yb)).C((290, yb), (330, yb + 10), (xs - W * 0.2, yb + 30))
-    b.stroke(p2, b.W * 0.94)
-    return fit_advance(b, 40, 40, "a", 0x61)
+    W = _wd(b)
+    H = b.H
+    xs = 342                        # stem centre
+    xl = W / 2                      # bowl's left side, centre line
+    yA = X + OV - H / 2
+    yb = -OV + H / 2
+    # the top arch: a terminal at the upper left, over the crest, down the stem
+    yt = X * 0.56 - (H - 72) * 0.6          # bowl top, lower as the weight grows
+    yterm = X - 120 + (H - 72) * 0.3        # terminal, clear of the bowl in every weight
+    p = b.spline([(xl + 26, yterm, 58), (xl + 150, yA, 0), (xs, X - 175, -90)], 1.05)
+    p.L((xs, 0))
+    b.stroke(p, start=("tilt", 10))
+    # the bowl: out of the stem along its top, round the left, back up thinly
+    p = b.spline([(xs, yt, 180), (xl + 150, yt, 180, 0.9), (xl, 145, -90), (xl + 150, yb, 0),
+                  (xs - W * 0.14, 125, 72)], 1.08)
+    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (0.8, 1.0), (1.0, JOIN_SCALE)])
+    return b.fit("a", 0x61, "O", "S")
 
 
-def s_path(b, x0, x1, y0, y1, ov=OV):
-    """S-curve spine path from top-right terminal to bottom-left terminal."""
-    w = x1 - x0
-    h = y1 - y0
-    W = b.W
-    yt, yb = y1 + ov - W / 2, y0 - ov + W / 2
-    ym = y0 + h * 0.52
+# ---------------------------------------------------------------- ovals
+
+O_RX = 241          # half the o's ink width (Regular design units)
+O_RY = X / 2 + OV
+
+
+def g_o(P):
+    b = B(P)
+    b.oval(O_RX, X / 2, O_RX, O_RY)
+    return b.fit("o", 0x6F, "O", "O")
+
+
+def g_c(P):
+    b = B(P)
+    rx = O_RX - 12
+    b.oval_arc(rx, X / 2, rx, O_RY, 46, 316, start=("tilt", 14), end=("tilt", -14))
+    return b.fit("c", 0x63, "O", "T")
+
+
+def g_e(P):
+    b = B(P)
+    rx = O_RX - 4
+    H = b.H * 0.94
+    yb = X / 2 + 12 - H / 2
+    b.oval_arc(rx, X / 2, rx, O_RY, 0, 318, end=("tilt", -14))
+    b.bar(_wd(b) / 2, 2 * rx, yb, H)
+    return b.fit("e", 0x65, "O", "T")
+
+
+def s_path(b, x0, x1, top, bottom, ov=OV):
+    """The s spine from the upper terminal to the lower one. x0..x1 is the
+    ink's span (design units), top/bottom its heights; s, S and the dollar."""
+    W = _wd(b)
+    H = b.H
+    yt, yb = top + ov - H / 2, bottom - ov + H / 2
+    l, r = x0 + W / 2, x1 - W / 2
+    h = top - bottom
     xm = (x0 + x1) / 2
-    p = b.path((x1 - w * 0.02, y1 - h * 0.18))
-    p.C((x1 - w * 0.12, yt - h * 0.02), (xm + w * 0.18, yt), (xm, yt))
-    p.C((xm - w * 0.32, yt), (x0 + W / 2 / b.sx, yt - h * 0.1), (x0 + W / 2 / b.sx, y1 - h * 0.25))
-    p.C((x0 + W / 2 / b.sx, ym + h * 0.06), (xm - w * 0.2, ym + h * 0.02), (xm, ym - h * 0.02))
-    p.C((xm + w * 0.25, ym - h * 0.06), (x1 - W / 2 / b.sx, ym - h * 0.14), (x1 - W / 2 / b.sx, y0 + h * 0.24))
-    p.C((x1 - W / 2 / b.sx, yb + h * 0.1), (xm + w * 0.32, yb), (xm, yb))
-    p.C((xm - w * 0.22, yb), (x0 + w * 0.08, yb + h * 0.03), (x0, y0 + h * 0.2))
-    return p
+    return b.spline([
+        (r - 6, top - h * 0.17, 126),
+        (xm + 6, yt, 180),
+        (l + 2, top - h * 0.25, -90),
+        (xm, bottom + h * 0.515, -24, 0.92),
+        (r - 2, bottom + h * 0.245, -90),
+        (xm - 6, yb, 180),
+        (l + 4, bottom + h * 0.13, 148),
+    ], 1.06)
 
 
 def g_s(P):
     b = B(P)
-    b.c = stroke(s_path(b, 42, 412, 0, X), b.W)
-    return fit_advance(b, 28, 30, "s", 0x73)
+    b.stroke(s_path(b, 0, 392, X, 0), start=("tilt", 12), end=("tilt", -12))
+    return b.fit("s", 0x73, "O", "O")
 
 
-def g_v(P, name="v", uni=0x76, y_extend=False):
-    b = B(P)
-    x0, x1 = 30 + b.W * 0.6 / b.sx, 470
-    xm = (x0 + x1) / 2
-    b.diag((x0, X), (xm, 0))
-    if y_extend:
-        b.diag((x1, X), (xm - (x1 - xm) * (-DESC) / X, DESC))
+# ---------------------------------------------------------------- diagonals
+
+def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None):
+    """A vee: two arms from the tops at xl and xr (centre lines) meeting at xv
+    on y_bot, cut flat at both heights. `flat` is the width of the vertex."""
+    w = w or b.W * 0.94
+    flat = w * 0.55 if flat is None else flat
+    h = y_top - y_bot
+    xl, xr, xv = b.x(xl), b.x(xr), b.x(xv)
+
+    def hw(x_top, x_bot):
+        s = h / math.hypot(x_bot - x_top, h)
+        return w / 2 / s
+    hl, hr = hw(xl, xv), hw(xr, xv)
+    # outer edges reach the vertex flat; inner edges meet in the crotch
+    ol_top, ol_bot = (xl - hl, y_top), (xv - flat / 2, y_bot)
+    or_top, or_bot = (xr + hr, y_top), (xv + flat / 2, y_bot)
+    il_top = (xl + hl, y_top)
+    ir_top = (xr - hr, y_top)
+    # inner edges are parallel to the outer ones, a horizontal 2*hw inside
+    il_bot = (ol_bot[0] + 2 * hl, y_bot)
+    ir_bot = (or_bot[0] - 2 * hr, y_bot)
+    crotch = meet(il_top, il_bot, ir_top, ir_bot)
+    if crotch[1] <= y_bot:
+        b.c += poly(ol_bot, or_bot, or_top, ir_top, ir_bot, il_bot, il_top, ol_top)
     else:
-        b.diag((x1, X), (xm, 0))
-    return b.glyph(name, uni, x1 + b.W * 0.6 / b.sx + 30)
+        b.c += poly(ol_bot, or_bot, or_top, ir_top, crotch, il_top, ol_top)
 
 
-def g_y(P):
-    return g_v(P, "y", 0x79, True)
+def g_v(P):
+    b = B(P)
+    vee(b, 0, 452, 226, X, 0)
+    return b.fit("v", 0x76, "V", "V")
 
 
 def g_w(P):
     b = B(P)
-    xs = [56, 225, 395, 565, 734]
-    b.diag((xs[0], X), (xs[1], 0))
-    b.diag((xs[2], X - 20), (xs[1], 0))
-    b.diag((xs[2], X - 20), (xs[3], 0))
-    b.diag((xs[4], X), (xs[3], 0))
-    return fit_advance(b, 35, 35, "w", 0x77)
+    w = b.W * 0.9
+    vee(b, 0, 352, 176, X, 0, w=w)
+    vee(b, 352, 704, 528, X, 0, w=w)
+    return b.fit("w", 0x77, "V", "V")
+
+
+def g_y(P):
+    b = B(P)
+    w = b.W * 0.94
+    xl, xr, xv = 0, 456, 228
+    # left arm to the vertex on the baseline
+    vee_arm(b, xl, xv, X, 0, w, "L")
+    # right arm straight on past the baseline, rounding into a horizon tail
+    dx = (xv - xr) / X                 # x per unit of drop along the arm
+    yb = DESC + b.H / 2
+    yk = -95                           # where the arm starts to round off
+    xk = xr + dx * (X - yk) + 0
+    ang = math.degrees(math.atan2(-1, dx * b.sx))
+    p = b.path((xr, X)).L((xk, yk))
+    tail = b.spline([(xk, yk, ang), (xk - 120, yb, 180), (xk - 230, yb + 12, 174)], 1.0)
+    p.segs += tail.segs
+    p.cur = tail.cur
+    b.stroke(p, w, start=("cut", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, 0.42)])
+    return b.fit("y", 0x79, "V", "V")
+
+
+def vee_arm(b, x_top, x_bot, y_top, y_bot, w, side):
+    """One arm of a vee, cut flat at both heights (side: which arm, for its
+    vertex flat)."""
+    b.diag((x_top, y_top), (x_bot + (-w * 0.2 if side == "L" else w * 0.2) / b.sx, y_bot), w)
 
 
 def g_x(P):
     b = B(P)
-    x0, x1 = 60, 440
-    b.diag((x0, X), (x1, 0))
-    b.diag((x1, X), (x0, 0))
-    return fit_advance(b, 35, 35, "x", 0x78)
+    w = b.W * 0.92
+    b.diag((0, X), (430, 0), w)
+    b.diag((430, X), (0, 0), w)
+    return b.fit("x", 0x78, "V", "V")
 
 
 def g_z(P):
     b = B(P)
-    x0, x1 = 50, 420
-    b.hbar(x0, x1, X - b.H / 2)
-    b.hbar(x0, x1 + 10, b.H / 2)
-    b.diag((x1 - 50, X - b.H), (x0 + 50, b.H))
-    return b.glyph("z", 0x7A, x1 + 50)
+    H = b.H
+    w = b.W * 0.98
+    x0, x1 = 0, 400
+    b.bar(x0 + 18, x1, X - H)
+    b.bar(x0, x1, 0)
+    b.diag((x1 - 52, X - H + 2), (x0 + 52, H - 2), w)
+    return b.fit("z", 0x7A, "T", "T")
 
 
 def g_k(P):
     b = B(P)
-    W = b.W / b.sx
-    xs = 58 + W / 2
-    b.stem(xs, 0, ASC, "R")
-    xe = xs + W / 2
-    sx = b.sx
+    W = _wd(b)
+    xs = W / 2
+    b.stem(xs, 0, ASC + 6, top="cut")
+    w = b.W * 0.92
+    # arm from the x-height to the stem, leg from the arm to the baseline
+    arm = b.path((xs + 330, X)).L((xs + W * 0.25, 175))
+    b.stroke(arm, w, start=("cut", 0))
+    jx, jy = xs + 330 - (330 - W * 0.25) * 0.48, X - (X - 175) * 0.48
+    leg = b.path((jx, jy)).L((xs + 372, 0))
+    b.stroke(leg, w, end=("cut", 0))
+    return b.fit("k", 0x6B, "S", "V")
 
-    # arm: one continuous band on the diagonal's own two edges, started on the
-    # stem instead of cut off flat at y=150, which left a stem-wide stub hanging
-    # under the arm (its horizontal cut is wider than the stem, so a flat cut
-    # could never hide inside it)
-    arm = diag_quad(((xe + 20 / sx) * sx, 150), (430 * sx, X), b.W)
-    b.c += poly(*band_on_stem(arm, xe * sx - TUCK))
-    # leg: the same band and line, top cut moved up its own line to where it sits
-    # inside the arm, so no corner leaks out under the arm
-    leg = band_hidden(diag_quad(((xe + 120) * sx, 255), (450 * sx, 0), b.W), arm, TUCK)
-    assert inside_quad(leg[0], arm) and inside_quad(leg[1], arm), "k leg cut escapes the arm"
-    b.c += poly(*leg)
-    return fit_advance(b, 58, 40, "k", 0x6B)
+
+LOWER = [g_a, g_b, g_c, g_d, g_e, g_f, g_g, g_h, g_i, g_j, g_k, g_l, g_m, g_n, g_o,
+         g_p, g_q, g_r, g_s, g_t, g_u, g_v, g_w, g_x, g_y, g_z, g_dotless, g_jdotless]

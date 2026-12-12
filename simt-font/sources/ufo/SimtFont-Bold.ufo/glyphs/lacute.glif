@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="lacute" format="2">
-  <advance width="309"/>
+  <advance width="351"/>
   <unicode hex="013A"/>
   <outline>
     <component base="l"/>
-    <component base="acutecomb.wide" xOffset="146" yOffset="765"/>
+    <component base="acutecomb" xOffset="122" yOffset="812"/>
   </outline>
 </glyph>

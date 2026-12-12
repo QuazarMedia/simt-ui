@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Verify that the editable UFO sources match the Simt TrueType fonts."""
+"""Verify that the editable UFO sources match the Simt TrueType fonts.
+
+The UFOs hold cubic masters; each TTF glyph must be exactly what the build's
+cubic-to-quadratic conversion makes of the UFO glyph.
+"""
+
+from __future__ import annotations
 
 import argparse
 from pathlib import Path
@@ -7,21 +13,24 @@ import sys
 from types import SimpleNamespace
 
 from fontTools.designspaceLib import DesignSpaceDocument
-from fontTools.pens.explicitClosingLinePen import ExplicitClosingLinePen
-from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables._g_l_y_f import Glyph as TTGlyph
+from fontTools.ttLib.tables._g_l_y_f import table__g_l_y_f
+from fontTools.ufoLib.glifLib import Glyph as GLIFGlyph
 from fontTools.ufoLib import UFOReader
 
 MODULE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MODULE / "sources"))
 
 from export_ufo import (  # noqa: E402
-    draw_cubic,
     glyph_unicodes,
     source_features,
     ufo_info,
 )
 import build as font_build  # noqa: E402
+from outline import CU2QU_MAX_ERR  # noqa: E402
 
 DEFAULT_FONT_DIR = MODULE / "fonts" / "ttf"
 DEFAULT_SOURCE_DIR = MODULE / "sources" / "ufo"
@@ -77,10 +86,22 @@ def check_designspace(source_dir):
         )
 
 
-def ttf_outline(glyph, glyf):
-    recording = RecordingPen()
-    draw_cubic(glyph, glyf, ExplicitClosingLinePen(recording))
-    return recording.value
+def glyph_key(glyph: TTGlyph, glyf: table__g_l_y_f) -> tuple:
+    """What a TrueType glyph holds: its points, on-curve flags and contour
+    ends, or its components and their offsets."""
+    if glyph.isComposite():
+        return ("components", [(c.glyphName, c.x, c.y) for c in glyph.components])
+    if glyph.numberOfContours == 0:
+        return ("empty",)
+    coordinates, ends, flags = glyph.getCoordinates(glyf)
+    return ("contours", list(coordinates), list(ends), [f & 1 for f in flags])
+
+
+def converted(ufo_glyph: GLIFGlyph, order: list[str]) -> TTGlyph:
+    """The TrueType glyph the build makes from a UFO glyph."""
+    pen = TTGlyphPen({name: None for name in order})
+    ufo_glyph.draw(Cu2QuPen(pen, CU2QU_MAX_ERR, reverse_direction=True))
+    return pen.glyph()
 
 
 def check_font(style, font_dir, source_dir):
@@ -113,13 +134,13 @@ def check_font(style, font_dir, source_dir):
             if glyph_name not in glyph_set:
                 continue
             glyph = glyph_set[glyph_name]
-            actual = RecordingPen()
-            glyph.draw(actual, outputImpliedClosingLine=True)
+            # drawing loads the lazy UFO glyph, its advance and code points too
+            actual = glyph_key(converted(glyph, order), glyf)
             if getattr(glyph, "width", 0) != font["hmtx"][glyph_name][0]:
                 width_mismatches.append(glyph_name)
             if sorted(getattr(glyph, "unicodes", [])) != expected_unicodes[glyph_name]:
                 unicode_mismatches.append(glyph_name)
-            if actual.value != ttf_outline(glyf[glyph_name], glyf):
+            if actual != glyph_key(glyf[glyph_name], glyf):
                 outline_mismatches.append(glyph_name)
 
         check(
@@ -133,7 +154,7 @@ def check_font(style, font_dir, source_dir):
             ", ".join(unicode_mismatches[:10]),
         )
         check(
-            f"{style} cubic outlines and components",
+            f"{style} cubic masters convert to the TrueType outlines",
             not outline_mismatches,
             ", ".join(outline_mismatches[:10]),
         )

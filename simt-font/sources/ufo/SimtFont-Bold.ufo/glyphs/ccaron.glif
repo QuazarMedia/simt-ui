@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="ccaron" format="2">
-  <advance width="516"/>
+  <advance width="471"/>
   <unicode hex="010D"/>
   <outline>
     <component base="c"/>
-    <component base="caroncomb.wide" xOffset="254" yOffset="547"/>
+    <component base="caroncomb" xOffset="241" yOffset="588"/>
   </outline>
 </glyph>

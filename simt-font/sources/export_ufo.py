@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Export the Simt TrueType fonts as editable UFO 3 sources."""
+"""Export the Simt fonts' cubic outlines as editable UFO 3 sources.
+
+The UFO masters hold the drawing itself: the finalized cubic contours the
+TrueType fonts are converted from, so their points sit at the extremes and an
+editor opens them with their curves intact. Names, metrics and metadata are
+read back from the built TTFs so the two always agree.
+"""
 
 import argparse
 from datetime import datetime, timezone
@@ -15,14 +21,12 @@ from fontTools.designspaceLib import (
     SourceDescriptor,
 )
 from fontTools.misc.timeTools import epoch_diff
-from fontTools.pens.basePen import BasePen
-from fontTools.pens.pointPen import SegmentToPointPen
-from fontTools.pens.reverseContourPen import ReverseContourPen
 from fontTools.ttLib import TTFont
 from fontTools.ufoLib import UFOWriter
 from fontTools.ufoLib.glifLib import Glyph
 
 import build as font_build
+from outline import draw_points as draw_contour_points
 
 MODULE = Path(__file__).resolve().parents[1]
 DEFAULT_FONT_DIR = MODULE / "fonts" / "ttf"
@@ -39,35 +43,6 @@ PANOSE_ATTRIBUTES = (
     "bMidline",
     "bXHeight",
 )
-
-
-class TrueTypeToCubicPen(BasePen):
-    def __init__(self, out_pen):
-        super().__init__(None)
-        self.out_pen = out_pen
-
-    def _moveTo(self, point):
-        self.out_pen.moveTo(point)
-
-    def _lineTo(self, point):
-        self.out_pen.lineTo(point)
-
-    def _curveToOne(self, control1, control2, point):
-        self.out_pen.curveTo(control1, control2, point)
-
-    def _closePath(self):
-        self.out_pen.closePath()
-
-    def _endPath(self):
-        self.out_pen.endPath()
-
-    def addComponent(self, glyph_name, transform):
-        self.out_pen.addComponent(glyph_name, transform)
-
-
-def draw_cubic(glyph, glyf, pen):
-    # BasePen materializes implied on-curve points in all-off-curve TrueType contours.
-    glyph.draw(TrueTypeToCubicPen(ReverseContourPen(pen)), glyf)
 
 
 def glyph_unicodes(font):
@@ -168,18 +143,27 @@ def source_features(style):
 def export_font(font_path, style, ufo_path):
     font = TTFont(font_path, recalcTimestamp=False)
     try:
-        glyf = font["glyf"]
         order = font.getGlyphOrder()
         unicodes = glyph_unicodes(font)
+        drawn, _ = font_build.final_glyphs(style)
+        by_name = {g.name: g for g in drawn}
+        missing = [n for n in order if n not in by_name]
+        if missing:
+            raise ValueError(f"{style}: no drawing for {', '.join(missing[:10])}")
         writer = UFOWriter(ufo_path, formatVersion=3, fileCreator="org.simt.font")
         glyph_set = writer.getGlyphSet()
         for glyph_name in order:
             glyph = Glyph(glyph_name, glyph_set)
             glyph.width = font["hmtx"][glyph_name][0]
             glyph.unicodes = unicodes[glyph_name]
+            source = by_name[glyph_name]
 
-            def draw_points(point_pen, name=glyph_name):
-                draw_cubic(glyf[name], glyf, SegmentToPointPen(point_pen))
+            def draw_points(point_pen, source=source):
+                if source.components:
+                    for component, dx, dy in source.components:
+                        point_pen.addComponent(component, (1, 0, 0, 1, dx, dy))
+                else:
+                    draw_contour_points(source.contours, point_pen)
 
             glyph_set.writeGlyph(
                 glyph_name, glyphObject=glyph, drawPointsFunc=draw_points

@@ -1,9 +1,41 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="iogonek" format="2">
-  <advance width="198"/>
+  <advance width="220"/>
   <unicode hex="012F"/>
   <outline>
-    <component base="dotlessi"/>
-    <component base="ogonekcomb" xOffset="99"/>
+    <contour>
+      <point x="60" y="610" type="line"/>
+      <point x="160" y="650" type="line"/>
+      <point x="160" y="750" type="line"/>
+      <point x="60" y="710" type="line"/>
+    </contour>
+    <contour>
+      <point x="145" y="-225" type="curve" smooth="yes"/>
+      <point x="149" y="-225"/>
+      <point x="153" y="-225"/>
+      <point x="157" y="-224" type="curve"/>
+      <point x="153" y="-196" type="line"/>
+      <point x="145" y="-196" type="line" smooth="yes"/>
+      <point x="111" y="-196"/>
+      <point x="105" y="-146"/>
+      <point x="103" y="-120" type="curve"/>
+      <point x="103" y="-115" type="line" smooth="yes"/>
+      <point x="103" y="-77"/>
+      <point x="130" y="-38"/>
+      <point x="146" y="0" type="curve"/>
+      <point x="153" y="0" type="line"/>
+      <point x="153" y="19" type="line"/>
+      <point x="155" y="26" type="line"/>
+      <point x="155" y="526" type="line"/>
+      <point x="67" y="491" type="line"/>
+      <point x="67" y="0" type="line"/>
+      <point x="73" y="0" type="line"/>
+      <point x="56" y="-37"/>
+      <point x="34" y="-70"/>
+      <point x="34" y="-115" type="curve"/>
+      <point x="35" y="-124" type="line"/>
+      <point x="39" y="-180"/>
+      <point x="88" y="-225"/>
+    </contour>
   </outline>
 </glyph>

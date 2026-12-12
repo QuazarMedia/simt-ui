@@ -32,11 +32,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `documentation/previews/` — character-set overviews and design comparison sheets
 - `sources/` — the Python build scripts and OpenType feature files
 - `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular and Bold
-- `sources/export_ufo.py` — regenerates the editable sources from the built TTFs
+- `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
-- `requirements.txt` — pinned fontTools build dependency
+- `requirements.txt` — pinned build dependencies (fontTools, skia-pathops)
 - `scripts/check-integrity.py` — offline verification script (checksums, name table, cmap, license)
-- `scripts/check_ufo_sources.py` — verifies UFO outlines, metrics, Unicode mappings, metadata and features against the TTFs
+- `scripts/check_ufo_sources.py` — verifies that each TTF glyph is the build's conversion of its UFO master, and the metrics, Unicode mappings, metadata and features
+- `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments
+- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins
 - `scripts/check_fontspector_report.py` — narrow QA gate for the documented U+0331 subset-data issue
 - `scripts/package_google_fonts.py` — builds the exact `ofl/simtfont` contribution package
 - `google-fonts/` — Google Fonts metadata and article templates
@@ -130,7 +132,8 @@ For Google Fonts design review, open `sources/ufo/SimtFont.designspace` in a UFO
 editor. Each master contains editable cubic outlines, components, advances, Unicode
 mappings, font metadata and `features.fea`. The parametric Python sources remain the
 reproducible build authority; port direct UFO edits back into the generator before
-rebuilding, because `sources/export_ufo.py` refreshes the UFO files from the TTFs.
+rebuilding, because `sources/export_ufo.py` rewrites the UFO files from the generator's
+cubic outlines (the TTFs are converted from the same outlines).
 
 ## Verification
 

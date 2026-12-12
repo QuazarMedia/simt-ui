@@ -1,15 +1,16 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="less" format="2">
-  <advance width="599"/>
+  <advance width="621"/>
   <unicode hex="003C"/>
   <outline>
     <contour>
-      <point x="558" y="467" type="line"/>
-      <point x="499" y="573" type="line"/>
-      <point x="41" y="300" type="line"/>
-      <point x="499" y="27" type="line"/>
-      <point x="558" y="133" type="line"/>
-      <point x="224" y="300" type="line"/>
+      <point x="541" y="27" type="line"/>
+      <point x="541" y="153" type="line"/>
+      <point x="241" y="300" type="line"/>
+      <point x="541" y="447" type="line"/>
+      <point x="541" y="573" type="line"/>
+      <point x="79" y="346" type="line"/>
+      <point x="79" y="254" type="line"/>
     </contour>
   </outline>
 </glyph>

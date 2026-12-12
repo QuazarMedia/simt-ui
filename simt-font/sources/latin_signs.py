@@ -1,339 +1,348 @@
-"""Simt Sextant: Latin figures and punctuation."""
+"""Simt Latin: punctuation and symbols.
+
+Every point of punctuation is built on the nuqta, the parallelogram dot the
+two scripts share: the period is one, the comma is one with a falling tail,
+the quotes are commas raised to the cap height, the divide and the bullet
+are nuqtas at the math axis. Operators share one advance so they tabulate.
+"""
 import math
-from geom import Contour, bbox, disc, mirror_x, poly, shift
-from latin_base import (B, CAP, Glyph, OPS_ADV, OV, X, _centered_scaled, _flipped_y,
-                        _scaled_contours, centre, centre_ink, fit_advance, rescue_bleed)
-from latin_lower import g_c, s_path
+
+from geom import Contour, _arc_segs, bbox, contour_from_segments, mirror_x, shift
+from latin_base import (ASC, B, CAP, CUT, OPS_ADV, OV, OVC, Glyph, X, centre, refit,
+                        rotated180, scaled)
+from latin_lower import g_a, g_o, s_path, vee
 from latin_upper import g_C, g_M, g_R, g_T
 
-
-# ---------------------------------------------------------------- figures
-
-FIG = 680
-FW = 590  # tabular figure width
+MATH = 300            # centre of the operators
+DASH = 280            # centre of the hyphen and the dashes
+TOP, FOOT = ASC, -150  # brackets, parentheses and braces
 
 
-def g_zero(P):
-    b = B(P)
-    cx = FW / 2
-    b.ring(cx, FIG / 2, 235, FIG / 2 + OV)
-    b.dot(cx, FIG / 2 - P["dot"] * 0.8)
-    return b.glyph("zero", 0x30, FW)
+def _wd(b):
+    return b.W / b.sx
 
 
-def g_one(P):
-    b = B(P)
-    xc = 399  # design spine; the built ink is centred in the figure box below
-    b.stem(xc, 0, FIG, "R")
-    # flag: the arm's top edge is the stem's own shoulder line carried on to the
-    # left, so tip, shoulder and peak make one straight shear with no step; the
-    # arm is held to the same thickness and cut vertically at the tip
-    Wd = b.W / b.sx
-    kd = b.k / b.sx
-    xl = xc - Wd / 2          # stem's left edge
-    x_tip = 150
-    y_top = FIG - kd * (1 + (xl - x_tip) / Wd)
-    b.poly((x_tip, y_top), (x_tip, y_top - 75), (xl, FIG - kd - 75), (xl, FIG - kd))
-    g = b.glyph("one", 0x31, FW)
-    # The flag's shear reaches further left than the stem's right edge, so Bold's
-    # ink sat 8.5 units right of centre (air 160/143). Centring the drawn ink in
-    # the 631 box lands on 152/152 air and leaves Regular's 150/150 alone. The
-    # shift rounds each point 8 or 9 units left, so the extremes sit half a unit
-    # inside the ideal 151.5 / 479.5 and the row is 328 -> 327 units wide.
-    g.contours = centre_ink(g.contours, g.adv)
-    return g
+def dot_y(d):
+    """Centre height at which a nuqta of size d stands on the baseline."""
+    return d * 0.5 + d * math.tan(math.radians(CUT)) / 2
 
 
-def g_two(P):
-    b = B(P)
-    w = b.W * 0.9
-    yt = FIG + OV - w / 2
-    base = w / 2
-    p = b.path((100, 520)).C((105, 600), (155, yt), (250, yt)).C((350, yt), (440, 650), (455, 545))
-    p.C((470, 450), (445, 390), (415, 350)).L((350, 260))
-    p.C((300, 180), (220, base), (430, base)).L((505, base))
-    b.stroke(p, w)
-    return b.glyph("two", 0x32, FW)
+def _dot_h(d):
+    return 2 * dot_y(d)
 
 
-def g_three(P):
-    b = B(P)
-    w = b.W * 0.9
-    top = FIG + OV - w / 2
-    bottom = -OV + w / 2
-    # A 3 is one stroke: the upper arc runs into the waist, the waist turns back
-    # on itself to leave a bar between the counters, and the lower bowl carries
-    # on round to a terminal at the lower left. The junction is where a 3 goes
-    # wrong. Two passes meeting at a hairpin break the tangent, and the stroke's
-    # offset miter grows a spur (the cusp that read as a Ʒ); a return that turns
-    # tighter than half the stroke folds the offset inside out and leaves a
-    # square ledge on the bar's end. So each turn off the bar is a quarter arc
-    # of radius 0.8w, which puts the counter-side fillet at 0.3w and keeps the
-    # bar's own two passes overlapping by a sliver of the stroke, so the bar is
-    # one ribbon thick with a round tip instead of two passes with a hairline.
-    # The one place the ink is not smooth is that tip: the passes' round caps meet
-    # with a sub-unit loop that fills as a ~2-unit chamfer on the underside, which
-    # is below a pixel at any display size and stays as the accepted cost of the
-    # single-stroke construction.
-    gap = w * 0.06
-    waist, tip = 370, 279      # bar just above mid-height, tip near the middle
-    ny, sy = waist + gap / 2, waist - gap / 2
-    wall, r = 464, w * 0.8     # neck wall centreline; turn radius, in ink units
-    rx, ry = r / b.sx, r       # same circle once x is scaled
-    arc = 0.5523               # cubic control distance for a quarter circle
-    p = b.path((100, 560))
-    p.C((106, 634), (188, top), (292, top))
-    p.C((392, top), (wall, 630), (wall, 548))
-    p.L((wall, ny + ry))
-    p.C((wall, ny + ry - arc * ry), (wall - rx + arc * rx, ny), (wall - rx, ny))
-    p.C((tip, ny), (tip, sy), (wall - rx, sy))
-    p.C((wall - rx + arc * rx, sy), (wall, sy - ry + arc * ry), (wall, sy - ry))
-    p.C((wall, 190), (400, bottom), (292, bottom))
-    p.C((200, bottom), (132, 70), (122, 150))
-    b.stroke(p, w)
-    return b.glyph("three", 0x33, FW, overlap=True)
+def small(P, fn, scale, weight=0.82):
+    """`fn` drawn at `scale`, its strokes `weight` of the full nib: the
+    letters inside the ordinals, the trademark and the registered sign."""
+    Q = dict(P)
+    Q["W"] = P["W"] * weight / scale
+    Q["H"] = P["H"] * weight / scale
+    return scaled(fn(Q).contours, scale, scale)
 
 
-def g_four(P):
-    b = B(P)
-    w = b.W * 0.9
-    dx, dy = (120 - 395) * b.sx, 175 - (FIG + OV)
-    cap = w / 2 * abs(dx) / math.hypot(dx, dy)
-    p = b.path((395, FIG + OV - cap)).L((120, 175)).L((515, 175))
-    b.stroke(p, w)
-    b.stem(395, 0, 470, "R", w=w)
-    return b.glyph("four", 0x34, FW)
-
-
-def g_five(P):
-    b = B(P)
-    yb = -OV + b.W / 2
-    b.hbar(150, 480, FIG - b.H / 2)
-    b.poly((150 - b.W / 2 / b.sx, FIG), (150 + b.W / 2 / b.sx, FIG), (175 + b.W / 2 / b.sx, 380), (175 - b.W / 2 / b.sx, 380))
-    p = b.path((175, 395)).C((210, 425), (250, 440), (300, 440)).C((420, 440), (500, 360), (500, 230))
-    p.C((500, 95), (410, yb), (290, yb)).C((185, yb), (110, 60), (88, 150))
-    b.stroke(p)
-    return b.glyph("five", 0x35, FW)
-
-
-def six_contours(P):
-    b = B(P)
-    b.ring(295, 222, 210, 222 + OV)
-    yt = FIG + OV - b.W / 2
-    p = b.path((85 + b.W / 2 / b.sx, 240)).C((85 + b.W / 2 / b.sx, 540), (180, yt), (310, yt)).C((380, yt), (430, 650), (470, 600))
-    b.stroke(p)
-    return b
-
-
-def g_six(P):
-    b = six_contours(P)
-    return b.glyph("six", 0x36, FW)
-
-
-def g_nine(P):
-    b = six_contours(P)
-    cx = FW * b.sx / 2
-    b.c = [Contour([(2 * cx - x, FIG - y, on) for x, y, on in c.pts], c.hole) for c in b.c]
-    return b.glyph("nine", 0x39, FW)
-
-
-def g_seven(P):
-    b = B(P)
-    x_bar_end = 505
-    b.hbar(85, x_bar_end, FIG - b.H / 2)
-    # the diagonal's top cut is horizontal, so it has to stop exactly on the
-    # bar's right end: land the cut flush instead of letting its corner poke
-    # out past the bar
-    sx = b.sx
-    p0 = (x_bar_end * sx, FIG - b.H)
-    p1 = (215 * sx, 0)
-    dy = p1[1] - p0[1]
-    hw = (b.W / 2) / (abs(dy) / math.hypot(p1[0] - p0[0], dy))
-    top = ((p0[0] - hw) / sx, FIG - b.H)
-    b.diag(top, (215, 0))
-    return b.glyph("seven", 0x37, FW)
-
-
-def g_eight(P):
-    b = B(P)
-    b.ring(295, 512, 180, 168 + OV / 2)
-    b.ring(295, 196, 212, 196 + OV)
-    return b.glyph("eight", 0x38, FW)
-
-
-# ---------------------------------------------------------------- punctuation
+# ---------------------------------------------------------------- spaces
 
 def g_space(P):
-    return Glyph("space", 0x20, round(240 * P["sx"]))
+    return Glyph("space", 0x20, round(232 * P["sx"]))
 
 
 def g_nbsp(P):
-    return Glyph("nbspace", 0xA0, round(240 * P["sx"]))
+    return Glyph("nbspace", 0xA0, round(232 * P["sx"]))
 
+
+# ---------------------------------------------------------------- dots
 
 def g_period(P, name="period", uni=0x2E):
     b = B(P)
-    d = P["dot"]
-    b.dot(60 + d / 2 / b.sx, 0)
-    return b.glyph(name, uni, 120 + d / b.sx)
+    b.dot(0, dot_y(P["dot"]))
+    return b.fit(name, uni, "S", "S")
+
+
+def comma_at(b, x, y_base):
+    """A nuqta standing on y_base with a tail that falls to the left."""
+    d = b.P["dot"]
+    yc = y_base + dot_y(d)
+    b.dot(x, yc)
+    xr = b.x(x) + d / 2
+    s = d * math.tan(math.radians(CUT)) / 2
+    # the tail: the dot's right edge carried down into a falling point
+    b.c.append(Contour([
+        (xr, yc, True),
+        (xr - d * 0.6, yc - d * 0.15, True),
+        (xr - d * 0.66, y_base - 150, True),
+        (xr - d * 0.44, y_base - 150, True),
+        (xr, yc - d / 2 + s, True),
+    ]))
 
 
 def g_comma(P, name="comma", uni=0x2C, y=0):
     b = B(P)
-    d = P["dot"]
-    x = 60 + d / 2 / b.sx
-    b.dot(x, y)
-    xa = b.x(x) - d / 2
-    b.c += poly((xa, y + d), (xa + d * 0.5, y + d), (xa - d * 0.15, y - 150), (xa - d * 0.55, y - 150))
-    advance = rescue_bleed(b, (120 + d / b.sx) * b.sx, 6)
-    return b.glyph(name, uni, advance / b.sx)
+    comma_at(b, 0, y)
+    return b.fit(name, uni, "S", "S")
 
 
 def g_colon(P):
     b = B(P)
     d = P["dot"]
-    x = 60 + d / 2 / b.sx
-    b.dot(x, 0)
-    b.dot(x, X - d - d * 0.62)
-    return b.glyph("colon", 0x3A, 120 + d / b.sx)
+    b.dot(0, dot_y(d))
+    b.dot(0, X - dot_y(d))
+    return b.fit("colon", 0x3A, "S", "S")
 
 
 def g_semicolon(P):
-    g = g_comma(P, "semicolon", 0x3B)
     b = B(P)
     d = P["dot"]
-    b.dot(60 + d / 2 / b.sx, X - d - d * 0.62)
-    g.contours += b.c
-    return g
+    comma_at(b, 0, 0)
+    b.dot(0, X - dot_y(d))
+    return b.fit("semicolon", 0x3B, "S", "S")
+
+
+def g_ellipsis(P):
+    b = B(P)
+    d = P["dot"]
+    gap = d / b.sx + 110
+    for i in range(3):
+        b.dot(i * gap, dot_y(d))
+    return b.fit("ellipsis", 0x2026, "S", "S")
+
+
+def g_periodcentered(P):
+    b = B(P)
+    b.dot(0, X / 2 + 20)
+    return b.fit("periodcentered", 0xB7, "S", "S")
+
+
+def g_bullet(P):
+    b = B(P)
+    b.dot(0, MATH, P["dot"] * 1.55)
+    return b.fit("bullet", 0x2022, "S", "S")
 
 
 def g_exclam(P):
     b = B(P)
     d = P["dot"]
-    x = 60 + d / 2 / b.sx
-    b.dot(x, 0)
-    b.stem(x, 210, CAP, "R")
-    return b.glyph("exclam", 0x21, 120 + d / b.sx)
+    p = b.path((0, CAP)).L((0, 230))
+    b.stroke(p, b.W * 1.04, profile=[(0.0, 1.0), (1.0, 0.7)])
+    b.dot(0, dot_y(d))
+    return b.fit("exclam", 0x21, "S", "S")
 
 
 def g_question(P):
     b = B(P)
     d = P["dot"]
-    yt = CAP + OV - b.W / 2
-    p = b.path((60, 540)).C((80, 650), (160, yt), (250, yt)).C((360, yt), (430, 640), (430, 555))
-    p.C((430, 470), (370, 430), (300, 395)).C((260, 375), (245, 340), (245, 300)).L((245, 215))
-    b.stroke(p)
-    b.dot(245, 0)
-    return fit_advance(b, 20, 19, "question", 0x3F)
+    W = _wd(b)
+    yt = CAP + OVC - b.H / 2
+    p = b.spline([(W / 2, CAP - 150, 78), (190, yt, 0), (360, CAP - 175, -90),
+                  (230, 365, -150, 0.95), (200, 250, -90)], 1.04)
+    b.stroke(p, start=("tilt", 10), end="butt")
+    b.dot(200, dot_y(d))
+    return b.fit("question", 0x3F, "T", "O")
+
+
+def _turned(g, name, uni):
+    """¡ and ¿: turned, so the dot stands at the x-height and the stroke falls
+    below the baseline."""
+    x0, _, x1, _ = bbox(g.contours)
+    g.contours = shift(rotated180(g.contours, (x0 + x1) / 2, CAP / 2), 0, -(CAP - X))
+    g.name, g.uni = name, [uni]
+    return refit(g, g.adv - x1, x0)
+
+
+def g_exclamdown(P):
+    return _turned(g_exclam(P), "exclamdown", 0xA1)
+
+
+def g_questiondown(P):
+    return _turned(g_question(P), "questiondown", 0xBF)
+
+
+# ---------------------------------------------------------------- quotes
+
+def _quote_shape(b, x):
+    """A comma whose dot tops out at the cap height."""
+    d = b.P["dot"]
+    comma_at(b, x, CAP - _dot_h(d))
+
+
+def _quotes(P, name, uni, n=1, turned=False, base=False):
+    b = B(P)
+    gap = P["dot"] / b.sx + 60
+    for i in range(n):
+        _quote_shape(b, i * gap)
+    if turned:
+        x0, y0, x1, y1 = bbox(b.c)
+        b.c = rotated180(b.c, (x0 + x1) / 2, (y0 + y1) / 2)
+    if base:
+        y0 = bbox(b.c)[1]
+        b.c = shift(b.c, 0, -150 - y0)
+    return b.fit(name, uni, "S", "S")
+
+
+def g_quoteright(P):
+    return _quotes(P, "quoteright", 0x2019)
+
+
+def g_quoteleft(P):
+    return _quotes(P, "quoteleft", 0x2018, turned=True)
+
+
+def g_quotedblright(P):
+    return _quotes(P, "quotedblright", 0x201D, 2)
+
+
+def g_quotedblleft(P):
+    return _quotes(P, "quotedblleft", 0x201C, 2, turned=True)
+
+
+def g_quotesinglbase(P):
+    return _quotes(P, "quotesinglbase", 0x201A, base=True)
+
+
+def g_quotedblbase(P):
+    return _quotes(P, "quotedblbase", 0x201E, 2, base=True)
+
+
+def g_apostrophemod(P):
+    g = _quotes(P, "apostrophemod", 0x02BC)
+    return g
+
+
+def _tick(b, x):
+    """The straight quote: a wedge narrowing downward."""
+    p = b.path((x, CAP)).L((x, CAP - 210))
+    b.stroke(p, b.W * 0.92, profile=[(0.0, 1.0), (1.0, 0.55)])
 
 
 def g_quotesingle(P):
     b = B(P)
-    b.stem(70, 510, CAP, "R", w=b.W * 0.78)
-    return b.glyph("quotesingle", 0x27, 150)
+    _tick(b, 0)
+    return b.fit("quotesingle", 0x27, "S", "S")
 
 
 def g_quotedbl(P):
     b = B(P)
-    b.stem(70, 510, CAP, "R", w=b.W * 0.78)
-    b.stem(180, 510, CAP, "R", w=b.W * 0.78)
-    return b.glyph("quotedbl", 0x22, 270)
+    _tick(b, 0)
+    _tick(b, _wd(b) + 70)
+    return b.fit("quotedbl", 0x22, "S", "S")
 
 
-def _curly_quote(P, name, uni, double=False, left=False):
+# ---------------------------------------------------------------- guillemets
+
+def _chevron(b, x, w=None, span=150, rise=150, flip=False):
+    """One chevron pointing left (right when flipped), on the dash height."""
+    tip, arm = (x, DASH), (x + span, DASH + rise)
+    low = (x + span, DASH - rise)
+    if flip:
+        tip, arm, low = (x + span, DASH), (x, DASH + rise), (x, DASH - rise)
+    p = b.path(arm).L(tip).L(low)
+    b.stroke(p, w or b.W * 0.92, start=("cut", 0), end=("cut", 0))
+
+
+def g_guilsinglleft(P, name="guilsinglleft", uni=0x2039, flip=False):
     b = B(P)
-    p = b.path((105, CAP)).C((101, 655), (82, 625), (70, 600))
-    p.C((60, 575), (45, 555), (45, 525)).L((45, 510))
-    b.stroke(p, b.W * 0.72, w_end=b.W * 0.38, taper_from=0.35)
-    if double:
-        b.c += shift(b.c, round(110 * b.sx))
-    g = b.glyph(name, uni, 305 if double else 190)
-    if left:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
+    _chevron(b, 0, flip=flip)
+    return b.fit(name, uni, "V", "V")
 
 
-def g_quoteright(P):
-    return _curly_quote(P, "quoteright", 0x2019)
+def g_guilsinglright(P):
+    return g_guilsinglleft(P, "guilsinglright", 0x203A, True)
 
 
-def g_apostrophemod(P):
+def g_guil(P, name="guillemotleft", uni=0xAB, flip=False):
     b = B(P)
-    b.diag((130, 430), (50, 600), b.W * 0.85)
-    return b.glyph("apostrophemod", 0x02BC, rescue_bleed(b, 200 * b.sx, 6) / b.sx)
+    _chevron(b, 0, flip=flip)
+    _chevron(b, 150, flip=flip)
+    return b.fit(name, uni, "V", "V")
 
 
-def g_quoteleft(P):
-    return _curly_quote(P, "quoteleft", 0x2018, left=True)
+def g_guilright(P):
+    return g_guil(P, "guillemotright", 0xBB, True)
 
 
-def g_hyphen(P, name="hyphen", uni=0x2D, w=280):
+# ---------------------------------------------------------------- dashes
+
+def g_hyphen(P, name="hyphen", uni=0x2D, w=270, sides=46):
     b = B(P)
-    b.hbar(50, 50 + w, 265)
-    return b.glyph(name, uni, 100 + w)
+    b.bar(0, w, DASH - b.H / 2)
+    return b.fit(name, uni, sides, sides)
 
 
 def g_endash(P):
-    return g_hyphen(P, "endash", 0x2013, 450)
+    return g_hyphen(P, "endash", 0x2013, 500, 0)
 
 
 def g_emdash(P):
-    return g_hyphen(P, "emdash", 0x2014, 900)
+    return g_hyphen(P, "emdash", 0x2014, 1000, 0)
 
+
+def g_underscore(P):
+    b = B(P)
+    b.bar(0, 500, -120 - b.H)
+    return b.fit("underscore", 0x5F, 0, 0)
+
+
+# ---------------------------------------------------------------- brackets
 
 def g_paren(P, name="parenleft", uni=0x28, flip=False):
     b = B(P)
-    cx = 300
-    b.sector(cx, 290, 210, 460, 112, 248, wx=b.W * 0.95, wy=b.W * 0.95)
-    g = b.glyph(name, uni, 300)
+    mid = (TOP + FOOT) / 2
+    p = b.spline([(130, TOP, -116), (0, mid, -90), (130, FOOT, -64)], 1.0)
+    b.stroke(p, start=("cut", 0), end=("cut", 0),
+             profile=[(0.0, 0.78), (0.5, 1.0), (1.0, 0.78)])
     if flip:
-        ax = g.adv / 2
-        g.contours = mirror_x(g.contours, ax)
-    # shift so left bearing is sensible
-    bx = bbox(g.contours)
-    g.contours = shift(g.contours, 60 - bx[0])
-    g.adv = round(bx[2] - bx[0] + 120)
-    return g
+        b.c = mirror_x(b.c, 0)
+    return b.fit(name, uni, 58 if not flip else 30, 30 if not flip else 58)
 
 
 def g_parenright(P):
     return g_paren(P, "parenright", 0x29, True)
 
 
-# The bracket hugs the text it encloses by nine units more than the air outside
-# it: 49/40 in the Regular's 270 advance, 43.5/34.5 in the Bold's 289 (44/35
-# once the outline is rounded to integer units). The hug
-# belongs to the design, not to the stroke: drawn from a fixed stem, the Bold's
-# thicker stroke pushed the whole mark 8.5 units left and swapped the hug to the
-# outside. The air is set from the middle of the advance instead, and the mirror
-# gives the right bracket the other sign.
-BRACKET_HUG = 9
-
-
 def g_bracket(P, name="bracketleft", uni=0x5B, flip=False):
     b = B(P)
-    xs = 90
-    b.stem(xs, -150, CAP + 30)
-    b.hbar(xs, 230, CAP + 30 - b.H / 2)
-    b.hbar(xs, 230, -150 + b.H / 2)
-    g = b.glyph(name, uni, 270)
-    g.contours = shift(centre_ink(g.contours, g.adv), BRACKET_HUG / 2)
+    W, H = _wd(b), b.H
+    b.stem(W / 2, FOOT, TOP)
+    b.bar(0, 200, TOP - H)
+    b.bar(0, 200, FOOT)
     if flip:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
+        b.c = mirror_x(b.c, 0)
+    return b.fit(name, uni, 64 if not flip else 30, 30 if not flip else 64)
 
 
 def g_bracketright(P):
     return g_bracket(P, "bracketright", 0x5D, True)
 
 
+def g_brace(P, name="braceleft", uni=0x7B, flip=False):
+    b = B(P)
+    H = b.H
+    mid = (TOP + FOOT) / 2
+    xr, xm, xl = 230, 120, 0
+    r = 70
+    top, bot = TOP - H / 2, FOOT + H / 2
+    for sgn, end in ((1, top), (-1, bot)):
+        p = b.path((xr, end)).L((xm + r, end))
+        p.C((xm + r * 0.45, end), (xm, end - sgn * r * 0.55), (xm, end - sgn * r))
+        p.L((xm, mid + sgn * r))
+        p.C((xm, mid + sgn * r * 0.45), (xm - r * 0.55, mid), (xm - r, mid))
+        p.L((xl, mid))
+        b.stroke(p, b.W * 0.94)
+    if flip:
+        b.c = mirror_x(b.c, 0)
+    return b.fit(name, uni, 50 if not flip else 30, 30 if not flip else 50)
+
+
+def g_braceright(P):
+    return g_brace(P, "braceright", 0x7D, True)
+
+
 def g_slash(P, name="slash", uni=0x2F, back=False):
     b = B(P)
+    p0, p1 = (0, FOOT + 20), (330, TOP - 20)
     if back:
-        b.diag((40, CAP + 40), (360, -150))
-    else:
-        b.diag((40, -150), (360, CAP + 40))
-    return fit_advance(b, 6, 6, name, uni)
+        p0, p1 = (330, FOOT + 20), (0, TOP - 20)
+    b.diag(p0, p1, b.W * 0.92)
+    return b.fit(name, uni, 10, 10)
 
 
 def g_backslash(P):
@@ -342,378 +351,314 @@ def g_backslash(P):
 
 def g_bar(P):
     b = B(P)
-    b.stem(120, -180, CAP + 60)
-    return b.glyph("bar", 0x7C, 240)
+    b.stem(0, -200, TOP, w=b.W * 0.9)
+    return b.fit("bar", 0x7C, "S", "S")
 
 
-def g_underscore(P):
-    b = B(P)
-    b.hbar(0, 500, -120)
-    return b.glyph("underscore", 0x5F, 500)
+# ---------------------------------------------------------------- operators
+
+def _ops(b, name, uni):
+    return centre(b, OPS_ADV * b.sx, name, uni)
+
+
+def _hbar(b, y, x0=70, x1=510):
+    b.bar(x0, x1, y - b.H / 2)
 
 
 def g_plus(P):
     b = B(P)
-    b.hbar(70, 490, 300)
-    b.stem(280, 90, 510)
-    return b.glyph("plus", 0x2B, OPS_ADV)
+    _hbar(b, MATH)
+    b.stem(290, MATH - 220, MATH + 220)
+    return _ops(b, "plus", 0x2B)
 
 
 def g_minus(P):
     b = B(P)
-    b.hbar(70, 490, 300)
-    return b.glyph("minus", 0x2212, OPS_ADV)
+    _hbar(b, MATH)
+    return _ops(b, "minus", 0x2212)
 
 
 def g_equal(P):
     b = B(P)
-    b.hbar(70, 490, 390)
-    b.hbar(70, 490, 210)
-    return b.glyph("equal", 0x3D, OPS_ADV)
+    _hbar(b, MATH + 92)
+    _hbar(b, MATH - 92)
+    return _ops(b, "equal", 0x3D)
 
 
 def g_multiply(P):
     b = B(P)
-    b.diag((120, 130), (440, 470), b.W * 0.9)
-    b.diag((440, 130), (120, 470), b.W * 0.9)
-    return b.glyph("multiply", 0xD7, OPS_ADV)
+    r = 160
+    w = b.W * 0.9
+    b.diag((290 - r, MATH - r), (290 + r, MATH + r), w, ends=(45 - 90, 45 - 90))
+    b.diag((290 - r, MATH + r), (290 + r, MATH - r), w, ends=(-45 + 90, -45 + 90))
+    return _ops(b, "multiply", 0xD7)
+
+
+def g_divide(P):
+    b = B(P)
+    d = P["dot"]
+    _hbar(b, MATH)
+    gap = b.H / 2 + 46 + dot_y(d)
+    b.dot(290, MATH + gap)
+    b.dot(290, MATH - gap)
+    return _ops(b, "divide", 0xF7)
 
 
 def g_less(P, name="less", uni=0x3C, flip=False):
     b = B(P)
-    p = b.path((470, 520)).L((100, 300)).L((470, 80))
-    b.stroke(p)
-    g = b.glyph(name, uni, OPS_ADV)
-    # The apex reaches further past the spine than the horizontal end cuts do, so
-    # the ink sat off centre. It moves and the advance does not, which leaves the
-    # sidebearings equal and the tightest in the block: the ink is its widest.
-    g.contours = centre_ink(g.contours, g.adv)
+    x0, x1, h = 90, 490, 210
+    pts = [(x1, MATH + h), (x0, MATH), (x1, MATH - h)]
     if flip:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
+        pts = [(x0, MATH + h), (x1, MATH), (x0, MATH - h)]
+    p = b.path(pts[0]).L(pts[1]).L(pts[2])
+    b.stroke(p, b.W * 0.94, start=("cut", 90), end=("cut", 90))
+    return _ops(b, name, uni)
 
 
 def g_greater(P):
     return g_less(P, "greater", 0x3E, True)
 
 
-def g_guil(P, name="guillemotleft", uni=0xAB, flip=False):
+def g_asciitilde(P):
     b = B(P)
-    w = b.W * 0.9
-    for x in (60, 260):
-        p = b.path((x + 190, 430)).L((x + 30, 260)).L((x + 190, 90))
-        b.stroke(p, w)
-    g = b.glyph(name, uni, 500)
-    # Drawn from a left margin, the chevrons carried 8 units of their air on one
-    # side in the Regular and 1.5 in the Bold. The advance is fixed, so the ink is
-    # centred in it and both weights put the same air on both sides.
-    g.contours = centre_ink(g.contours, g.adv)
-    if flip:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
-
-
-def g_guilright(P):
-    return g_guil(P, "guillemotright", 0xBB, True)
-
-
-def g_asterisk(P):
-    b = B(P)
-    cx, cy = 250, 540
-    for a in (90, 210, 330):
-        r = math.radians(a)
-        p = b.path((cx, cy)).L((cx + 150 * math.cos(r), cy + 150 * math.sin(r)))
-        b.stroke(p, b.W * 0.85)
-    return b.glyph("asterisk", 0x2A, 500)
-
-
-def g_bullet(P):
-    b = B(P)
-    b.dot(170, 260, size=P["dot"] * 1.35)
-    return b.glyph("bullet", 0x2022, 340)
-
-
-def g_periodcentered(P):
-    b = B(P)
-    d = P["dot"]
-    b.dot(60 + d / 2 / b.sx, 260)
-    return b.glyph("periodcentered", 0xB7, 120 + d / b.sx)
-
-
-def g_ellipsis(P):
-    b = B(P)
-    d = P["dot"] / b.sx  # the font's dot, design units
-    side, step = 80, 230  # air each side and dot to dot, design units
-    advance = 2 * side + 2 * step + d   # 712 Regular, 789 Bold
-    # The dots are centred in the advance, so both sidebearings come out equal.
-    # The middle is taken from the rounded box, so an odd advance still centres.
-    cx = round(advance * b.sx) / 2 / b.sx
-    for i in (-1, 0, 1):
-        b.dot(cx + i * step, 0)
-    return b.glyph("ellipsis", 0x2026, advance)
-
-
-def g_numbersign(P):
-    b = B(P)
-    b.diag((180, 0), (250, CAP), b.W * 0.85)
-    b.diag((370, 0), (440, CAP), b.W * 0.85)
-    b.hbar(70, 560, 460, b.H * 0.9)
-    b.hbar(50, 540, 240, b.H * 0.9)
-    return b.glyph("numbersign", 0x23, 610)
-
-
-def g_percent(P):
-    b = B(P)
-    b.ring(170, 545, 120, 155)
-    b.ring(560, 155, 120, 155)
-    b.diag((160, 0), (570, CAP), b.W * 0.85)
-    return b.glyph("percent", 0x25, 730)
-
-
-def g_degree(P):
-    b = B(P)
-    b.ring(170, 560, 110, 110, b.W * 0.8, b.W * 0.8)
-    return b.glyph("degree", 0xB0, 340)
-
-
-def g_at(P):
-    b = B(P)
-    cx, cy = 450, 290
-    b.sector(cx, cy, 400, 400, 330, 315, wx=b.W * 0.8, wy=b.W * 0.8)
-    b.ring(cx - 20, cy, 150, 160)
-    b.stem(cx + 130, cy - 150, cy + 160)
-    p = b.path((cx + 130, cy - 120)).C((cx + 130, cy - 210), (cx + 190, cy - 230), (cx + 250, cy - 230))
-    p.C((cx + 340, cy - 230), (cx + 400 - b.W * 0.4 / b.sx, cy - 150), (cx + 400 - b.W * 0.4 / b.sx, cy - 30))
-    b.stroke(p, b.W * 0.8)
-    return b.glyph("at", 0x40, cx + 450)
-
-
-def g_ampersand(P):
-    b = B(P)
-    yt = CAP + OV - b.W / 2
-    yb = -OV + b.W / 2
-    # upper loop
-    p = b.path((575, 0)).L((205, 420)).C((150, 480), (130, 525), (130, 570)).C((130, 650), (200, yt), (280, yt))
-    p.C((360, yt), (420, 650), (420, 580)).C((420, 500), (350, 460), (260, 410))
-    p.C((130, 340), (60, 280), (60, 190)).C((60, 80), (150, yb), (265, yb)).C((390, yb), (480, 90), (520, 290))
-    b.stroke(p)
-    return fit_advance(b, 19, 34, "ampersand", 0x26)
-
-
-def g_dollar(P):
-    b = B(P)
-    b.stroke(s_path(b, 60, 490, 30, CAP - 30, ov=0))
-    b.stem(275, -90, CAP + 90)
-    return b.glyph("dollar", 0x24, 550)
-
-
-def g_euro(P):
-    b = B(P)
-    rxo = 300
-    cx = 60 + rxo + 60
-    b.sector(cx, CAP / 2, rxo, CAP / 2 + OV, 40, 320)
-    b.hbar(40, 420, 420, b.H * 0.85)
-    b.hbar(40, 400, 270, b.H * 0.85)
-    return b.glyph("Euro", 0x20AC, cx + rxo * 0.8 + 40)
-
-
-def g_asciitilde(P, name="asciitilde", uni=0x7E, y=300):
-    b = B(P)
-    p = b.path((70, y - 30)).C((110, y + 60), (170, y + 60), (250, y)).C((330, y - 60), (390, y - 60), (430, y + 30))
-    b.stroke(p, b.W * 0.85)
-    return b.glyph(name, uni, 500)
-
-
-def g_grave(P):
-    b = B(P)
-    b.diag((260, CAP - 160), (140, CAP), b.W * 0.85)
-    return b.glyph("grave", 0x60, 400)
-
-
-def g_brace(P, name="braceleft", uni=0x7B, flip=False):
-    b = B(P)
-    w = b.W * 0.9
-    p = b.path((300, CAP + 30)).C((220, CAP + 30), (190, CAP), (190, CAP - 80)).L((190, 380))
-    p.C((190, 310), (160, 275), (90, 275))
-    b.stroke(p, w)
-    p = b.path((90, 275)).C((160, 275), (190, 240), (190, 170)).L((190, -40))
-    p.C((190, -120), (220, -150), (300, -150))
-    b.stroke(p, w)
-    g = b.glyph(name, uni, 360)
-    if flip:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
-
-
-def g_braceright(P):
-    return g_brace(P, "braceright", 0x7D, True)
+    a = 52
+    p = b.spline([(70, MATH - a * 0.55, 52), (200, MATH + a, 0), (380, MATH - a, 0),
+                  (510, MATH + a * 0.55, 52)], 1.0)
+    b.stroke(p, b.W * 0.94, start=("cut", 90), end=("cut", 90))
+    return _ops(b, "asciitilde", 0x7E)
 
 
 def g_asciicircum(P):
     b = B(P)
-    apex = CAP - 20 - max(0, b.W - 82) * 0.7
-    p = b.path((90, 380)).L((250, apex)).L((410, 380))
-    b.stroke(p, b.W * 0.85)
-    return b.glyph("asciicircum", 0x5E, 500)
+    p = b.path((110, CAP - 290)).L((290, CAP)).L((470, CAP - 290))
+    b.stroke(p, b.W * 0.92, start=("cut", 0), end=("cut", 0))
+    return _ops(b, "asciicircum", 0x5E)
 
 
-def g_quotedblleft(P):
-    return _curly_quote(P, "quotedblleft", 0x201C, double=True, left=True)
+def g_grave(P):
+    b = B(P)
+    b.diag((120, CAP - 30), (0, CAP + 40 - 30 + 120), b.W * 0.92)
+    return b.fit("grave", 0x60, "V", "V")
 
 
-def g_quotedblright(P):
-    return _curly_quote(P, "quotedblright", 0x201D, double=True)
+# ---------------------------------------------------------------- signs
+
+def g_asterisk(P):
+    b = B(P)
+    cy = CAP - 150
+    r = 140
+    w = b.W * 0.86
+    for k in range(5):
+        a = math.radians(90 + k * 72)
+        p = b.path((0, cy)).L((r * math.cos(a) / b.sx, cy + r * math.sin(a)))
+        b.stroke(p, w, end="butt", profile=[(0.0, 0.7), (1.0, 1.0)])
+    return b.fit("asterisk", 0x2A, "V", "V")
 
 
-def g_quotesinglbase(P):
-    g = g_comma(P, "quotesinglbase", 0x201A)
-    return g
+def g_numbersign(P):
+    b = B(P)
+    H = b.H
+    w = b.W * 0.92
+    y0, y1 = 0, CAP - 40
+    lean = 70
+    for x in (150, 360):
+        b.diag((x - lean / 2, y0), (x + lean / 2, y1), w)
+    b.bar(20, 520, 455 - H / 2)
+    b.bar(0, 500, 220 - H / 2)
+    return b.fit("numbersign", 0x23, "V", "V")
 
 
-def g_quotedblbase(P):
-    g1 = g_comma(P, "quotedblbase", 0x201E)
-    g2 = g_comma(P)
-    sh = g1.adv - 40
-    g1.contours += shift(g2.contours, sh)
-    g1.adv += sh
-    return g1
+def g_percent(P):
+    b = B(P)
+    w = b.W * 0.9
+    b.oval(130, CAP - 160, 130, 160 + OV, w=w)
+    b.oval(510, 160 - OV, 130, 160 + OV, w=w)
+    b.diag((40, 0), (600, CAP), w)
+    return b.fit("percent", 0x25, "O", "O")
+
+
+def g_degree(P):
+    b = B(P)
+    b.oval(0, CAP - 130, 115, 130, w=b.W * 0.82)
+    return b.fit("degree", 0xB0, "O", "O")
+
+
+def g_at(P):
+    b = B(P)
+    W = _wd(b)
+    w = b.W * 0.9
+    cx, cy = 300, 250
+    b.oval(cx - 30, cy, 120, 145, w=w)
+    xs = cx - 30 + 120 - w / b.sx / 2
+    yt = CAP - 20
+    p = b.path((xs, cy + 145)).L((xs, cy - 70))
+    tail = b.spline([(xs, cy - 70, -90), (xs + 90, cy - 150, 0), (cx + 340, cy + 60, 90),
+                     (cx, yt, 180), (cx - 330, 200, -90), (cx, -150, 0),
+                     (cx + 250, -110, 22)], 1.0)
+    p.segs += tail.segs
+    p.cur = tail.cur
+    b.stroke(p, w, end=("tilt", -12))
+    return b.fit("at", 0x40, "O", "O")
+
+
+def g_ampersand(P):
+    b = B(P)
+    W, H = _wd(b), b.H
+    yt = CAP + OVC - H / 2
+    yb = -OVC + H / 2
+    p = b.spline([(500, 0, 132), (175, 440, 120, 0.95), (180, 600, 62), (250, yt, 0),
+                  (340, 600, -78), (290, 470, -130), (85, 225, -100, 0.95),
+                  (225, yb, 0), (415, 140, 58), (465, 330, 82)], 1.04)
+    b.stroke(p, start=("cut", 0), end=("tilt", 0))
+    return b.fit("ampersand", 0x26, "O", "V")
+
+
+def g_dollar(P):
+    b = B(P)
+    b.stroke(s_path(b, 0, 470, CAP - 40, 40, OV), start=("tilt", 12), end=("tilt", -12))
+    b.stem(235, -60, CAP + 20, w=b.W * 0.82)
+    return b.fit("dollar", 0x24, "O", "O")
 
 
 def g_cent(P):
-    g = g_c(P)
     b = B(P)
-    b.c = g.contours
-    b.hbar(80, 450, 270)
-    b.stem(275, -80, CAP + 80)
-    g.name, g.uni, g.contours = "cent", [0x00A2], b.c
-    return g
+    rx = 228
+    b.oval_arc(rx, X / 2 + 60, rx, X / 2 + OV, 46, 316, start=("tilt", 14), end=("tilt", -14))
+    b.stem(rx + 10, -40, X + 160, w=b.W * 0.82)
+    return b.fit("cent", 0xA2, "O", "T")
+
+
+def g_euro(P):
+    b = B(P)
+    rx = 300
+    b.oval_arc(rx + 60, CAP / 2, rx, CAP / 2 + OVC, 44, 316, start=("tilt", 14),
+               end=("tilt", -14), k=0.6)
+    b.bar(0, 380, 400, b.H * 0.92)
+    b.bar(0, 350, 245, b.H * 0.92)
+    return b.fit("Euro", 0x20AC, "V", "T")
 
 
 def g_sterling(P):
     b = B(P)
-    W = b.W / b.sx
-    # stem up to where the arm leaves it
-    b.stem(140, 0, 500)
-    # open top arm: rises off the stem, turns over at the cap and stops in an
-    # open terminal pointing down-right
-    p = b.path((140, 500)).C((140, 640), (215, CAP - W / 2), (330, CAP - W / 2))
-    p.C((412, CAP - W / 2), (432, 645), (432, 612))
-    b.stroke(p)
-    # one crossbar, crossing the stem on both sides
-    b.hbar(60, 470, 410)
-    # foot along the baseline
-    b.hbar(110, 440, 40)
-    return centre(b, 560, "sterling", 0x00A3)
+    W, H = _wd(b), b.H
+    xs = 170
+    yt = CAP + OVC - H / 2
+    p = b.spline([(430, CAP - 130, 70), (300, yt, 180), (xs, CAP - 170, -90)], 1.05)
+    p.L((xs, 150))
+    tail = b.spline([(xs, 150, -90), (60, 0 + H / 2, -150)], 1.0)
+    p.segs += tail.segs
+    p.cur = tail.cur
+    b.stroke(p, start=("tilt", 10), end="butt")
+    b.bar(20, 470, 0)
+    b.bar(30, 360, 340 - H / 2)
+    return b.fit("sterling", 0xA3, "V", "T")
 
 
 def g_yen(P):
     b = B(P)
-    b.diag((70, CAP), (300, 300))
-    b.diag((530, CAP), (300, 300))
-    b.stem(300, 0, 330)
-    b.hbar(110, 490, 420)
-    b.hbar(140, 460, 260)
-    return fit_advance(b, 23, 23, "yen", 0x00A5)
+    w = b.W * 0.94
+    xm = 290
+    ym = 330
+    vee(b, 0, 580, xm, CAP, ym, w, flat=w)
+    b.stem(xm, 0, ym + 4)
+    b.bar(110, 470, 290 - b.H)
+    b.bar(110, 470, 150 - b.H)
+    return b.fit("yen", 0xA5, "V", "V")
 
 
 def g_section(P):
+    """Two s strokes, the upper's foot looping through the lower's head."""
     b = B(P)
-    # A section sign is two bowls, not one thick s. The upper bowl opens on the
-    # right, the lower one on the left, and their bands meet in the waist. Each
-    # opening is the ring's radial cut, so the ends read as two distinct
-    # terminals with a white notch beside each: a thickened s, whose ends run
-    # out at the corners, has neither a notch nor a second bowl. The sign stands
-    # from below the baseline to the cap height, because at x-height the two
-    # counters close up and it reads as an s at text sizes. The mouths are 90°,
-    # which keeps the terminals clear down to 14 px; at display sizes the two
-    # bowls read as bowls rather than as the slits of a book face's section sign.
-    W = b.W * 0.92 / b.sx      # a touch under the stem weight, to keep the counters open
-    rox, roy = 195, 205
-    xc = rox + 20
-    b.sector(xc, CAP - roy, rox, roy, 45, 315, wx=W, wy=W)       # upper bowl, open right
-    b.sector(xc, -60 + roy, rox, roy, 45 + 180, 315 + 180, wx=W, wy=W)  # lower bowl, open left
-    return fit_advance(b, 20, 20, "section", 0x00A7)
+    w = b.W * 0.92
+    h = 540
+    for top in (CAP, CAP - h + 230):
+        t = B(P)
+        t.stroke(s_path(t, 0, 420, top, top - h, OV), w, start=("tilt", 12), end=("tilt", -12))
+        b.c += t.c
+    return b.fit("section", 0xA7, "O", "O")
+
+
+def _circled(P, name, uni, inner, scale):
+    b = B(P)
+    w = b.W * 0.82
+    r = 350
+    b.oval(r, CAP / 2, r, r, w=w)
+    ink = small(P, inner, scale, 0.82)
+    x0, y0, x1, y1 = bbox(ink)
+    b.c += shift(ink, b.x(r) - (x0 + x1) / 2, CAP / 2 - (y0 + y1) / 2)
+    return b.fit(name, uni, "O", "O")
 
 
 def g_copyright(P):
-    b = B(P)
-    b.ring(300, 350, 270, 270, wx=b.W * 0.8, wy=b.H * 0.8)
-    b.c += _centered_scaled(g_C(P).contours, 300, 350, 340, 340)
-    return b.glyph("copyright", 0x00A9, 600)
+    return _circled(P, "copyright", 0xA9, g_C, 0.5)
 
 
 def g_registered(P):
+    return _circled(P, "registered", 0xAE, g_R, 0.5)
+
+
+def g_trademark(P):
     b = B(P)
-    b.ring(300, 350, 270, 270, wx=b.W * 0.8, wy=b.H * 0.8)
-    b.c += _centered_scaled(g_R(P).contours, 300, 350, 340, 340)
-    return b.glyph("registered", 0x00AE, 600)
+    s = 0.42
+    t = small(P, g_T, s, 0.8)
+    m = small(P, g_M, s, 0.8)
+    tb, mb = bbox(t), bbox(m)
+    y = CAP - tb[3]
+    b.c += shift(t, -tb[0], y)
+    b.c += shift(m, tb[2] - tb[0] + 40 - mb[0], y)
+    return b.fit("trademark", 0x2122, "T", "S")
 
 
 def g_paragraph(P):
     b = B(P)
-    W = b.W / b.sx
-    # two stems from below the baseline to the cap
-    b.stem(160, -20, CAP + 10)
-    b.stem(380, -20, CAP + 10)
-    # one solid bowl: round on the outside, flat where it meets the first stem
-    b.c += disc(b.x(119), 530, W * b.sx, 180)
-    b.poly((119, 350), (201, 350), (201, 710), (119, 710))
-    # cap bar joining the bowl to the second stem
-    b.hbar(160, 421, CAP + 10 - b.H / 2)
-    # the same 43 units of air in both weights: the advance follows the ink, so
-    # the heavier stroke widens the box instead of eating the side bearings
-    return fit_advance(b, 43, 43, "paragraph", 0x00B6)
+    W, H = _wd(b), b.H
+    w = b.W * 0.9
+    x1 = 250
+    x2 = x1 + w / b.sx + 46       # the counter between the stems stays open in Bold
+    b.stem(x1, FOOT + 40, CAP, w=w)
+    b.stem(x2, FOOT + 40, CAP, w=w)
+    b.bar(x1, x2 + w / b.sx / 2, CAP - H)
+    # the filled bowl hangs from the top, its flat side on the first stem's
+    # left edge, so the two meet in one straight line
+    xs = b.x(x1) - w / 2
+    cy, ry = CAP - 165, 165
+    rx = b.x(175) - w / 2
+    segs = [("L", (xs, cy - ry), (xs, cy + ry))]
+    segs += _arc_segs(xs, cy, rx, ry, 90, 270)
+    b.c.append(contour_from_segments(segs))
+    return b.fit("paragraph", 0xB6, "O", "S")
 
 
-def g_divide(P):
-    g = g_minus(P)
+def _ordinal(P, name, uni, fn):
     b = B(P)
-    b.c = g.contours
-    b.dot(280, 445, size=P["dot"])
-    b.dot(280, 55, size=P["dot"])
-    g.name, g.uni, g.contours = "divide", [0x00F7], b.c
-    return g
+    ink = small(P, fn, 0.6, 0.8)
+    x0, y0, x1, y1 = bbox(ink)
+    base = 330
+    b.c += shift(ink, -x0, base - y0 + 4)
+    b.c += [Contour([(0, base - 70 - b.H * 0.8, True), (x1 - x0, base - 70 - b.H * 0.8, True),
+                     (x1 - x0, base - 70, True), (0, base - 70, True)])]
+    return b.fit(name, uni, "O", "O")
 
 
-def g_trademark(P):
-    t, m = g_T(P), g_M(P)
-    tb, mb = bbox(t.contours), bbox(m.contours)
-    scale = 0.32
-    tw = (tb[2] - tb[0]) * scale
-    mw = (mb[2] - mb[0]) * scale
-    mdx = 40 + tw + 70
-    contours = _scaled_contours(t.contours, scale, scale, 40, 180)
-    contours += _scaled_contours(m.contours, scale, scale, mdx, 180)
-    adv = round(mdx + mw + 40)
-    return Glyph("trademark", 0x2122, adv, contours)
+def g_ordfeminine(P):
+    return _ordinal(P, "ordfeminine", 0xAA, g_a)
 
 
-def g_exclamdown(P):
-    g = g_exclam(P)
-    g.name, g.uni, g.contours = "exclamdown", [0x00A1], _flipped_y(g.contours)
-    return g
+def g_ordmasculine(P):
+    return _ordinal(P, "ordmasculine", 0xBA, g_o)
 
 
-def g_questiondown(P):
-    g = g_question(P)
-    g.name, g.uni, g.contours = "questiondown", [0x00BF], _flipped_y(g.contours)
-    return g
-
-
-def g_guilsingl(P, name, uni, flip=False):
-    b = B(P)
-    p = b.path((350, 430)).L((100, 260)).L((350, 90))
-    b.stroke(p, b.W * 0.9)
-    g = b.glyph(name, uni, 400)
-    g.contours = centre_ink(g.contours, g.adv)
-    if flip:
-        g.contours = mirror_x(g.contours, g.adv / 2)
-    return g
-
-
-def g_guilsinglleft(P):
-    return g_guilsingl(P, "guilsinglleft", 0x2039)
-
-
-def g_guilsinglright(P):
-    return g_guilsingl(P, "guilsinglright", 0x203A, True)
+SIGNS = [g_space, g_nbsp, g_period, g_comma, g_colon, g_semicolon, g_ellipsis,
+         g_periodcentered, g_bullet, g_exclam, g_question, g_exclamdown, g_questiondown,
+         g_quoteright, g_quoteleft, g_quotedblright, g_quotedblleft, g_quotesinglbase,
+         g_quotedblbase, g_apostrophemod, g_quotesingle, g_quotedbl,
+         g_guilsinglleft, g_guilsinglright, g_guil, g_guilright,
+         g_hyphen, g_endash, g_emdash, g_underscore,
+         g_paren, g_parenright, g_bracket, g_bracketright, g_brace, g_braceright,
+         g_slash, g_backslash, g_bar,
+         g_plus, g_minus, g_equal, g_multiply, g_divide, g_less, g_greater,
+         g_asciitilde, g_asciicircum, g_grave,
+         g_asterisk, g_numbersign, g_percent, g_degree, g_at, g_ampersand,
+         g_dollar, g_cent, g_euro, g_sterling, g_yen, g_section,
+         g_copyright, g_registered, g_trademark, g_paragraph,
+         g_ordfeminine, g_ordmasculine]
