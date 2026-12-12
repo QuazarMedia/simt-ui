@@ -119,6 +119,11 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
         self.assertIn('"$package_dir"/ofl/simtfont/METADATA.pb', WORKFLOW)
         self.assertNotIn("fontbakery", WORKFLOW.lower())
 
+    def test_both_jobs_gate_the_fresh_build_on_outlines_and_shaping(self):
+        for script in ("check_outlines.py", "check_shaping.py"):
+            self.assertEqual(WORKFLOW.count(f"simt-font/scripts/{script}"), 2, script)
+        self.assertEqual(WORKFLOW.count('--source-dir "$RUNNER_TEMP/simt-font-sources/ufo"'), 2)
+
     def test_qa_artifacts_are_uploaded_before_the_gate(self):
         upload = WORKFLOW.index("- name: Upload package and QA report")
         enforce = WORKFLOW.index("- name: Enforce Google Fonts QA")
@@ -234,7 +239,8 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
         for name, job in (("package", package_job), ("submit", submit_job)):
             with self.subTest(job=name):
                 self.assertEqual(job.count("- name: Build font sources"), 1)
-                self.assertEqual(job.count(font_dir), 3)
+                # ufo sources, design, outlines, shaping and the package
+                self.assertEqual(job.count(font_dir), 5)
                 self.assertEqual(job.count(package_command), 1)
 
     def test_packager_accepts_a_fresh_build_directory(self):

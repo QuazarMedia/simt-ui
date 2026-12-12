@@ -285,6 +285,14 @@ jobs:
           "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_design.py \
             --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
 
+      - name: Verify clean outlines and Arabic shaping
+        run: |
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_outlines.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf" \
+            --source-dir "$RUNNER_TEMP/simt-font-sources/ufo"
+          "$RUNNER_TEMP/font-build-venv/bin/python" simt-font/scripts/check_shaping.py \
+            --font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"
+
   release:
     name: create GitHub release
     needs: [resolve, app_ui, web_ui, simt_font]

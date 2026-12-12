@@ -35,6 +35,24 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.5.0 — 2026-12-12
+
+### Changed
+
+- Font software version `2.000` (project release `0.5.0`), a full redraw answering the Google Fonts review of `1.100` on outline quality and consistent proportions. Strokes are cubic offsets of one oval nib, merged into one outline per glyph with skia-pathops, with points at the extremes and heights snapped to the zones; the UFO masters hold the cubics and the TTFs derive by cu2qu (Regular master 67,346 points -> about 10,500).
+- Latin redrawn on one nib, one set of heights and one spacing table per weight: x-height 500 -> 520, ascender 730 -> 750; the bearing notches are removed and arches thin as they leave a stem instead.
+- Arabic redrawn on the same nib: teeth at 360 units (two-thirds of the x-height), flush joins, a Naskh head for joined hah, jeem, khah and tcheh that sets them apart from the round initial and medial ain, wider isolated and final bowls that hold their dots, and three-dot letters whose dots no longer touch.
+- The specimen page, README and Google Fonts article describe the 2.000 drawing.
+
+### Added
+
+- `simt-font/scripts/check_outlines.py` (merged contours, extremes, zones, steps where strokes meet) and `simt-font/scripts/check_shaping.py` (HarfBuzz joining forms and collisions), run by `build.sh` and by the release and Google Fonts workflows.
+- `simt-font/scripts/preview_sheets.py`, which draws the character-set overviews, the matched Latin and Arabic hero and the Arabic joining-forms sheet from the built fonts.
+
+### Removed
+
+- The ten 1.100 decision sheets in `simt-font/documentation/previews/` (bracket air and advance, punctuation centring, `§` in running text, narrow marks, hah and kaf options, and others), which measured the replaced drawing.
+
 ## simt-font 0.4.0 — 2026-12-07
 
 ### Changed

@@ -1,11 +1,15 @@
 # Simt Font
 
-Project release **0.4.0** · Font software version **1.100**
+Project release **0.5.0** · Font software version **2.000**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
 
 ![Simt Font Latin and Arabic specimen](documentation/previews/latin-arabic-matched.png)
+
+![Regular character set](documentation/previews/SimtFont-Regular-overview.png)
+
+![Arabic joining forms](documentation/previews/simt-arabic-forms.png)
 
 ## Author
 
@@ -29,7 +33,8 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `fonts/ttf/` — SimtFont-Regular.ttf and SimtFont-Bold.ttf (install these on desktop)
 - `fonts/webfonts/` — SimtFont-Regular.woff and SimtFont-Bold.woff (for websites)
 - `simt-specimen.html` — open it in a browser to type and test the font
-- `documentation/previews/` — character-set overviews and design comparison sheets
+- `documentation/previews/` — character-set overviews for each weight, the matched Latin and Arabic
+  hero and the Arabic joining forms, all drawn from the built fonts by `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files
 - `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
@@ -46,6 +51,35 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## What's new in 0.5.0
+
+Font software version `2.000` answers the Google Fonts review of `1.100`, which declined the
+outlines and the consistency of the proportions. Every glyph is redrawn.
+
+- **A new outline engine.** Strokes are cubic offsets of one oval nib, merged into a single
+  outline per glyph with skia-pathops, with on-curve points at the extremes and heights snapped
+  to the vertical zones. The UFO masters hold those cubics and the TTFs derive from them by
+  cu2qu, so the Regular master falls from 67,346 points to about 10,500 (`n` 156 → 20).
+- **Latin on one system.** One nib, one set of heights (x-height 520, cap height 700,
+  ascender 750) and one width and spacing table per weight. Horizontals run thinner than
+  verticals, and arches thin as they leave a stem, so `rn`/`m`, `cl`/`d`, `1`/`l`/`I` and
+  `O`/`0` read apart at text sizes.
+- **Arabic redrawn on the same nib.** Teeth drop to 360 units, two-thirds of the x-height, so
+  running text no longer reads as a picket fence; letters widen along one baseline stroke;
+  joins meet flush with no steps.
+- **Hah and ain set apart.** Joined hah, jeem, khah and tcheh take a Naskh head that comes to
+  a point on the right, while initial and medial ain stay a round open c, so حـ and عـ never
+  read alike. The isolated and final bowls open wide enough to hold their dots.
+- **Dots that clear.** Three-dot letters (ث پ ژ ش چ) part all three dots, and every dot keeps
+  at least 24 units from its letter in both weights.
+- **New gates.** `scripts/check_outlines.py` rejects overlapping contours, missing extremes,
+  near misses of the zones and steps where strokes meet; `scripts/check_shaping.py` shapes the
+  Arabic proof strings through HarfBuzz and rejects any collision. Both run in `build.sh` and
+  in the release and Google Fonts workflows.
+- **New previews.** The character-set overviews, the matched hero and the joining-forms sheet
+  are regenerated from the 2.000 fonts. The 1.100 decision sheets were removed with the drawing
+  they measured.
 
 ## What's new in 0.4.0
 
@@ -84,15 +118,17 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 1. **Bearing wedges.** Every stem and Arabic tooth starts with a cut at one fixed angle.
    It rises to the right in Latin and to the left in Arabic, the reading direction of each script.
-2. **Bearing notches.** Where a bowl or arm leaves a stem (n, m, h, d, b, p, q, E, F, L, P, B, D),
-   a narrow diagonal notch opens the join. It works as an ink trap at small sizes.
+2. **One nib.** An oval nib draws every stroke in both scripts, so horizontals run thinner
+   than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
+   weight and the square, slanted dot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
-4. **Matched heights.** Arabic teeth sit on the Latin x-height and alef and lam reach the
-   Latin cap height, so both scripts look the same size in a mixed line.
+4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the Arabic teeth stand
+   at two-thirds of the x-height, so dots above them sit within it and both scripts look the
+   same size in a mixed line.
 
 ## Technical specifications
 
-- 1000 units per em; x-height 500, cap height 700, ascender 730
+- 1000 units per em; x-height 520, cap height 700, ascender 750, descender −220
 - 504 glyphs and 395 encoded characters per weight
 - Latin: the complete 319-codepoint Google Fonts Latin Core glyphset, selected
   Extended-A letters, Œ œ æ, € and common symbols
@@ -103,6 +139,8 @@ derivation, ship the license, do not sell the fonts by themselves).
   (vowel placement, including stacked marks such as shadda + fatha), `kern` (Latin), GDEF classes
 - Vertical metrics: typographic metrics with USE_TYPO_METRICS on, hhea matching them for equal
   line height on Mac and Windows; win metrics cover every glyph so nothing clips
+- Outlines: one merged contour set per glyph, points at extremes, no overlaps; cubic in the UFO
+  masters, quadratic in the TTFs
 - `gasp` set for smooth rendering (the font is unhinted); `meta` table declares Latin and Arabic
 - Tested with HarfBuzz shaping (the engine used by Chrome, Firefox, Android and LibreOffice)
 
@@ -124,8 +162,8 @@ Requires Python 3.10+. From `simt-font/`:
 ```
 
 The script creates a local virtual environment, installs the pinned requirements, writes
-TTF and WOFF files to `fonts/`, regenerates the UFO sources, and verifies source parity
-and design regressions.
+TTF and WOFF files to `fonts/`, regenerates the UFO sources, and verifies source parity,
+design regressions, outline quality and Arabic shaping.
 All proportions live in the `sources/latin*.py` and `sources/arabic*.py` modules; stroke
 weights are in `WEIGHTS` in `sources/build.py`.
 
@@ -198,15 +236,12 @@ the family. See the [official contribution guide](https://googlefonts.github.io/
 
 ## Status and next steps
 
-This is a complete, working first release, generated parametrically from the design rules.
-Before a commercial or public release, these steps are recommended:
+Version 2.000 is a full redraw with merged, extreme-pointed outlines, generated parametrically
+from the design rules. These steps remain recommended:
 
-- **Refine outlines by hand** in the included UFO sources: optical corrections, curve tension,
-  and shapes that still read as schematic (ain, the Arabic digits 2, 3 and 4, quotation marks).
-  Port approved changes back into the parametric generator before rebuilding.
-- **Native-reader testing** of the redesigned hah and kaf families with Arabic and Persian readers.
-- **Remove overlaps.** Strokes overlap by design (valid TrueType, flagged correctly), but merging
-  them gives cleaner outlines and smaller files.
+- **Optical review by hand** in the included UFO sources: curve tension and spacing proofs at
+  text sizes. Port approved changes back into the parametric generator before rebuilding.
+- **Native-reader testing** of the hah, ain and kaf families with Arabic and Persian readers.
 - **Spacing and kerning.** Latin has basic class kerning; Arabic needs its own kerning pass.
 - **WOFF2.** Create with `fonttools ttLib.woff2 compress SimtFont-Regular.ttf` (needs `brotli`).
 - **Hinting.** Run ttfautohint for crisper Windows rendering at small sizes.

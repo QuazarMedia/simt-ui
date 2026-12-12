@@ -51,6 +51,8 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('--font-dir simt-font/fonts/ttf', font_job)
         self.assertIn('--font-dir "$RUNNER_TEMP/simt-font-sources/fonts/ttf"', font_job)
         self.assertIn('simt-font/scripts/check_design.py', font_job)
+        self.assertIn('simt-font/scripts/check_outlines.py', font_job)
+        self.assertIn('simt-font/scripts/check_shaping.py', font_job)
         # Compiled table order depends on the build interpreter, so a raw byte
         # comparison would fail on a different platform for identical fonts.
         self.assertNotIn('cmp "simt-font/$file"', font_job)
