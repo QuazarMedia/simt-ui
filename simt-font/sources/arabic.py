@@ -3,10 +3,10 @@
 Each family returns {form: Glyph} for the forms it has (isol, init, medi,
 fina). The shapes share a handful of parts drawn by `arabic_base.A`: the
 tooth whose foot turns into the join, the bowl that rises to a cut tip, the
-lying loop of sad and tah, the hanging loop of meem, and the nuqta. Their
-heights are the frame's, as drawn: alef at ALEF, teeth at TOOTH, seen's at
-SEEN, bowls down to BOWL; `A.finish` sets them at their size. Dots, hamzas
-and madda keep off the letter by a gap in font units.
+lying loop of sad and tah, the round head of meem, feh, qaf and waw, and the
+nuqta. Heights are drawn in the frame's units (ALEF, TOOTH, SEEN, BOWL), each
+short letter near the teeth; `A.finish` sets them at their size. Dots,
+hamzas and madda keep off the letter by a gap in font units.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: floa
             else:
                 a.dots(n, xd, top, gap=70)
         if hamza:
-            a.hamza(xc + 4, top, s=0.78, gap=84)
+            a.hamza(xc - 12 if form == "init" else xc + 4, top, s=0.78, gap=84)  # init: off a madda
         a.ax = xc
         out[form] = a.finish(_name(name, form), None, "join", right)
     return out
@@ -79,7 +79,7 @@ def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
         xl, xr = 0.0, 430 + a.e
         tail = _left_tip(a, xl)
         if form == "isol":
-            head = [(xr, a.top(250), -90), (xr, h / 2 + f, -90), (xr - f, h / 2, 180)]
+            head = [(xr, a.top(300), -90), (xr, h / 2 + f, -90), (xr - f, h / 2, 180)]
             a.nodes(head + tail, start=a.rise, end=a.rise)
             right: object = "S"
         else:
@@ -104,16 +104,16 @@ def noon(P: Params) -> Forms:
         h, f = a.h, a.f
         xr = 280 + a.e
         if form == "isol":
-            entry = [(xr, a.top(300), -90), (xr, 30, -90)]
+            entry = [(xr, a.top(340), -90), (xr, 30, -90)]
             right: object = "S"
             start = a.rise
         else:
             right = xr + f + 40
             entry = [(right, h / 2, 180), (xr + f * 0.8, h / 2, 180), (xr, h / 2 - f * 0.8, -90)]
             start = "butt"
-        xm = a.bowl(entry, 0, 170, start=start)
+        xm = a.bowl(entry, 0, TIP, start=start)
         a.freeze()
-        a.dots(1, xm + 6, 150)
+        a.dots(1, xm + 6, 180)
         a.ax = xm
         out[form] = a.finish(_name("uni0646", form), _uni(0x646, form), "T", right)
     return out
@@ -160,7 +160,7 @@ def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
         xs = [x1, x1 + pitch, x1 + 2 * pitch]
         joined_right = form in ("medi", "fina")
         if bowl:
-            a.bowl([(x1, a.top(SEEN), -90), (x1, 30, -90)], x1 - 270 - a.e, 160, start=a.rise)
+            a.bowl([(x1, a.top(SEEN), -90), (x1, 30, -90)], x1 - 270 - a.e, TIP, start=a.rise)
         else:
             a.tooth(x1, SEEN, exit=0, back=True)
         for i in (1, 2):
@@ -178,9 +178,9 @@ def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
 
 
 def _lying_loop(a: A, x0: float) -> tuple[float, float, float]:
-    """The flat loop of sad and tah, standing on the baseline with its outer
-    edge from x0. Returns its centre x, outer width and outer height."""
-    cw, ch = 172 - a.e * 0.6, 92 - a.e * 0.6
+    """The flat loop of sad and tah on the baseline, its outer edge from x0 and
+    its top near the teeth. Returns its centre x, outer width and height."""
+    cw, ch = 200 - a.e * 0.6, 196 - a.e * 2.2
     rx, ry = cw / 2 + a.v, ch / 2 + a.h
     a.loop(x0 + rx, ry, cw, ch, k=0.66)
     return x0 + rx, 2 * rx, 2 * ry
@@ -194,9 +194,9 @@ def sad_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         bowl = form in ("isol", "fina")
         xt = 300 + a.e if bowl else a.f + 40 + a.v / 2
         if bowl:
-            a.bowl([(xt, a.top(SEEN - 30), -90), (xt, 30, -90)], xt - 270 - a.e, 160, start=a.rise)
+            a.bowl([(xt, a.top(SEEN - 70), -90), (xt, 30, -90)], xt - 270 - a.e, TIP, start=a.rise)
         else:
-            a.tooth(xt, SEEN - 30, exit=0, back=True)
+            a.tooth(xt, SEEN - 70, exit=0, back=True)
         cx, width, high = _lying_loop(a, xt + a.v / 2 + 34)
         a.join(xt, cx)
         right: object = "O"
@@ -321,16 +321,16 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         h = a.h
         right: object = "O"
         if form in ("init", "isol"):
-            low = 0.0 if form == "init" else 130.0
+            low = 0.0 if form == "init" else 100.0
             if form == "init":
                 # a tall round c standing on the line, open to the right: the
                 # curve on the left is what tells it from the joined hah's point
-                rx, ry = 116 + a.e * 0.6, 186 + a.e * 0.3
+                rx, ry = 116 + a.e * 0.6, 180 + a.e * 0.2
                 cx = 40 + rx
                 a.oval_arc(cx, ry, rx, ry, 34, 272, start=("tilt", 0))
                 a.join(0, cx - 6)
             else:
-                rx, ry = 124 + a.e * 0.4, 150
+                rx, ry = 124 + a.e * 0.4, 130
                 cx = 40 + rx
                 arc = a.bend(oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262))
                 bowl = a.spline([(arc.cur[0], arc.cur[1], 226)]
@@ -341,7 +341,7 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         else:
             xa, xb2 = 40 + a.v / 2, 316 + a.e * 2.4
             xm = (xa + xb2) / 2
-            yt = 344 + a.e * 1.2 - h / 2
+            yt = TOOTH - 10 + a.e * 0.6 - h / 2
             head = a.path((xm + 56, h / 2)).L((xb2, yt)).L((xa, yt)).L((xm - 56, h / 2))
             top = yt + h / 2
             right = xb2 + 56
@@ -397,9 +397,9 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
         h = a.h
         xr = 190 + a.e * 0.6
         if form == "isol":
-            _tail(a, [(xr, a.top(230), -90), (xr, 60, -90)], 0)
+            _tail(a, [(xr, a.top(290), -90), (xr, 60, -90)], 0)
             right: object = "S"
-            dot_y, gap = 230.0, 70
+            dot_y, gap = 290.0, 70
         else:
             right = xr + 70
             a.nodes([(right, h / 2, 180), (xr + 20, h / 2, 196), (xr - 60, -120, 228),
@@ -415,13 +415,13 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
 
 
 def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool = False) -> Forms:
+    """waw: the round head, its right side running down into the reh tail."""
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
-        cx, cy = 200 + a.e * 0.5, 230 + a.e * 0.3
-        rx, ry = a.loop(cx, cy, 70 - a.e * 0.5, 50 - a.e * 0.4)
+        cx, rx, ry = _head(a, 60 + a.e * 0.5)
         xa = cx + rx - a.v / 2
-        a.nodes([(xa, cy, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, a.low(TAIL), 192)],
+        a.nodes([(xa, ry, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, a.low(TAIL), 192)],
                 end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
         right: object = "O"
         if form == "fina":
@@ -429,7 +429,7 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
             a.join(xa - 10, right)
         a.freeze()
         if hamza:
-            a.hamza(cx, cy + ry, s=0.8, gap=50)
+            a.hamza(cx, 2 * ry, s=0.8, gap=50)
         a.ax = cx
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -437,49 +437,48 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
 
 # ====================================================================== loops
 
+def _head(a: A, x0: float) -> tuple[float, float, float]:
+    """The round head of meem, feh, qaf and waw: a loop on the baseline, its
+    outer left edge at x0. Returns its centre x, outer half width and height."""
+    cw, ch = 130 - a.e * 0.6, 196 - a.e * 0.6
+    rx, ry = cw / 2 + a.v, ch / 2 + a.h
+    a.loop(x0 + rx, ry, cw, ch)
+    return x0 + rx, rx, ry
+
+
 def feh_family(P: Params, name: str, uni: int, qaf: bool = False) -> Forms:
-    """feh and qaf: a raised loop on a neck; feh's boat or qaf's bowl."""
+    """feh and qaf: the round head and its dots on the line; alone or at the
+    end, feh's boat runs on to beh's tip and qaf's left side drops into a bowl."""
     out = {}
     for form in FORMS:
         a = A(P)
-        h, f = a.h, a.f
-        cw, ch = 64 - a.e * 0.5, 44 - a.e * 0.4
-        rx, ry = cw / 2 + a.v, ch / 2 + a.h
-        cy = 250 + a.e * 0.4
         joined = form in ("init", "medi")
-        xn = a.f + 40 + a.v / 2 if joined else (300 if qaf else 430) + a.e
-        cx = xn - a.v / 2 + rx
-        a.loop(cx, cy, cw, ch)
+        cx, rx, ry = _head(a, 30 if joined else 320 + a.e)
         right: object = "O"
         if joined:
-            a.tooth(xn, cy, exit=0, back=form == "medi")
+            a.join(0, cx)
         elif qaf:
-            a.bowl([(xn, cy, -90), (xn, 30, -90)], xn - 290 - a.e, 180)
+            xn = cx - rx + a.v / 2
+            a.bowl([(xn, ry, -90), (xn, 30, -90)], xn - 290 - a.e, TIP)
         else:
-            a.nodes([(xn, cy, -90), (xn, h / 2 + f, -90), (xn - f, h / 2, 180)] + _left_tip(a, 0),
-                    end=a.rise)
+            a.nodes([(cx, a.h / 2, 180)] + _left_tip(a, 0), end=a.rise)
         if form in ("medi", "fina"):
             right = cx + rx + 24
-            a.join(xn, right)
+            a.join(cx, right)
         a.freeze()
-        a.dots(2 if qaf else 1, cx, cy + ry, gap=60)
+        a.dots(2 if qaf else 1, cx, 2 * ry, gap=60)
         a.ax = cx
         out[form] = a.finish(_name(name, form), _uni(uni, form), "join" if joined else "T", right)
     return out
 
 
 def meem_family(P: Params) -> Forms:
-    """meem: a loop on the join, hanging under it in the middle of a word,
-    with a tail alone or at the end."""
+    """meem: the round head on the join, in the middle of a word too, with a
+    tail straight down alone or at the end."""
     out = {}
     for form in FORMS:
         a = A(P)
-        h = a.h
-        cw, ch = 70 - a.e * 0.6, 54 - a.e * 0.6
-        rx, ry = cw / 2 + a.v, ch / 2 + h
-        cx = rx + 30
-        cy = h - ry if form == "medi" else ry
-        a.loop(cx, cy, cw, ch)
+        cx, rx, ry = _head(a, 30)
         right: object = "O"
         if form in ("init", "medi"):
             a.join(0, cx)
@@ -488,7 +487,7 @@ def meem_family(P: Params) -> Forms:
             a.join(cx, right)
         if form in ("isol", "fina"):
             xt = cx - rx + a.v / 2
-            a.nodes([(xt, cy, -90), (xt, -60, -90), (xt - 8, TAIL - 30, -96)], end=a.rise)
+            a.nodes([(xt, ry, -90), (xt, -60, -90), (xt - 8, TAIL - 30, -96)], end=a.rise)
         a.freeze()
         a.ax = cx
         left = "join" if form in ("init", "medi") else "T"
@@ -515,7 +514,7 @@ def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool
         elif form == "init":
             # a tall loop split by a light diagonal into two counters, each
             # kept open at every weight
-            cw, ch = 124 + a.e * 0.8, 276 + a.e * 1.2
+            cw, ch = 124 + a.e * 0.8, 300 - a.e * 0.9
             rx, ry = cw / 2 + a.v, ch / 2 + h
             cx = rx + 20
             a.loop(cx, ry, cw, ch, k=0.62)
@@ -535,7 +534,7 @@ def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool
             a.join(0, right)
             top = hi
         else:
-            cw, ch = 92 - a.e * 0.4, 130 - a.e * 0.6
+            cw, ch = 92 - a.e * 0.4, 150 - a.e * 0.6
             rx, ry = cw / 2 + a.v, ch / 2 + h
             cx = rx
             a.loop(cx, ry, cw, ch)
@@ -638,7 +637,7 @@ def lam_family(P: Params) -> Forms:
             left = "join"
         else:
             xs = 290 + a.e
-            a.bowl([(xs, a.top(ALEF), -90), (xs, 30, -90)], xs - 270 - a.e, 180, start=a.rise)
+            a.bowl([(xs, a.top(ALEF), -90), (xs, 30, -90)], xs - 270 - a.e, TIP, start=a.rise)
             if form == "fina":
                 right = xs + a.v / 2 + 40
                 a.join(xs, right)
@@ -656,7 +655,7 @@ def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
     elif mark == "hamza_below":
         a.hamza(x + 8, 0, s=0.8, gap=-76 - 140 * 0.8)
     elif mark == "madda":
-        a.madda(x, ALEF, gap=70)
+        a.madda(x, ALEF, gap=70, s=0.84)   # narrower: off the dots of the teeth beside it
 
 
 def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,

@@ -1,30 +1,30 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni063A.medi" format="2">
-  <advance width="811"/>
+  <advance width="853"/>
   <outline>
     <contour>
       <point x="-6" y="0" type="line"/>
-      <point x="817" y="0" type="line"/>
-      <point x="817" y="130" type="line"/>
-      <point x="624" y="130" type="line"/>
-      <point x="765" y="460" type="line"/>
-      <point x="710" y="553" type="line"/>
-      <point x="147" y="553" type="line"/>
-      <point x="93" y="460" type="line"/>
-      <point x="234" y="130" type="line"/>
+      <point x="859" y="0" type="line"/>
+      <point x="859" y="130" type="line"/>
+      <point x="648" y="130" type="line"/>
+      <point x="800" y="500" type="line"/>
+      <point x="745" y="592" type="line"/>
+      <point x="150" y="592" type="line"/>
+      <point x="95" y="500" type="line"/>
+      <point x="246" y="130" type="line"/>
       <point x="-6" y="130" type="line"/>
     </contour>
     <contour>
-      <point x="496" y="623" type="line"/>
-      <point x="496" y="758" type="line"/>
-      <point x="361" y="812" type="line"/>
-      <point x="361" y="677" type="line"/>
+      <point x="515" y="662" type="line"/>
+      <point x="515" y="797" type="line"/>
+      <point x="380" y="851" type="line"/>
+      <point x="380" y="714" type="line"/>
     </contour>
     <contour>
-      <point x="366" y="130" type="line"/>
-      <point x="241" y="423" type="line"/>
-      <point x="616" y="423" type="line"/>
-      <point x="491" y="130" type="line"/>
+      <point x="378" y="130" type="line"/>
+      <point x="242" y="462" type="line"/>
+      <point x="652" y="462" type="line"/>
+      <point x="516" y="130" type="line"/>
     </contour>
   </outline>
 </glyph>

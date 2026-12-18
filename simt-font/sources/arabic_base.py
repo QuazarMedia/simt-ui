@@ -8,9 +8,10 @@ mirrored, so it stands high on the left, the way the script reads.
 
 The letters are drawn at 1/SCALE of their size, with the nib at 1/SCALE too,
 and set at SCALE: the letter grows and its strokes keep the Latin's weight.
-Set, a tooth stands at the Latin x-height and alef at the capital height, and
-the drawing runs WIDE times wider than it stands, so the Arabic reads as large
-as the Latin beside it, as El Messiri's does. Below the baseline the drawing
+Set, a tooth stands at BODY, a little over the Latin x-height, and alef at the
+capital height: the short letters stand near the tall ones, and every short
+letter rises to the teeth, as El Messiri's do, so a line reads at small sizes.
+The drawing runs WIDE times wider than it stands. Below the baseline the drawing
 grows only by DEPTH, so bowls and tails widen with the letter but hang no
 lower than they were drawn.
 
@@ -25,19 +26,20 @@ from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
 from geom import Cap, Path, Point, bbox, poly, shift, spline
-from latin_base import B, CAP, CUT, ROUND_K, X, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
+from latin_base import B, CAP, CUT, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
 V_SCALE = 0.86   # vertical stroke, against the Latin stem
 RATIO = 1.08     # horizontal stroke over vertical stroke
 DOT = 0.9        # nuqta, against the Latin dot
-TOOTH = 360      # beh, noon and yeh teeth, as drawn
-SCALE = X / TOOTH  # drawing to font units: so a tooth stands at the x-height
+TOOTH = 360      # beh, noon and yeh teeth, as drawn: the height the short letters rise to
+BODY = 580       # where a tooth stands, in font units: 0.83 of alef
+SCALE = BODY / TOOTH  # drawing to font units
 DEPTH = 1.0      # drawing to font units under the baseline, where SCALE does not apply
-WIDE = 1.25      # the drawing's width against its height; the nib does not widen
+WIDE = 1.2       # the drawing's width against its height; the nib does not widen
 ALEF = CAP / SCALE  # alef, lam, kaf and tah, drawn to stand at the capital height
-SEEN = 250       # seen and sad teeth
-TIP = 200        # the rising tip that ends beh, feh and kaf
-HEAD = 380       # centre line of the hah head
+SEEN = 300       # seen teeth, a little under beh's
+TIP = 230        # the rising tip that ends beh, feh and kaf
+HEAD = 345       # centre line of the hah head, its top just over the teeth
 BOWL = -250      # bottom of the noon, lam, seen, qaf, hah and ain bowls
 YEH = -195       # the yeh bowl is wider and shallower than noon's
 TAIL = -215      # where the reh, waw and meem tails end
@@ -243,15 +245,16 @@ class A(B):
         foot = Path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
         self.stroke(self.chain(head, foot), w, start=("tilt", 0), end=("cut", -CUT))
 
-    def madda(self, x: float, y: float, w: Optional[float] = None, gap: float = 0) -> None:
+    def madda(self, x: float, y: float, w: Optional[float] = None, gap: float = 0,
+              s: float = 1.0) -> None:
         """The madda: a wave whose lowest centre point is gap font units over
-        (x, y), drawn whole at its own size."""
+        (x, y), drawn whole at its own size; s: its width against a full one."""
         w = w or self.v * 0.62
         x, y = self.pt((x, y))
         y += gap / self.s
         u = 1 / self.s
-        wave = spline([(x - 105 * u, y + 12 * u, 55), (x - 52 * u, y + 60 * u, 0),
-                       (x + 52 * u, y, 0), (x + 105 * u, y + 48 * u, 55)])
+        wave = spline([(x - 105 * u * s, y + 12 * u, 55), (x - 52 * u * s, y + 60 * u, 0),
+                       (x + 52 * u * s, y, 0), (x + 105 * u * s, y + 48 * u, 55)])
         self.stroke(wave, w, start=("cut", -CUT), end=("cut", -CUT))
 
     # ------------------------------------------------------------ placing

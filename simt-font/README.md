@@ -54,13 +54,22 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## Unreleased
 
-- **Arabic at the Latin's size.** The Arabic letters are set larger, in El Messiri's relation
-  between its Arabic and its Latin: teeth rise from 360 units to the 520 x-height and the letters
-  widen with them, keeping the tooth rhythm of 2.000. Stroke weight, dots, harakat and digits
-  keep their size, and descenders keep their depth. Per character, Arabic now runs at 0.98 of
-  the Latin's width in Regular and 1.07 in Bold (0.69 and 0.77 before; El Messiri 1.05 and 1.06).
-- **Initial dots stay over their tooth.** The dots of initial teh and theh no longer overhang
-  into the alef, hamza or madda set before them.
+- **Arabic at the Latin's size, short letters near the tall ones.** The Arabic letters are set
+  larger: teeth rise from 360 units to 580, a little over the 520 x-height, so they stand at 0.83
+  of alef (700) where they stood at 0.51, and the letters widen with them. Stroke weight, dots,
+  harakat and digits keep their size, and descenders keep their depth. Per character, Arabic
+  now runs at 1.03 of the Latin's width in Regular and 1.11 in Bold (0.69 and 0.77 before;
+  El Messiri 1.05 and 1.06).
+- **Every short letter rises to the teeth**, as in El Messiri, so words read at small sizes:
+  seen, sad, reh, the tips of the bowls and the loop of tah and zah stand taller, and tah's
+  upright shows less above its loop.
+- **Round heads on the line.** Meem, feh, qaf and waw share one round head that stands on the
+  baseline, its counter open at every weight. Medial meem no longer hangs below the line, and
+  feh and qaf lose the small loop raised on a neck: feh's boat and qaf's bowl run on from the
+  head's foot.
+- **Dots and hamzas keep clear.** The dots of initial teh and theh and the hamza of initial yeh
+  stay over their tooth, and the madda over alef is narrower, so neither reaches into the
+  other.
 
 ## What's new in 0.5.0
 
@@ -132,10 +141,11 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
    than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
    weight and the square, slanted dot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
-4. **Matched heights.** The Arabic keeps the size relation El Messiri keeps between its two
-   scripts: the teeth stand at the Latin x-height, alef, lam and kaf reach the cap height, and a
-   line of Arabic runs about as wide as the same number of Latin characters. Stroke weight and
-   dots stay those of the Latin, so both scripts look the same size in a mixed line.
+4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the teeth stand at
+   580, a little over the x-height: every short letter rises near them, as in El Messiri, so
+   short and tall letters sit close and a word keeps its shape at small sizes. A line of Arabic
+   runs about as wide as the same number of Latin characters. Stroke weight and dots stay those
+   of the Latin, so both scripts look the same size in a mixed line.
 
 ## Technical specifications
 
