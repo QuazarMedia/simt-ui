@@ -59,6 +59,7 @@
       <string>X</string>
       <string>Y</string>
       <string>Z</string>
+      <string>AE</string>
       <string>zero</string>
       <string>one</string>
       <string>two</string>
@@ -328,7 +329,6 @@
       <string>oe</string>
       <string>ae</string>
       <string>OE</string>
-      <string>AE</string>
       <string>uni0628</string>
       <string>uni0628.init</string>
       <string>uni0628.medi</string>

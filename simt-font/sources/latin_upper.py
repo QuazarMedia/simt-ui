@@ -256,8 +256,10 @@ def g_V(P):
 def g_W(P):
     b = _cb(P)
     w = b.W * 0.9
-    vee(b, 0, 470, 235, CAP, 0, w, flat=w * 0.55)
-    vee(b, 470, 940, 705, CAP, 0, w, flat=w * 0.55)
+    # the middle peak stops short of the cap height: M's vee, turned over
+    mid = CAP * 0.72
+    vee(b, 0, 470, 235, CAP, 0, w, flat=w * 0.55, top_r=mid)
+    vee(b, 470, 940, 705, CAP, 0, w, flat=w * 0.55, top_l=mid)
     return _fit(b, "W", 0x57, "V", "V")
 
 
@@ -329,10 +331,30 @@ def g_M(P):
     b.stem(xl, 0, CAP, w=ws)
     b.stem(xr, 0, CAP, w=ws)
     w = b.W * 0.9
-    # the vee hangs from the stems' inner corners down to the baseline
-    vee(b, xl + 20 / b.sx, xr - 20 / b.sx, (xl + xr) / 2, CAP, 0, w, flat=w * 0.6)
+    # the vee hangs from the stems' inner corners and stops short of the
+    # baseline: the point of a needle, clear of the line
+    vee(b, xl + 20 / b.sx, xr - 20 / b.sx, (xl + xr) / 2, CAP, CAP * 0.26, w, flat=w * 0.6)
     return _fit(b, "M", 0x4D, "S", "S")
 
 
+def g_AE(P):
+    """Æ: A's left leg rises to the top bar, which runs on into E's stem, and
+    one bar crosses both counters."""
+    b = _cb(P)
+    W = _wd(b)
+    H = b.H
+    dx = 440                               # E, set this far right
+    xs = dx + W / 2                        # its stem
+    w = b.W * 0.96
+    x0, x1 = w / 2 / b.sx + 10, xs - 200   # the leg's centre line, foot to top
+    b.diag((x0, 0), (x1, CAP), w)
+    b.stem(xs, 0, CAP)
+    yb = CAP * 0.5 - H / 2 + 6
+    b.bar(x1, dx + 436, CAP - H)
+    b.bar(x0 + (x1 - x0) * yb / CAP, dx + 400, yb)
+    b.bar(xs, dx + 448, 0)
+    return _fit(b, "AE", 0xC6, "V", "T")
+
+
 UPPER = [g_A, g_B, g_C, g_D, g_E, g_F, g_G, g_H, g_I, g_J, g_K, g_L, g_M, g_N, g_O,
-         g_P, g_Q, g_R, g_S, g_T, g_U, g_V, g_W, g_X, g_Y, g_Z]
+         g_P, g_Q, g_R, g_S, g_T, g_U, g_V, g_W, g_X, g_Y, g_Z, g_AE]

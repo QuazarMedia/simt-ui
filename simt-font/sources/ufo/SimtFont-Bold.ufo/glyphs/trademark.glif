@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="trademark" format="2">
-  <advance width="787"/>
+  <advance width="790"/>
   <unicode hex="2122"/>
   <outline>
     <contour>
@@ -15,17 +15,17 @@
     </contour>
     <contour>
       <point x="316" y="406" type="line"/>
-      <point x="425" y="406" type="line"/>
-      <point x="425" y="520" type="line"/>
-      <point x="493" y="406" type="line"/>
-      <point x="557" y="406" type="line"/>
-      <point x="626" y="520" type="line"/>
-      <point x="626" y="406" type="line"/>
-      <point x="735" y="406" type="line"/>
-      <point x="735" y="700" type="line"/>
-      <point x="612" y="700" type="line"/>
-      <point x="525" y="553" type="line"/>
-      <point x="438" y="700" type="line"/>
+      <point x="426" y="406" type="line"/>
+      <point x="426" y="566" type="line"/>
+      <point x="495" y="482" type="line"/>
+      <point x="559" y="482" type="line"/>
+      <point x="627" y="566" type="line"/>
+      <point x="627" y="406" type="line"/>
+      <point x="736" y="406" type="line"/>
+      <point x="736" y="700" type="line"/>
+      <point x="609" y="700" type="line"/>
+      <point x="527" y="600" type="line"/>
+      <point x="445" y="700" type="line"/>
       <point x="316" y="700" type="line"/>
     </contour>
   </outline>

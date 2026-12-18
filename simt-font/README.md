@@ -74,6 +74,10 @@ derivation, ship the license, do not sell the fonts by themselves).
   the boat, so they stay apart from it at small sizes. The dots of initial teh and theh and the
   hamza of initial yeh stay over their tooth, and the madda over alef is narrower, so neither
   reaches into the other.
+- **Capitals M, W and Æ.** M's middle vee stops short of the baseline, like the point of a
+  needle, and W's middle peak stops short of the cap height, the same vee turned over. Æ is
+  drawn as one letter: A's leg rises to a top bar that runs into E's stem, and one bar crosses
+  both counters, where A and E were set side by side.
 
 ## What's new in 0.5.0
 

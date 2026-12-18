@@ -344,23 +344,26 @@ def g_s(P):
 
 # ---------------------------------------------------------------- diagonals
 
-def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None):
+def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None, top_l=None, top_r=None):
     """A vee: two arms from the tops at xl and xr (centre lines) meeting at xv
-    on y_bot, cut flat at both heights. `flat` is the width of the vertex."""
+    on y_bot, cut flat at both heights. `flat` is the width of the vertex;
+    top_l and top_r, if given, end one arm lower than y_top."""
     w = w or b.W * 0.94
     flat = w * 0.55 if flat is None else flat
-    h = y_top - y_bot
+    yl = y_top if top_l is None else top_l
+    yr = y_top if top_r is None else top_r
     xl, xr, xv = b.x(xl), b.x(xr), b.x(xv)
 
-    def hw(x_top, x_bot):
+    def hw(x_top, x_bot, y):
+        h = y - y_bot
         s = h / math.hypot(x_bot - x_top, h)
         return w / 2 / s
-    hl, hr = hw(xl, xv), hw(xr, xv)
+    hl, hr = hw(xl, xv, yl), hw(xr, xv, yr)
     # outer edges reach the vertex flat; inner edges meet in the crotch
-    ol_top, ol_bot = (xl - hl, y_top), (xv - flat / 2, y_bot)
-    or_top, or_bot = (xr + hr, y_top), (xv + flat / 2, y_bot)
-    il_top = (xl + hl, y_top)
-    ir_top = (xr - hr, y_top)
+    ol_top, ol_bot = (xl - hl, yl), (xv - flat / 2, y_bot)
+    or_top, or_bot = (xr + hr, yr), (xv + flat / 2, y_bot)
+    il_top = (xl + hl, yl)
+    ir_top = (xr - hr, yr)
     # inner edges are parallel to the outer ones, a horizontal 2*hw inside
     il_bot = (ol_bot[0] + 2 * hl, y_bot)
     ir_bot = (or_bot[0] - 2 * hr, y_bot)

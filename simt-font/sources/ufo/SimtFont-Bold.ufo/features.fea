@@ -105,6 +105,7 @@ feature mark {
   pos base X <anchor 416 756> mark @MC_top;
   pos base Y <anchor 432 756> mark @MC_top;
   pos base Z <anchor 338 756> mark @MC_top;
+  pos base AE <anchor 479 756> mark @MC_top;
   pos base Eth <anchor 383 756> mark @MC_top;
   pos base eth <anchor 296 836> mark @MC_top;
   pos base Oslash <anchor 464 796> mark @MC_top;
@@ -137,7 +138,6 @@ feature mark {
   pos base oe <anchor 476 588> mark @MC_top;
   pos base ae <anchor 436 588> mark @MC_top;
   pos base OE <anchor 574 770> mark @MC_top;
-  pos base AE <anchor 536 756> mark @MC_top;
 } mark;
 feature mkmk {
   script latn;

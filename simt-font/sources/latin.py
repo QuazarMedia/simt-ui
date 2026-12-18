@@ -342,7 +342,7 @@ def build_latin(P):
                                components=[(base, lead, 0), (accent, lead + dx, dy)]))
 
     # ligated vowels, merged into one outline: the second letter's stem side
-    # sits on the first letter's right side
+    # sits on the first letter's right side (Æ is drawn whole, in latin_upper)
     def join(n1, n2, name, uni, overlap):
         a, b2 = by[n1], by[n2]
         ab, bb = bbox(a.contours), bbox(b2.contours)
@@ -353,7 +353,6 @@ def build_latin(P):
     comps.append(join("o", "e", "oe", 0x153, W))
     comps.append(join("a", "e", "ae", 0xE6, W))
     comps.append(join("O", "E", "OE", 0x152, W * 1.06))
-    comps.append(join("A", "E", "AE", 0xC6, W * 1.9))
     glyphs += comps
     covered = {u for g in glyphs for u in g.uni}
     missing = LATIN_CORE_CODEPOINTS - covered
