@@ -58,7 +58,7 @@ derivation, ship the license, do not sell the fonts by themselves).
   larger: teeth rise from 360 units to 580, a little over the 520 x-height, so they stand at 0.83
   of alef (700) where they stood at 0.51, and the letters widen with them. Stroke weight, dots,
   harakat and digits keep their size, and descenders keep their depth. Per character, Arabic
-  now runs at 1.03 of the Latin's width in Regular and 1.11 in Bold (0.69 and 0.77 before;
+  now runs at 1.02 of the Latin's width in Regular and 1.10 in Bold (0.69 and 0.77 before;
   El Messiri 1.05 and 1.06).
 - **Every short letter rises to the teeth**, as in El Messiri, so words read at small sizes:
   seen, sad, reh, the tips of the bowls and the loop of tah and zah stand taller, and tah's
@@ -67,9 +67,13 @@ derivation, ship the license, do not sell the fonts by themselves).
   baseline, its counter open at every weight. Medial meem no longer hangs below the line, and
   feh and qaf lose the small loop raised on a neck: feh's boat and qaf's bowl run on from the
   head's foot.
-- **Dots and hamzas keep clear.** The dots of initial teh and theh and the hamza of initial yeh
-  stay over their tooth, and the madda over alef is narrower, so neither reaches into the
-  other.
+- **A round yeh at the end.** Final and isolated yeh, alef maksura and Farsi yeh drop into a
+  round bowl whose left side rises to half the teeth, where a wide, shallow bowl ended in a
+  wave and a low stub.
+- **Dots and hamzas keep clear.** The dots of final and isolated teh and theh stand higher over
+  the boat, so they stay apart from it at small sizes. The dots of initial teh and theh and the
+  hamza of initial yeh stay over their tooth, and the madda over alef is narrower, so neither
+  reaches into the other.
 
 ## What's new in 0.5.0
 

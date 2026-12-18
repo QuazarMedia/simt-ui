@@ -41,7 +41,8 @@ SEEN = 300       # seen teeth, a little under beh's
 TIP = 230        # the rising tip that ends beh, feh and kaf
 HEAD = 345       # centre line of the hah head, its top just over the teeth
 BOWL = -250      # bottom of the noon, lam, seen, qaf, hah and ain bowls
-YEH = -195       # the yeh bowl is wider and shallower than noon's
+YEH = -195       # the yeh bowl is a little wider and shallower than noon's
+YEH_TIP = 175    # its left side rises to half the teeth, a round bowl and not a flat line
 TAIL = -215      # where the reh, waw and meem tails end
 JOIN_OVL = 6     # a join runs this far into the next glyph
 

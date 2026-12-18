@@ -14,7 +14,7 @@ import math
 from collections.abc import Mapping
 from typing import Optional
 
-from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, A, overlap
+from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A, overlap
 from geom import Contour, poly
 from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
 from latin_base import CUT, Glyph, oval_arc_path
@@ -91,7 +91,7 @@ def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
             if below:
                 a.dots(n, xm, 0, below=True, gap=70)
             else:
-                a.dots(n, xm, h, gap=70)
+                a.dots(n, xm, h, gap=150)   # clear of the boat at small sizes
         a.ax = xm
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -127,7 +127,7 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
     for form in ("isol", "fina"):
         a = A(P)
         h, f = a.h, a.f
-        xr = 430 + a.e
+        xr = 340 + a.e   # as round as noon's bowl, a little wider
         if form == "isol":
             entry = [(xr - 30, 300, 182), (xr - 135, 232, 270), (xr - 50, 156, -12),
                      (xr, 70, -90)]
@@ -137,7 +137,7 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
             right = xr + f + 40
             entry = [(right, h / 2, 180), (xr + f * 0.8, h / 2, 180), (xr, h / 2 - f * 0.8, -90)]
             start = "butt"
-        xm = a.bowl(entry, 0, 40, depth=YEH, bottom=xr * 0.45, start=start)
+        xm = a.bowl(entry, 0, YEH_TIP, depth=YEH, bottom=xr * 0.5, start=start)
         a.freeze()
         if n_alone:
             a.dots(n_alone, xm + 20, YEH, below=True, gap=60)
