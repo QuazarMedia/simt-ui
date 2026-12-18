@@ -29,7 +29,7 @@ def mark_glyphs(P: Params) -> list[Glyph]:
         gl.append(g)
 
     def pen() -> tuple[A, float]:
-        a = A(P)
+        a = A(P, letters=False)
         return a, a.v * 0.66
 
     def slash(a: A, w: float, y: float) -> None:
@@ -104,7 +104,7 @@ def arabic_digits(P: Params) -> list[Glyph]:
     T = DIGIT
 
     def g(name: str, uni: int, draw) -> None:
-        a = A(P)
+        a = A(P, letters=False)
         draw(a)
         a.c = centre_ink(a.c, adv)
         gl.append(Glyph(name, uni, round(adv), a.c))
@@ -173,7 +173,7 @@ def arabic_punct(P: Params, latin_by: Mapping[str, Glyph]) -> list[Glyph]:
     cx, cy = (bx[0] + bx[2]) / 2, 140
     turn = lambda cs: [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in k.pts]) for k in cs]
     gl.append(Glyph("uni060C", 0x60C, c.adv, turn(c.contours)))
-    a = A(P)
+    a = A(P, letters=False)
     a.dot(cx, X - P["dot"] * 0.8)
     gl.append(Glyph("uni061B", 0x61B, c.adv, turn(c.contours) + a.c))
     q = latin_by["question"]

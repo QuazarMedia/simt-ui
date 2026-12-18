@@ -101,15 +101,15 @@ class B:
         return (p[0] * self.sx, p[1])
 
     def path(self, start: Point) -> Path:
-        sx = self.sx
+        pt = self.pt
 
         class SP(Path):
             def L(s, p):
-                return Path.L(s, (p[0] * sx, p[1]))
+                return Path.L(s, pt(p))
 
             def C(s, c1, c2, p):
-                return Path.C(s, (c1[0] * sx, c1[1]), (c2[0] * sx, c2[1]), (p[0] * sx, p[1]))
-        return SP((start[0] * sx, start[1]))
+                return Path.C(s, pt(c1), pt(c2), pt(p))
+        return SP(pt(start))
 
     def spline(self, nodes: Sequence[tuple[float, ...]], tension: float = 1.0) -> Path:
         """`geom.spline` in design coordinates. A node's angle is drawn as

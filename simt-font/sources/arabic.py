@@ -4,8 +4,9 @@ Each family returns {form: Glyph} for the forms it has (isol, init, medi,
 fina). The shapes share a handful of parts drawn by `arabic_base.A`: the
 tooth whose foot turns into the join, the bowl that rises to a cut tip, the
 lying loop of sad and tah, the hanging loop of meem, and the nuqta. Their
-heights are the frame's: alef at the capital height, teeth at TOOTH, seen's
-at SEEN, bowls down to BOWL.
+heights are the frame's, as drawn: alef at ALEF, teeth at TOOTH, seen's at
+SEEN, bowls down to BOWL; `A.finish` sets them at their size. Dots, hamzas
+and madda keep off the letter by a gap in font units.
 """
 from __future__ import annotations
 
@@ -48,12 +49,16 @@ def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: floa
             a.join(xc, right)
         a.freeze()
         if n:
+            xd = xc - 8 if below else xc - 6
+            if form == "init" and a.body:
+                # the pair keeps over its tooth, off the letter before and its madda
+                xd = min(xd, (a.body[2] - a.d * 1.15) / a.wx)
             if below:
-                a.dots(n, xc - 8, -70, below=True)
+                a.dots(n, xd, 0, below=True, gap=70)
             else:
-                a.dots(n, xc - 6, top + 70)
+                a.dots(n, xd, top, gap=70)
         if hamza:
-            a.hamza(xc + 4, top + 84, s=0.78)
+            a.hamza(xc + 4, top, s=0.78, gap=84)
         a.ax = xc
         out[form] = a.finish(_name(name, form), None, "join", right)
     return out
@@ -84,9 +89,9 @@ def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
         xm = (xl + xr) / 2 - 10
         if n:
             if below:
-                a.dots(n, xm, -70, below=True)
+                a.dots(n, xm, 0, below=True, gap=70)
             else:
-                a.dots(n, xm, h + 70)
+                a.dots(n, xm, h, gap=70)
         a.ax = xm
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -135,10 +140,10 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
         xm = a.bowl(entry, 0, 40, depth=YEH, bottom=xr * 0.45, start=start)
         a.freeze()
         if n_alone:
-            a.dots(n_alone, xm + 20, YEH - 60, below=True)
+            a.dots(n_alone, xm + 20, YEH, below=True, gap=60)
         if hamza:
             # clear of the S head alone, over the bowl at the end
-            a.hamza(xr - 284 - a.e * 1.3 if form == "isol" else xm - 16, h + 64, s=0.74)
+            a.hamza(xr - 284 - a.e * 1.3 if form == "isol" else xm - 16, h, s=0.74, gap=64)
         a.ax = xm + 20
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -166,7 +171,7 @@ def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
             a.join(xs[2], right)
         a.freeze()
         if dots3:
-            a.dots(3, xs[1], SEEN + 70)
+            a.dots(3, xs[1], SEEN, gap=70)
         a.ax = xs[1]
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
     return out
@@ -200,7 +205,7 @@ def sad_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             a.join(cx, right)
         a.freeze()
         if dot:
-            a.dots(1, cx, high + 70)
+            a.dots(1, cx, high, gap=70)
         a.ax = cx
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
     return out
@@ -223,7 +228,7 @@ def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             a.join(cx, right)
         a.freeze()
         if dot:
-            a.dots(1, xs + width * 0.36, high + 60)
+            a.dots(1, xs + width * 0.36, high, gap=60)
         a.ax = cx + 20
         left = "join" if form in ("init", "medi") else "O"
         out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
@@ -235,7 +240,7 @@ def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
 def _c_bowl_nodes(a: A, xl: float, xt: float) -> list[tuple[float, ...]]:
     """The open bowl of hah and ain after its start: down the left side,
     along the bottom, and up to a tail on the right."""
-    yb = BOWL + a.h / 2
+    yb = a.low(BOWL)
     return [(xl, -40, 270), (xl + 210 + a.e * 0.4, yb, 0), (xt, yb + 70, 38)]
 
 
@@ -272,11 +277,10 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
         if form in ("init", "medi"):
             right, xl, xv, xf = _hah_joined(a, form)
             a.freeze()
-            under = ((xf + xv) / 2 + 10, -70)
             if dot == "above":
-                a.dots(1, (xl + xv) / 2 - 10, HEAD + 24 + h / 2 + 60)
+                a.dots(1, (xl + xv) / 2 - 10, HEAD + 24 + h / 2, gap=60)
             elif dot in ("below", "three"):
-                a.dots(1 if dot == "below" else 3, under[0], under[1], below=True)
+                a.dots(1 if dot == "below" else 3, (xf + xv) / 2 + 10, 0, below=True, gap=70)
             a.ax = (xl + xv) / 2
             out[form] = a.finish(_name(name, form), _uni(uni, form), "join", right)
             continue
@@ -293,7 +297,7 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
         a.stroke(a.chain(head, body), start=start, end=a.rise)
         a.freeze()
         if dot == "above":
-            a.dots(1, (xb + xr) / 2, HEAD + h / 2 + 70)
+            a.dots(1, (xb + xr) / 2, HEAD + h / 2, gap=70)
         elif dot in ("below", "three"):
             # centred on the counter's roomiest point; three give back part
             # of the weight's growth, as the bold counter grows less than
@@ -328,7 +332,7 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             else:
                 rx, ry = 124 + a.e * 0.4, 150
                 cx = 40 + rx
-                arc = oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262)
+                arc = a.bend(oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262))
                 bowl = a.spline([(arc.cur[0], arc.cur[1], 226)]
                                 + _c_bowl_nodes(a, a.v / 2, cx + rx + 40))
                 a.stroke(a.chain(arc, bowl), start=("tilt", 0), end=a.rise)
@@ -350,7 +354,7 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
                 a.join(xm, right)
         a.freeze()
         if dot:
-            a.dots(1, xm, top + 70)
+            a.dots(1, xm, top, gap=70)
         a.ax = xm
         left = "join" if form in ("init", "medi") else "O"
         out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
@@ -373,7 +377,7 @@ def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             a.join(xr - f, right)
         a.freeze()
         if dot:
-            a.dots(1, xl + 80, 400)
+            a.dots(1, xl + 80, 330 + h / 2, gap=38)
         a.ax = (xl + xr) / 2
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -382,7 +386,7 @@ def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
 def _tail(a: A, head: list[tuple[float, ...]], xl: float) -> None:
     """The reh and waw tail: down and away to the left under the line."""
     x, y = head[-1][0], head[-1][1]
-    a.nodes(head + [(x - 70, -120, 228), (xl, TAIL + a.h / 2, 196)], start=a.rise,
+    a.nodes(head + [(x - 70, -120, 228), (xl, a.low(TAIL), 196)], start=a.rise,
             end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
 
 
@@ -395,16 +399,16 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
         if form == "isol":
             _tail(a, [(xr, a.top(230), -90), (xr, 60, -90)], 0)
             right: object = "S"
-            dot_y = 300.0
+            dot_y, gap = 230.0, 70
         else:
             right = xr + 70
             a.nodes([(right, h / 2, 180), (xr + 20, h / 2, 196), (xr - 60, -120, 228),
-                     (0, TAIL + h / 2, 196)], end=("tilt", 0),
+                     (0, a.low(TAIL), 196)], end=("tilt", 0),
                     profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
-            dot_y = h + 80
+            dot_y, gap = h, 80
         a.freeze()
         if n:
-            a.dots(n, xr - 6, dot_y)
+            a.dots(n, xr - 6, dot_y, gap=gap)
         a.ax = xr
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -417,15 +421,15 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
         cx, cy = 200 + a.e * 0.5, 230 + a.e * 0.3
         rx, ry = a.loop(cx, cy, 70 - a.e * 0.5, 50 - a.e * 0.4)
         xa = cx + rx - a.v / 2
-        a.nodes([(xa, cy, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, TAIL + a.h / 2, 192)],
+        a.nodes([(xa, cy, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, a.low(TAIL), 192)],
                 end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
         right: object = "O"
         if form == "fina":
             right = xa + 70
-            a.join(xa - 30, right)
+            a.join(xa - 10, right)
         a.freeze()
         if hamza:
-            a.hamza(cx, cy + ry + 50, s=0.8)
+            a.hamza(cx, cy + ry, s=0.8, gap=50)
         a.ax = cx
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -458,7 +462,7 @@ def feh_family(P: Params, name: str, uni: int, qaf: bool = False) -> Forms:
             right = cx + rx + 24
             a.join(xn, right)
         a.freeze()
-        a.dots(2 if qaf else 1, cx, cy + ry + 60)
+        a.dots(2 if qaf else 1, cx, cy + ry, gap=60)
         a.ax = cx
         out[form] = a.finish(_name(name, form), _uni(uni, form), "join" if joined else "T", right)
     return out
@@ -540,7 +544,7 @@ def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool
             top = 2 * ry
         a.freeze()
         if marbuta:
-            a.dots(2, cx - 10, top + 60)
+            a.dots(2, cx - 10, top, gap=60)
         a.ax = cx
         left = "join" if form in ("init", "medi") else "O"
         out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
@@ -605,7 +609,7 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.join(xs, right)
                 a.c += _square_foot(a, xs)
             xm = xs * 0.44
-            a.hamza(xm, h + 64, s=0.6, w=a.v * 0.58)
+            a.hamza(xm, h, s=0.6, w=a.v * 0.58, gap=64)
             a.ax = xm
         a.freeze()
         left = "join" if joined else "T"
@@ -616,6 +620,7 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
 def _square_foot(a: A, xc: float) -> list[Contour]:
     """The right side of an upright whose foot turns left, squared where a
     join arrives from the right."""
+    xc = a.pt((xc, 0))[0]
     return poly((xc, 0), (xc + a.v / 2, 0), (xc + a.v / 2, a.h / 2 + a.f), (xc, a.h / 2 + a.f))
 
 
@@ -647,11 +652,11 @@ def lam_family(P: Params) -> Forms:
 
 def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
     if mark == "hamza_above":
-        a.hamza(x + 8, ALEF + 56, s=0.8)
+        a.hamza(x + 8, ALEF, s=0.8, gap=56)
     elif mark == "hamza_below":
-        a.hamza(x + 8, -76 - 140 * 0.8, s=0.8)
+        a.hamza(x + 8, 0, s=0.8, gap=-76 - 140 * 0.8)
     elif mark == "madda":
-        a.madda(x, ALEF + 70)
+        a.madda(x, ALEF, gap=70)
 
 
 def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
@@ -698,7 +703,7 @@ def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
 
 def hamza_glyph(P: Params) -> Glyph:
     a = A(P)
-    a.hamza(0, 20, s=1.4, w=a.v * 0.86)
+    a.hamza(0, 0, s=1.4 * a.s, w=a.v * 0.86, gap=20)
     a.ax = 0
     return a.finish("uni0621", 0x621, "O", "O")
 
@@ -769,7 +774,7 @@ def build_arabic(P: Params) -> tuple[list[Glyph], str]:
     reg(alef_family(P, "uni0625", 0x625, "hamza_below"), dual=False)
     reg(alef_family(P, "uni0622", 0x622, "madda"), dual=False)
 
-    h = A(P).h
+    h = A(P).join_h
     glyphs: list[Glyph] = []
     for forms in fam.values():
         for f in FORMS:

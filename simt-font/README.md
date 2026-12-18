@@ -52,6 +52,16 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
 
+## Unreleased
+
+- **Arabic at the Latin's size.** The Arabic letters are set larger, in El Messiri's relation
+  between its Arabic and its Latin: teeth rise from 360 units to the 520 x-height and the letters
+  widen with them, keeping the tooth rhythm of 2.000. Stroke weight, dots, harakat and digits
+  keep their size, and descenders keep their depth. Per character, Arabic now runs at 0.98 of
+  the Latin's width in Regular and 1.07 in Bold (0.69 and 0.77 before; El Messiri 1.05 and 1.06).
+- **Initial dots stay over their tooth.** The dots of initial teh and theh no longer overhang
+  into the alef, hamza or madda set before them.
+
 ## What's new in 0.5.0
 
 Font software version `2.000` answers the Google Fonts review of `1.100`, which declined the
@@ -122,9 +132,10 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
    than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
    weight and the square, slanted dot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
-4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the Arabic teeth stand
-   at two-thirds of the x-height, so dots above them sit within it and both scripts look the
-   same size in a mixed line.
+4. **Matched heights.** The Arabic keeps the size relation El Messiri keeps between its two
+   scripts: the teeth stand at the Latin x-height, alef, lam and kaf reach the cap height, and a
+   line of Arabic runs about as wide as the same number of Latin characters. Stroke weight and
+   dots stay those of the Latin, so both scripts look the same size in a mixed line.
 
 ## Technical specifications
 

@@ -6,9 +6,17 @@ verticals, where the Latin's are lighter: a line of mixed text keeps one
 colour. Every stroke that rises to an end is cut at the Latin's bearing,
 mirrored, so it stands high on the left, the way the script reads.
 
-Glyphs are drawn left to right in font units. A joining form meets the letter
-before it at its right edge (x = advance) and the letter after it at x = 0,
-on one baseline join whose bottom edge is the baseline.
+The letters are drawn at 1/SCALE of their size, with the nib at 1/SCALE too,
+and set at SCALE: the letter grows and its strokes keep the Latin's weight.
+Set, a tooth stands at the Latin x-height and alef at the capital height, and
+the drawing runs WIDE times wider than it stands, so the Arabic reads as large
+as the Latin beside it, as El Messiri's does. Below the baseline the drawing
+grows only by DEPTH, so bowls and tails widen with the letter but hang no
+lower than they were drawn.
+
+Glyphs are drawn left to right. A joining form meets the letter before it at
+its right edge (x = advance) and the letter after it at x = 0, on one baseline
+join whose bottom edge is the baseline.
 """
 from __future__ import annotations
 
@@ -16,14 +24,17 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
-from geom import Cap, Path, Point, bbox, poly, shift
-from latin_base import B, CAP, CUT, Glyph
+from geom import Cap, Path, Point, bbox, poly, shift, spline
+from latin_base import B, CAP, CUT, ROUND_K, X, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
 V_SCALE = 0.86   # vertical stroke, against the Latin stem
 RATIO = 1.08     # horizontal stroke over vertical stroke
 DOT = 0.9        # nuqta, against the Latin dot
-ALEF = CAP       # alef, lam, kaf and tah stand at the capital height
-TOOTH = 360      # beh, noon and yeh teeth: dots above them sit in the x-height
+TOOTH = 360      # beh, noon and yeh teeth, as drawn
+SCALE = X / TOOTH  # drawing to font units: so a tooth stands at the x-height
+DEPTH = 1.0      # drawing to font units under the baseline, where SCALE does not apply
+WIDE = 1.25      # the drawing's width against its height; the nib does not widen
+ALEF = CAP / SCALE  # alef, lam, kaf and tah, drawn to stand at the capital height
 SEEN = 250       # seen and sad teeth
 TIP = 200        # the rising tip that ends beh, feh and kaf
 HEAD = 380       # centre line of the hah head
@@ -38,19 +49,73 @@ Node = tuple[float, ...]
 
 class A(B):
     """Arabic glyph builder: the Latin builder with the Arabic nib and no
-    horizontal stretch, plus the join, bowl and nuqta helpers."""
+    horizontal stretch, plus the join, bowl and nuqta helpers.
 
-    def __init__(self, P: Mapping[str, object]) -> None:
+    letters: draw at SCALE and WIDE. The harakat, digits and punctuation
+    are drawn at their size and width."""
+
+    def __init__(self, P: Mapping[str, object], letters: bool = True) -> None:
         super().__init__(P)
         self.sx = 1.0
-        self.v = self.W = P["W"] * V_SCALE
+        scale = SCALE if letters else 1.0
+        self.s = scale
+        self.wx = WIDE if letters else 1.0
+        self.k = DEPTH / scale              # what a depth keeps, drawn under the baseline
+        self.v = self.W = P["W"] * V_SCALE / scale
         self.ratio = RATIO
         self.h = self.H = self.v * RATIO
-        self.d = P["dot"] * DOT
-        self.e = self.v - 86 * V_SCALE      # the extra room a bolder weight needs
+        self.d = P["dot"] * DOT / scale
+        self.e = (P["W"] - 86) * V_SCALE / scale   # the extra room a bolder weight needs
         self.f = self.v * 0.9 + 16          # radius of a foot turning into the join
         self.ax: Optional[float] = None
         self.body: Optional[tuple[float, float, float, float]] = None
+
+    # ------------------------------------------------------------ width and depth
+    def pt(self, p: Point) -> Point:
+        """Where a point of the drawing goes: WIDE times further across, and
+        under the baseline only DEPTH of its depth, not SCALE. Paths and
+        splines drawn with the pen's own methods pass through it."""
+        return (p[0] * self.wx, p[1] * self.k if p[1] < 0 else p[1])
+
+    def low(self, y: float) -> float:
+        """The centre line whose stroke's lower edge is set at y's depth."""
+        return y + self.h * self.s / (2 * DEPTH)
+
+    def bend(self, p: Path) -> Path:
+        """A path drawn without the pen's own methods, put where they put theirs."""
+        q = Path(self.pt(p.start))
+        q.segs = [(s[0],) + tuple(self.pt(pt) for pt in s[1:]) for s in p.segs]
+        q.cur = self.pt(p.cur)
+        return q
+
+    def spline(self, nodes: Sequence[Node], tension: float = 1.0) -> Path:
+        """`geom.spline` through the nodes as put: each node's direction turns
+        with the width and depth, so the line stays smooth."""
+        put = []
+        for n in nodes:
+            x, y, a = n[0], n[1], n[2]
+            r = math.radians(a)
+            a = math.degrees(math.atan2(math.sin(r) * (self.k if y < 0 else 1.0),
+                                        math.cos(r) * self.wx))
+            put.append(self.pt((x, y)) + (a,) + tuple(n[3:]))
+        sp = spline(put, tension)
+        p = self.path((nodes[0][0], nodes[0][1]))
+        p.segs, p.cur = sp.segs, sp.cur
+        return p
+
+    def oval(self, cx: float, cy: float, rx: float, ry: float, k: float = ROUND_K,
+             w: Optional[float] = None) -> None:
+        w = w or self.W
+        p = self.bend(oval_path(cx, cy, rx - w / 2, ry - w * self.ratio / 2, k))
+        self.c += closed_stroke(p, w, self.ratio)
+
+    def oval_arc(self, cx: float, cy: float, rx: float, ry: float, a0: float, a1: float,
+                 start: Cap = "butt", end: Cap = "butt", k: float = ROUND_K,
+                 profile: Optional[Sequence[tuple[float, float]]] = None,
+                 w: Optional[float] = None) -> None:
+        w = w or self.W
+        p = self.bend(oval_arc_path(cx, cy, rx - w / 2, ry - w * self.ratio / 2, a0, a1, k))
+        self.stroke(p, w, start=start, end=end, profile=profile)
 
     # ------------------------------------------------------------ ends
     @property
@@ -66,10 +131,12 @@ class A(B):
     def join(self, x0: float, x1: float) -> None:
         """The baseline join from x0 to x1."""
         if x1 > x0:
+            x0, x1 = x0 * self.wx, x1 * self.wx
             self.c += poly((x0, 0), (x1, 0), (x1, self.h), (x0, self.h))
 
     def stem(self, xc: float, y0: float, y1: float) -> None:
         """Upright from y0 to y1, its top cut at the mirrored bearing."""
+        (xc, y0), (_, y1) = self.pt((xc, y0)), self.pt((xc, y1))
         a, b = xc - self.v / 2, xc + self.v / 2
         self.c += poly((a, y0), (b, y0), (b, y1 - self.v * math.tan(math.radians(CUT))), (a, y1))
 
@@ -86,6 +153,7 @@ class A(B):
             p.L((exit, h / 2))
         self.stroke(p, start=self.rise)
         if back:
+            xc = xc * self.wx
             xb = xc - toward * v / 2
             self.c += poly((xc, 0), (xb, 0), (xb, h / 2 + f), (xc, h / 2 + f))
 
@@ -129,7 +197,7 @@ class A(B):
         height of its high corner; bottom: x of the lowest point (midway if
         not given). Returns that x."""
         x_r = entry[-1][0]
-        yb = depth + self.h / 2
+        yb = self.low(depth)
         xm = (x_r + xl) / 2 if bottom is None else bottom
         tail = [(xm, yb, 180), (xl, self.top(tip), 90)]
         self.nodes(list(entry) + tail, start=start, end=self.rise)
@@ -138,42 +206,53 @@ class A(B):
     # ------------------------------------------------------------ dots
     def dot(self, xc: float, yc: float, size: Optional[float] = None, lean: int = -1) -> None:
         """The nuqta, leaning the Arabic way."""
-        super().dot(xc, yc, size or self.d, lean)
+        super().dot(*self.pt((xc, yc)), size or self.d, lean)
 
     def dots(self, n: int, xc: float, y: float, below: bool = False,
-             size: Optional[float] = None) -> None:
-        """n nuqtas (1-3) centred on xc. y: the edge nearest the letter, the
-        bottom of dots above it or the top of dots below it. Three make a
-        triangle pointing away from the letter; its far dot leans with the
-        dots' own slant, so the sloped corners keep clear of the pair.
+             size: Optional[float] = None, gap: float = 0) -> None:
+        """n nuqtas (1-3) centred on xc. y: the edge they keep off, gap font
+        units away; the bottom of dots above it or the top of dots below it.
+        Three make a triangle pointing away from the letter; its far dot leans
+        with the dots' own slant, so the sloped corners keep clear of the pair.
         size: the nuqta's width, if not the weight's own."""
         d = size or self.d
         g = d * 0.3
         s = d * math.tan(math.radians(CUT)) / 2
         sign = -1 if below else 1
-        y0 = y + sign * (d / 2 + s)
+        xc, y = self.pt((xc, y))
+        y0 = y + sign * (gap / self.s + d / 2 + s)
         pair = [(xc - (d + g) / 2, y0), (xc + (d + g) / 2, y0)]
         far = (xc + sign * d * 0.25, y0 + sign * d * 1.45)
         spots = {1: [(xc, y0)], 2: pair, 3: pair + [far]}[n]
         for x, yc in spots:
-            self.dot(x, yc, d)
+            super().dot(x, yc, d, -1)
 
     # ------------------------------------------------------------ small marks
-    def hamza(self, x: float, y: float, s: float = 1.0, w: Optional[float] = None) -> None:
-        """The hamza: an open head over a slanting foot. (x, y): the bottom
-        of the foot's centre line; s: its size against a full hamza."""
+    def hamza(self, x: float, y: float, s: float = 1.0, w: Optional[float] = None,
+              gap: float = 0) -> None:
+        """The hamza: an open head over a slanting foot, drawn whole at its own
+        size. (x, y): the bottom of the foot's centre line, gap font units
+        above y; s: its size in font units against a full hamza."""
         w = w or self.v * 0.66
+        x, y = self.pt((x, y))
+        y += gap / self.s
+        s /= self.s
         # the head turns back into the foot at a point: steep enough to mitre
-        head = self.spline([(x + 50 * s, y + 142 * s, 165), (x - 28 * s, y + 108 * s, 268),
-                            (x + 44 * s, y + 62 * s, -72)])
-        foot = self.path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
+        head = spline([(x + 50 * s, y + 142 * s, 165), (x - 28 * s, y + 108 * s, 268),
+                       (x + 44 * s, y + 62 * s, -72)])
+        foot = Path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
         self.stroke(self.chain(head, foot), w, start=("tilt", 0), end=("cut", -CUT))
 
-    def madda(self, x: float, y: float, w: Optional[float] = None) -> None:
-        """The madda: a wave whose lowest centre point is (x, y)."""
+    def madda(self, x: float, y: float, w: Optional[float] = None, gap: float = 0) -> None:
+        """The madda: a wave whose lowest centre point is gap font units over
+        (x, y), drawn whole at its own size."""
         w = w or self.v * 0.62
-        self.nodes([(x - 105, y + 12, 55), (x - 52, y + 60, 0), (x + 52, y, 0),
-                    (x + 105, y + 48, 55)], w=w, start=("cut", -CUT), end=("cut", -CUT))
+        x, y = self.pt((x, y))
+        y += gap / self.s
+        u = 1 / self.s
+        wave = spline([(x - 105 * u, y + 12 * u, 55), (x - 52 * u, y + 60 * u, 0),
+                       (x + 52 * u, y, 0), (x + 105 * u, y + 48 * u, 55)])
+        self.stroke(wave, w, start=("cut", -CUT), end=("cut", -CUT))
 
     # ------------------------------------------------------------ placing
     def freeze(self) -> None:
@@ -189,17 +268,24 @@ class A(B):
 
     def finish(self, name: str, uni: Optional[int], left: Side, right: Side,
                kind: str = "base") -> Glyph:
-        """Place the ink. left: 'join' keeps the drawing where it is, its join
-        ending at x = 0; else a side class or units. right: a number is the x
-        (in drawing units) where the right join ends; a class string spaces
-        the right side instead."""
+        """Set the drawing at its scale and place the ink. left: 'join' keeps
+        the drawing where it is, its join ending at x = 0; else a side class or
+        font units. right: a number is the x (in drawing units) where the right
+        join ends; a class string spaces the right side instead."""
+        s = self.s
         x0, _, x1, _ = self.body or bbox(self.c)
+        x0, x1 = x0 * s, x1 * s
         dx = 0.0 if left == "join" else self.side(left) - x0
-        adv = x1 + dx + self.side(right) if isinstance(right, str) else right + dx
-        g = Glyph(name, uni, round(adv), shift(self.c, dx), kind=kind)
+        adv = x1 + dx + self.side(right) if isinstance(right, str) else right * self.wx * s + dx
+        g = Glyph(name, uni, round(adv), shift(scaled(self.c, s, s), dx), kind=kind)
         if self.ax is not None:
-            g.anchors["ax"] = self.ax + dx
+            g.anchors["ax"] = self.ax * self.wx * s + dx
         return g
+
+    @property
+    def join_h(self) -> float:
+        """The join's thickness in font units."""
+        return self.h * self.s
 
 
 def overlap(g: Glyph, left: bool, right: bool, h: float) -> None:
