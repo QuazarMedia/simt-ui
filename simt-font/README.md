@@ -1,6 +1,6 @@
 # Simt Font
 
-Project release **0.5.0** · Font software version **2.000**
+Project release **0.6.0** · Font software version **2.100**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
@@ -52,7 +52,9 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
 
-## Unreleased
+## What's new in 0.6.0
+
+Font software version `2.100` makes the Arabic read at small sizes and refines three capitals.
 
 - **Arabic at the Latin's size, short letters near the tall ones.** The Arabic letters are set
   larger: teeth rise from 360 units to 580, a little over the 520 x-height, so they stand at 0.83
@@ -274,8 +276,8 @@ the family. See the [official contribution guide](https://googlefonts.github.io/
 
 ## Status and next steps
 
-Version 2.000 is a full redraw with merged, extreme-pointed outlines, generated parametrically
-from the design rules. These steps remain recommended:
+Version 2.100 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
+parametrically from the design rules. These steps remain recommended:
 
 - **Optical review by hand** in the included UFO sources: curve tension and spacing proofs at
   text sizes. Port approved changes back into the parametric generator before rebuilding.

@@ -37,6 +37,19 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.6.0 — 2026-12-18
+
+### Changed
+
+- Font software version `2.100` (project release `0.6.0`). Arabic is set larger against the Latin: teeth stand at 580 units, 0.83 of alef, every short letter rises near them, and a line of Arabic runs at 1.02 of the Latin's width in Regular and 1.10 in Bold (El Messiri 1.05 and 1.06).
+- Meem, feh, qaf and waw share one round head on the baseline; medial meem no longer hangs below the line. Tah and zah take a taller loop under a shorter upright.
+- Final and isolated yeh, alef maksura and Farsi yeh drop into a round bowl whose left side rises to half the teeth; the dots of final and isolated teh and theh stand higher over the boat; initial dots and hamzas keep off the alef madda, which is narrower.
+- Capitals: M's vee stops short of the baseline, W's middle peak short of the cap height, and Æ is drawn as one letter instead of A and E set side by side.
+
+### Added
+
+- A shaping proof word for yeh with hamza after alef madda in `simt-font/scripts/check_shaping.py`.
+
 ## simt-font 0.5.0 — 2026-12-12
 
 ### Changed

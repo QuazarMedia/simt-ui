@@ -8,7 +8,7 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | --- | --- | --- | --- |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.1.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.1.0` | Dependency-free ESM and CSS for static sites |
-| `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.5.0` (font software `2.000`) | Latin and Arabic, Regular and Bold; Google Fonts submission stays a separate workflow |
+| `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.6.0` (font software `2.100`) | Latin and Arabic, Regular and Bold; Google Fonts submission stays a separate workflow |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
