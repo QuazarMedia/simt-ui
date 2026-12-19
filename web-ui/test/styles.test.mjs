@@ -64,7 +64,7 @@ test("standalone scroll-to-top stylesheet owns the control contract", () => {
   assert.match(scrollToTopCss, /\.scroll-to-top--start\s*\{[^}]*inset-inline-end:\s*auto;[^}]*inset-inline-start:/s);
   assert.match(scrollToTopCss, /\[dir="rtl"\] \.scroll-to-top\s*\{[^}]*inset-inline-end:\s*max\(24px, env\(safe-area-inset-left\)\);/s);
   assert.match(scrollToTopCss, /\[dir="rtl"\] \.scroll-to-top--start\s*\{[^}]*inset-inline-start:\s*max\(24px, env\(safe-area-inset-right\)\);/s);
-  assert.match(scrollToTopCss, /\.scroll-to-top\[hidden\]\s*\{\s*opacity:\s*0;[^}]*scale:[^}]*visibility:\s*hidden;/s);
+  assert.match(scrollToTopCss, /\.scroll-to-top\[hidden\]\s*\{\s*display:\s*inline-grid;[^}]*opacity:\s*0;[^}]*scale:[^}]*visibility:\s*hidden;/s);
   assert.match(scrollToTopCss, /\.scroll-to-top\s*\{[^}]*transition:[^}]*opacity[^}]*scale[^}]*visibility/s);
   assert.match(scrollToTopCss, /\.scroll-to-top:focus-visible\s*\{[^}]*outline:/s);
   assert.match(scrollToTopCss, /@media \(forced-colors: active\)/);
