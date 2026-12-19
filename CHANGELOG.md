@@ -24,6 +24,15 @@
 - Kept source/history auditing fail-closed while narrowly exempting one reviewed historical generated hook blob from only the personal-path category by its exact SHA-256 digest. No credential, private-key or forbidden-file category is exempt.
 - Documented the remaining release blockers: protect the existing `release` environment, move repository-scoped Central/signing secrets into it, and enable the missing GitHub repository security controls.
 
+## web-ui 0.1.4 — 2026-12-19
+
+### Changed
+
+- **Scroll-to-top zoom transition:** the shared control now zooms in and
+  out instead of snapping, animating scale and visibility over 200 ms so
+  it fades while shrinking and leaves the render and accessibility tree
+  only when the transition completes.
+
 ## web-ui 0.1.3 — 2026-11-30
 
 ### Added
