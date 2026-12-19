@@ -21,11 +21,20 @@
     background-color 180ms ease,
     border-color 180ms ease,
     color 180ms ease,
-    transform 180ms ease;
+    transform 180ms ease,
+    opacity 200ms ease,
+    scale 200ms ease,
+    visibility 200ms;
 }
 
+/* Zoom out instead of snapping: visibility stays animatable so the control
+   fades while shrinking, and only leaves the render and accessibility tree
+   when the transition completes. */
 .scroll-to-top[hidden] {
-  display: none;
+  opacity: 0;
+  scale: 0.6;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .scroll-to-top--start {
