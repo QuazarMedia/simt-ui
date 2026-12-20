@@ -1,0 +1,45 @@
+// Breakpoints for the Simt Font page, at the site's three widths.
+@media (max-width: 1199px) {
+  .font-rules {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 899px) {
+  .font-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px 56px;
+  }
+  .font-compass svg {
+    max-inline-size: 340px;
+  }
+  // The loupe follows a pointer; on a narrow screen the grid is the specimen.
+  .glyph-browser:has(> .glyph-loupe:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glyph-loupe {
+    display: none;
+  }
+  .download-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .font-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .font-rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .font-section {
+    padding-block: 56px;
+  }
+  .font-steps > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .glyph-grid {
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+}

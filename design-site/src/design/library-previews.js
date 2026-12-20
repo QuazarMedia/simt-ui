@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { esc } from '../site/html.js';
+import { codeBlock, esc } from '../site/html.js';
 import { loadNativeLibrary, nativeCoverage, nativeLibraryPage } from './native-library.js';
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -165,8 +165,6 @@ export function libraryCoverage(library) {
   };
 }
 
-const codeBlock = (code, label) =>
-  `<pre class="library-code" tabindex="0" role="region" aria-label="${esc(label)}"><code>${esc(code)}</code></pre>`;
 const kindLabel = (library) => (library.kind === 'web' ? 'Live web playground' : 'Native preview catalog');
 const libraryMark = (library, size, className) =>
   library.mark ? `<img class="${className}" src="${esc(library.mark)}" width="${size}" height="${size}" alt="">` : '';

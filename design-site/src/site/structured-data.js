@@ -228,3 +228,51 @@ export function documentGraph({ canonical, title, description, release, space, p
       : []),
   ];
 }
+
+export function fontGraph({ canonical, title, description, release, space, manifest }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: space.updated,
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntity: { '@id': `${canonical}#font` },
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${release.base}#system`,
+      name: `${space.name} ${release.versionName}`,
+      alternateName: release.versionName,
+      version: release.version,
+      url: release.base,
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${canonical}#font`,
+      genre: 'Typeface',
+      name: manifest.family[0],
+      description: 'A Latin and Arabic typeface on the theme of direction, compass and space.',
+      version: manifest.version,
+      author: { '@type': 'Person', name: 'Said Elimam', url: 'https://saidelimam.com' },
+      license: 'https://openfontlicense.org',
+      inLanguage: ['en', 'ar'],
+      mainEntityOfPage: { '@id': `${canonical}#webpage` },
+      associatedMedia: [
+        { '@type': 'MediaObject', name: `${manifest.family[0]} family archive`, contentUrl: manifest.archive.url, encodingFormat: 'application/zip' },
+        { '@type': 'MediaObject', name: `${manifest.family[0]} web stylesheet`, contentUrl: manifest.stylesheet, encodingFormat: 'text/css' },
+      ],
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+        { '@type': 'ListItem', position: 3, name: manifest.family[0], item: canonical },
+      ],
+    },
+  ];
+}

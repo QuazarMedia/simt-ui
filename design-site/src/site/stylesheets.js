@@ -18,6 +18,8 @@ export const STYLE_SHEETS = [
   { name: 'gallery', hooks: ['gallery-hero'] },
   // The living lab, published by an edition with a living layer (plan 0003).
   { name: 'lab', hooks: ['lab-hero'] },
+  // The Simt Font page: its specimens, tester and character set.
+  { name: 'font', hooks: ['font-hero'] },
   // Fetched by client/palette.js on intent; no document links it.
   { name: 'palette', lazy: true },
 ];

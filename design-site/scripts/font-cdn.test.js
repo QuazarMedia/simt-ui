@@ -4,8 +4,8 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { brotliCompressSync } from 'node:zlib';
-import { describeFont, fontCdn, loadRegistry } from '../src/site/font-cdn.js';
+import { brotliCompressSync, inflateRawSync } from 'node:zlib';
+import { characterMap, describeFont, fontCdn, loadRegistry } from '../src/site/font-cdn.js';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -115,12 +115,24 @@ test('a file that is not a font is refused', () => {
   assert.throws(() => describeFont(Buffer.from('not a font at all')), /not a font file/);
 });
 
+test('the character map is read from the font, the same from its TrueType and its WOFF', () => {
+  const woff = characterMap(readFileSync(resolve(root, '../simt-font/fonts/webfonts/SimtFont-Regular.woff')));
+  const ttf = characterMap(readFileSync(resolve(root, '../simt-font/fonts/ttf/SimtFont-Regular.ttf')));
+  assert.deepEqual(woff, ttf);
+  for (const char of 'AZaz09سمت٠٩€') assert(woff.includes(char.codePointAt(0)), char);
+  // Ascending and without repeats, so a page can draw it in order.
+  assert(woff.every((cp, i) => i === 0 || cp > woff[i - 1]));
+  assert(!woff.includes(0x4e00));
+});
+
 // --- publishing -------------------------------------------------------------
 
-function fixturePackage(files, registryExtra = {}) {
+function fixturePackage(files, registryExtra = {}, desktop = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'font-cdn-'));
   mkdirSync(join(dir, 'pkg/web'), { recursive: true });
+  mkdirSync(join(dir, 'pkg/desktop'), { recursive: true });
   for (const [file, bytes] of Object.entries(files)) writeFileSync(join(dir, 'pkg/web', file), bytes);
+  for (const [file, bytes] of Object.entries(desktop)) writeFileSync(join(dir, 'pkg/desktop', file), bytes);
   writeFileSync(join(dir, 'pkg/LICENSE.txt'), 'License text\n');
   const registry = join(dir, 'fonts.json');
   writeFileSync(registry, JSON.stringify({ fonts: [{ id: 'test-sans', packageDirectory: 'pkg', webfonts: 'web', license: 'LICENSE.txt', ...registryExtra }] }));
@@ -158,6 +170,52 @@ test('every registered package publishes hashed files, aliases, a stylesheet, a 
   assert(!rules.get('/font/*').some((value) => value.startsWith('Cache-Control')));
 });
 
+// The archive's central directory: every entry's name, and its bytes inflated.
+function unzip(archive) {
+  const end = archive.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const entries = new Map();
+  let at = archive.readUInt32LE(end + 16);
+  for (let i = 0; i < archive.readUInt16LE(end + 10); i += 1) {
+    const name = archive.toString('utf8', at + 46, at + 46 + archive.readUInt16LE(at + 28));
+    const local = archive.readUInt32LE(at + 42);
+    const start = local + 30 + archive.readUInt16LE(local + 26);
+    entries.set(name, inflateRawSync(archive.subarray(start, start + archive.readUInt32LE(at + 20))));
+    at += 46 + archive.readUInt16LE(at + 28);
+  }
+  return entries;
+}
+
+test('a package with desktop fonts publishes them and one archive of the whole family', () => {
+  const variable = woff2(variableTables);
+  const desktop = sfnt(variableTables);
+  const registry = fixturePackage({ 'TestVar.woff2': variable }, { desktop: 'desktop' }, { 'TestVar.ttf': desktop });
+  const { outputs, headerRules } = fontCdn(loadRegistry(registry));
+  assert(outputs.get('font/test-sans/desktop/TestVar.ttf').equals(desktop));
+  // The desktop file is a download, not a web face: the stylesheet never names it.
+  assert.doesNotMatch(outputs.get('font/test-sans/font.css'), /truetype/);
+  const archive = outputs.get('font/test-sans/test-sans.zip');
+  const files = unzip(archive);
+  assert.deepEqual([...files.keys()], ['test-sans-3.014/desktop/TestVar.ttf', 'test-sans-3.014/web/TestVar.woff2', 'test-sans-3.014/LICENSE.txt']);
+  assert(files.get('test-sans-3.014/desktop/TestVar.ttf').equals(desktop));
+  assert(files.get('test-sans-3.014/web/TestVar.woff2').equals(variable));
+  // The same fonts make the same archive, so its hash only moves with a release.
+  assert(fontCdn(loadRegistry(registry)).outputs.get('font/test-sans/test-sans.zip').equals(archive));
+  const manifest = JSON.parse(outputs.get('font/test-sans/font.json'));
+  assert.deepEqual(manifest.desktop, [{ subfamily: 'Italic', weight: '100 900', format: 'truetype', url: 'https://design.simt.app/font/test-sans/desktop/TestVar.ttf', sha256: createHash('sha256').update(desktop).digest('hex'), bytes: desktop.length }]);
+  assert.deepEqual(manifest.archive, { url: 'https://design.simt.app/font/test-sans/test-sans.zip', sha256: createHash('sha256').update(archive).digest('hex'), bytes: archive.length });
+  const rules = new Map(headerRules.map(([path, ...values]) => [path, values]));
+  assert.deepEqual(rules.get('/font/test-sans/desktop/TestVar.ttf'), ['Cache-Control: public, max-age=86400']);
+  assert.deepEqual(rules.get('/font/test-sans/test-sans.zip'), ['Cache-Control: public, max-age=86400']);
+});
+
+test('desktop fonts must be the release the web fonts are', () => {
+  const older = sfnt({ ...variableTables, name: nameTable({ 1: 'Test Sans', 5: 'Version 3.013' }) });
+  const registry = fixturePackage({ 'TestVar.woff2': woff2(variableTables) }, { desktop: 'desktop' }, { 'TestVar.ttf': older });
+  assert.throws(() => fontCdn(loadRegistry(registry)), /version 3\.013 differs from the web fonts \(3\.014\)/);
+  assert.throws(() => fontCdn(loadRegistry(fixturePackage({ 'TestVar.woff2': woff2(variableTables) }, { desktop: 'desktop' }))), /no desktop fonts/);
+  assert.throws(() => loadRegistry(fixturePackage({}, { desktop: '' })), /"desktop" must name a folder/);
+});
+
 test('a registry entry must be a slug with a package, a web font folder and a license', () => {
   assert.throws(() => loadRegistry(fixturePackage({}, { id: 'Not A Slug' })), /lowercase slug/);
   assert.throws(() => loadRegistry(fixturePackage({}, { license: '' })), /needs "license"/);
@@ -176,6 +234,6 @@ test('the site registry publishes Simt Font at its released version', () => {
   const notice = readFileSync(resolve(root, '../simt-font/NOTICE'), 'utf8');
   assert.equal(simt.version, /font software version (\d+\.\d+)/.exec(notice)[1]);
   assert.equal(simt.stylesheet, 'https://design.simt.app/font/simt-font/font.css');
-  for (const file of ['SimtFont-Regular.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json'])
+  for (const file of ['SimtFont-Regular.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json', 'desktop/SimtFont-Regular.ttf', 'desktop/SimtFont-Bold.ttf', 'simt-font.zip'])
     assert(outputs.has(`font/simt-font/${file}`), file);
 });

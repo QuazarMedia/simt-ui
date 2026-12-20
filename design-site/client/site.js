@@ -161,6 +161,7 @@ const FEATURES = [
   ['[data-demo-form]', './workbench.js'],
   ['[data-lab]', './lab.js'],
   ['.simt-craft', './craft.js'],
+  ['[data-font-page]', './font.js'],
 ];
 await Promise.all(
   FEATURES.filter(([hook]) => document.querySelector(hook)).map(([, path]) => import(path).then(({ init }) => init())),

@@ -216,6 +216,8 @@ test('each route links the core and only the feature sheets its body holds', () 
   assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'craft', 'gallery']);
   assert.deepEqual(linkedSheets(outputs.get('v/2.4.0/gallery/actions/index.html')), ['site', 'gallery']);
   assert.deepEqual(linkedSheets(outputs.get('libraries/index.html')), ['site']);
+  // The font page's actions are crafted, and its specimens are its own sheet.
+  assert.deepEqual(linkedSheets(outputs.get('font/index.html')), ['site', 'craft', 'font']);
   // The palette's sheet arrives with the palette, on intent, never with a page.
   for (const [path, page] of shells) assert(!linkedSheets(page).includes('palette'), path);
   assert.deepEqual(sheetsFor('<main class="spec-content">'), ['part']);

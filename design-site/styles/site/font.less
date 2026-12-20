@@ -1,0 +1,585 @@
+// Simt Font (/font). Every specimen is set in the font the page loads from its
+// own CDN; the page's prose keeps the site's text face so the two read apart.
+.font-page {
+  --simt: 'Simt Font', system-ui, sans-serif;
+  --guide: var(--faint);
+}
+
+// --- hero --------------------------------------------------------------------
+.font-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  padding-block: 40px 80px;
+}
+.font-display {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.28em;
+  margin-block: 20px 28px;
+  font-family: var(--simt);
+  font-size: clamp(4.5rem, 12vw, 10.5rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.font-display [lang='ar'] {
+  color: var(--accent-text);
+}
+.font-hero .hero-lede {
+  max-inline-size: 52ch;
+  color: var(--muted);
+  font-size: 1.15rem;
+}
+.font-hero .hero-lede [lang='ar'] {
+  color: var(--ink);
+}
+.font-hero .hero-actions {
+  margin-block-start: 32px;
+}
+.font-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-block: 40px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--line);
+}
+.font-facts div {
+  padding: 14px 16px;
+  background: var(--void);
+}
+.font-facts dt {
+  color: var(--faint);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.font-facts dd {
+  margin: 6px 0 0;
+  font-family: var(--simt);
+  font-size: 1.15rem;
+}
+
+// The compass: drawn in the page's tokens, so it follows the theme profile.
+.font-compass {
+  margin: 0;
+}
+.font-compass svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 460px;
+  block-size: auto;
+  margin-inline: auto;
+}
+.font-compass figcaption {
+  margin-block-start: 12px;
+  color: var(--faint);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.compass-rim {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.compass-face {
+  fill: var(--hull);
+  stroke: var(--line);
+}
+.compass-ticks line {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+.compass-ticks .tick-major {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.compass-ring {
+  fill: var(--muted);
+  font-family: var(--simt);
+  font-size: 12.5px;
+  letter-spacing: 0.24em;
+}
+.compass-point {
+  fill: var(--ink);
+  font-family: var(--simt);
+  font-size: 22px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.compass-point-ar {
+  fill: var(--accent-text);
+  font-family: var(--simt);
+  font-size: 14px;
+  text-anchor: middle;
+}
+.needle-north {
+  fill: var(--ember);
+}
+.needle-south {
+  fill: var(--hull-highest);
+  stroke: var(--boundary);
+  stroke-width: 0.75;
+}
+.compass-hub {
+  fill: var(--gold);
+}
+.compass-arc {
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 1.5;
+}
+.compass-degrees {
+  fill: var(--violet);
+  font-family: var(--simt);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+// --- sections ----------------------------------------------------------------
+.font-section {
+  padding-block: 80px;
+  border-block-start: 1px solid var(--line);
+}
+.font-section-head {
+  max-inline-size: 68ch;
+}
+.font-section-head h2 {
+  margin-block: 16px 12px;
+}
+.font-section-head p:not(.eyebrow) {
+  color: var(--muted);
+}
+.font-section h3 {
+  font-size: 1.125rem;
+}
+
+// --- type tester -------------------------------------------------------------
+.tester-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+  margin-block: 32px 16px;
+}
+.tester-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.tester-size output {
+  display: inline-block;
+  min-inline-size: 4.5ch;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tester-size input {
+  inline-size: min(240px, 50vw);
+  min-block-size: 44px;
+  accent-color: var(--ember);
+}
+.tester-text {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 3lh;
+  margin-block-start: 32px;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  color: var(--ink);
+  font-family: var(--simt);
+  font-size: var(--tester-size, 56px);
+  font-weight: var(--tester-weight, 400);
+  line-height: 1.3;
+  resize: vertical;
+  field-sizing: content;
+}
+.tester-controls:not([hidden]) + label + .tester-text {
+  margin-block-start: 0;
+}
+
+// --- anatomy -----------------------------------------------------------------
+.font-anatomy {
+  margin: 40px 0 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+}
+.font-anatomy svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.font-anatomy .guide {
+  stroke: var(--guide);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+}
+.font-anatomy .guide-baseline {
+  stroke-width: 2px;
+}
+.anatomy-word {
+  fill: var(--ink);
+  font-family: var(--simt);
+  font-size: 1000px;
+}
+.anatomy-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.anatomy-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.anatomy-legend i {
+  display: inline-block;
+  inline-size: 20px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--guide);
+}
+.anatomy-legend b {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.guide-ascender {
+  --guide: var(--violet);
+}
+.guide-cap {
+  --guide: var(--gold);
+}
+.guide-teeth {
+  --guide: var(--rose);
+}
+.guide-x-height {
+  --guide: var(--ember);
+}
+.guide-baseline {
+  --guide: var(--ink);
+}
+.guide-descender {
+  --guide: var(--cyan);
+}
+
+.font-rules {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.font-rules li {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+}
+.font-rule-sample {
+  min-block-size: 1.3em;
+  margin-block-end: 8px;
+  color: var(--ink);
+  font-family: var(--simt);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.3;
+}
+.font-rule-number {
+  color: var(--violet);
+  font-size: 0.75rem;
+}
+.font-rules p:last-child {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+// --- waterfall ---------------------------------------------------------------
+.waterfall {
+  display: grid;
+  gap: 40px;
+  margin-block-start: 40px;
+}
+.waterfall h3 span {
+  color: var(--faint);
+  font-weight: 400;
+}
+.waterfall-rows {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+.waterfall-rows li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding-block: 6px;
+  border-block-end: 1px solid var(--line);
+}
+.waterfall-size {
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.waterfall-rows p {
+  overflow: hidden;
+  font-family: var(--simt);
+  font-size: var(--size, 1rem);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.waterfall-rows[data-weight='700'] p {
+  font-weight: 700;
+}
+
+// --- character set -----------------------------------------------------------
+.glyph-browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  margin-block-start: 40px;
+}
+.glyph-browser:has(> .glyph-loupe:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  align-items: start;
+}
+.glyph-groups {
+  display: grid;
+  gap: 32px;
+}
+.glyph-group h3 span {
+  color: var(--faint);
+  font-weight: 400;
+}
+.glyph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 1px;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--line);
+  list-style: none;
+}
+.glyph-grid li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--simt);
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.glyph-grid li[aria-selected='true'] {
+  background: var(--hull-raised);
+  color: var(--gold);
+}
+.glyph-grid:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.glyph-grid:focus-visible li[aria-selected='true'] {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.glyph-loupe {
+  position: sticky;
+  inset-block-start: calc(var(--anchor-reserved) + 16px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  text-align: center;
+}
+.glyph-loupe-pair {
+  display: flex;
+  justify-content: space-around;
+  font-family: var(--simt);
+  font-size: 6rem;
+  line-height: 1.25;
+}
+.glyph-loupe-pair span:last-child {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.glyph-loupe-code {
+  margin-block-start: 8px;
+  color: var(--ink);
+  font: 1rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.glyph-loupe-hint {
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+// --- CDN ---------------------------------------------------------------------
+.font-steps {
+  display: grid;
+  gap: 32px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.font-steps > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+}
+.font-step-number {
+  color: var(--violet);
+  font-family: var(--simt);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.font-steps p {
+  margin-block: 8px 16px;
+  color: var(--muted);
+}
+.font-code {
+  position: relative;
+}
+.font-code .library-code {
+  padding-inline-end: 96px;
+}
+.font-copy {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+}
+.font-url-table {
+  margin-block-start: 48px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+.font-url-table caption {
+  padding: 16px;
+}
+.font-url-table th,
+.font-url-table td {
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.font-url-table th[scope='row'] {
+  white-space: nowrap;
+}
+.font-url-table td:last-child {
+  min-inline-size: 22ch;
+  color: var(--muted);
+}
+.font-url-table code {
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}
+
+// --- downloads ---------------------------------------------------------------
+.font-archive-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-block: 32px 40px;
+}
+.font-archive-row p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.download-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+.download-groups > div > p {
+  margin-block: 6px 16px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.download-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.download-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  min-block-size: 44px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--hull);
+  color: var(--ink);
+  text-decoration: none;
+}
+.download-list a:hover {
+  border-color: var(--gold);
+}
+.download-title {
+  font-family: var(--simt);
+  font-size: 1.125rem;
+}
+.download-detail {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.download-list svg {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.font-self-host {
+  margin-block-start: 48px;
+}
+.font-self-host p {
+  margin-block: 8px 16px;
+  color: var(--muted);
+}
+
+// --- license -----------------------------------------------------------------
+.font-license > p:not(.eyebrow) {
+  max-inline-size: 68ch;
+  color: var(--muted);
+}
+.font-license h2 {
+  margin-block: 16px 12px;
+}
+.font-credit {
+  margin-block-start: 16px;
+}

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliDecompressSync, inflateSync } from 'node:zlib';
+import { brotliDecompressSync, crc32, deflateRawSync, inflateSync } from 'node:zlib';
 import { canonicalUrl } from './authority.js';
 
 /**
@@ -15,6 +15,8 @@ import { canonicalUrl } from './authority.js';
  *   /font/<id>/<stem>.<hash>.<ext>      the font file, content-addressed, immutable
  *   /font/<id>/<stem>.<ext>             the same file under its own name
  *   /font/<id>/<license>                the license the package ships
+ *   /font/<id>/desktop/<file>           the files to install on a computer, when the package has them
+ *   /font/<id>/<id>.zip                 the whole family to download: desktop, web and license
  *
  * Nothing about a font is configured here: family, weight, style, axes and
  * version are read from the font's own name, OS/2 and fvar tables, so adding a
@@ -26,6 +28,7 @@ const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const FONT_BASE = '/font';
 const FORMATS = { '.woff2': 'woff2', '.woff': 'woff', '.otf': 'opentype', '.ttf': 'truetype' };
 const ORDER = Object.keys(FORMATS);
+const DESKTOP_FORMATS = new Set(['.otf', '.ttf']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // font.css and the JSON manifests take the site's /*.css and /*.json rule, revalidated on
 // every request: they name the hashed files, so a release is visible at once and costs one 304.
@@ -43,8 +46,16 @@ export function loadRegistry(path = resolve(siteRoot, 'fonts.json')) {
     seen.add(entry.id);
     for (const key of ['packageDirectory', 'webfonts', 'license'])
       if (typeof entry[key] !== 'string' || !entry[key]) throw new Error(`${path}: ${entry.id} needs "${key}"`);
+    if (entry.desktop !== undefined && (typeof entry.desktop !== 'string' || !entry.desktop))
+      throw new Error(`${path}: ${entry.id} "desktop" must name a folder`);
     const packageRoot = resolve(dirname(path), entry.packageDirectory);
-    return { ...entry, packageRoot, webfontRoot: resolve(packageRoot, entry.webfonts), licensePath: resolve(packageRoot, entry.license) };
+    return {
+      ...entry,
+      packageRoot,
+      webfontRoot: resolve(packageRoot, entry.webfonts),
+      desktopRoot: entry.desktop ? resolve(packageRoot, entry.desktop) : null,
+      licensePath: resolve(packageRoot, entry.license),
+    };
   });
 }
 
@@ -179,6 +190,47 @@ export function describeFont(bytes) {
   };
 }
 
+/** Every code point the font maps to a glyph, ascending, from its Unicode cmap. */
+export function characterMap(bytes) {
+  const cmap = fontTables(bytes).get('cmap');
+  if (!cmap) throw new Error('font has no cmap table');
+  const subtables = [];
+  for (let i = 0; i < cmap.readUInt16BE(2); i += 1) {
+    const at = 4 + i * 8;
+    const [platform, encoding] = [cmap.readUInt16BE(at), cmap.readUInt16BE(at + 2)];
+    const offset = cmap.readUInt32BE(at + 4);
+    if (platform === 0 || (platform === 3 && (encoding === 1 || encoding === 10))) subtables.push({ offset, format: cmap.readUInt16BE(offset) });
+  }
+  const points = new Set();
+  const full = subtables.find((table) => table.format === 12);
+  if (full) {
+    const at = full.offset;
+    for (let i = 0; i < cmap.readUInt32BE(at + 12); i += 1) {
+      const group = at + 16 + i * 12;
+      for (let cp = cmap.readUInt32BE(group); cp <= cmap.readUInt32BE(group + 4); cp += 1) points.add(cp);
+    }
+  } else {
+    const basic = subtables.find((table) => table.format === 4);
+    if (!basic) throw new Error('font has no Unicode cmap in format 4 or 12');
+    const at = basic.offset;
+    const segments = cmap.readUInt16BE(at + 6) / 2;
+    const ends = at + 14;
+    const starts = ends + segments * 2 + 2;
+    const deltas = starts + segments * 2;
+    const ranges = deltas + segments * 2;
+    for (let i = 0; i < segments; i += 1) {
+      const [start, end] = [cmap.readUInt16BE(starts + i * 2), cmap.readUInt16BE(ends + i * 2)];
+      const delta = cmap.readInt16BE(deltas + i * 2);
+      const range = cmap.readUInt16BE(ranges + i * 2);
+      for (let cp = start; cp <= end && cp !== 0xffff; cp += 1) {
+        const glyph = range ? cmap.readUInt16BE(ranges + i * 2 + range + (cp - start) * 2) : 1;
+        if (glyph && (glyph + delta) & 0xffff) points.add(cp);
+      }
+    }
+  }
+  return [...points].sort((a, b) => a - b);
+}
+
 // --- publishing -------------------------------------------------------------
 
 const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -211,6 +263,67 @@ function packageFaces(font) {
   const versions = new Set(list.map((face) => face.meta.version));
   if (versions.size !== 1) throw new Error(`${font.id}: faces disagree on the version (${[...versions].join(', ')})`);
   return list.sort((a, b) => a.meta.family.localeCompare(b.meta.family) || a.meta.style.localeCompare(b.meta.style) || a.meta.weight[0] - b.meta.weight[0]);
+}
+
+// A store of the family a reader downloads in one file. Deflated, with a fixed
+// timestamp, so the same fonts always make the same bytes and the same hash.
+function zipArchive(entries) {
+  const locals = [];
+  const directory = [];
+  let offset = 0;
+  for (const [path, bytes] of entries) {
+    const name = Buffer.from(path, 'utf8');
+    const data = deflateRawSync(bytes, { level: 9 });
+    const fields = (header, at) => {
+      header.writeUInt16LE(20, at); // version needed: 2.0
+      header.writeUInt16LE(0x0800, at + 2); // UTF-8 names
+      header.writeUInt16LE(8, at + 4); // deflate
+      header.writeUInt16LE(0, at + 6); // 00:00
+      header.writeUInt16LE(0x21, at + 8); // 1980-01-01
+      header.writeUInt32LE(crc32(bytes), at + 10);
+      header.writeUInt32LE(data.length, at + 14);
+      header.writeUInt32LE(bytes.length, at + 18);
+      header.writeUInt16LE(name.length, at + 22);
+    };
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    fields(local, 4);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    fields(central, 6);
+    central.writeUInt32LE(offset, 42);
+    locals.push(local, name, data);
+    directory.push(central, name);
+    offset += local.length + name.length + data.length;
+  }
+  const size = directory.reduce((sum, part) => sum + part.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(size, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, ...directory, end]);
+}
+
+function desktopFiles(font, version) {
+  if (!font.desktopRoot) return [];
+  const files = readdirSync(font.desktopRoot)
+    .filter((file) => DESKTOP_FORMATS.has(extname(file).toLowerCase()) && !file.startsWith('.'))
+    .sort();
+  if (!files.length) throw new Error(`${font.id}: no desktop fonts in ${font.desktopRoot}`);
+  return files.map((file) => {
+    const bytes = readFileSync(resolve(font.desktopRoot, file));
+    let meta;
+    try {
+      meta = describeFont(bytes);
+    } catch (error) {
+      throw new Error(`${font.id}/${file}: ${error.message}`);
+    }
+    if (meta.version !== version) throw new Error(`${font.id}/${file}: version ${meta.version} differs from the web fonts (${version})`);
+    return { file, bytes, meta, format: FORMATS[extname(file).toLowerCase()], sha256: hashOf(bytes) };
+  });
 }
 
 const cssString = (value) => `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
@@ -257,7 +370,21 @@ export function fontCdn(registry = loadRegistry()) {
         headerRules.push([`/${dir}/${file.hashed}`, IMMUTABLE_CACHE], [`/${dir}/${file.alias}`, ALIAS_CACHE]);
       }
     outputs.set(`${dir}/font.css`, stylesheet(font, faces, version));
-    outputs.set(`${dir}/${license}`, readFileSync(font.licensePath));
+    const licenseBytes = readFileSync(font.licensePath);
+    outputs.set(`${dir}/${license}`, licenseBytes);
+    const desktop = desktopFiles(font, version);
+    for (const file of desktop) {
+      outputs.set(`${dir}/desktop/${file.file}`, file.bytes);
+      headerRules.push([`/${dir}/desktop/${file.file}`, ALIAS_CACHE]);
+    }
+    const folder = `${font.id}-${version}`;
+    const archive = zipArchive([
+      ...desktop.map((file) => [`${folder}/desktop/${file.file}`, file.bytes]),
+      ...faces.flatMap((face) => face.files.map((file) => [`${folder}/web/${file.alias}`, file.bytes])),
+      [`${folder}/${license}`, licenseBytes],
+    ]);
+    outputs.set(`${dir}/${font.id}.zip`, archive);
+    headerRules.push([`/${dir}/${font.id}.zip`, ALIAS_CACHE]);
     const manifest = {
       id: font.id,
       family: [...new Set(faces.map((face) => face.meta.family))],
@@ -272,6 +399,8 @@ export function fontCdn(registry = loadRegistry()) {
         ...(meta.stretch ? { stretch: meta.stretch.map((value) => `${value}%`).join(' ') } : {}),
         files: files.map((file) => ({ format: file.format, url: url(file.hashed), alias: url(file.alias), sha256: file.sha256, bytes: file.bytes.length })),
       })),
+      desktop: desktop.map((file) => ({ subfamily: file.meta.subfamily, weight: file.meta.weight.join(' '), format: file.format, url: url(`desktop/${file.file}`), sha256: file.sha256, bytes: file.bytes.length })),
+      archive: { url: url(`${font.id}.zip`), sha256: hashOf(archive), bytes: archive.length },
     };
     outputs.set(`${dir}/font.json`, `${JSON.stringify(manifest, null, 2)}\n`);
     headerRules.push([`/${dir}/${license}`, LICENSE_CACHE]);

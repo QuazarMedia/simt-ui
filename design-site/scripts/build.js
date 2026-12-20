@@ -7,7 +7,8 @@ import { renderScrollToTop } from '../../web-ui/src/index.mjs';
 import { latest, products, versions } from '../src/site/product.js';
 import { majorVersion, versionName } from '../../design-spec/registry.js';
 import { authority as space } from '../src/site/authority.js';
-import { documentGraph, galleryGraph, labGraph, libraryGraph } from '../src/site/structured-data.js';
+import { documentGraph, fontGraph, galleryGraph, labGraph, libraryGraph } from '../src/site/structured-data.js';
+import { FONT_ROUTE, fontPageBody, simtFont } from '../src/site/font-page.js';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -240,7 +241,7 @@ function generateProductOutputs(PRODUCT) {
       .map((name) => `<option value="${name}" data-color="${chromeColor(name)}">${THEME_LABELS[name]}</option>`)
       .join(
         '',
-      )}</select></label><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
+      )}</select></label><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
   }
 
   function partPayloadNote() {
@@ -388,6 +389,26 @@ function generateProductOutputs(PRODUCT) {
     });
   }
 
+  // The font's page loads the font the way it tells a reader to: from the CDN
+  // stylesheet, with the Regular face preloaded so the display type lands first.
+  function fontDocument() {
+    const font = simtFont();
+    const canonical = urlFor(FONT_ROUTE);
+    const title = `Simt Font | ${titleVersionName}`;
+    const description = `Simt Font ${font.manifest.version}, a Latin and Arabic typeface under the SIL Open Font License: try it, read its anatomy and character set, and load it from the design.simt.app CDN or download the files.`;
+    return pageShell({
+      title,
+      description,
+      canonical,
+      graph: fontGraph({ canonical, title, description, release, space, manifest: font.manifest }),
+      body: fontPageBody(font),
+      alternate: `<link rel="preload" href="${font.preload.href}" as="font" type="${font.preload.type}" crossorigin><link rel="stylesheet" href="${font.stylesheet}"><link rel="describedby" type="application/json" href="${font.manifest.stylesheet.replace(/font\.css$/, 'font.json')}" title="Font manifest">`,
+      skip: 'Skip to Simt Font',
+      active: FONT_ROUTE,
+      versionPath: '',
+    });
+  }
+
   function document(p = null) {
     const title = p
       ? `${p.label} | ${titleVersionName}`
@@ -514,6 +535,7 @@ function generateProductOutputs(PRODUCT) {
   }
   if (PRODUCT.isLatest) {
     put('libraries/index.html', libraryDocument());
+    put(`${FONT_ROUTE}/index.html`, fontDocument());
     for (const library of publishedLibraries) {
       put(`${library.route}/index.html`, libraryDocument(library));
       if (library.kind === 'web') put(`${library.previewPath}/index.html`, libraryPreviewDocument(library));

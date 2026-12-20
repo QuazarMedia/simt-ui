@@ -2,6 +2,7 @@ import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { esc } from '../src/site/html.js';
 import { FONT_BASE, fontCdn } from '../src/site/font-cdn.js';
+import { FONT_ROUTE } from '../src/site/font-page.js';
 
 export { esc };
 const xml = (value) => esc(value).replaceAll("'", '&apos;');
@@ -97,7 +98,8 @@ ${product.llms()}
 - [Full text](${canonicalUrl(authority.discovery.fullText)}): the complete specification and agent brief in one document.
 - [Release feed](${canonicalUrl(authority.feed)}): Atom release history.
 - [Resource catalog](${canonicalUrl(authority.discovery.ard)}): machine-readable discovery entries.
-- [Font CDN](${canonicalUrl(`${FONT_BASE}/index.json`)}): web fonts to load by URL; each font has a \`font.css\` to link and a \`font.json\` manifest.
+- [Font CDN](${canonicalUrl(`${FONT_BASE}/index.json`)}): web fonts to load by URL; each font has a \`font.css\` to link and a \`font.json\` manifest that names its desktop files and a zip of the family.
+- [Simt Font](${canonicalUrl(`/${FONT_ROUTE}`)}): the typeface's page, with a type tester, its character set, the CDN links and the downloads.
 - [Legacy reference](${authority.parent}): the original SIMT Cosmos reference context.
 `;
 }

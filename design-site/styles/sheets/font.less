@@ -1,0 +1,19 @@
+// The Simt Font page: its specimens, type tester, character set and the CDN
+// and download instructions. The font itself arrives from the CDN stylesheet
+// the page links, the same way a reader's site loads it.
+@layer site, modes;
+
+@layer site {
+  @import '../site/font.less';
+  @import '../site/responsive/font.less';
+}
+
+// The core sets Arabic text in El Messiri from the modes layer, which wins over
+// any rule in the site layer. On this page Arabic is the specimen, so it is set
+// in Simt Font, in the same layer and one class more specific.
+@layer modes {
+  .font-page :lang(ar) {
+    font-family: var(--simt);
+    line-height: inherit;
+  }
+}
