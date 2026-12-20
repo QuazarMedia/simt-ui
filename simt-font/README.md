@@ -52,6 +52,22 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
 
+## Unreleased
+
+- **An f with no hole after it.** The f was spaced from the tip of its hook, so the whole
+  reach of the hook stood open beside its stem and every f (*office*, *stiff*, *left*) looked
+  followed by a space. Its crossbar now ends as far from the advance as the t's, and three
+  fifths of the hook hang over the next letter.
+- **j, đ and ħ spaced by their bodies.** The same fault opened a hole before the j's column,
+  after đ and before ħ. The j's tail now tucks under the letter before it, and the bars of đ
+  and ħ hang over their neighbours above the x-height, so each letter sits as i, d and h do.
+- **Clearance kerning.** The build measures every pair in which one of these strokes meets a
+  tall or descending neighbour, such as a bracket, a quote, an accented i, a capital or a
+  descender, and opens just that pair until the two inks are no closer than the round bearing.
+- **Design checks.** `scripts/check_design.py` checks that each of these letters is spaced as
+  t, d, i, ı and h are, that only these strokes cross their advance and on their own side, and
+  that, as shaped with the kerning, they clear every neighbour.
+
 ## What's new in 0.6.2
 
 Font software version `2.102` redraws the ten Arabic-Indic digits ٠–٩ and sets them on their

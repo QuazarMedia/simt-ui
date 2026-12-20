@@ -12,7 +12,9 @@ change to the design, not a detail:
 - the quotes are the comma, raised;
 - marks attach where the precomposed letters have them, and stack on the mark
   below; harakat stack clear of the haraka below;
-- every spacing glyph draws inside its advance;
+- every spacing glyph draws inside its advance, but for the strokes that
+  hang over a neighbour (the f's hook, the j's tail, the bars of đ and ħ),
+  whose letters are spaced by their bodies and kept clear of every neighbour;
 - every joining Arabic form reaches the edge it joins on;
 - a hamza or madda stands clear of the letter it sits on;
 - alef and lam stand as tall as l, and under a hamza or madda at the capital
@@ -23,8 +25,9 @@ from __future__ import annotations
 
 import argparse
 import sys
-import unicodedata
 from pathlib import Path
+
+import uharfbuzz as hb
 
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
@@ -35,6 +38,7 @@ MODULE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MODULE / "sources"))
 
 import build as font_build  # noqa: E402
+from clearance import spaced  # noqa: E402
 from latin_base import CAP, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
 from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
@@ -323,31 +327,88 @@ def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None
 
 # ---------------------------------------------------------------- advances
 
-UNCHECKED_CATEGORIES = ("Mn", "Mc", "Me", "Zs", "Zl", "Zp", "Cc", "Cf")
-ARABIC_BLOCKS = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF), (0xFB50, 0xFDFF),
-                 (0xFE70, 0xFEFF))
-
-
-def checked_for_advance(codepoint: int) -> bool:
-    """Every spacing glyph set next to its neighbours: letters in any script
-    but Arabic (which joins, so its shapes meet their neighbours),
-    punctuation, symbols and modifier letters."""
-    if unicodedata.category(chr(codepoint)) in UNCHECKED_CATEGORIES:
-        return False
-    return not any(lo <= codepoint <= hi for lo, hi in ARABIC_BLOCKS)
+# The strokes that hang past their letter's advance, and on which side.
+HANGING = {"f": "right", "đ": "right", "j": "left", "ȷ": "left", "ħ": "left"}
+# A hanging stroke's body is spaced as the letter it is built like.
+HANGING_BODY = {"f": "t", "đ": "d", "j": "i", "ȷ": "ı", "ħ": "h"}
 
 
 def check_advance_box(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     glyf, hmtx = font["glyf"], font["hmtx"]
     bad = []
     for cp, name in sorted(font.getBestCmap().items()):
-        if not checked_for_advance(cp) or glyf[name].numberOfContours == 0:
+        if not spaced(cp) or glyf[name].numberOfContours == 0:
             continue
         glyph = glyf[name]
         glyph.recalcBounds(glyf)
-        if glyph.xMin < 0 or glyph.xMax > hmtx[name][0]:
+        left = glyph.xMin < 0 and HANGING.get(chr(cp)) != "left"
+        right = glyph.xMax > hmtx[name][0] and HANGING.get(chr(cp)) != "right"
+        if left or right:
             bad.append(f"{chr(cp)} {glyph.xMin}..{glyph.xMax}/{hmtx[name][0]}")
-    check(f"{style} ink stays inside its advance", not bad, ", ".join(bad))
+    check(f"{style} ink stays inside its advance, but for the hanging strokes",
+          not bad, ", ".join(bad))
+
+
+def side_air(font: TTFont, glyphset: GlyphSet, ch: str, side: str) -> float:
+    """The air between a letter's body and its advance, at the height where
+    a hanging stroke's letter has only its body: just under the f's and t's
+    crossbar, mid x-height for the rest."""
+    name = name_of(font, ch)
+    y = X - 40 if ch in "ft" else X / 2
+    ink = runs(glyphset, name, y)
+    return ink[0][0] if side == "left" else font["hmtx"][name][0] - ink[-1][1]
+
+
+def ink_profile(glyphset: GlyphSet, name: str) -> dict[int, Point]:
+    """The ink's leftmost and rightmost x at every tenth unit of height."""
+    out: dict[int, Point] = {}
+    for contour in polylines(glyphset, name):
+        for p, q in zip(contour, contour[1:]):
+            lo, hi = sorted((p[1], q[1]))
+            for y in range(-(-int(lo) // 10) * 10, int(hi) + 1, 10):
+                if lo <= y < hi:
+                    x = p[0] + (y - p[1]) / (q[1] - p[1]) * (q[0] - p[0])
+                    left, right = out.get(y, (x, x))
+                    out[y] = (min(left, x), max(right, x))
+    return out
+
+
+def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> None:
+    """A hanging stroke opens no hole beside its letter's body, and as the
+    kerning sets it, comes no closer to any neighbour than the round bearing."""
+    bad = []
+    for ch, body in HANGING_BODY.items():
+        side = HANGING[ch]
+        hung, built = side_air(font, glyphset, ch, side), side_air(font, glyphset, body, side)
+        if abs(hung - built) > 3:
+            bad.append(f"{ch} {hung:.0f} / {body} {built:.0f}")
+    check(f"{style} a hanging stroke's letter is spaced by its body", not bad, ", ".join(bad))
+
+    clear = font_build.WEIGHTS[style]["sp"]["O"] - 4
+    hb_font = hb.Font(hb.Face(hb.Blob.from_file_path(str(path))))
+    cmap = font.getBestCmap()
+    neighbours = sorted({name for cp, name in cmap.items() if spaced(cp)
+                     and font["glyf"][name].numberOfContours != 0})
+    profiles = {name: ink_profile(glyphset, name) for name in neighbours}
+    worst: dict[str, tuple[float, str]] = {}
+    for ch, side in HANGING.items():
+        for other in neighbours:
+            pair = (name_of(font, ch), other) if side == "right" else (other, name_of(font, ch))
+            text = "".join(chr(next(cp for cp, n in cmap.items() if n == g)) for g in pair)
+            buf = hb.Buffer()
+            buf.add_str(text)
+            buf.guess_segment_properties()
+            hb.shape(hb_font, buf, {"kern": True})
+            pos = buf.glyph_positions
+            shift_x = pos[0].x_advance + pos[1].x_offset - pos[0].x_offset
+            first, second = profiles[pair[0]], profiles[pair[1]]
+            air = min((second[y][0] + shift_x - first[y][1] for y in first.keys() & second.keys()),
+                      default=float("inf"))
+            if air < worst.get(ch, (float("inf"), ""))[0]:
+                worst[ch] = (air, text)
+    bad = [f"{text} {air:.0f}" for air, text in worst.values() if air < clear]
+    check(f"{style} hanging strokes clear every neighbour by {clear}", not bad,
+          ", ".join(bad) or ", ".join(f"{t} {a:.0f}" for a, t in worst.values()))
 
 
 # ---------------------------------------------------------------- Arabic
@@ -497,6 +558,7 @@ def main() -> None:
         check_quotes(font, glyphset, style)
         check_attached_anchors(font, glyphset, style)
         check_advance_box(font, glyphset, style)
+        check_hanging(font, glyphset, style, path)
         check_arabic_joins(font, glyphset, style)
         check_arabic_marks(font, glyphset, style)
         check_arabic_digits(font, glyphset, style)

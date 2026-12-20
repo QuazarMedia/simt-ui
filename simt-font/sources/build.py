@@ -13,6 +13,7 @@ from fontTools.ttLib import newTable
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import buildStatTable
 
+from clearance import clearance_pairs
 from geom import bbox, Contour, poly, shift
 import latin
 from latin import GAP, STEM_CENTRED, stem_half
@@ -214,7 +215,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     meta.data = {"dlng": "Latn, Arab", "slng": "Latn, Arab"}
     fb.font["meta"] = meta
 
-    fea = features(glyphs, arabic_fea, P["W"])
+    fea = features(glyphs, arabic_fea, P["W"], P["sp"]["O"])
     addOpenTypeFeaturesFromString(fb.font, fea)
     fix_mark_mark_anchors(fb.font)
     # STAT: this font's own place on the family's weight axis (a static
@@ -255,9 +256,9 @@ def fix_mark_mark_anchors(font):
                             anchor.YCoordinate = glyf[name].yMax + STACK_GAP
 
 
-def features(glyphs, arabic_fea, W):
+def features(glyphs, arabic_fea, W, clear):
     names = {g.name for g in glyphs}
-    kern = latin_kerning(names)
+    kern = latin_kerning(names, clearance_pairs(glyphs, clear))
     head = """languagesystem DFLT dflt;
 languagesystem latn dflt;
 languagesystem arab dflt;
@@ -360,7 +361,7 @@ def latin_marks(glyphs, W):
     return "\n".join(lines) + "\n"
 
 
-def latin_kerning(names):
+def latin_kerning(names, clearance):
     groups = {
         "@K_T": "T",
         "@K_V": "V W",
@@ -401,7 +402,8 @@ def latin_kerning(names):
         ("@K_lc_vy", "@K_punct", -50),
         ("@K_O", "@K_punct", -15),
     ]
-    body = "\n".join(f"  pos {a} {b} {v};" for a, b, v in pairs)
+    # glyph pairs ahead of the class pairs, so a clearance wins over a class
+    body = "\n".join(f"  pos {a} {b} {v};" for a, b, v in clearance + pairs)
     return "\n".join(out) + f"\nfeature kern {{\n  script latn;\n{body}\n}} kern;\n"
 
 

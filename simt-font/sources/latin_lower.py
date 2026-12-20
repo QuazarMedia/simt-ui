@@ -7,7 +7,7 @@ descender flat and fine (g j y).
 """
 import math
 
-from geom import meet, poly
+from geom import bbox, meet, poly
 from latin_base import ASC, B, DESC, OV, ROUND_K, X, oval_arc_path, rotated180
 
 
@@ -124,7 +124,13 @@ def g_j(P, dotted=True, name="j", uni=0x6A):
     horizon_tail(b, xl, X - 40, xl - 190)
     if dotted:
         b.dot(xl, X + 160)
-    return b.fit(name, uni, 4, "S")
+    # The column (stem and dot) is spaced like the i, not from the tail's
+    # tip: fitted to the tip, the j left the tail's whole reach open before
+    # its stem. The tail tucks under the letter before it instead, below the
+    # baseline, where the clearance kerning keeps it off a descender.
+    tail = bbox(b.c)[0]
+    column = min(bbox([c])[0] for c in b.c if bbox([c])[1] > 0)
+    return b.fit(name, uni, b.P["sp"]["S"] - (column - tail), "S")
 
 
 def g_jdotless(P):
@@ -168,7 +174,14 @@ def g_f(P):
     p.C((xl + 175, yt), (xl + 205, yt - 8), (xl + 226, yt - 26))
     b.stroke(p, end=("tilt", -12))
     b.bar(xl - 120, xl + 172, X - b.H)
-    return b.fit("f", 0x66, "T", "T")
+    # The crossbar spaces the f, not the hook: fitted to the hook, the f left
+    # the hook's whole reach open beside its stem, a hole after every f.
+    # Three fifths of the hook hang over the next letter instead, which ends
+    # the crossbar as far from the advance as the t's (the design check holds
+    # the two together) and keeps the hook off an l, b, h or k; the clearance
+    # kerning opens the pair against a bracket, a quote or an accented i.
+    hook = bbox(b.c)[2] - b.x(xl + 172)
+    return b.fit("f", 0x66, "T", b.P["sp"]["T"] - 0.6 * hook)
 
 
 # ---------------------------------------------------------------- bowls

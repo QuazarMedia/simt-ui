@@ -54,7 +54,10 @@ def g_dcroat(P):
     xc = x1 - W / 2
     _bar_across(P, g, xc + 30, ASC - 150, 150 * P["sx"])
     sp = P["sp"]
-    return refit(g, sp["O"], sp["T"])
+    # The stem is spaced as the d's; the bar's tip hangs over the next
+    # letter above the x-height instead of opening a hole after the stem,
+    # and the clearance kerning keeps it off a tall neighbour.
+    return refit(g, sp["O"], sp["S"] - (bbox(g.contours)[2] - x1))
 
 
 def g_Hbar(P):
@@ -71,7 +74,10 @@ def g_hbar(P):
     W = P["W"]
     _bar_across(P, g, x0 + W / 2, ASC - 150, 150 * P["sx"])
     sp = P["sp"]
-    return refit(g, sp["T"], sp["S"])
+    # The stem is spaced as the h's; the bar's tip hangs over the letter
+    # before it above the x-height instead of opening a hole before the stem,
+    # and the clearance kerning keeps it off a tall neighbour.
+    return refit(g, sp["S"] - (x0 - bbox(g.contours)[0]), sp["S"])
 
 
 # ---------------------------------------------------------------- slashes

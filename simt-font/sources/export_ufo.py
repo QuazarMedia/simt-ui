@@ -137,7 +137,7 @@ def ufo_info(font, style):
 def source_features(style):
     P = font_build.WEIGHTS[style]
     glyphs, arabic_features = font_build.collect(P, with_arabic=True)
-    return font_build.features(glyphs, arabic_features, P["W"])
+    return font_build.features(glyphs, arabic_features, P["W"], P["sp"]["O"])
 
 
 def export_font(font_path, style, ufo_path):
