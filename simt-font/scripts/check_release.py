@@ -139,6 +139,9 @@ def layout_signature(table, font):
     return {
         "features": sorted(features),
         "scripts": sorted(scripts),
+        # every lookup, including those only a contextual lookup calls (ccmp's
+        # dotless i and j), which no feature lists
+        "lookups": sorted(lookup_signature(lookup, font) for lookup in lookups),
         "lookup_count": table.LookupList.LookupCount,
     }
 
