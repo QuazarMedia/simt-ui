@@ -7,14 +7,12 @@
       <point x="36" y="0" type="line"/>
       <point x="576" y="0" type="line"/>
       <point x="576" y="76" type="line"/>
-      <point x="162" y="76" type="line"/>
-      <point x="559" y="624" type="line"/>
+      <point x="146" y="76" type="line"/>
       <point x="570" y="624" type="line"/>
       <point x="570" y="700" type="line"/>
       <point x="60" y="700" type="line"/>
       <point x="60" y="624" type="line"/>
-      <point x="450" y="624" type="line"/>
-      <point x="53" y="76" type="line"/>
+      <point x="460" y="624" type="line"/>
       <point x="36" y="76" type="line"/>
     </contour>
   </outline>

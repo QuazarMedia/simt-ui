@@ -397,8 +397,10 @@ def g_y(P):
     b = B(P)
     w = b.W * 0.94
     xl, xr, xv = 0, 456, 228
-    # left arm to the vertex on the baseline
-    vee_arm(b, xl, xv, X, 0, w, "L")
+    # left arm down to the right arm's outer edge on the baseline: the two
+    # meet in a crotch, with no ledge of the left arm's foot showing
+    edge = xv - b.across(math.degrees(math.atan2(X, b.x(xr - xv))), w)
+    b.c += poly(*b.slant((xl, X), (edge, 0), w, bottom_edge=-1))
     # right arm straight on past the baseline, rounding into a horizon tail
     dx = (xv - xr) / X                 # x per unit of drop along the arm
     yb = DESC + b.H / 2
@@ -411,12 +413,6 @@ def g_y(P):
     p.cur = tail.cur
     b.stroke(p, w, start=("cut", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, 0.42)])
     return b.fit("y", 0x79, "V", "V")
-
-
-def vee_arm(b, x_top, x_bot, y_top, y_bot, w, side):
-    """One arm of a vee, cut flat at both heights (side: which arm, for its
-    vertex flat)."""
-    b.diag((x_top, y_top), (x_bot + (-w * 0.2 if side == "L" else w * 0.2) / b.sx, y_bot), w)
 
 
 def g_x(P):
@@ -434,7 +430,8 @@ def g_z(P):
     x0, x1 = 0, 400
     b.bar(x0 + 18, x1, X - H)
     b.bar(x0, x1, 0)
-    b.diag((x1 - 52, X - H + 2), (x0 + 52, H - 2), w)
+    # the diagonal's edges land on the bars' outer corners
+    b.c += poly(*b.slant((x1, X - H), (x0, H), w, top_edge=1, bottom_edge=-1))
     return b.fit("z", 0x7A, "T", "T")
 
 
@@ -445,7 +442,10 @@ def g_k(P):
     b.stem(xs, 0, ASC + 6, top="cut")
     w = b.W * 0.92
     # arm from the x-height to the stem, leg from the arm to the baseline
-    arm = b.path((xs + 330, X)).L((xs + W * 0.25, 175))
+    # the arm runs on along its line to the stem's centre, so its end is
+    # buried in the stem and its lower edge meets the stem in a clean crotch
+    run = (X - 175) / (330 - W * 0.25)
+    arm = b.path((xs + 330, X)).L((xs, 175 - W * 0.25 * run))
     b.stroke(arm, w, start=("cut", 0))
     jx, jy = xs + 330 - (330 - W * 0.25) * 0.48, X - (X - 175) * 0.48
     leg = b.path((jx, jy)).L((xs + 372, 0))

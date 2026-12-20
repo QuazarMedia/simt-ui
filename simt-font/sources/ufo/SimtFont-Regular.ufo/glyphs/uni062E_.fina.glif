@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni062E.fina" format="2">
-  <advance width="1019"/>
+  <advance width="1052"/>
   <outline>
     <contour>
       <point x="338" y="-253" type="curve" smooth="yes"/>
@@ -25,10 +25,16 @@
       <point x="213" y="417"/>
       <point x="427" y="516" type="curve"/>
       <point x="802" y="516" type="line"/>
-      <point x="879" y="0" type="line"/>
-      <point x="1025" y="0" type="line"/>
-      <point x="1025" y="80" type="line"/>
-      <point x="942" y="80" type="line"/>
+      <point x="860" y="125" type="line" smooth="yes"/>
+      <point x="871" y="49"/>
+      <point x="948" y="0"/>
+      <point x="1021" y="0" type="curve" smooth="yes"/>
+      <point x="1058" y="0" type="line"/>
+      <point x="1058" y="80" type="line"/>
+      <point x="1021" y="80" type="line" smooth="yes"/>
+      <point x="988" y="80"/>
+      <point x="939" y="101"/>
+      <point x="933" y="138" type="curve" smooth="yes"/>
       <point x="864" y="596" type="line"/>
       <point x="412" y="596" type="line"/>
       <point x="160" y="484"/>

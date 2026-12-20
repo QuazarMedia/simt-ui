@@ -26,7 +26,7 @@ from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
 from geom import Cap, Path, Point, bbox, poly, shift, spline
-from latin_base import B, CAP, CUT, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
+from latin_base import ASC, B, CAP, CUT, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
 V_SCALE = 0.86   # vertical stroke, against the Latin stem
 RATIO = 1.08     # horizontal stroke over vertical stroke
@@ -36,7 +36,8 @@ BODY = 580       # where a tooth stands, in font units: 0.83 of alef
 SCALE = BODY / TOOTH  # drawing to font units
 DEPTH = 1.0      # drawing to font units under the baseline, where SCALE does not apply
 WIDE = 1.2       # the drawing's width against its height; the nib does not widen
-ALEF = CAP / SCALE  # alef, lam, kaf and tah, drawn to stand at the capital height
+ALEF = CAP / SCALE  # kaf, tah, and alef under a hamza or madda, drawn to stand at the capital height
+TALL = (ASC + 6) / SCALE  # alef and lam, the tallest strokes: their high corner level with the Latin l's
 SEEN = 300       # seen teeth, a little under beh's
 TIP = 230        # the rising tip that ends beh, feh and kaf
 HEAD = 345       # centre line of the hah head, its top just over the teeth
@@ -149,16 +150,25 @@ class A(B):
         next letter) or +1 (right, from the letter before). exit: where that
         join runs on to. back: the other side is joined too, so the upright
         stands square on the baseline there."""
-        v, h, f = self.v, self.h, self.f
+        h, f = self.h, self.f
         p = self.path((xc, self.top(top))).L((xc, h / 2 + f))
         p.C((xc, h / 2 + f * 0.45), (xc + toward * f * 0.45, h / 2), (xc + toward * f, h / 2))
         if exit is not None and (exit - (xc + toward * f)) * toward > 0:
             p.L((exit, h / 2))
         self.stroke(p, start=self.rise)
         if back:
-            xc = xc * self.wx
-            xb = xc - toward * v / 2
-            self.c += poly((xc, 0), (xb, 0), (xb, h / 2 + f), (xc, h / 2 + f))
+            self.square_foot(xc, toward)
+
+    def square_foot(self, xc: float, toward: int = -1) -> None:
+        """Square the foot of an upright at xc that turns toward -1 (left) or
+        +1 (right), where a join or nothing meets it from the other side: the
+        back of the upright runs straight to the baseline and the bottom runs
+        flat under the turn into the join, with no notch between them."""
+        v, h, f = self.v, self.h, self.f
+        xw = xc * self.wx
+        xb, xv = xw - toward * v / 2, xw + toward * v / 2
+        xf = (xc + toward * f) * self.wx
+        self.c += poly((xb, 0), (xf, 0), (xf, h / 2), (xv, h / 2), (xv, h / 2 + f), (xb, h / 2 + f))
 
     def nodes(self, nodes: Sequence[Node], start: Cap = "butt", end: Cap = "butt",
               w: Optional[float] = None, profile: Optional[Sequence[tuple[float, float]]] = None,

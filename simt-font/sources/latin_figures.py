@@ -6,6 +6,7 @@ and the shared terminals; the zero carries the nuqta so it never reads as O.
 """
 import math
 
+from geom import Nib, poly
 from latin_base import B, FIG, FIGW, OVC, centre, rotated180
 
 
@@ -28,22 +29,23 @@ def g_zero(P):
 
 def g_one(P):
     b = B(P)
-    W = _wd(b)
     xs = 330
     b.stem(xs, 0, FIG + 4, top="cut")
-    # the flag leaves the stem's upper left and falls to a square tip
-    p = b.path((xs - W * 0.2, FIG - 40)).L((xs - 205, FIG - 200))
-    b.stroke(p, b.W * 0.92, end=("tilt", 0))
+    # the flag falls from the stem's upper left to a square tip. Its upper
+    # edge starts on the stem's top left corner, so the flag runs on from the
+    # bearing cut in one corner, and its square start is buried in the stem.
+    w = b.W * 0.92
+    corner = (b.x(xs) - b.W / 2, FIG + 4 - b.drop)
+    tip = b.pt((xs - 205, FIG - 200))
+    nib, start = Nib(w, b.ratio), corner
+    for _ in range(12):
+        dx, dy = tip[0] - start[0], tip[1] - start[1]
+        ln = math.hypot(dx, dy)
+        ox, oy = nib.offset(-dy / ln, dx / ln)
+        start = (corner[0] + ox, corner[1] + oy)
+    p = b.path((start[0] / b.sx, start[1])).L((xs - 205, FIG - 200))
+    b.stroke(p, w, end=("tilt", 0))
     return _fig(b, "one", 0x31)
-
-
-def _cut_half_width(b, deg):
-    """Half the width, in design units, of a stroke heading `deg` cut along a
-    horizontal line: the nib's reach across the stroke over its slope."""
-    a = math.radians(deg)
-    nx, ny = -math.sin(a), math.cos(a)
-    reach = math.hypot(b.W / 2 * nx, b.H / 2 * ny)
-    return reach / abs(math.sin(a)) / b.sx
 
 
 def g_two(P):
@@ -52,7 +54,7 @@ def g_two(P):
     yt = FIG + OVC - H / 2
     # the diagonal runs down to the baseline, cut level with the bar, so its
     # left edge is the figure's foot: xe puts that edge at x = 0
-    xe = _cut_half_width(b, -124)
+    xe = b.across(-124)
     p = b.spline([(W / 2 + 12, FIG - 150, 76), (230, yt, 0), (405, FIG - 190, -90),
                   (300, 330, -128, 0.95), (xe, 0, -124)], 1.04)
     b.stroke(p, start=("tilt", 10), end=("cut", 0))
@@ -77,18 +79,21 @@ def g_three(P):
 
 def g_four(P):
     b = B(P)
-    W, H = _wd(b), b.H
+    H = b.H
     xs = 360
     yb = 190
     b.stem(xs, 0, FIG)
     b.bar(0, 470, yb)
-    w = b.W * 0.92
-    top, foot_y = (xs - 8, FIG - 10), yb + H * 0.6
-    run = b.x(top[0]) - 0
-    hw = w / 2 / math.sin(math.atan2(top[1] - foot_y, run))
-    # the diagonal's outer edge lands on the bar's left end
-    p = b.path(top).L((hw / b.sx, foot_y))
-    b.stroke(p, w, start=("cut", 0), end=("cut", 0))
+    # the diagonal's outer edge runs from the bar's top left corner to the
+    # stem's top left corner, flush with both; where it is wider than the
+    # stem at the top, the stem's right edge trims it
+    sl, sr = b.x(xs) - b.W / 2, b.x(xs) + b.W / 2
+    bl, br, tr, tl = b.slant((sl / b.sx, FIG), (0, yb + H), b.W * 0.92, top_edge=-1, bottom_edge=-1)
+    if tr[0] > sr:
+        t = (sr - br[0]) / (tr[0] - br[0])
+        b.c += poly(bl, br, (sr, br[1] + t * (tr[1] - br[1])), (sr, FIG), tl)
+    else:
+        b.c += poly(bl, br, tr, tl)
     return _fig(b, "four", 0x34)
 
 
@@ -135,10 +140,10 @@ def g_nine(P):
 
 def g_seven(P):
     b = B(P)
-    W, H = _wd(b), b.H
+    H = b.H
     b.bar(0, 452, FIG - H)
-    p = b.path((452 - W * 0.4, FIG - H + 4)).L((165, 0))
-    b.stroke(p, b.W * 0.96, start=("cut", 0), end=("cut", 0))
+    # the diagonal's right edge runs down from the bar's lower right corner
+    b.c += poly(*b.slant((452, FIG - H), (165, 0), b.W * 0.96, top_edge=1))
     return _fig(b, "seven", 0x37)
 
 

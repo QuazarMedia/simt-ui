@@ -139,6 +139,29 @@ class B:
         """How far a stem's bearing cut falls across the stem's width."""
         return self.W * math.tan(math.radians(CUT))
 
+    def across(self, deg: float, w: Optional[float] = None) -> float:
+        """Half the width, in design units, of a straight stroke heading `deg`
+        cut along a horizontal line: the nib's reach across the stroke over
+        its slope."""
+        w = w or self.W
+        a = math.radians(deg)
+        reach = math.hypot(w / 2 * math.sin(a), w * self.ratio / 2 * math.cos(a))
+        return reach / abs(math.sin(a)) / self.sx
+
+    def slant(self, top: Point, bottom: Point, w: Optional[float] = None,
+              top_edge: int = 0, bottom_edge: int = 0) -> tuple[Point, Point, Point, Point]:
+        """The corners of a straight stroke from `top` down to `bottom`, cut
+        level at both ends: bottom left, bottom right, top right, top left, in
+        drawn units. An edge of -1 or 1 puts that end's left or right edge, not
+        its centre line, on the given x, so a diagonal lands exactly on the
+        corner of the bar or stem it meets instead of a step short of or past it."""
+        (xt, yt), (xb, yb) = top, bottom
+        ct, cb, hw = xt, xb, 0.0
+        for _ in range(12):
+            hw = self.across(math.degrees(math.atan2(yt - yb, self.x(ct - cb))), w)
+            ct, cb = xt - top_edge * hw, xb - bottom_edge * hw
+        return tuple(self.pt(p) for p in ((cb - hw, yb), (cb + hw, yb), (ct + hw, yt), (ct - hw, yt)))
+
     # ------------------------------------------------------------ strokes
     def stroke(self, path: Path, w: Optional[float] = None, start: Cap = "butt", end: Cap = "butt",
                profile: Optional[Sequence[tuple[float, float]]] = None,

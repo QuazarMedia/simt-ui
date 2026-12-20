@@ -43,7 +43,7 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `scripts/check-integrity.py` — offline verification script (checksums, name table, cmap, license)
 - `scripts/check_ufo_sources.py` — verifies that each TTF glyph is the build's conversion of its UFO master, and the metrics, Unicode mappings, metadata and features
 - `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments, no steps where strokes meet
-- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear
+- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear, hamzas clear of their letter, alef and lam as tall as l
 - `scripts/check_shaping.py` — Arabic shaping through HarfBuzz: joining forms and lam-alef, and no collision between dots, marks and neighbouring letters
 - `scripts/check_fontspector_report.py` — narrow QA gate for the documented U+0331 subset-data issue
 - `scripts/package_google_fonts.py` — builds the exact `ofl/simtfont` contribution package
@@ -84,6 +84,27 @@ derivation, ship the license, do not sell the fonts by themselves).
 - **Google Fonts metadata.** A STAT table names each font's weight and its upright style.
   fsSelection sets the WWS bit. The no-break space is named `uni00A0`, and U+2028 and U+2029
   are present as empty separators.
+- **Strokes meet flush.** Where a slanted stroke runs into a stem or a bar, the two now share
+  one edge, with no step or notch where they meet: the arms of K and k, the diagonals of Z, z
+  and 7, the two arms of y, the flag of 1 and the diagonal of 4. Ź, Ż, Ž, ź, ż, ž, ý, ÿ, ŷ and
+  ỳ follow.
+- **A new G.** The bowl comes round and up the right side and stops where the bar sits on it,
+  so the bar runs straight in from the curve. The spur that stood beside the curve is gone,
+  and with it the ledge where the two met. Ğ, Ģ and Ġ follow.
+- **Arabic hamza and madda stand clear.** The hamza over kaf, alef, waw and yeh, under alef,
+  and in the lam-alef ligatures, and the madda over alef, stand about 80 units or more from
+  their letter, where some sat within 30 units and one touched.
+- **Taller alef and lam.** Alef and lam are the tallest strokes: they stand as high as the
+  Latin l, in every form and in lam-alef. An alef carrying a hamza or madda keeps the
+  capital height, so the mark does not climb.
+- **Arabic feet and the lam-alef join.** A tooth that turns into a join, as in the final
+  alef of ظا, كا and با and in the teeth of the medial letters, runs straight down to a flat
+  foot with no notch where the join begins. In لا the alef stands on the baseline and the
+  base runs into its foot.
+- **Hah and ain.** The final hah, jeem, khah and tcheh rise from the join into the head with
+  a round turn, as a tooth's foot does, where a square stub stood. Their initial and medial
+  head is lower, its top level with the teeth. The medial ain and ghain are smaller than the
+  final.
 
 ## What's new in 0.6.0
 

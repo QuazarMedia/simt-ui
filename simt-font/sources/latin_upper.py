@@ -8,7 +8,7 @@ construction.
 import math
 
 from geom import poly
-from latin_base import B, CAP, CUT, OVC, scaled
+from latin_base import B, CAP, CUT, OVC, oval_arc_path, scaled
 from latin_lower import s_path, vee
 
 CW = 1.06          # capital stem over lowercase stem
@@ -124,12 +124,14 @@ def g_G(P):
     b = _cb(P)
     W = _wd(b)
     rx = O_RX - 10
-    b.oval_arc(rx, CAP / 2, rx, O_RY, 44, 352, start=("tilt", 14), k=0.6)
-    xr = 2 * rx - W / 2
-    ybar = CAP * 0.46
-    b.stem(xr, 120, ybar)
-    b.bar(rx + 40, 2 * rx, ybar - b.H)
-    return _fit(b, "G", 0x47, "O", "S")
+    # the bowl comes round and up the right side and stops level where the
+    # bar sits on it, so the bar runs straight in from the bowl: no spur
+    # stands beside the curve to leave a ledge where the two meet
+    p = oval_arc_path(b.x(rx), CAP / 2, b.x(rx) - b.W / 2, O_RY - b.H / 2, 44, 356, 0.6)
+    ybar = p.cur[1]
+    b.stroke(p, start=("tilt", 14), end=("cut", 0))
+    b.bar(rx + 40, 2 * rx - W / 2, ybar - b.H)
+    return _fit(b, "G", 0x47, "O", "O")
 
 
 def g_S(P):
@@ -296,7 +298,8 @@ def g_Z(P):
     x0, x1 = 0, 540
     b.bar(x0 + 24, x1 - 6, CAP - H)
     b.bar(x0, x1, 0)
-    b.diag((x1 - 70, CAP - H + 2), (x0 + 70, H - 2), w)
+    # the diagonal's edges land on the bars' outer corners
+    b.c += poly(*b.slant((x1 - 6, CAP - H), (x0, H), w, top_edge=1, bottom_edge=-1))
     return _fit(b, "Z", 0x5A, "T", "T")
 
 
@@ -306,7 +309,10 @@ def g_K(P):
     xs = W / 2
     b.stem(xs, 0, CAP)
     w = b.W * 0.94
-    arm = b.path((xs + 470, CAP)).L((xs + W * 0.3, 250))
+    # the arm runs on along its line to the stem's centre, so its end is
+    # buried in the stem and its lower edge meets the stem in a clean crotch
+    run = (CAP - 250) / (470 - W * 0.3)
+    arm = b.path((xs + 470, CAP)).L((xs, 250 - W * 0.3 * run))
     b.stroke(arm, w, start=("cut", 0))
     jx = xs + 470 - (470 - W * 0.3) * 0.46
     jy = CAP - (CAP - 250) * 0.46

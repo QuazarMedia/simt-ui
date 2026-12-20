@@ -4,11 +4,6 @@
   <outline>
     <contour>
       <point x="-6" y="0" type="line"/>
-      <point x="141" y="0" type="line" smooth="yes"/>
-      <point x="183" y="0"/>
-      <point x="224" y="17"/>
-      <point x="252" y="45" type="curve"/>
-      <point x="252" y="0" type="line"/>
       <point x="360" y="0" type="line"/>
       <point x="360" y="80" type="line"/>
       <point x="289" y="80" type="line"/>

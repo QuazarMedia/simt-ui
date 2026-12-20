@@ -4,6 +4,25 @@
   <unicode hex="0626"/>
   <outline>
     <contour>
+      <point x="338" y="200" type="line"/>
+      <point x="416" y="246" type="line"/>
+      <point x="404" y="280" type="line" smooth="yes"/>
+      <point x="397" y="300"/>
+      <point x="385" y="311"/>
+      <point x="369" y="317" type="curve"/>
+      <point x="382" y="366" type="line"/>
+      <point x="371" y="369"/>
+      <point x="360" y="371"/>
+      <point x="350" y="371" type="curve" smooth="yes"/>
+      <point x="308" y="371"/>
+      <point x="274" y="346"/>
+      <point x="274" y="302" type="curve" smooth="yes"/>
+      <point x="274" y="286"/>
+      <point x="277" y="275"/>
+      <point x="283" y="266" type="curve"/>
+      <point x="239" y="240" type="line"/>
+    </contour>
+    <contour>
       <point x="441" y="-195" type="curve" smooth="yes"/>
       <point x="633" y="-195"/>
       <point x="857" y="-114"/>
@@ -30,25 +49,9 @@
       <point x="737" y="-30"/>
       <point x="552" y="-65"/>
       <point x="441" y="-65" type="curve" smooth="yes"/>
-      <point x="291" y="-65"/>
-      <point x="181" y="48"/>
-      <point x="152" y="185" type="curve"/>
-      <point x="179" y="174" type="line"/>
-      <point x="257" y="220" type="line"/>
-      <point x="246" y="254" type="line" smooth="yes"/>
-      <point x="239" y="274"/>
-      <point x="227" y="285"/>
-      <point x="211" y="291" type="curve"/>
-      <point x="224" y="340" type="line"/>
-      <point x="213" y="343"/>
-      <point x="202" y="345"/>
-      <point x="192" y="345" type="curve" smooth="yes"/>
-      <point x="150" y="345"/>
-      <point x="115" y="320"/>
-      <point x="115" y="276" type="curve" smooth="yes"/>
-      <point x="115" y="261"/>
-      <point x="118" y="250"/>
-      <point x="123" y="242" type="curve"/>
+      <point x="274" y="-65"/>
+      <point x="156" y="75"/>
+      <point x="145" y="233" type="curve"/>
       <point x="24" y="282" type="line"/>
       <point x="24" y="258" type="line" smooth="yes"/>
       <point x="24" y="23"/>

@@ -8,11 +8,6 @@
       <point x="477" y="-250"/>
       <point x="600" y="-142"/>
       <point x="623" y="0" type="curve"/>
-      <point x="715" y="0" type="line" smooth="yes"/>
-      <point x="757" y="0"/>
-      <point x="798" y="17"/>
-      <point x="826" y="45" type="curve"/>
-      <point x="826" y="0" type="line"/>
       <point x="951" y="0" type="line" smooth="yes"/>
       <point x="1026" y="0"/>
       <point x="1098" y="53"/>

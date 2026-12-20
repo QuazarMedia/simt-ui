@@ -13,7 +13,10 @@ change to the design, not a detail:
 - marks attach where the precomposed letters have them, and stack on the mark
   below; harakat stack clear of the haraka below;
 - every spacing glyph draws inside its advance;
-- every joining Arabic form reaches the edge it joins on.
+- every joining Arabic form reaches the edge it joins on;
+- a hamza or madda stands clear of the letter it sits on;
+- alef and lam stand as tall as l, and under a hamza or madda at the capital
+  height.
 """
 
 from __future__ import annotations
@@ -38,6 +41,8 @@ from latin_upper import CH, CW  # noqa: E402
 Point = tuple[float, float]
 STYLES = ("Regular", "Bold")
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
+HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
+TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
 failures = []
 
 
@@ -365,6 +370,79 @@ def check_arabic_joins(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           ", ".join(broken[:12]) or f"{len(names)} forms")
 
 
+HAMZA_CARRIERS = ("uni0622", "uni0623", "uni0624", "uni0625", "uni0626", "uni0643",
+                  "uni0644_uni0622", "uni0644_uni0623", "uni0644_uni0625")
+TALL_STROKES = ("uni0627", "uni0644", "uni0644_uni0627")
+CAPPED_STROKES = ("uni0622", "uni0623")  # in the ligatures the lam stands taller beside them
+
+
+def signed_area(contour: list[Point]) -> float:
+    return sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(contour, contour[1:])) / 2
+
+
+def outer_contours(glyphset: GlyphSet, name: str) -> list[list[Point]]:
+    """The glyph's separate pieces of ink, largest first: its counters, which
+    wind the other way, left out."""
+    contours = sorted(polylines(glyphset, name), key=lambda c: -abs(signed_area(c)))
+    if not contours:
+        return []
+    sign = signed_area(contours[0]) > 0
+    return [c for c in contours if (signed_area(c) > 0) == sign]
+
+
+def to_segment(p: Point, a: Point, b: Point) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    span = dx * dx + dy * dy
+    t = 0.0 if span == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / span))
+    return ((p[0] - a[0] - t * dx) ** 2 + (p[1] - a[1] - t * dy) ** 2) ** 0.5
+
+
+def gap_between(one: list[Point], other: list[Point]) -> float:
+    """The least distance between two closed polylines that do not cross."""
+    best = float("inf")
+    for points, edges in ((one, other), (other, one)):
+        for p in points:
+            for a, b in zip(edges, edges[1:]):
+                best = min(best, to_segment(p, a, b))
+    return best
+
+
+def forms_of(glyphset: GlyphSet, names: tuple[str, ...]) -> list[str]:
+    return [n + suffix for n in names for suffix in ("", ".init", ".medi", ".fina")
+            if n + suffix in glyphset]
+
+
+def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+    """A hamza or madda drawn into a letter is a piece of its own, at least
+    HAMZA_CLEARANCE from the letter; alef and lam reach the top of l, and an
+    alef under a hamza or madda stops at the capital height."""
+    close = []
+    for name in forms_of(glyphset, HAMZA_CARRIERS):
+        if name.startswith("uni0643") and not name.endswith(("uni0643", ".fina")):
+            continue  # kaf carries its mark alone and at the end only
+        pieces = outer_contours(glyphset, name)
+        if len(pieces) < 2:
+            close.append(f"{name} mark touches")
+            continue
+        gap = min(gap_between(mark, pieces[0]) for mark in pieces[1:])
+        if gap < HAMZA_CLEARANCE:
+            close.append(f"{name} {gap:.0f}")
+    check(f"{style} hamza and madda clear their letter by {HAMZA_CLEARANCE}", not close,
+          ", ".join(close))
+    tall = bounds(glyphset, "l")[3]
+    off = []
+    for name in forms_of(glyphset, TALL_STROKES):
+        top = bounds(glyphset, name)[3]
+        if not tall <= top <= tall + TOP_TOLERANCE:
+            off.append(f"{name} {top:.0f}")
+    for name in forms_of(glyphset, CAPPED_STROKES):
+        top = max(y for _, y in outer_contours(glyphset, name)[0])
+        if not CAP <= top <= CAP + TOP_TOLERANCE:
+            off.append(f"{name} {top:.0f} under its mark")
+    check(f"{style} alef and lam stand at l's height, at the capitals' under a mark", not off,
+          ", ".join(off) or f"{tall:.0f}, {CAP}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
@@ -387,6 +465,7 @@ def main() -> None:
         check_attached_anchors(font, glyphset, style)
         check_advance_box(font, glyphset, style)
         check_arabic_joins(font, glyphset, style)
+        check_arabic_marks(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design check(s) failed")
     print("All design checks passed.")
