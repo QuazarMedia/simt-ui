@@ -98,10 +98,10 @@ feature mark {
   pos base Q <anchor 408 770> mark @MC_top;
   pos base R <anchor 410 756> mark @MC_top;
   pos base S <anchor 303 770> mark @MC_top;
-  pos base T <anchor 330 756> mark @MC_top;
+  pos base T <anchor 308 756> mark @MC_top;
   pos base U <anchor 406 756> mark @MC_top;
   pos base V <anchor 430 756> mark @MC_top;
-  pos base W <anchor 582 756> mark @MC_top;
+  pos base W <anchor 523 756> mark @MC_top;
   pos base X <anchor 416 756> mark @MC_top;
   pos base Y <anchor 432 756> mark @MC_top;
   pos base Z <anchor 338 756> mark @MC_top;

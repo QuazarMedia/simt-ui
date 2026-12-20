@@ -344,29 +344,34 @@ def g_s(P):
 
 # ---------------------------------------------------------------- diagonals
 
-def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None, top_l=None, top_r=None):
+def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None, top_l=None, top_r=None,
+        taper_l=(1.0, 1.0), taper_r=(1.0, 1.0)):
     """A vee: two arms from the tops at xl and xr (centre lines) meeting at xv
     on y_bot, cut flat at both heights. `flat` is the width of the vertex;
-    top_l and top_r, if given, end one arm lower than y_top."""
+    top_l and top_r, if given, end one arm lower than y_top. taper_l and
+    taper_r scale an arm's width at its top and at the vertex, so it can thin
+    as it falls or as it rises."""
     w = w or b.W * 0.94
     flat = w * 0.55 if flat is None else flat
     yl = y_top if top_l is None else top_l
     yr = y_top if top_r is None else top_r
     xl, xr, xv = b.x(xl), b.x(xr), b.x(xv)
 
-    def hw(x_top, x_bot, y):
+    def hw(x_top, x_bot, y, scale):
         h = y - y_bot
         s = h / math.hypot(x_bot - x_top, h)
-        return w / 2 / s
-    hl, hr = hw(xl, xv, yl), hw(xr, xv, yr)
+        return w * scale / 2 / s
+    hl, hr = hw(xl, xv, yl, taper_l[0]), hw(xr, xv, yr, taper_r[0])
+    hl_bot, hr_bot = hw(xl, xv, yl, taper_l[1]), hw(xr, xv, yr, taper_r[1])
     # outer edges reach the vertex flat; inner edges meet in the crotch
     ol_top, ol_bot = (xl - hl, yl), (xv - flat / 2, y_bot)
     or_top, or_bot = (xr + hr, yr), (xv + flat / 2, y_bot)
     il_top = (xl + hl, yl)
     ir_top = (xr - hr, yr)
-    # inner edges are parallel to the outer ones, a horizontal 2*hw inside
-    il_bot = (ol_bot[0] + 2 * hl, y_bot)
-    ir_bot = (or_bot[0] - 2 * hr, y_bot)
+    # inner edges run a horizontal 2*hw inside the outer ones: parallel to
+    # them unless the arm tapers
+    il_bot = (ol_bot[0] + 2 * hl_bot, y_bot)
+    ir_bot = (or_bot[0] - 2 * hr_bot, y_bot)
     crotch = meet(il_top, il_bot, ir_top, ir_bot)
     if crotch[1] <= y_bot:
         b.c += poly(ol_bot, or_bot, or_top, ir_top, ir_bot, il_bot, il_top, ol_top)

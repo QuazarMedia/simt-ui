@@ -8,7 +8,7 @@ construction.
 import math
 
 from geom import poly
-from latin_base import B, CAP, OVC, scaled
+from latin_base import B, CAP, CUT, OVC, scaled
 from latin_lower import s_path, vee
 
 CW = 1.06          # capital stem over lowercase stem
@@ -80,9 +80,14 @@ def g_L(P):
 
 def g_T(P):
     b = _cb(P)
-    x0, x1 = 0, 560
-    b.bar(x0, x1, CAP - b.H)
-    b.stem((x0 + x1) / 2, 0, CAP - b.H / 2)
+    h = b.H
+    # the bar is the nuqta drawn long: its ends lean on the bearing. It spans
+    # 520, narrower than a square bar would, so T leaves less hole either side
+    lean = h * math.tan(math.radians(CUT)) / 2 / b.sx
+    x0, x1 = 0, 520 - 2 * lean
+    y0 = CAP - h
+    b.poly((x0 - lean, y0), (x1 - lean, y0), (x1 + lean, CAP), (x0 + lean, CAP))
+    b.stem((x0 + x1) / 2, 0, CAP - h / 2)
     return _fit(b, "T", 0x54, "T", "T")
 
 
@@ -256,10 +261,13 @@ def g_V(P):
 def g_W(P):
     b = _cb(P)
     w = b.W * 0.9
-    # the middle peak stops short of the cap height: M's vee, turned over
-    mid = CAP * 0.72
-    vee(b, 0, 470, 235, CAP, 0, w, flat=w * 0.55, top_r=mid)
-    vee(b, 470, 940, 705, CAP, 0, w, flat=w * 0.55, top_l=mid)
+    # the middle peak stops short of the cap height: M's vee, turned over.
+    # The outer strokes stand steeper and the inner ones lean more, so W
+    # narrows and fits closer; the inner strokes thin toward the short peak,
+    # as M's vee thins toward its point
+    mid = CAP * 0.74
+    vee(b, 44, 460, 236, CAP, 0, w, flat=w * 0.55, top_r=mid, taper_r=(0.62, 1.0))
+    vee(b, 460, 876, 684, CAP, 0, w, flat=w * 0.55, top_l=mid, taper_l=(0.62, 1.0))
     return _fit(b, "W", 0x57, "V", "V")
 
 
@@ -330,10 +338,12 @@ def g_M(P):
     xl, xr = Wd / 2, Wd / 2 + 690
     b.stem(xl, 0, CAP, w=ws)
     b.stem(xr, 0, CAP, w=ws)
-    w = b.W * 0.9
-    # the vee hangs from the stems' inner corners and stops short of the
-    # baseline: the point of a needle, clear of the line
-    vee(b, xl + 20 / b.sx, xr - 20 / b.sx, (xl + xr) / 2, CAP, CAP * 0.26, w, flat=w * 0.6)
+    w = b.W * 0.92
+    # the vee hangs from the stems' inner corners and thins as it falls to
+    # the point of a needle, short of the baseline and clear of the line
+    taper = (1.0, 0.62)
+    vee(b, xl + 22 / b.sx, xr - 22 / b.sx, (xl + xr) / 2, CAP, CAP * 0.16, w, flat=w * 0.3,
+        taper_l=taper, taper_r=taper)
     return _fit(b, "M", 0x4D, "S", "S")
 
 

@@ -52,6 +52,15 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
 
+## Unreleased
+
+- **Capitals M, T and W, sharper and closer.** M's middle vee thins as it falls, to a needle
+  point that stops higher above the baseline. T's bar is the nuqta drawn long: both ends are
+  cut on the 22° bearing, and it spans 520 units where it spanned 560, so T leaves less space
+  either side. W's outer strokes stand steeper, and its inner strokes thin toward the short
+  middle peak, as M's vee thins toward its point. W narrows from 1051 units to 941 in Regular
+  and from 1164 to 1045 in Bold. Ŵ, Ẁ, Ẃ, Ẅ, Ť, Ţ and ™ follow.
+
 ## What's new in 0.6.0
 
 Font software version `2.100` makes the Arabic read at small sizes and refines three capitals.
