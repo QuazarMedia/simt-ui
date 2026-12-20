@@ -25,6 +25,12 @@
 //   shadows a light layer carries, glow and lift, whose layer's opacity is what
 //   a state moves (C18). partScope adds the light jobs to the parts that draw
 //   them.
+// - gradients.action: a dawn on the horizon instead of a top-down ramp. A
+//   gradient may carry `overlays`, gradients painted over its own geometry,
+//   topmost first; gradientCSS lists them before the base, the token document
+//   publishes them beside the geometry, and the rules' registry row describes
+//   every layer. The action is a horizontal rose-and-ember band with a gold sun
+//   rising from under its label and an ember-soft bloom along its upper edge.
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
 
@@ -166,12 +172,40 @@ export const gradients = [
   },
   {
     name: 'action',
-    geometry: { kind: 'linear', angle: 180 },
+    // A dawn on the horizon. The base is a horizontal band, rose at each edge
+    // and ember through the middle, symmetric so neither reading direction
+    // leads (C20). Over it the rim of a gold sun rises from below the label,
+    // its disc crisp and its halo soft, and an ember-soft bloom lifts the
+    // band's upper edge like the sky above a sunrise. Every stop of every layer
+    // is a warm anchor the Void label clears at 7:1 or more, and a translucent
+    // layer only mixes two of them, so every composited pixel passes too.
+    geometry: { kind: 'linear', angle: 90 },
     stops: [
-      ['ember-soft', 1, 0],
-      ['ember', 1, 0.55],
+      ['rose', 1, 0],
+      ['ember', 1, 0.3],
+      ['ember', 1, 0.7],
+      ['rose', 1, 1],
     ],
-    job: 'Fill of the one primary action. The Void label passes on every stop.',
+    overlays: [
+      {
+        geometry: { kind: 'radial', at: [0.5, 1.18], radius: [0.36, 0.9] },
+        stops: [
+          ['gold', 1, 0],
+          ['gold', 1, 0.36],
+          ['gold', 0.7, 0.4],
+          ['ember-soft', 0.35, 0.62],
+          ['ember-soft', 0, 1],
+        ],
+      },
+      {
+        geometry: { kind: 'radial', at: [0.5, -0.5], radius: [0.75, 0.85] },
+        stops: [
+          ['ember-soft', 0.42, 0],
+          ['ember-soft', 0, 1],
+        ],
+      },
+    ],
+    job: 'Fill of the one primary action: a horizontal dawn band with a sun rising under the label. The Void label passes on every stop of every layer.',
     profiles: ['deepSpace'],
   },
   {
@@ -279,15 +313,19 @@ function profileAnchor(profile, name) {
   return (role && themeProfiles[profile][role]) || anchor[name];
 }
 
-export function gradientCSS({ geometry: g, stops, strength }, profile = 'deepSpace') {
+// Overlays paint over the base, topmost first, as CSS lists background layers.
+export function gradientCSS({ geometry, stops, strength, overlays = [] }, profile = 'deepSpace') {
   const scale = strength?.[profile] ?? 1;
-  const list = stops
-    .map(([name, alpha, position]) => `${cssColor(profileAnchor(profile, name), alpha * scale)} ${pct(position)}`)
-    .join(', ');
-  if (g.kind === 'radial')
-    return `radial-gradient(${pct(g.radius[0])} ${pct(g.radius[1])} at ${pct(g.at[0])} ${pct(g.at[1])}, ${list})`;
-  if (g.kind === 'conic') return `conic-gradient(from ${g.from}deg at ${pct(g.at[0])} ${pct(g.at[1])}, ${list})`;
-  return `linear-gradient(${g.angle}deg, ${list})`;
+  const layer = ({ geometry: g, stops }) => {
+    const list = stops
+      .map(([name, alpha, position]) => `${cssColor(profileAnchor(profile, name), alpha * scale)} ${pct(position)}`)
+      .join(', ');
+    if (g.kind === 'radial')
+      return `radial-gradient(${pct(g.radius[0])} ${pct(g.radius[1])} at ${pct(g.at[0])} ${pct(g.at[1])}, ${list})`;
+    if (g.kind === 'conic') return `conic-gradient(from ${g.from}deg at ${pct(g.at[0])} ${pct(g.at[1])}, ${list})`;
+    return `linear-gradient(${g.angle}deg, ${list})`;
+  };
+  return [...overlays, { geometry, stops }].map(layer).join(', ');
 }
 
 export function shadowCSS({ color: [name, alpha], offset: [x, y], blur, spread }) {
@@ -339,6 +377,17 @@ export const tokens = {
             anchors: g.stops.map(([name]) => name),
             profiles: g.profiles,
             ...(g.strength ? { strength: g.strength } : {}),
+            // Layers painted over $value, topmost first, each a DTCG stop list
+            // with its own geometry.
+            ...(g.overlays
+              ? {
+                  overlays: g.overlays.map((o) => ({
+                    geometry: o.geometry,
+                    stops: o.stops.map(([name, alpha, position]) => ({ color: dtcgColor(name, alpha), position })),
+                    anchors: o.stops.map(([name]) => name),
+                  })),
+                }
+              : {}),
           },
         },
       },

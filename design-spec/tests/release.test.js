@@ -261,6 +261,10 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
   // and glint are the living layer's additions (plan 0003). Every other
   // gradient, and every 2.4.0 profile's paint, is what 2.4.0 published.
   const ADDED_LIGHT = ['aurora', 'glint', 'sheen', 'lantern'];
+  // The action is the one 2.4.0 gradient redrawn: a horizontal dawn with radial
+  // overlays in place of a top-down ramp. It is held to that shape below, and
+  // every other gradient to 2.4.0's.
+  const REDRAWN = ['action'];
   // Component craft (plan 0004) adds the starlight anchor and two shadows a
   // light layer carries.
   const ADDED_SHADOWS = ['glow', 'lift'];
@@ -271,12 +275,18 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
     const [a, b] = [before[name], after[name]];
     if (name === 'gradientCSS')
       // Daylight's own colours changed in L01, so its paint is compared there.
-      for (const g of before.gradients)
+      for (const g of before.gradients.filter((g) => !REDRAWN.includes(g.name)))
         for (const profile of g.profiles.filter((name) => name !== 'daylight'))
           assert.equal(b(after.gradients.find((candidate) => candidate.name === g.name), profile), a(g, profile), `${g.name} in ${profile}`);
     else if (typeof a === 'function') assert.equal(String(b), String(a), `${name} keeps its 2.4.0 code`);
     else if (name === 'gradients') {
-      assert.deepEqual(kept(b).map(plain), a);
+      const redrawn = (list) => list.filter((g) => !REDRAWN.includes(g.name));
+      assert.deepEqual(redrawn(kept(b)).map(plain), redrawn(a));
+      const action = b.find((g) => g.name === 'action');
+      assert.equal(action.geometry.kind, 'linear');
+      assert.equal(action.geometry.angle, 90, 'the action base runs horizontally');
+      assert(action.overlays.length && action.overlays.every((o) => o.geometry.kind === 'radial'), 'the action overlays are radial');
+      assert.match(after.gradientCSS(action), /^radial-gradient\(.*, radial-gradient\(.*, linear-gradient\(90deg, /);
       assert.deepEqual(b.filter((g) => ADDED_LIGHT.includes(g.name)).map((g) => g.name), ADDED_LIGHT);
     } else if (name === 'partScope')
       assert.deepEqual(
@@ -287,9 +297,9 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
       const nebula = structuredClone(b.gradient.nebula);
       delete nebula.$extensions['app.simt.cosmos'].strength;
       nebula.$extensions['app.simt.cosmos'].profiles = ['deepSpace'];
-      const gradient = ADDED_LIGHT.reduce(without, { ...b.gradient, nebula });
+      const gradient = [...ADDED_LIGHT, ...REDRAWN].reduce(without, { ...b.gradient, nebula });
       const shadow = ADDED_SHADOWS.reduce(without, b.shadow);
-      assert.deepEqual({ ...b, gradient, shadow, color: without(b.color, 'starlight') }, a);
+      assert.deepEqual({ ...b, gradient, shadow, color: without(b.color, 'starlight') }, { ...a, gradient: REDRAWN.reduce(without, a.gradient) });
     }
     else if (name === 'themeProfiles' || name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
     else if (name === 'metrics') assert.deepEqual(without(b, 'delivery'), a);

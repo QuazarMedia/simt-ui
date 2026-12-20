@@ -263,23 +263,28 @@ const strengthLabel = (g) => g.profiles.map((name) => (g.strength?.[name] ? `${n
 // The two light jobs the living layer adds have no 2.4.0 row, so their rows are
 // written the way 2.4.0 wrote its own.
 const share = (n) => `${Math.round(n * 100)}%`;
-const shapeOf = ({ kind, at, radius, angle, from }) =>
+const shapeOfLayer = ({ kind, at, radius, angle, from }) =>
   kind === 'radial'
     ? `Radial ${share(radius[0])} × ${share(radius[1])} at ${share(at[0])} ${share(at[1])}`
     : kind === 'conic'
       ? `Conic from ${from}° at ${share(at[0])} ${share(at[1])}`
       : `Linear ${angle}°`;
-const stopsOf = (stops) =>
+const stopsOfLayer = (stops) =>
   stops
     .map(([name, alpha, position]) => `${name}${alpha === 1 ? '' : ` ${share(alpha)}`}${position === 0 || position === 1 ? '' : ` @${share(position)}`}`)
     .join(' → ');
+// A layered gradient lists its overlays topmost first, then its base, as CSS does.
+const layersOf = (g) => [...(g.overlays ?? []), g];
+const shapeOf = (g) => layersOf(g).map((layer) => shapeOfLayer(layer.geometry)).join(' over ');
+const stopsOf = (g) => layersOf(g).map((layer) => stopsOfLayer(layer.stops)).join(' / ');
 const gradientTable = (table) => {
   const rows = new Map(table.rows.map((row) => [row[0], row]));
   return {
     ...table,
     rows: gradients.map((g) => {
       const row = rows.get(`gradient.${g.name}`);
-      return row ? [...row.slice(0, -1), strengthLabel(g)] : [`gradient.${g.name}`, shapeOf(g.geometry), stopsOf(g.stops), g.job, strengthLabel(g)];
+      // A gradient this release redrew is written fresh, as an added one is.
+      return row && !g.overlays ? [...row.slice(0, -1), strengthLabel(g)] : [`gradient.${g.name}`, shapeOf(g), stopsOf(g), g.job, strengthLabel(g)];
     }),
   };
 };
@@ -651,6 +656,7 @@ export const release = {
     'Adds seven components that carry the craft: the icon action, segmented control, switch, tab strip, disclosure, feature card and signal marquee. The feature card and the marquee open a seventh family, Light and surfaces.',
     'Adds the starlight anchor, a specular white never used as text, a fill or a boundary; the sheen and lantern light jobs (C27), the lantern at half strength in Daylight; and the glow and lift shadows that a light layer carries.',
     'Adds P15, Arrival on scroll: sections arrive once, staggered over at most eight steps, and the settled state is the static state.',
+    'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label, a radial bloom along its upper edge, and the Void label clearing every stop of every layer. A gradient may now carry overlays, published beside its geometry in the token document.',
     'Adds the originBloom motif: a hero’s focal object comes into being once as its page arrives, core first, then its rings and disc, then each node landing along its own orbit with one flare. C27 admits that entrance beside the ambient budget, which it does not spend. Reduced and Static paint the art complete and at rest.',
   ],
   history: [

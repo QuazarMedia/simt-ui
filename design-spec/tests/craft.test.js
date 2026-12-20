@@ -85,7 +85,9 @@ test('the sheen and the lantern keep every label and text role readable (C05, C4
   const peak = Math.max(...sheen.stops.map(([, alpha]) => alpha));
   for (const profile of sheen.profiles) {
     const { action, onAction } = themeProfiles[profile];
-    const fills = profile === 'deepSpace' ? gradients.find((g) => g.name === 'action').stops.map(([name]) => anchor[name]) : [action];
+    const fill = gradients.find((g) => g.name === 'action');
+    const layers = [fill, ...(fill.overlays ?? [])];
+    const fills = profile === 'deepSpace' ? layers.flatMap((layer) => layer.stops.map(([name]) => anchor[name])) : [action];
     for (const fill of fills) {
       const lit = over(anchor.starlight, peak, fill);
       assert(contrastRatio(onAction, lit) >= contrastRatio(onAction, fill), `${profile} sheen dims the label`);
