@@ -18,6 +18,19 @@
 // the number in a comment is a third. 113px is the measured height at 768, 1199
 // and 1440; below 640px the header is static and needs no reservation, which is
 // why the rule is scoped to the sticky range by living here.
+// The site's chrome is set in Simt Font, loaded on every page from the site's
+// own font CDN (/font/simt-font/font.css, linked by the page shell), so the
+// header and footer always wear the latest release. Controls do not inherit a
+// font on their own, so they are told to.
+.design-header,
+.design-footer {
+  font-family: 'Simt Font', system-ui, sans-serif;
+}
+.design-header .brand,
+.design-header select,
+.design-footer .footer-brand {
+  font-family: inherit;
+}
 .design-header * {
   scroll-margin-block-start: calc(-1 * var(--anchor-reserved));
 }

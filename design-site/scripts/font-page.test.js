@@ -68,3 +68,16 @@ test('Arabic specimens are set in Simt Font, not in the site’s Arabic face', (
   assert.match(css, /@layer modes\s*\{\s*\.font-page :lang\(ar\)\s*\{\s*font-family: var\(--simt\);/);
   assert.match(page, /<main id="main-content" class="font-page" data-font-page>/);
 });
+
+// The site's own header and footer wear the font the CDN publishes, so every
+// page links the CDN stylesheet once and the chrome names its family.
+test('every page sets its header and footer in Simt Font from the CDN', () => {
+  const pages = [...outputs].filter(([path]) => path.endsWith('.html'));
+  assert(pages.length > 5);
+  for (const [path, html] of pages) {
+    if (!html.includes('class="design-header"')) continue;
+    assert.equal(html.split('<link rel="stylesheet" href="/font/simt-font/font.css">').length - 1, 1, `${path} links the CDN font once`);
+  }
+  const css = readFileSync(new URL('../dist/styles/site.css', import.meta.url), 'utf8');
+  assert.match(css, /\.design-header,\s*\.design-footer\s*\{[^}]*font-family:\s*'Simt Font'/);
+});
