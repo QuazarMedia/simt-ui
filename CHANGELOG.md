@@ -46,6 +46,17 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.6.3 — 2026-12-20
+
+### Changed
+
+- Font software version `2.103` (project release `0.6.3`). f, j, ȷ, đ and ħ are spaced by their bodies instead of the tip of the stroke that reaches past them, which left a hole beside each (f 116 units after its crossbar against the t's 65 in Regular). f's crossbar now ends as far from the advance as the t's, j's tail tucks under the letter before it, and the bars of đ and ħ hang over their neighbours above the x-height.
+
+### Added
+
+- Clearance kerning, measured at build time on each weight's outlines (`simt-font/sources/clearance.py`): a pair in which one of these strokes would come closer than the round bearing to its neighbour opens just enough to clear it.
+- Design checks in `simt-font/scripts/check_design.py`: these letters are spaced as t, d, i, ı and h are, only these strokes cross their advance and on their own side, and as shaped with the kerning they clear every neighbour.
+
 ## simt-font 0.6.2 — 2026-12-20
 
 ### Changed
