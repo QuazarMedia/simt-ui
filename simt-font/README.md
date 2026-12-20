@@ -52,6 +52,21 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
 
+## Unreleased
+
+- **Digits that read as Arabic numerals.** ٢ and ٣ carry one and two real teeth, cups that
+  open upward from the upright, where they had small flags. ١ is a plain upright with no dent
+  at its head. ٤ is two bowls open to the right, the lower leaving the upper from a short
+  tongue, with no nick at the waist. ٥ is a drop, round at the foot and pointed at the head,
+  so it no longer reads as a Latin o; its counter stays open in Bold. ٦ hooks up from the left
+  and runs flat into its upright, with no step. ٩'s loop stays open in Bold.
+- **Their own tabular advance.** The digits share an advance of 520 units in Regular and 556
+  in Bold, narrower than the Latin figures' 580, and each is centred on it, so a number such as
+  ٢٠٢٦ sets as one word instead of ten loose marks.
+- **Design checks.** `scripts/check_design.py` checks that the digits share that advance, sit
+  centred with at least 24 units each side, that each tooth widens ٢ and ٣ by a full cup, and
+  that ٥ and ٩ keep their counters.
+
 ## What's new in 0.6.1
 
 Font software version `2.101` sharpens M, T and W, redraws G, keeps the Bold accents open,

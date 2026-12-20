@@ -9,10 +9,11 @@ from collections.abc import Mapping, Sequence
 
 from arabic_base import A
 from geom import Contour, bbox, mirror_x
-from latin_base import CUT, FIGW, Glyph, X, centre_ink, oval_arc_path
+from latin_base import CUT, Glyph, X, centre_ink, closed_stroke, oval_arc_path
 
 Params = Mapping[str, object]
 DIGIT = 620      # Arabic-Indic digits: shorter than the Latin figures, as alef is to cap
+DIGITW = 520     # their tabular advance (Regular; Bold scales with the weight)
 
 
 # ====================================================================== marks
@@ -100,9 +101,16 @@ def mark_glyphs(P: Params) -> list[Glyph]:
 # ====================================================================== digits
 
 def arabic_digits(P: Params) -> list[Glyph]:
-    """Arabic-Indic digits, centred on the Latin figures' tabular advance."""
+    """Arabic-Indic digits on one tabular advance of their own.
+
+    They share an advance so columns of figures align, but it is narrower
+    than the Latin figures': ١ is one upright and ٠ a nuqta, and on the
+    Latin advance a year such as ٢٠٢٦ fell apart into four marks. Each digit
+    is drawn with the Arabic nib, its uprights cut at the bearing like alef,
+    and a bolder weight widens the teeth and counters rather than closing
+    them."""
     gl = []
-    adv = FIGW * P["sx"]
+    adv = DIGITW * P["sx"]
     T = DIGIT
 
     def g(name: str, uni: int, draw) -> None:
@@ -112,51 +120,87 @@ def arabic_digits(P: Params) -> list[Glyph]:
         gl.append(Glyph(name, uni, round(adv), a.c))
 
     def zero(a: A) -> None:
-        a.dot(0, T * 0.4, size=a.d * 1.05)
+        # the nuqta, at the height of the counters it stands beside
+        a.dot(0, T * 0.36, size=a.d * 1.1)
 
     def one(a: A) -> None:
-        a.nodes([(-6, a.top(T), -84), (0, T * 0.5, -90), (0, 0, -90)], start=a.rise)
+        a.stem(0, 0, T)
+
+    def teeth(a: A, n: int) -> None:
+        """An upright whose top is the first of n+1 teeth: the stroke leaves
+        it below its cut, dips into a cup and rises to the next tooth, each
+        a little lower than the one before."""
+        u = 150 + a.e * 0.7         # a cup's width, centre to centre
+        dip = 196 + a.e * 0.9       # how far a cup falls below the top
+        a.stem(0, 0, T)
+        x = 0.0
+        parts = []
+        for i in range(n):
+            tip = T - 30 * (i + 1)
+            bottom = (x + u * 0.5, T - dip, 0)
+            if i == 0:
+                start = (x, T - dip * 0.42, -24)
+            else:
+                start = (x, a.top(T - 30 * i), -64)
+            parts.append(a.spline([start, bottom, (x + u, a.top(tip), 64)]))
+            x += u
+        a.stroke(a.chain(*parts), end=a.rise)
 
     def two(a: A) -> None:
-        a.nodes([(0, 0, 90), (0, T * 0.62, 90), (60, T - a.h / 2 - 18, 22), (150, a.top(T) + 4, 40)],
-                end=a.rise)
+        teeth(a, 1)
 
     def three(a: A) -> None:
-        a.nodes([(0, 0, 90), (0, T * 0.62, 90), (40, T - a.h / 2 - 22, 30), (82, a.top(T - 70), 70)],
-                end=a.rise)
-        a.nodes([(78, T * 0.74, 30), (120, T - a.h / 2 - 22, 30), (170, a.top(T) + 4, 70)],
-                end=a.rise)
+        teeth(a, 2)
 
     def four(a: A) -> None:
-        # two bowls open to the right, meeting at one cusp
-        waist = (70, T * 0.56)
-        upper = a.spline([(150, T - a.h / 2 - 10, 160), (20, T - 120, 270), (waist[0], waist[1], -20)])
-        lower = a.spline([(waist[0], waist[1], 205), (-20, T * 0.26, 270), (50, a.h / 2, 0),
-                          (160, a.h / 2, 0)])
-        a.stroke(a.chain(upper, lower), start=("tilt", 0))
+        # two bowls open to the right, the upper the smaller. The upper ends
+        # in a short tongue pointing right, and the lower leaves from inside
+        # it, so the waist is one prong and not a cusp the nib cannot turn.
+        e = a.e * 0.6
+        yw = T * 0.55
+        a.nodes([(150 + e, T - a.h / 2, 180), (22, T - 112, 270), (72, yw, 0), (112 + e, yw, 0)])
+        a.nodes([(78, yw, 180), (-12 - e * 0.4, T * 0.27, 270), (60, a.h / 2, 0), (168 + e, a.h / 2, 0)])
 
     def five(a: A) -> None:
-        ch = 200 - a.e * 0.6
-        a.loop(0, ch / 2 + a.h, 118 - a.e * 0.6, ch, k=0.62)
+        # a drop: round at the foot, drawn up to a point at the top. The
+        # upper half is taller and tauter than the lower, so the shape is
+        # not the Latin o, and the counter keeps its room in Bold.
+        w = a.W
+        rx = 118 + a.e * 1.2
+        yb = a.h / 2                       # centre line of the foot
+        cy = yb + 124 + a.e * 0.8          # the widest point
+        yt = T * 0.62 - a.h / 2 + a.e * 1.2  # centre line of the tip
+        lower = oval_arc_path(0, cy, rx - w / 2, cy - yb, 180, 360, k=0.6)
+        upper = oval_arc_path(0, cy, rx - w / 2, yt - cy, 0, 180, k=0.44)
+        lower.segs += upper.segs
+        lower.cur = upper.cur
+        a.c += closed_stroke(lower, w, a.ratio)
 
     def six(a: A) -> None:
-        a.stem(120, 0, T)
-        a.nodes([(120, T - a.h / 2, 180), (0, T - a.h / 2 - 12, 200), (-30, T - 70, 220)],
-                end=("tilt", 0))
+        # one stroke: the flag hooks up from the left, runs level into the
+        # top of the upright and turns straight down it. Rising steeply and
+        # then flattening, it is a hook and not the Latin 1's straight flag.
+        x = 120 + a.e * 0.5
+        flag = a.spline([(-56, T - 150, 72), (10, T - a.h / 2 - 4, 8), (x, T - a.h / 2, 0)])
+        down = a.path((x, T - a.h / 2)).L((x, 0))
+        a.stroke(a.chain(flag, down), start=("cut", -CUT))
 
     def seven(a: A) -> None:
-        a.line((-150, a.top(T)), (0, a.h / 2), (150, a.top(T)), start=a.rise, end=a.rise)
+        s = 128 + a.e * 0.5
+        a.line((-s, a.top(T)), (0, a.h / 2), (s, a.top(T)), start=a.rise, end=a.rise)
 
     def eight(a: A) -> None:
-        a.line((-150, a.h / 2), (0, T - a.h / 2), (150, a.h / 2), start=("cut", 0),
+        s = 128 + a.e * 0.5
+        a.line((-s, a.h / 2), (0, T - a.h / 2), (s, a.h / 2), start=("cut", 0),
                end=("cut", 0))
 
     def nine(a: A) -> None:
-        # one stroke: up the stem and once round the loop it carries
-        rx, ry = 60 + a.v / 2, 52 + a.h / 2
-        cx, cy = 0.0, T - ry - a.h / 2
-        xs = cx + rx
-        loop = oval_arc_path(cx, cy, rx, ry, 0, 368)
+        # one stroke: up the stem and once round the loop it carries, whose
+        # counter is fixed so a bolder weight grows the loop
+        rx, ry = 52 + a.v, 44 + a.h
+        cx, cy = 0.0, T - ry
+        xs = cx + rx - a.v / 2
+        loop = oval_arc_path(cx, cy, rx - a.v / 2, ry - a.h / 2, 0, 368)
         a.stroke(a.chain(a.path((xs, 0)).L((xs, cy)), loop))
 
     for i, fn in enumerate((zero, one, two, three, four, five, six, seven, eight, nine)):

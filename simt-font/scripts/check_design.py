@@ -36,6 +36,7 @@ sys.path.insert(0, str(MODULE / "sources"))
 
 import build as font_build  # noqa: E402
 from latin_base import CAP, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
+from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
 
 Point = tuple[float, float]
@@ -351,6 +352,38 @@ def check_advance_box(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 # ---------------------------------------------------------------- Arabic
 
+ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+
+
+def check_arabic_digits(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+    """The Arabic-Indic digits share their own tabular advance, sit centred
+    on it with room to spare on both sides, and stay apart from one another:
+    ٢ and ٣ are told apart by their teeth, ٥ and ٩ keep a counter."""
+    sx = font_build.WEIGHTS[style]["sx"]
+    hmtx, glyf = font["hmtx"], font["glyf"]
+    want = round(DIGITW * sx)
+    advances = {c: hmtx[name_of(font, c)][0] for c in ARABIC_DIGITS}
+    check(f"{style} Arabic digits share one advance", set(advances.values()) == {want},
+          ", ".join(f"{c} {v}" for c, v in advances.items() if v != want) or f"{want}")
+    off, tight = [], []
+    for c in ARABIC_DIGITS:
+        name = name_of(font, c)
+        x0, _, x1, _ = bounds(glyphset, name)
+        right = hmtx[name][0] - x1
+        if abs(x0 - right) > 2:
+            off.append(f"{c} {x0:.0f}/{right:.0f}")
+        if min(x0, right) < 24:
+            tight.append(f"{c} {x0:.0f}/{right:.0f}")
+    check(f"{style} Arabic digits are centred", not off, ", ".join(off))
+    check(f"{style} Arabic digits keep 24 units each side", not tight, ", ".join(tight))
+    widths = [bounds(glyphset, name_of(font, c))[2] - bounds(glyphset, name_of(font, c))[0] for c in "١٢٣"]
+    check(f"{style} each tooth widens ٢ and ٣ by a cup of 100 or more",
+          widths[1] - widths[0] >= 100 and widths[2] - widths[1] >= 100,
+          ", ".join(f"{c} {w:.0f}" for c, w in zip("١٢٣", widths)))
+    open_ = [c for c in "٥٩" if glyf[name_of(font, c)].numberOfContours != 2]
+    check(f"{style} ٥ and ٩ keep their counters", not open_, ", ".join(open_))
+
+
 def check_arabic_joins(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     """A joining form has ink at the edge it joins on, in the baseline band:
     .init on its left, .fina on its right, .medi on both."""
@@ -466,6 +499,7 @@ def main() -> None:
         check_advance_box(font, glyphset, style)
         check_arabic_joins(font, glyphset, style)
         check_arabic_marks(font, glyphset, style)
+        check_arabic_digits(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design check(s) failed")
     print("All design checks passed.")
