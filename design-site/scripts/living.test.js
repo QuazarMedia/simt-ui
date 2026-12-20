@@ -82,3 +82,22 @@ test('the overview spends the aurora only where its form factor allows a second 
   assert.deepEqual(motions(200, 'coarse'), []);
   assert.deepEqual(aliveAt(rules, classesIn(home), { width: 1400, pointer: 'fine' }).blurRegions, ['.design-header']);
 });
+
+// originBloom and parallaxDrift on the overview hero (C27, C31, P10). The
+// entrance plays once, so it spends no ambient budget, and every part starts
+// from a backwards-filled keyframe rather than a hidden resting style: a page
+// that never runs it still shows the art complete. The drift travels no further
+// than each form factor's published budget.
+test('the overview hero blooms once from rest and drifts within the form budgets', () => {
+  const home = outputs.get('index.html');
+  assert.match(home, /class="quasar quasar--bloom"/);
+  const travel = JSON.parse(home.match(/data-parallax-travel="([^"]+)"/)[1].replaceAll('&quot;', '"'));
+  const forms = doc('living.json').formFactors.filter((form) => !form.pointer);
+  assert.deepEqual(travel, forms.map((form) => [form.width[0], form.budget.parallaxPx]));
+  const css = readFileSync(new URL('../dist/styles/stage.css', import.meta.url), 'utf8');
+  const bloom = [...css.matchAll(/animation:\s*(origin-[\w-]+)[^;]*;/g)];
+  assert(bloom.length >= 6, 'every part of the hero has its entrance');
+  for (const [use, name] of bloom) assert(name === 'origin-flare' || /backwards/.test(use), `${name} fills backwards`);
+  for (const name of new Set(bloom.map(([, name]) => name)))
+    assert(!/infinite/.test(css.match(new RegExp(`animation:\\s*${name}[^;]*;`))[0]), `${name} plays once`);
+});

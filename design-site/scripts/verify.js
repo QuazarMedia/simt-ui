@@ -532,7 +532,8 @@ function checkStyleBudgets(outputs) {
 // A custom property read with var() and defined nowhere resolves to nothing:
 // the toast's shadow named a token that was never published, so it had none.
 // Properties the generator writes inline are named here, with where they are set.
-const INLINE_PROPERTIES = new Set(['--swatch', '--progress']);
+// --travel is each hero node's arc of entrance, written by specimens.js.
+const INLINE_PROPERTIES = new Set(['--swatch', '--progress', '--travel']);
 export function undefinedCustomProperties(sources = stylesheetSources()) {
   const shared = readFileSync(join(root, '../web-ui/src/scroll-to-top.css'), 'utf8');
   const all = [...sources.map(([, source]) => source), shared].join('\n');

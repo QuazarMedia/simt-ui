@@ -177,7 +177,12 @@ export const budgets = {
   // Raised from 28 to 56 KiB on 2026-12-11 (plan 0003), when the set did double:
   // the living layer brings nine motifs, each with its steps, three tiers, three
   // platform mappings and the spring it runs on, for twenty in all. 46 127 B.
-  motionBytes: 56 * 1024,
+  //
+  // Raised 56 to 60 KiB on 2026-12-20, when the set gained originBloom, the
+  // hero's one entrance (C27, C31). The twenty earlier motifs had grown to fill
+  // the 56 KiB, and the new motif's steps, tiers and platform mappings are 2.2
+  // KiB of the 59 273 B measured: one motif of headroom again, as above.
+  motionBytes: 60 * 1024,
   // The registry is references, so it is small where the token documents are not:
   // every entry is names and IDs rather than prose, and the treatments it points
   // at are already published in the rules. The per-part slices are id lists derived

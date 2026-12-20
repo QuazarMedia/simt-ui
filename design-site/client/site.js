@@ -104,6 +104,14 @@ if (quasar) {
   }
 }
 
+// The hero drifts in depth under a fine pointer (parallaxDrift). The edition
+// publishes the travel each form factor may spend, by the width it starts at;
+// a form factor that asks for no fine pointer never moves. The module loads
+// only where a fine pointer can use it.
+const travel = quasar?.dataset.parallaxTravel && JSON.parse(quasar.dataset.parallaxTravel);
+if (travel && matchMedia('(pointer: fine)').matches)
+  import('./parallax.js').then(({ parallaxDrift }) => parallaxDrift(quasar.closest('.overview-hero'), (width) => travel.findLast(([from]) => from <= width)[1]), () => {});
+
 // Gradient chips copy their token (Light with a job).
 document.addEventListener('click', (event) => {
   const chip = event.target.closest?.('[data-copy-token]');

@@ -83,25 +83,75 @@ const compass = (id, small = false) => `<svg class="compass-dial" viewBox="0 0 3
   <circle cx="160" cy="160" r="81" ${painted({ fill: 'void', stroke: 'ink' })} stroke-opacity=".1"/>
 </svg>`;
 
-const orbit = `<div class="quasar"><svg class="orbit-art" viewBox="0 0 600 600" aria-hidden="true">
-  <defs>${radial('q-corona', 'corona')}${radial('q-nebula', 'nebula')}${linear('q-horizon', 'horizon')}${along('q-jet', 'horizon', 300, 96, 300, 504)}</defs>
-  <circle cx="300" cy="300" r="300" fill="url(#q-nebula)"/>
-  <g fill="none" ${paint('stroke', 'muted')} stroke-opacity=".16"><circle cx="300" cy="300" r="240"/><circle cx="300" cy="300" r="180" stroke-dasharray="2 6"/><circle cx="300" cy="300" r="116"/><path d="M40 300h520" stroke-dasharray="2 10"/></g>
-  <circle cx="300" cy="300" r="230" fill="url(#q-corona)" opacity=".42"/>
-  <g class="orbit-disc" fill="none">
-    <path d="M300 96V504" stroke="url(#q-jet)" opacity=".55"/>
-    <ellipse cx="300" cy="300" rx="206" ry="46" stroke="url(#q-horizon)" stroke-width="1.5"/>
-    <ellipse cx="300" cy="300" rx="158" ry="33" stroke="url(#q-horizon)" stroke-opacity=".6"/>
-    <ellipse cx="300" cy="300" rx="112" ry="22" stroke="url(#q-horizon)" stroke-opacity=".35"/>
+// The hero's universe, in depth planes (C37) so parallaxDrift can move each by
+// its own factor: the nebula is atmosphere, the rings, orbits and labels are
+// the field, and the core with its disc is the focal object.
+//
+// The disc is a true orbital plane. A still parent tilts it 18° and flattens
+// it to 30% of its height, so the one ambient motion (C27), a bare rotate on the
+// group inside, carries every ring and dust mote round an ellipse in
+// perspective: the dashes foreshorten and the motes cross in front of the core
+// and pass behind it. The parent's clip takes out the half of the core's
+// silhouette that lies beyond the disc, so the far side of the disc goes
+// behind the core and the near side crosses in front of it, with one element
+// still turning. Strokes do not scale with the plane, so a mote is a round
+// dot: a zero-length stroke with a round cap.
+//
+// An edition with a living layer adds originBloom, the entrance, and the
+// parallax travel each form factor may spend (C40), read by client/site.js.
+const PLANE_TILT = -18;
+const PLANE_SQUASH = 0.3;
+const CORE_R = 54;
+// The motes, as [orbit radius, angle], and their light: at most the compact
+// budget's eight particles (C40).
+const MOTES = {
+  gold: [[206, 18], [158, 141], [186, 262]],
+  ink: [[226, 96], [134, 205], [206, 318]],
+  cyan: [[172, 52]],
+  rose: [[118, 290]],
+};
+const at = (r, deg) => [r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)].map((v) => v.toFixed(1));
+const motes = (list) => list.map(([r, deg]) => `M${at(r, deg).join(' ')}h0`).join('');
+// Where each node rests, and how far back along its orbit originBloom starts it.
+const NODES = [
+  { name: 'action', x: 510, y: 184, travel: -122, paint: 'cyan' },
+  { name: 'context', x: 423, y: 431, travel: -98, paint: 'violet' },
+  { name: 'person', x: 122, y: 326, travel: -64, paint: 'rose' },
+];
+const living = Boolean(spec.living);
+const travel = living ? spec.living.formFactors.filter((form) => !form.pointer).map((form) => [form.width[0], form.budget.parallaxPx]) : [];
+const orbit = `<div class="quasar${living ? ' quasar--bloom' : ''}"${living ? ` data-parallax-travel="${JSON.stringify(travel)}"` : ''}><svg class="orbit-art" viewBox="0 0 600 600" aria-hidden="true">
+  <defs>${radial('q-corona', 'corona')}${radial('q-nebula', 'nebula')}${linear('q-horizon', 'horizon')}${along('q-jet', 'horizon', 300, 96, 300, 504)}<clipPath id="q-beyond" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" d="M-280-280H280V280H-280ZM-${CORE_R} 0A${CORE_R} ${(CORE_R / PLANE_SQUASH).toFixed(1)} 0 0 1 ${CORE_R} 0Z"/></clipPath></defs>
+  <g class="orbit-atmosphere"><circle cx="300" cy="300" r="300" fill="url(#q-nebula)"/></g>
+  <g class="orbit-field orbit-rings" fill="none" ${paint('stroke', 'muted')} stroke-opacity=".16"><circle cx="300" cy="300" r="240"/><circle cx="300" cy="300" r="180" stroke-dasharray="2 6"/><circle cx="300" cy="300" r="116"/><path d="M40 300h520" stroke-dasharray="2 10"/></g>
+  <g class="orbit-focal">
+    <circle cx="300" cy="300" r="230" fill="url(#q-corona)" opacity=".42"/>
+    <g class="orbit-unfurl"><g class="orbit-tilt"><g transform="rotate(${PLANE_TILT} 300 300)" fill="none">
+      <path d="M300 96V504" stroke="url(#q-jet)" opacity=".55"/>
+      <path d="M222 300A78 78 0 0 1 378 300" stroke="url(#q-horizon)" stroke-width="1.5" opacity=".7"/>
+      <path d="M236 300A64 64 0 0 0 364 300" stroke="url(#q-horizon)" opacity=".3"/>
+    </g></g></g>
+    <g class="orbit-core"><circle cx="300" cy="300" r="${CORE_R}" ${painted({ fill: 'hull', stroke: 'ember' })} stroke-opacity=".5"/></g>
+    <g class="orbit-unfurl"><g class="orbit-tilt"><g class="orbit-plane" transform="translate(300 300) rotate(${PLANE_TILT}) scale(1 ${PLANE_SQUASH})" clip-path="url(#q-beyond)">
+      <g class="orbit-disc" fill="none">
+        <circle r="206" stroke="url(#q-horizon)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+        <circle r="182" stroke="url(#q-horizon)" stroke-opacity=".5" stroke-dasharray="26 9 3 9" vector-effect="non-scaling-stroke"/>
+        <circle r="158" stroke="url(#q-horizon)" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>
+        <circle r="134" stroke="url(#q-horizon)" stroke-opacity=".4" stroke-dasharray="2 7" vector-effect="non-scaling-stroke"/>
+        <circle r="112" stroke="url(#q-horizon)" stroke-opacity=".35" vector-effect="non-scaling-stroke"/>
+        <path d="M206 0A206 206 0 0 1 103 178.4" ${paint('stroke', 'gold')} stroke-width="3" stroke-linecap="round" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>
+        <path d="M-158 0A158 158 0 0 1 -79 -136.8" ${paint('stroke', 'ember')} stroke-width="2.5" stroke-linecap="round" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>
+        ${Object.entries(MOTES).map(([light, list]) => `<path d="${motes(list)}" ${paint('stroke', light)} stroke-width="${light === 'ink' ? 2.5 : 3.5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')}
+      </g>
+    </g></g></g>
+    <g class="orbit-core orbit-core--mark"><circle cx="300" cy="300" r="14" fill="none" ${paint('stroke', 'gold')} stroke-opacity=".6"/><circle cx="300" cy="300" r="6" ${paint('fill', 'ink')}/></g>
   </g>
-  <path d="M91 182A240 240 0 0 1 510 184" fill="none" ${paint('stroke', 'ember')} stroke-width="2"/>
-  <path d="M412 160A180 180 0 0 1 423 431" fill="none" ${paint('stroke', 'violet')} stroke-width="2"/>
-  <circle cx="300" cy="300" r="54" ${painted({ fill: 'hull', stroke: 'ember' })} stroke-opacity=".5"/>
-  <circle cx="300" cy="300" r="14" fill="none" ${paint('stroke', 'gold')} stroke-opacity=".6"/>
-  <circle cx="300" cy="300" r="6" ${paint('fill', 'ink')}/>
-  <g ${paint('fill', 'cyan')}><circle cx="510" cy="184" r="5"/><circle cx="510" cy="184" r="12" fill="none" ${paint('stroke', 'cyan')} stroke-opacity=".45"/></g>
-  <circle cx="423" cy="431" r="5" ${paint('fill', 'violet')}/><circle cx="122" cy="326" r="4" ${paint('fill', 'rose')}/>
-  <g ${paint('fill', 'muted')} font-family="sans-serif" font-size="11" letter-spacing="1"><text x="300" y="37" text-anchor="middle">YOU ARE THE ORIGIN</text><text x="300" y="578" text-anchor="middle">COMMON CORE / FOUR EXPRESSIONS</text><text x="347" y="262">PERSON</text><text x="433" y="461">CONTEXT</text><text x="485" y="151">ACTION</text></g>
+  <g class="orbit-field orbit-paths">
+    <path class="orbit-arc orbit-arc--action" d="M91 182A240 240 0 0 1 510 184" fill="none" ${paint('stroke', 'ember')} stroke-width="2"/>
+    <path class="orbit-arc orbit-arc--context" d="M412 160A180 180 0 0 1 423 431" fill="none" ${paint('stroke', 'violet')} stroke-width="2"/>
+    ${NODES.map(({ name, x, y, travel: turn, paint: light }) => `<g class="orbit-node orbit-node--${name}" style="--travel:${turn}deg"><circle cx="${x}" cy="${y}" r="${name === 'person' ? 4 : 5}" ${paint('fill', light)}/>${name === 'action' ? `<circle cx="${x}" cy="${y}" r="12" fill="none" ${paint('stroke', light)} stroke-opacity=".45"/>` : ''}<circle class="orbit-flare" cx="${x}" cy="${y}" r="12" fill="none" ${paint('stroke', light)} stroke-width="1.5"/></g>`).join('')}
+    <g class="orbit-labels" ${paint('fill', 'muted')} font-family="sans-serif" font-size="11" letter-spacing="1"><text x="300" y="37" text-anchor="middle">YOU ARE THE ORIGIN</text><text x="300" y="578" text-anchor="middle">COMMON CORE / FOUR EXPRESSIONS</text><text x="347" y="262">PERSON</text><text x="433" y="461">CONTEXT</text><text x="485" y="151">ACTION</text></g>
+  </g>
 </svg><span class="accretion" aria-hidden="true"></span></div>`;
 
 const atlas = (id) => `<svg class="atlas-map" viewBox="0 0 640 390" aria-hidden="true">

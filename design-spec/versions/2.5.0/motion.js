@@ -2,8 +2,8 @@ import { easingKeysFor, motionFixture as publishedFixture, motionMotifs as publi
 
 // SIMT Design 2.5.0 motion: the nine 2.4.0 motifs, read from the frozen
 // edition, plus two that C31 asked for by leaving the changes unanimated, plus
-// the nine the living layer brings (plan 0003) and the six component craft
-// brings (plan 0004).
+// the nine the living layer brings (plan 0003), originBloom, the entrance of a
+// hero's focal object, and the six component craft brings (plan 0004).
 //
 // A press and a profile change were the two state changes every surface makes
 // and no motif named, so C31 kept them instant. That was conforming, and it was
@@ -219,6 +219,33 @@ const added = [
       wear: 'Not used: a watch spends no depth.',
     },
     settlesTo: 'Every plane at rest at its origin.',
+  },
+  {
+    id: 'originBloom',
+    job: 'Bring a hero’s focal object into being once, from its core outward, as its page arrives.',
+    trigger: 'A hero with a focal object is first painted in Full. It never replays until the page is loaded again.',
+    steps: [
+      'The core lands first, from a third of its size on the bouncy spring, while its opacity resolves.',
+      'The field rings and the disc open from the core one after another, a short stagger apart.',
+      'Each expression’s node travels in along its own orbit and lands where it rests, and one ring flares from it and fades.',
+      'The labels resolve last; the disc’s revolution and the aurora carry on from the settled art (C27).',
+    ],
+    properties: ['transform', 'opacity'],
+    duration: 'context',
+    easing: ['arrival', 'departure'],
+    spring: 'bouncy',
+    tiers: {
+      full: 'Each part arrives over the context duration or its spring, staggered, and the whole settles within two seconds.',
+      reduced: 'The art is painted complete and at rest; nothing enters.',
+      static: 'The art is painted complete and at rest.',
+    },
+    platforms: {
+      css: 'One keyframe per part, set on its group with its own delay and a backwards fill, so a page that never runs them, under Reduced or Static or before the stylesheet applies, shows the art complete. Nothing waits on an observer or a script (P10).',
+      compose:
+        'One Animatable progress started in LaunchedEffect(Unit) on first composition and read in graphicsLayer per part with its own delay; rememberSaveable keeps a configuration change from replaying it.',
+      wear: 'Not used: a watch face is already present when the wrist rises.',
+    },
+    settlesTo: 'Every part of the focal object at rest and fully opaque, and no flare on screen.',
   },
   {
     id: 'auroraFlow',

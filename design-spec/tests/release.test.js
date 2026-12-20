@@ -107,6 +107,7 @@ test('the added motifs spend only published properties, roles and purposes', () 
     'dragLift',
     'successBloom',
     'parallaxDrift',
+    'originBloom',
     'auroraFlow',
     'liveRipple',
     'capsuleMorph',
@@ -152,8 +153,9 @@ test('the actions name contactPress, and every motif but the root’s and the fi
   }
   assert(componentsForFamily('actions').some((component) => component.motion === 'contactPress'));
   // profileShift belongs to the root: a profile is chosen for the whole surface,
-  // so no component in the registry owns it. parallaxDrift and auroraFlow belong
-  // to the field behind every component, for the same reason.
+  // so no component in the registry owns it. parallaxDrift, originBloom and
+  // auroraFlow belong to a hero's field and focal object behind every
+  // component, for the same reason.
   // A motif is reached from a component's own motion or from a state its craft
   // animates (C42): a hover is every control's, so surfaceLift has no one owner.
   const named = new Set(
@@ -164,7 +166,7 @@ test('the actions name contactPress, and every motif but the root’s and the fi
   );
   assert.deepEqual(
     current.motion.motionMotifs.map((motif) => motif.id).filter((id) => !named.has(id)),
-    ['profileShift', 'parallaxDrift', 'auroraFlow'],
+    ['profileShift', 'parallaxDrift', 'originBloom', 'auroraFlow'],
   );
   // Every living motif's sense pairing names a motif this release publishes.
   for (const id of Object.keys(current.living.motifSenses)) assert(current.motion.motionMotifs.some((motif) => motif.id === id), id);

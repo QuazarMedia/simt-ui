@@ -94,29 +94,154 @@ h1 em,
 .orbit-art {
   inline-size: 100%;
 }
-// The hero's one ambient motion (C27, P10): the accretion disc revolves once every
-// 64s. It is a bare `rotate` on a single `<g>` so the whole motion stays on the
-// compositor, and `transform-box: view-box` with a viewBox origin puts the pivot on
-// the core rather than on the group's own bounding box. The 18-degree tilt is a
-// declaration here rather than a `transform` attribute so the animation owns one
-// property instead of composing with the attribute. Rotation has no reading
-// direction, so nothing here needs a `:dir()` rule (C20).
+// The hero's first ambient motion (C27, P10): the accretion disc revolves once
+// every 64s. It is a bare `rotate` on the one group inside the still, tilted and
+// flattened orbital plane (specimens.js), so every ring and mote travels an
+// ellipse in perspective while the whole motion stays one transform on one
+// element. The group is drawn about its own origin, the core, so the pivot is
+// the plane's origin. Rotation has no reading direction, so nothing here needs a
+// `:dir()` rule (C20).
 .orbit-disc {
   transform-box: view-box;
-  transform-origin: 300px 300px;
-  rotate: -18deg;
+  transform-origin: 0 0;
   animation: revolve 64s linear infinite;
 }
 @keyframes revolve {
-  from {
-    rotate: -18deg;
-  }
   to {
-    rotate: 342deg;
+    rotate: 360deg;
   }
 }
 [data-ambient='paused'] .orbit-disc {
   animation-play-state: paused;
+}
+// parallaxDrift (C40, P14): a fine pointer over the hero sets --px and --py
+// (client/site.js), and each plane travels by its depth factor (C37) times the
+// form factor's travel. The focal object also banks its disc and jet toward the
+// pointer, by at most the published tilt. Every plane returns to rest on the
+// gentle spring. Under Reduced and Static the script never writes, and the
+// tiers' blankets drop the transition (modes.less).
+.overview-hero {
+  --px: 0;
+  --py: 0;
+  --parallax: 0px;
+}
+.orbit-atmosphere,
+.orbit-field,
+.orbit-focal,
+.orbit-tilt,
+.quasar .accretion {
+  transition:
+    translate var(--spring-gentle-duration) var(--spring-gentle),
+    rotate var(--spring-gentle-duration) var(--spring-gentle);
+}
+.orbit-atmosphere {
+  translate: calc(var(--px) * var(--parallax) * var(--depth-atmosphere)) calc(var(--py) * var(--parallax) * var(--depth-atmosphere));
+}
+.orbit-field {
+  translate: calc(var(--px) * var(--parallax) * var(--depth-field)) calc(var(--py) * var(--parallax) * var(--depth-field));
+}
+.orbit-focal {
+  translate: calc(var(--px) * var(--parallax) * var(--depth-focal)) calc(var(--py) * var(--parallax) * var(--depth-focal));
+}
+.orbit-tilt {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+  rotate: calc(var(--px) * var(--tilt-pointer));
+}
+// originBloom (C31, SIMT Design 2.5.0): the focal object comes into being once,
+// core first, then the rings and the disc, then each node along its own orbit
+// with one flare, then the labels. Every keyframe runs from a `from` state with
+// a backwards fill and nothing after, so the settled art is the resting style:
+// Reduced and Static, which drop every animation, paint it complete, and nothing
+// waits on a script or an observer (P10). transform and opacity only (C18).
+.quasar--bloom {
+  --bloom-step: 140ms;
+  .orbit-core,
+  .orbit-rings,
+  .orbit-unfurl,
+  .orbit-node {
+    transform-box: view-box;
+    transform-origin: 300px 300px;
+  }
+  .orbit-core,
+  .accretion {
+    animation: origin-core var(--spring-bouncy-duration) var(--spring-bouncy) backwards;
+  }
+  .orbit-rings {
+    animation: origin-open var(--motion-context) var(--ease-entrance) var(--bloom-step) backwards;
+  }
+  .orbit-unfurl {
+    animation: origin-unfurl var(--spring-gentle-duration) var(--spring-gentle) calc(var(--bloom-step) * 2) backwards;
+  }
+  .orbit-arc {
+    animation: origin-resolve var(--motion-context) var(--ease-entrance) calc(var(--bloom-step) * 3) backwards;
+  }
+  .orbit-node {
+    animation: origin-land var(--spring-gentle-duration) var(--spring-gentle) calc(var(--bloom-step) * 3) backwards;
+  }
+  .orbit-node--context {
+    animation-delay: calc(var(--bloom-step) * 4);
+  }
+  .orbit-node--person {
+    animation-delay: calc(var(--bloom-step) * 5);
+  }
+  .orbit-flare {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: origin-flare var(--motion-context) var(--ease-exit) calc(var(--bloom-step) * 3 + var(--spring-gentle-duration));
+  }
+  .orbit-node--context .orbit-flare {
+    animation-delay: calc(var(--bloom-step) * 4 + var(--spring-gentle-duration));
+  }
+  .orbit-node--person .orbit-flare {
+    animation-delay: calc(var(--bloom-step) * 5 + var(--spring-gentle-duration));
+  }
+  .orbit-labels {
+    animation: origin-resolve var(--motion-context) var(--ease-entrance) calc(var(--bloom-step) * 6) backwards;
+  }
+}
+@keyframes origin-core {
+  from {
+    scale: 0.33;
+    opacity: 0;
+  }
+}
+@keyframes origin-open {
+  from {
+    scale: 0.86;
+    opacity: 0;
+  }
+}
+@keyframes origin-unfurl {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+@keyframes origin-land {
+  from {
+    rotate: var(--travel);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+@keyframes origin-resolve {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes origin-flare {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
 }
 // auroraFlow (C27, SIMT Design 2.5.0): the aurora sits behind the focal object,
 // never behind the copy, and turns in two layers in opposite directions on
@@ -197,7 +322,8 @@ h1 em,
   margin-inline: auto;
   inline-size: 18%;
   aspect-ratio: 1;
-  translate: 0 -50%;
+  // It travels with the focal object under parallaxDrift.
+  translate: calc(var(--px) * var(--parallax) * var(--depth-focal)) calc(-50% + var(--py) * var(--parallax) * var(--depth-focal));
   border-radius: 50%;
   background: var(--gradient-accretion);
   -webkit-mask: var(--ring-mask-2);

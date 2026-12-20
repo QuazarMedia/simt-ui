@@ -1,3 +1,4 @@
+import { parallaxDrift, perFrame } from './parallax.js';
 import { motion, notify } from './shared.js';
 
 // The living lab (plan 0003 X06). The page reads completely without this: the
@@ -209,14 +210,6 @@ export function init() {
   // magneticPull and parallaxDrift ask for a fine pointer and the Full tier; on
   // touch or under Reduced and Static they never start (C17, P14).
   const fine = matchMedia('(pointer: fine)');
-  // Pointer work is written at most once a frame, from the latest event.
-  const perFrame = (write) => {
-    let pending = null;
-    return (event) => {
-      if (pending === null) requestAnimationFrame(() => (write(pending), (pending = null)));
-      pending = event;
-    };
-  };
   const LEAN_PX = 3;
   const dock = $('[data-lab-dock]');
   dock.addEventListener(
@@ -243,21 +236,7 @@ export function init() {
   // pointer, so a wide desk keeps the desktop budget.
   const formFor = (width) => data.forms.filter(({ width: [from], pointer }) => from <= width && (!pointer || !fine.matches)).at(-1);
   const hero = $('[data-lab-hero]');
-  hero.addEventListener(
-    'pointermove',
-    perFrame((event) => {
-      if (!fine.matches || !full()) return;
-      const box = hero.getBoundingClientRect();
-      hero.style.setProperty('--px', (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
-      hero.style.setProperty('--py', (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
-      hero.style.setProperty('--parallax', `${formFor(innerWidth).budget.parallaxPx}px`);
-    }),
-  );
-  // When input stops, every plane returns to rest on the gentle spring.
-  hero.addEventListener('pointerleave', () => {
-    hero.style.setProperty('--px', '0');
-    hero.style.setProperty('--py', '0');
-  });
+  parallaxDrift(hero, (width) => formFor(width).budget.parallaxPx);
 
   // auroraFlow: the one ambient motion, paused off screen, in a hidden tab and on
   // Save-Data (C27, C40).
