@@ -27,12 +27,10 @@
     visibility 200ms;
 }
 
-/* Zoom out instead of snapping: the control stays rendered while hidden so
-   the transitions can run, fading while shrinking. Author display beats the
-   UA's [hidden] display:none, and visibility:hidden keeps it out of the
-   render, interaction and accessibility tree until the transition ends. */
+/* Zoom out instead of snapping: visibility stays animatable so the control
+   fades while shrinking, and only leaves the render and accessibility tree
+   when the transition completes. */
 .scroll-to-top[hidden] {
-  display: inline-grid;
   opacity: 0;
   scale: 0.6;
   visibility: hidden;
