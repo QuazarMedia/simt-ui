@@ -46,6 +46,20 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.6.1 — 2026-12-20
+
+### Changed
+
+- Font software version `2.101` (project release `0.6.1`). M's vee and W's inner strokes thin to a needle point; T's bar is cut on the 22° bearing at both ends over 520 units (560 before); W narrows from 1051 to 941 units in Regular and from 1164 to 1045 in Bold. G loses its spur: the bowl stops where the bar sits and the bar runs straight in.
+- Slanted strokes meet their stem or bar flush, with no step: K, k, Z, z, y, 1, 4 and 7, and their accented forms. The 5's upright is one straight line.
+- Bold accents keep their counters and notches, the tilde is a smooth wave as wide as the circumflex, and in Bold «, », %, ° and the asterisk open up.
+- Arabic hamza and madda stand about 80 units or more from their letter, where some stood as close as 28 and ئ touched its tooth. Alef and lam stand as high as the Latin l (756), except an alef under a hamza or madda, which keeps the capital height. The final alef, the medial teeth and the lam-alef base stand on a flat foot with no notch at the join. Final hah, jeem, khah and tcheh rise round from the join; their joined head is lower, and medial ain and ghain are smaller. Bold tanwin strokes stand apart, and ؛ is the Latin semicolon turned.
+- Latin accents are GDEF marks, so marks stack over accented letters and each other; i, j and į drop their dot under a mark (with a new dotless į); the lam-alef ligatures carry a caret. A STAT table, the WWS bit, `uni00A0` and empty U+2028 and U+2029 meet the Google Fonts profile.
+
+### Added
+
+- Design checks in `simt-font/scripts/check_design.py`: hamza and madda clear their letter by 75 units, and alef and lam stand at l's height (the capital height under a mark).
+
 ## simt-font 0.6.0 — 2026-12-18
 
 ### Changed
