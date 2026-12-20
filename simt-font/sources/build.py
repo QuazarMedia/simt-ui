@@ -11,8 +11,9 @@ from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import newTable
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.otlLib.builder import buildStatTable
 
-from geom import bbox, Contour, poly
+from geom import bbox, Contour, poly, shift
 import latin
 from latin import GAP, STEM_CENTRED, stem_half
 from latin_base import Glyph, X, CAP, ZONES
@@ -73,12 +74,14 @@ def collect(P, with_arabic=True):
 
         ag, feats = arabic.build_arabic(P)
         glyphs += ag
-    # zero-width controls
+    # zero-width controls, and the line and paragraph separators
     for name, u in (
         ("uni200C", 0x200C),
         ("uni200D", 0x200D),
         ("uni200E", 0x200E),
         ("uni200F", 0x200F),
+        ("uni2028", 0x2028),
+        ("uni2029", 0x2029),
     ):
         glyphs.append(Glyph(name, u, 0))
     return glyphs, feats
@@ -162,6 +165,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
         }
     )
     fs_sel = 1 << 7  # USE_TYPO_METRICS
+    fs_sel |= 1 << 8  # WWS: family and style names are weight/width/slope names
     fs_sel |= (1 << 5) if is_bold else (1 << 6)
     fb.setupOS2(
         version=4,
@@ -213,6 +217,14 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     fea = features(glyphs, arabic_fea, P["W"])
     addOpenTypeFeaturesFromString(fb.font, fea)
     fix_mark_mark_anchors(fb.font)
+    # STAT: this font's own place on the family's weight axis (a static
+    # font names only its own, or Windows lists the weights twice), and upright
+    weight = (dict(value=700, name="Bold") if style == "Bold"
+              else dict(value=400, name="Regular", flags=0x2, linkedValue=700))
+    buildStatTable(fb.font, [
+        dict(tag="wght", name="Weight", values=[weight]),
+        dict(tag="ital", name="Italic", values=[dict(value=0, name="Roman", flags=0x2)]),
+    ], elidedFallbackName="Regular")
     if "ltag" in fb.font:
         del fb.font["ltag"]
     os.makedirs(out_dir, exist_ok=True)
@@ -222,24 +234,25 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
 
 
 def fix_mark_mark_anchors(font):
-    """Put each Latin mark's drawn top on its mark-over-mark anchor.
+    """Hold a mark stacked on a Latin accent STACK_GAP above the accent's
+    drawn top, measured on this weight's outline (Bold's accents are taller
+    than the constants in LATIN_MARK_ANCHORS).
 
-    feaLib compiles `pos mark X <anchor 0 top> mark @M` with a zero Y on the
-    lower mark's anchor, so a stacked accent attached at the baseline instead of
-    above the mark below it. The top is what the source means, and it is exact
-    for this weight (the same constants are not, Bold's marks are taller).
-    Only the Latin accents, which are drawn in place: the Arabic harakat are
-    drawn up from their anchor and stack on theirs as compiled.
+    Mark-to-mark aligns the attaching mark's anchor (Mark1, the foot it is
+    drawn on, at 0) with the anchor the mark below holds out (Mark2): that one
+    is set here. The Arabic harakat are drawn up from their anchor and hold
+    theirs as compiled.
     """
     glyf = font["glyf"]
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType != 6:
             continue
         for sub in lookup.SubTable:
-            for i, record in enumerate(sub.Mark1Array.MarkRecord):
-                name = sub.Mark1Coverage.glyphs[i]
+            for name, record in zip(sub.Mark2Coverage.glyphs, sub.Mark2Array.Mark2Record):
                 if name in LATIN_MARK_ANCHORS:
-                    record.MarkAnchor.YCoordinate = glyf[name].yMax
+                    for anchor in record.Mark2Anchor:
+                        if anchor:
+                            anchor.YCoordinate = glyf[name].yMax + STACK_GAP
 
 
 def features(glyphs, arabic_fea, W):
@@ -251,10 +264,31 @@ languagesystem arab dflt;
 languagesystem arab URD;
 languagesystem arab FAR;
 """
-    return head + kern + latin_marks(glyphs, W) + arabic_fea
+    return head + kern + latin_marks(glyphs, W) + arabic_fea + gdef(glyphs)
 
 
-# Where a stacked mark attaches above a mark: the drawn top of the mark below.
+def gdef(glyphs: list[Glyph]) -> str:
+    """One GDEF table for both scripts: Latin and Arabic letters, figures and
+    signs are bases, lam-alef is a ligature with its caret between the two
+    letters, and the Latin accents and Arabic harakat are marks. Without the
+    Latin accents among the marks, a shaper takes them for letters and never
+    stacks one mark on another."""
+    bases = [g.name for g in glyphs if g.kind == "base" and (g.contours or g.components)]
+    ligs = [g for g in glyphs if g.kind == "lig"]
+    marks = [g.name for g in glyphs if g.kind in ("mark", "accent")]
+    carets = "".join(f"  LigatureCaretByPos {g.name} {round(g.adv / 2)};\n" for g in ligs)
+    return (f"@GDEF_base = [{' '.join(bases)}];\n@GDEF_lig = [{' '.join(g.name for g in ligs)}];\n"
+            f"@GDEF_mark = [{' '.join(marks)}];\n"
+            "table GDEF {\n  GlyphClassDef @GDEF_base, @GDEF_lig, @GDEF_mark, ;\n"
+            f"{carets}}} GDEF;\n")
+
+
+# Between an accent and a mark stacked on it: closer than a mark stands over
+# its letter (GAP), so a stack stays compact.
+STACK_GAP = 40
+
+# The Latin marks above, with Regular's drawn tops; fix_mark_mark_anchors
+# holds a stacked mark over each from this weight's own outline.
 LATIN_MARK_ANCHORS = {
     "acutecomb": 150, "gravecomb": 150, "circumflexcomb": 172,
     "tildecomb": 120, "macroncomb": 121, "brevecomb": 150,
@@ -263,28 +297,58 @@ LATIN_MARK_ANCHORS = {
 }
 
 
+# Soft-dotted letters, and what each becomes under a mark above it.
+SOFT_DOTTED = {"i": "dotlessi", "j": "jdotless", "iogonek": "iogonek.dotless"}
+
+
 def latin_marks(glyphs, W):
+    by = {g.name: g for g in glyphs}
+
+    def ink(g):
+        if g.contours:
+            return g.contours
+        return [c for cn, dx, dy in g.components for c in shift(ink(by[cn]), dx, dy)]
+
+    def anchor_x(g):
+        """Where a mark centres over a letter: an accented letter's is its
+        base letter's, so a second mark stacks over the first."""
+        if g.components:
+            cn, dx, _ = g.components[0]
+            return anchor_x(by[cn]) + dx
+        bb = bbox(g.contours)
+        if g.name in STEM_CENTRED:
+            # the stem's own centre, the same place the composer puts a mark on
+            # these letters, so an attached mark and a precomposed one agree
+            return bb[0] + stem_half(g.name, W)
+        if g.name in ("J", "j", "jdotless"):
+            return bb[2] - (bb[2] - bb[0]) * 0.08
+        return (bb[0] + bb[2]) / 2
+
+    top_marks = " ".join(LATIN_MARK_ANCHORS)
+    soft = " ".join(n for n in SOFT_DOTTED if n in by)
+    dotless = " ".join(SOFT_DOTTED[n] for n in SOFT_DOTTED if n in by)
     lines = [
         f"markClass {name} <anchor 0 0> @MC_top;"
         for name in LATIN_MARK_ANCHORS
     ]
+    lines += [
+        f"@LATIN_TOP = [{top_marks}];",
+        "feature ccmp {",
+        "  lookup soft_dotted {",
+        f"    sub [{soft}]' @LATIN_TOP by [{dotless}];",
+        "  } soft_dotted;",
+        "} ccmp;",
+    ]
     lines += ["feature mark {", "  script latn;"]
     for g in glyphs:
-        if not g.contours or not any(
-            unicodedata.name(chr(u), "").startswith("LATIN ") for u in g.uni
-        ):
+        latin_letter = any(unicodedata.name(chr(u), "").startswith("LATIN ") for u in g.uni)
+        if not (g.contours or g.components) or not (latin_letter or g.name in SOFT_DOTTED.values()):
             continue
-        bb = bbox(g.contours)
-        width = bb[2] - bb[0]
-        x = (bb[0] + bb[2]) / 2
-        if g.name in STEM_CENTRED:
-            # the stem's own centre, the same place the composer puts a mark on
-            # these letters, so an attached mark and a precomposed one agree
-            x = bb[0] + stem_half(g.name, W)
-        elif g.name in ("J", "j"):
-            x = bb[2] - width * 0.08
+        # over an accented letter a mark stacks on the accent
+        stacked = any(cn in LATIN_MARK_ANCHORS for cn, _, _ in g.components)
+        top = bbox(ink(g))[3] + (STACK_GAP if stacked else GAP)
         lines.append(
-            f"  pos base {g.name} <anchor {round(x)} {round(bb[3] + GAP)}> "
+            f"  pos base {g.name} <anchor {round(anchor_x(g))} {round(top)}> "
             "mark @MC_top;"
         )
     lines += ["} mark;", "feature mkmk {", "  script latn;"]

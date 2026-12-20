@@ -275,7 +275,7 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     """An attached mark lands where the precomposed letter has it, a stacked
-    Latin accent attaches at the drawn top of the accent below, and a stacked
+    Latin accent attaches by its foot STACK_GAP over the accent below, and a stacked
     haraka is drawn up from its anchor and attaches clear of the one below."""
     cmap, glyf = font.getBestCmap(), font["glyf"]
     anchors, tops, holds = {}, {}, {}
@@ -299,9 +299,12 @@ def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None
         if placed and anchors.get(cmap[ord(base)]) != placed[0]:
             differ.append(f"{base} anchor {anchors.get(cmap[ord(base)])} not {placed[0]}")
     check(f"{style} attached marks land where the composite has them", not differ, ", ".join(differ))
-    floating = [f"{n} {y} not {bounds(glyphset, n)[3]:.0f}" for n, y in sorted(tops.items())
-                if n in latin and abs(y - bounds(glyphset, n)[3]) > 1]
-    check(f"{style} stacked marks sit on the mark below", not floating, ", ".join(floating))
+    gap = font_build.STACK_GAP
+    floating = [f"{n} attaches at {y}, not its foot" for n, y in sorted(tops.items()) if n in latin and y != 0]
+    floating += [f"{n} holds the next at {y}, not {bounds(glyphset, n)[3] + gap:.0f}"
+                 for n, ys in sorted(holds.items()) if n in latin
+                 for y in ys if abs(y - bounds(glyphset, n)[3] - gap) > 1]
+    check(f"{style} stacked marks stand {gap} over the mark below", not floating, ", ".join(floating))
     clash = [f"{n} attaches at {y}" for n, y in sorted(tops.items()) if n not in latin and y != 0]
     for n, ys in sorted(holds.items()):
         if n in latin:

@@ -47,7 +47,7 @@ def g_space(P):
 
 
 def g_nbsp(P):
-    return Glyph("nbspace", 0xA0, round(232 * P["sx"]))
+    return Glyph("uni00A0", 0xA0, round(232 * P["sx"]))
 
 
 # ---------------------------------------------------------------- dots
@@ -250,8 +250,9 @@ def g_guilsinglright(P):
 
 def g_guil(P, name="guillemotleft", uni=0xAB, flip=False):
     b = B(P)
+    # a bolder weight sets the pair further apart, so they stay two
     _chevron(b, 0, flip=flip)
-    _chevron(b, 150, flip=flip)
+    _chevron(b, 150 + 68 * b.heft, flip=flip)
     return b.fit(name, uni, "V", "V")
 
 
@@ -446,8 +447,8 @@ def g_grave(P):
 def g_asterisk(P):
     b = B(P)
     cy = CAP - 150
-    r = 140
-    w = b.W * 0.86
+    r = 140 + 20 * b.heft
+    w = b.light(0.86, 0.45)
     for k in range(5):
         a = math.radians(90 + k * 72)
         p = b.path((0, cy)).L((r * math.cos(a) / b.sx, cy + r * math.sin(a)))
@@ -470,16 +471,17 @@ def g_numbersign(P):
 
 def g_percent(P):
     b = B(P)
-    w = b.W * 0.9
-    b.oval(130, CAP - 160, 130, 160 + OV, w=w)
-    b.oval(510, 160 - OV, 130, 160 + OV, w=w)
+    w = b.light(0.9)
+    rx = 130 + 16 * b.heft
+    b.oval(130, CAP - 160, rx, 160 + OV, w=w)
+    b.oval(510, 160 - OV, rx, 160 + OV, w=w)
     b.diag((40, 0), (600, CAP), w)
     return b.fit("percent", 0x25, "O", "O")
 
 
 def g_degree(P):
     b = B(P)
-    b.oval(0, CAP - 130, 115, 130, w=b.W * 0.82)
+    b.oval(0, CAP - 130, 115 + 10 * b.heft, 130, w=b.light(0.82, 0.45))
     return b.fit("degree", 0xB0, "O", "O")
 
 

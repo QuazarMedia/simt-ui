@@ -38,17 +38,19 @@ def mark_glyphs(P: Params) -> list[Glyph]:
     a, w = pen()
     slash(a, w, w / 2)
     mk("uni064E", 0x64E, a, "top", 52 + w)                       # fatha
+    # tanwin: a bolder weight sets the second stroke further off, so the two stay apart
+    t = 92 + a.e * 0.8
     a, w = pen()
     slash(a, w, w / 2)
-    slash(a, w, w / 2 + 92)
-    mk("uni064B", 0x64B, a, "top", 144 + w)                      # fathatan
+    slash(a, w, w / 2 + t)
+    mk("uni064B", 0x64B, a, "top", 52 + t + w)                   # fathatan
     a, w = pen()
     slash(a, w, -52 - w / 2)
     mk("uni0650", 0x650, a, "bottom", 52 + w)                    # kasra
     a, w = pen()
     slash(a, w, -52 - w / 2)
-    slash(a, w, -144 - w / 2)
-    mk("uni064D", 0x64D, a, "bottom", 144 + w)                   # kasratan
+    slash(a, w, -52 - t - w / 2)
+    mk("uni064D", 0x64D, a, "bottom", 52 + t + w)                # kasratan
 
     def damma(a: A, w: float, x: float, s: float) -> float:
         """A small waw: its loop's counter fixed, so a heavier pen grows it.
@@ -164,18 +166,19 @@ def arabic_digits(P: Params) -> list[Glyph]:
 
 # ====================================================================== punctuation
 
-def arabic_punct(P: Params, latin_by: Mapping[str, Glyph]) -> list[Glyph]:
-    """Arabic comma and semicolon use the comma turned 180 degrees;
-    the Arabic question mark is the Latin one mirrored."""
+def arabic_punct(latin_by: Mapping[str, Glyph]) -> list[Glyph]:
+    """The Arabic comma and semicolon are the Latin ones turned 180 degrees:
+    the semicolon's dot stands on the baseline under its turned comma. The
+    Arabic question mark is the Latin one mirrored."""
     gl = []
-    c = latin_by["comma"]
-    bx = bbox(c.contours)
-    cx, cy = (bx[0] + bx[2]) / 2, 140
-    turn = lambda cs: [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in k.pts]) for k in cs]
-    gl.append(Glyph("uni060C", 0x60C, c.adv, turn(c.contours)))
-    a = A(P, letters=False)
-    a.dot(cx, X - P["dot"] * 0.8)
-    gl.append(Glyph("uni061B", 0x61B, c.adv, turn(c.contours) + a.c))
+
+    def turned(g: Glyph, cy: float) -> list[Contour]:
+        bx = bbox(g.contours)
+        cx = (bx[0] + bx[2]) / 2
+        return [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in k.pts]) for k in g.contours]
+    c, s = latin_by["comma"], latin_by["semicolon"]
+    gl.append(Glyph("uni060C", 0x60C, c.adv, turned(c, 140)))
+    gl.append(Glyph("uni061B", 0x61B, s.adv, turned(s, X / 2)))
     q = latin_by["question"]
     gl.append(Glyph("uni061F", 0x61F, q.adv, mirror_x(q.contours, q.adv / 2)))
     return gl
@@ -253,7 +256,8 @@ def _tail_kerning(fam: Mapping[str, Mapping[str, Glyph]],
 
 def arabic_features(glyphs: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyph]],
                     ligs: Mapping[str, Mapping[str, Glyph]], marks: Sequence[Glyph]) -> str:
-    """The joining, lam-alef, mark and GDEF feature code for the Arabic."""
+    """The joining, lam-alef and mark feature code for the Arabic (its glyph
+    classes are in the one GDEF table build.gdef writes for both scripts)."""
     init, medi, fina = [], [], []
     for base, forms in fam.items():
         for f, lst in (("init", init), ("medi", medi), ("fina", fina)):
@@ -303,10 +307,4 @@ def arabic_features(glyphs: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyp
         mk.append(f"    pos mark {m.name} <anchor 0 {-m.anchors['height'] - 45}> mark @MC_arab_bottom;")
     out.append("feature mkmk {\n  script arab;\n  lookup mkmk_arab {\n" + "\n".join(mk) + "\n  } mkmk_arab;\n} mkmk;\n")
 
-    # GDEF
-    base_names = [g.name for g in glyphs if g.kind == "base" and g.contours]
-    lig_names = [g.name for g in glyphs if g.kind == "lig"]
-    mark_names = [m.name for m in marks]
-    out.append("@GDEF_base = [" + " ".join(base_names) + "];\n@GDEF_lig = [" + " ".join(lig_names) + "];\n@GDEF_mark = [" + " ".join(mark_names) + "];\n")
-    out.append("table GDEF {\n  GlyphClassDef @GDEF_base, @GDEF_lig, @GDEF_mark, ;\n} GDEF;\n")
     return "\n".join(out)

@@ -71,7 +71,7 @@
       <string>eight</string>
       <string>nine</string>
       <string>space</string>
-      <string>nbspace</string>
+      <string>uni00A0</string>
       <string>period</string>
       <string>comma</string>
       <string>colon</string>
@@ -266,6 +266,7 @@
       <string>imacron</string>
       <string>Iogonek</string>
       <string>iogonek</string>
+      <string>iogonek.dotless</string>
       <string>Idotaccent</string>
       <string>Kcedilla</string>
       <string>kcedilla</string>
@@ -508,6 +509,8 @@
       <string>uni200D</string>
       <string>uni200E</string>
       <string>uni200F</string>
+      <string>uni2028</string>
+      <string>uni2029</string>
     </array>
   </dict>
 </plist>

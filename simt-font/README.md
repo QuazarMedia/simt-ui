@@ -60,6 +60,30 @@ derivation, ship the license, do not sell the fonts by themselves).
   either side. W's outer strokes stand steeper, and its inner strokes thin toward the short
   middle peak, as M's vee thins toward its point. W narrows from 1051 units to 941 in Regular
   and from 1164 to 1045 in Bold. Ŵ, Ẁ, Ẃ, Ẅ, Ť, Ţ and ™ follow.
+- **Bold accents stay open.** Accents and other small shapes with a counter no longer take the
+  stem's full weight gain: their pen grows about half as fast as the stem, and the shape
+  widens a little. The Bold circumflex and caron keep an open notch, the ring keeps its
+  counter, and the macron, breve, acute, grave and double acute match them in colour.
+  Every Bold accented letter follows. Regular's accents are unchanged except for the tilde.
+- **A smooth tilde.** The tilde's wave was tighter than the nib can follow, so its inside
+  edge creased. It is redrawn with a gentler wave that the nib follows cleanly in both
+  weights, and it is now as wide as the circumflex. Ã, Ñ, Õ, ã, ñ and õ follow.
+- **Bold signs opened.** « and » set their two chevrons further apart, % and ° keep round
+  counters, and the asterisk's arms no longer merge at the centre.
+- **Arabic tanwin and semicolon.** In Bold, the two strokes of fathatan and kasratan stand
+  further apart so they read as two. The Arabic semicolon (؛) is the Latin semicolon
+  turned: the dot sits on the baseline under the turned comma, where it used to sit above
+  the comma and touch its tail.
+- **The 5's upright is one straight line.** The upright now runs straight up to the top, where
+  it used to bend slightly at the bar.
+- **Stacked marks, dotless i and j.** One GDEF table now classes the Latin accents as marks
+  alongside the Arabic harakat. Before, a shaper read a combining accent as a letter, so a
+  second mark never stacked on the first. A mark stacks over an accented letter (ė̃, ǘ) and
+  over another mark. i, j and į drop their dot under a mark above them (ccmp), using a new
+  dotless į. The lam-alef ligatures carry a caret.
+- **Google Fonts metadata.** A STAT table names each font's weight and its upright style.
+  fsSelection sets the WWS bit. The no-break space is named `uni00A0`, and U+2028 and U+2029
+  are present as empty separators.
 
 ## What's new in 0.6.0
 

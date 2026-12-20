@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="iogonek.dotless" format="2">
+  <advance width="220"/>
+  <outline>
+    <contour>
+      <point x="139" y="-215" type="curve" smooth="yes"/>
+      <point x="144" y="-215" type="line"/>
+      <point x="156" y="-214" type="line"/>
+      <point x="152" y="-186" type="line"/>
+      <point x="147" y="-186" type="line" smooth="yes"/>
+      <point x="115" y="-186"/>
+      <point x="104" y="-136"/>
+      <point x="102" y="-110" type="curve"/>
+      <point x="102" y="-73"/>
+      <point x="136" y="-35"/>
+      <point x="145" y="0" type="curve"/>
+      <point x="145" y="526" type="line"/>
+      <point x="60" y="491" type="line"/>
+      <point x="60" y="0" type="line"/>
+      <point x="74" y="0" type="line"/>
+      <point x="60" y="-37"/>
+      <point x="33" y="-63"/>
+      <point x="33" y="-107" type="curve"/>
+      <point x="34" y="-114" type="line"/>
+      <point x="38" y="-171"/>
+      <point x="81" y="-215"/>
+    </contour>
+  </outline>
+</glyph>

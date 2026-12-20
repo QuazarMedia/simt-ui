@@ -35,6 +35,8 @@ ZONE_NEAR = 3
 # One advance for the operator block (+ - = x / < >), so comparisons and
 # arithmetic tabulate together.
 OPS_ADV = 580
+# The Regular stem, against which a weight's heft is measured.
+REG_W = 86
 
 LATIN_CORE_CODEPOINTS = frozenset(range(0x20, 0x7F)) | frozenset((
     0x00A2, 0x00A3, 0x00A5, 0x00A7, 0x00A9, 0x00AE, 0x00B0, 0x00B6, 0x00D7, 0x00F7,
@@ -92,6 +94,18 @@ class B:
         self.H = P["H"]
         self.ratio = P["H"] / P["W"]
         self.c = []
+
+    @property
+    def heft(self) -> float:
+        """How much heavier than the Regular stem this weight's stem is: 0 in
+        Regular. A small shape grows by a multiple of it to stay open."""
+        return self.W / REG_W - 1
+
+    def light(self, f: float, grow: float = 0.55) -> float:
+        """The pen of a small shape with a counter (an accent, the rings of %
+        and the degree sign): f of the stem in Regular, growing only `grow` as
+        fast as the stem, so a bolder weight darkens it without closing it."""
+        return f * REG_W * (1 + grow * self.heft)
 
     # ------------------------------------------------------------ coordinates
     def x(self, v: float) -> float:

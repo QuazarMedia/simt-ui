@@ -31,7 +31,7 @@ GAP = 56
 def _wedge(b, x0, x1, top=150):
     """The acute: a stroke rising from x0 to x1 that thins toward its foot."""
     p = b.path((x0, 0)).L((x1, top))
-    b.stroke(p, b.W * 0.9, start=("tilt", 0), end=("tilt", 0),
+    b.stroke(p, b.light(0.9), start=("tilt", 0), end=("tilt", 0),
              profile=[(0.0, 0.66), (1.0, 1.0)])
 
 
@@ -43,10 +43,13 @@ def _grave(b):
     _wedge(b, 34, -40)
 
 
-def _chevron(b, up=True, half=80, h=120):
+def _chevron(b, up=True):
+    """The circumflex (the caron turned): a bolder weight spreads and raises
+    it, so the notch between its arms stays open."""
+    half, h = 80 + 24 * b.heft, 120 + 20 * b.heft
     y0, y1 = (0, h) if up else (h, 0)
     p = b.path((-half, y0)).L((0, y1)).L((half, y0))
-    b.stroke(p, b.W * 0.84, start=("cut", 0), end=("cut", 0))
+    b.stroke(p, b.light(0.84), start=("cut", 0), end=("cut", 0))
 
 
 def _circ(b):
@@ -75,25 +78,38 @@ def _dot(b):
 
 
 def _ring(b):
-    b.oval(0, 92, 88, 92, w=b.W * 0.72)
+    """The ring: drawn lighter than the other accents and grown in a bolder
+    weight, so its counter stays a counter."""
+    ry = 92 + 12 * b.heft
+    b.oval(0, ry, 88 + 8 * b.heft, ry, w=b.light(0.72, 0.35))
 
 
 def _tilde(b):
-    p = b.spline([(-92, 18, 62), (-38, 92, 0), (38, 26, 0), (92, 100, 62)], 1.0)
-    b.stroke(p, b.W * 0.8, start=("tilt", 0), end=("tilt", 0))
+    """A wave as wide as the circumflex, its crests broad enough that the
+    nib rounds the inside of each (a tighter crest creases there). A bolder
+    weight widens and deepens it."""
+    u, v = 1 + 0.12 * b.heft, 1 + 0.25 * b.heft
+    nodes = [(-104, 24, 62), (-46, 84, 0), (46, 32, 0), (104, 92, 62)]
+    p = b.spline([(x * u, y * v, a) for x, y, a in nodes], 1.15)
+    b.stroke(p, b.light(0.8), start=("tilt", 0), end=("tilt", 0))
 
 
 def _macron(b):
-    b.bar(-86, 86, 0, b.H * 0.92)
+    b.bar(-86, 86, 0, b.light(0.92) * b.ratio)
 
 
 def _macronbelow(b):
-    b.bar(-86, 86, -b.H * 0.92, b.H * 0.92)
+    h = b.light(0.92) * b.ratio
+    b.bar(-86, 86, -h, h)
 
 
 def _breve(b):
-    p = b.spline([(-82, 118, -76), (0, b.H * 0.45, 0), (82, 118, 76)], 1.0)
-    b.stroke(p, b.W * 0.8, start=("cut", 0), end=("cut", 0))
+    """A bowl whose foot stands on the anchor; a bolder weight widens and
+    deepens it, so its inside stays open."""
+    w = b.light(0.8)
+    half, top = 82 + 16 * b.heft, 118 + 22 * b.heft
+    p = b.spline([(-half, top, -76), (0, w * b.ratio * 0.5625, 0), (half, top, 76)], 1.0)
+    b.stroke(p, w, start=("cut", 0), end=("cut", 0))
 
 
 def _hungar(b):
@@ -185,7 +201,7 @@ def accent_for(ch):
 # ---------------------------------------------------------------- names
 
 _NAME_OVERRIDES = {
-    0x00A0: "nbspace", 0x00A2: "cent", 0x00A3: "sterling", 0x00A5: "yen",
+    0x00A0: "uni00A0", 0x00A2: "cent", 0x00A3: "sterling", 0x00A5: "yen",
     0x00A7: "section", 0x00A9: "copyright", 0x00AE: "registered",
     0x00B6: "paragraph", 0x00F7: "divide", 0x20AC: "Euro", 0x2122: "trademark",
     0x00A1: "exclamdown", 0x00BF: "questiondown", 0x2039: "guilsinglleft",
@@ -337,6 +353,13 @@ def build_latin(P):
             # attached marks are merged into the letter's own outline
             ink = shift(bg.contours, lead) + shift(ag.contours, lead + dx, dy)
             comps.append(Glyph(_name_for(ch), cp, adv, ink))
+            if base_char == "i":
+                # the soft-dotted į loses its dot under a mark above (ccmp):
+                # ı's own ink takes the ogonek on its own foot
+                dl = by["dotlessi"]
+                ddx, _ = _placement(dl, ag, base_char, "dotlessi", W, accent)
+                ink = shift(dl.contours, lead) + shift(ag.contours, lead + ddx, dy)
+                comps.append(Glyph("iogonek.dotless", None, max(dl.adv + lead, adv), ink))
         else:
             comps.append(Glyph(_name_for(ch), cp, adv,
                                components=[(base, lead, 0), (accent, lead + dx, dy)]))

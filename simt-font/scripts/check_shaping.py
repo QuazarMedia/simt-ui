@@ -43,6 +43,8 @@ STRINGS = (
     "فيلم كتب مكتبة طبيب حبيب لجنة يجب نخبة عجيب غريب",
     "إسلام أحمد آمنة مؤمن سائل رئيس هيئة بيئة",
     "ريم زيت وين ربي زبيب وبين دين ذيل رنين",
+    # Latin marks stacked on an accent, decomposed and on precomposed letters
+    "i\u0307\u0301 i\u0307\u0300 i\u0307\u0303 \u0117\u0303 \u0116\u0301 \u016b\u0301 \u016a\u0303 a\u0301\u0302",
 )
 
 # text -> the glyphs it must shape to, in visual order (left to right)
@@ -52,6 +54,10 @@ FORMS = {
     "لا": ["uni0644_uni0627"],
     "سلام": ["uni0645", "uni0644_uni0627.fina", "uni0633.init"],
     "لأ": ["uni0644_uni0623"],
+    # a soft-dotted letter loses its dot under a mark above it
+    "j\u0303": ["jdotless", "tildecomb"],
+    "\u012f\u0301": ["iogonek.dotless", "acutecomb"],
+    "i\u0307\u0301": ["dotlessi", "dotaccentcomb", "acutecomb"],
 }
 
 
@@ -80,7 +86,8 @@ def shape(font: hb.Font, text: str) -> tuple[list[str], list[tuple[int, int, int
 
 def ink(glyph_set: GlyphSet, name: str, dx: int, dy: int) -> pathops.Path:
     path = pathops.Path()
-    glyph_set[name].draw(TransformPen(path.getPen(), (1, 0, 0, 1, dx, dy)))
+    # the glyph set lets the pen draw an accented letter's components
+    glyph_set[name].draw(TransformPen(path.getPen(glyphSet=glyph_set), (1, 0, 0, 1, dx, dy)))
     return pathops.simplify(path, fix_winding=True)
 
 

@@ -97,9 +97,12 @@ def g_five(P):
     W, H = _wd(b), b.H
     yb = -OVC + H / 2
     x0 = 70
-    b.bar(x0 - W / 2, 420, FIG - H)
-    # one stroke: down the upright, a corner, then round the bowl
-    p = b.path((x0, FIG - H / 2)).L((x0 - 12, 395))
+    b.bar(x0, 420, FIG - H)
+    # one stroke: down the upright from the top, a corner, then round the
+    # bowl; the upright's own top end is the bar's left end, so its leaning
+    # side runs straight up to the top
+    lean = 12 / (FIG - H / 2 - 395)
+    p = b.path((x0 + lean * H / 2, FIG)).L((x0 - 12, 395))
     bowl = b.spline([(x0 - 12, 395, 40), (235, 452, 0), (420, 232, -90), (215, yb, 180),
                      (W / 2 - 8, 125, 124)], 1.04)
     p.segs += bowl.segs
