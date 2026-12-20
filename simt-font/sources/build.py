@@ -19,7 +19,7 @@ from latin import GAP, STEM_CENTRED, stem_half
 from latin_base import Glyph, X, CAP, ZONES
 from outline import draw_truetype, finalize
 
-VERSION = "2.101"
+VERSION = "2.102"
 FAMILY = "Simt Font"
 PS_FAMILY = "SimtFont"
 AUTHOR = "Said Elimam"

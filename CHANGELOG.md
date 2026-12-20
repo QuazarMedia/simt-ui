@@ -46,6 +46,17 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.6.2 — 2026-12-20
+
+### Changed
+
+- Font software version `2.102` (project release `0.6.2`). The Arabic-Indic digits ٠–٩ are redrawn: ٢ and ٣ carry one and two real teeth, ١ loses the dent at its head, ٤ is two bowls joined by a tongue with no nick at the waist, ٥ is a drop that no longer reads as a Latin o, ٦ hooks into its upright with no step, and ٩'s loop stays open in Bold.
+- The Arabic-Indic digits set on their own tabular advance, 520 units in Regular and 556 in Bold (580 and 621 before), centred, so numbers such as ٢٠٢٦ hold together.
+
+### Added
+
+- Design checks in `simt-font/scripts/check_design.py`: the Arabic-Indic digits share one advance, sit centred with 24 units each side, ٢ and ٣ widen by a full cup per tooth, and ٥ and ٩ keep their counters.
+
 ## simt-font 0.6.1 — 2026-12-20
 
 ### Changed
