@@ -11,6 +11,10 @@ import sys
 
 MODULE = Path(__file__).resolve().parents[1]
 FONT_FILES = ("SimtFont-Regular.ttf", "SimtFont-Bold.ttf")
+ARTICLE_FILES = (
+    MODULE / "google-fonts" / "article" / "ARTICLE.en_us.html",
+    MODULE / "documentation" / "previews" / "latin-arabic-matched.png",
+)
 
 
 def font_version():
@@ -38,10 +42,8 @@ def package(destination, commit, date_added, font_dir=None):
     for name in FONT_FILES:
         shutil.copy2(font_dir / name, family_dir / name)
     shutil.copy2(MODULE / "OFL.txt", family_dir / "OFL.txt")
-    shutil.copy2(
-        MODULE / "google-fonts" / "article" / "ARTICLE.en_us.html",
-        article_dir / "ARTICLE.en_us.html",
-    )
+    for source in ARTICLE_FILES:
+        shutil.copy2(source, article_dir / source.name)
 
     metadata = (MODULE / "google-fonts" / "METADATA.pb").read_text()
     metadata = metadata.replace("{{SOURCE_COMMIT}}", commit)

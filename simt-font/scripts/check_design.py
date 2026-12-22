@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import unicodedata
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -50,6 +51,7 @@ STYLES = ("Regular", "Bold")
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
 HAMZA_OPENING = 10     # least opening of a small hamza's head
+KERNED_BESIDE = "TVWYALFPaeov"   # one letter or more of every kerning class with accents
 RING_OPENING = 34      # least height of the counter in a small tah or a wasla
 TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
 failures = []
@@ -377,6 +379,56 @@ def ink_profile(glyphset: GlyphSet, name: str) -> dict[int, Point]:
     return out
 
 
+def kerned_air(hb_font: hb.Font, profiles: dict[str, dict[int, Point]], pair: tuple[str, str],
+               text: str) -> float:
+    """The least room between two glyphs' ink as the kerning sets them."""
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(hb_font, buf, {"kern": True})
+    pos = buf.glyph_positions
+    shift_x = pos[0].x_advance + pos[1].x_offset - pos[0].x_offset
+    first, second = profiles[pair[0]], profiles[pair[1]]
+    return min((second[y][0] + shift_x - first[y][1] for y in first.keys() & second.keys()),
+               default=float("inf"))
+
+
+def check_kerning(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> None:
+    """An accented letter is kerned as its base letter is, unless that would
+    bring its accent closer to the neighbour than KERN_CLEAR."""
+    hb_font = hb.Font(hb.Face(hb.Blob.from_file_path(str(path))))
+    cmap = font.getBestCmap()
+    letters = [chr(cp) for cp in cmap if chr(cp).isalpha() and cp < 0x2000 and not 0x590 < cp < 0x900]
+    accented = [c for c in letters if len(unicodedata.normalize("NFD", c)) == 2]
+    profiles = {cmap[ord(c)]: ink_profile(glyphset, cmap[ord(c)]) for c in letters}
+    hmtx = font["hmtx"]
+
+    def kern(text: str) -> int:
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(hb_font, buf, {"kern": True})
+        return buf.glyph_positions[0].x_advance - hmtx[cmap[ord(text[0])]][0]
+
+    loose, close = [], []
+    for plain in KERNED_BESIDE:
+        for c in accented:
+            base = unicodedata.normalize("NFD", c)[0]
+            for text, model in ((plain + c, plain + base), (c + plain, base + plain)):
+                want = kern(model)
+                if want >= 0:
+                    continue
+                got = kern(text)
+                air = kerned_air(hb_font, profiles, (cmap[ord(text[0])], cmap[ord(text[1])]), text)
+                if air < font_build.KERN_CLEAR - 2:
+                    close.append(f"{text} {air:.0f}")
+                elif got != want and air + want - got > font_build.KERN_CLEAR + 8:
+                    loose.append(f"{text} {got} / {model} {want}")
+    check(f"{style} an accented letter is kerned as its base letter is", not loose, ", ".join(loose[:12]))
+    check(f"{style} no kerned accent comes closer than {font_build.KERN_CLEAR}", not close,
+          ", ".join(close[:12]))
+
+
 def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> None:
     """A hanging stroke opens no hole beside its letter's body, and as the
     kerning sets it, comes no closer to any neighbour than the round bearing."""
@@ -399,15 +451,7 @@ def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> N
         for other in neighbours:
             pair = (name_of(font, ch), other) if side == "right" else (other, name_of(font, ch))
             text = "".join(chr(next(cp for cp, n in cmap.items() if n == g)) for g in pair)
-            buf = hb.Buffer()
-            buf.add_str(text)
-            buf.guess_segment_properties()
-            hb.shape(hb_font, buf, {"kern": True})
-            pos = buf.glyph_positions
-            shift_x = pos[0].x_advance + pos[1].x_offset - pos[0].x_offset
-            first, second = profiles[pair[0]], profiles[pair[1]]
-            air = min((second[y][0] + shift_x - first[y][1] for y in first.keys() & second.keys()),
-                      default=float("inf"))
+            air = kerned_air(hb_font, profiles, pair, text)
             if air < worst.get(ch, (float("inf"), ""))[0]:
                 worst[ch] = (air, text)
     bad = [f"{text} {air:.0f}" for air, text in worst.values() if air < clear]
@@ -600,6 +644,7 @@ def main() -> None:
         check_attached_anchors(font, glyphset, style)
         check_advance_box(font, glyphset, style)
         check_hanging(font, glyphset, style, path)
+        check_kerning(font, glyphset, style, path)
         check_arabic_joins(font, glyphset, style)
         check_arabic_marks(font, glyphset, style)
         check_open_heads(glyphset, style)

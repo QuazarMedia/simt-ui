@@ -117,6 +117,8 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
         self.assertIn("--profile googlefonts", WORKFLOW)
         self.assertIn('"$package_dir"/ofl/simtfont/OFL.txt', WORKFLOW)
         self.assertIn('"$package_dir"/ofl/simtfont/METADATA.pb', WORKFLOW)
+        # the article's links, length and images are checked only when it is passed in
+        self.assertIn('"$package_dir"/ofl/simtfont/article/*', WORKFLOW)
         self.assertNotIn("fontbakery", WORKFLOW.lower())
 
     def test_both_jobs_gate_the_fresh_build_on_outlines_and_shaping(self):
@@ -205,6 +207,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
                     "ofl/simtfont/OFL.txt",
                     "ofl/simtfont/METADATA.pb",
                     "ofl/simtfont/article/ARTICLE.en_us.html",
+                    "ofl/simtfont/article/latin-arabic-matched.png",
                 },
             )
             for name in ("SimtFont-Regular.ttf", "SimtFont-Bold.ttf"):
@@ -219,9 +222,24 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             self.assertIn('designer: "Said Elimam"', metadata)
             self.assertIn(
                 'copyright: "Copyright 2026 The Simt Font Project Authors '
-                '(https://github.com/QuazarMedia/simt-ui); Said Elimam"',
+                '(https://github.com/QuazarMedia/simt-ui)"',
                 metadata,
             )
+            # every packaged file is declared, and is its upstream source byte for byte
+            declared_files = dict(re.findall(
+                r'files \{\s*source_file: "([^"]+)"\s*dest_file: "([^"]+)"\s*\}', metadata))
+            self.assertEqual({f"ofl/simtfont/{dest}" for dest in declared_files.values()},
+                             actual - {"ofl/simtfont/METADATA.pb"})
+            for source, dest in declared_files.items():
+                self.assertEqual((ROOT / source).read_bytes(), (family / dest).read_bytes(), dest)
+            self.assertIn('branch: "main"', metadata)
+            notice = (family / "OFL.txt").read_text().splitlines()[0]
+            self.assertEqual(set(re.findall(r'copyright: "([^"]+)"', metadata)), {notice})
+            self.assertRegex(notice, r"^Copyright \d{4} The Simt Font Project Authors \(https://\S+\)$")
+            article = (family / "article/ARTICLE.en_us.html").read_text()
+            self.assertNotIn("mailto:", article)
+            for image in re.findall(r'<img[^>]* src="([^"]+)"', article):
+                self.assertTrue((family / "article" / image).is_file(), image)
             declared = re.search(
                 r'^VERSION = "([0-9.]+)"$',
                 (FONT_SOURCES / "build.py").read_text(),

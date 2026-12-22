@@ -9,11 +9,12 @@ import unicodedata
 from fontTools.fontBuilder import FontBuilder
 from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from fontTools.ttLib import newTable
+from fontTools.ttLib import newTable, TTFont
+from fontTools.ttLib.tables.ttProgram import Program
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import buildStatTable
 
-from clearance import clearance_pairs
+from clearance import clearance_pairs, eased_pairs, spaced_shapes
 from geom import bbox, Contour, poly, shift
 import latin
 from latin import GAP, STEM_CENTRED, stem_half
@@ -27,7 +28,7 @@ AUTHOR = "Said Elimam"
 AUTHOR_URL = "https://saidelimam.com"
 COPYRIGHT = (
     "Copyright 2026 The Simt Font Project Authors "
-    "(https://github.com/QuazarMedia/simt-ui); Said Elimam"
+    "(https://github.com/QuazarMedia/simt-ui)"
 )
 LICENSE_DESCRIPTION = (
     "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
@@ -185,9 +186,6 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
         usDefaultChar=0,
         usBreakChar=32,
         usMaxContext=3,
-        ulUnicodeRange1=(1 << 0) | (1 << 1) | (1 << 2) | (1 << 13) | (1 << 31),
-        ulUnicodeRange2=(1 << 1),  # bit 33 currency symbols
-        ulCodePageRange1=(1 << 0) | (1 << 6),  # 1252 Latin 1, 1256 Arabic
         panose={
             "bFamilyType": 2,
             "bSerifStyle": 11,
@@ -203,13 +201,13 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     )
     fb.font["OS/2"].usFirstCharIndex = min(cmap)
     fb.font["OS/2"].usLastCharIndex = min(max(cmap), 0xFFFF)
+    # the scripts and code pages the character map really covers
+    fb.font["OS/2"].recalcUnicodeRanges(fb.font)
+    fb.font["OS/2"].recalcCodePageRanges(fb.font)
     fb.setupPost(keepGlyphNames=True, underlinePosition=-120, underlineThickness=60)
     fb.font["head"].macStyle = 1 if is_bold else 0
     fb.font["head"].fontRevision = float(VERSION)
-    # gasp: unhinted font -> smooth everything at all sizes
-    gasp = newTable("gasp")
-    gasp.gaspRange = {0xFFFF: 0x000F}
-    fb.font["gasp"] = gasp
+    set_unhinted(fb.font)
     # meta: design / supported languages
     meta = newTable("meta")
     meta.data = {"dlng": "Latn, Arab", "slng": "Latn, Arab"}
@@ -232,6 +230,19 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     path = os.path.join(out_dir, f"{psname}.ttf")
     fb.save(path)
     return path, fea
+
+
+def set_unhinted(font: TTFont) -> None:
+    """What Google Fonts asks of an unhinted font (gftools fix-nonhinting):
+    smooth it at every size, and keep thin strokes whole when rasterised."""
+    gasp = newTable("gasp")
+    gasp.gaspRange = {0xFFFF: 0x000F}
+    font["gasp"] = gasp
+    prep = newTable("prep")
+    prep.program = Program()
+    prep.program.fromAssembly(["PUSHW[]", "511", "SCANCTRL[]", "PUSHB[]", "4", "SCANTYPE[]"])
+    font["prep"] = prep
+    font["maxp"].maxStackElements = 1
 
 
 def fix_mark_mark_anchors(font):
@@ -257,15 +268,13 @@ def fix_mark_mark_anchors(font):
 
 
 def features(glyphs, arabic_fea, W, clear):
-    names = {g.name for g in glyphs}
-    kern = latin_kerning(names, clearance_pairs(glyphs, clear))
     head = """languagesystem DFLT dflt;
 languagesystem latn dflt;
 languagesystem arab dflt;
 languagesystem arab URD;
 languagesystem arab FAR;
 """
-    return head + kern + latin_marks(glyphs, W) + arabic_fea + gdef(glyphs)
+    return head + latin_kerning(glyphs, clear) + latin_marks(glyphs, W) + arabic_fea + gdef(glyphs)
 
 
 def gdef(glyphs: list[Glyph]) -> str:
@@ -362,24 +371,35 @@ def latin_marks(glyphs, W):
     return "\n".join(lines) + "\n"
 
 
-def latin_kerning(names, clearance):
+# Least room a kern leaves between two inks: an accent under an overhanging
+# capital comes this close and no closer.
+KERN_CLEAR = 30
+
+
+def kern_classes(glyphs: list[Glyph]) -> dict[str, list[str]]:
+    """The kerning classes. An accented letter joins its base letter's, so Tā
+    is set as tight as Ta."""
     groups = {
         "@K_T": "T",
-        "@K_V": "V W",
+        "@K_V": "VW",
         "@K_Y": "Y",
-        "@K_A": "A Agrave Aacute Acircumflex Atilde Adieresis Aring",
+        "@K_A": "A",
         "@K_L": "L",
-        "@K_F": "F P",
-        "@K_lc_round": "a c d e g o q s agrave aacute acircumflex atilde adieresis aring egrave eacute ecircumflex edieresis ograve oacute ocircumflex otilde odieresis ccedilla oe ae",
-        "@K_lc_vy": "v w y",
-        "@K_lc_rn": "m n p r u",
-        "@K_punct": "period comma",
-        "@K_O": "O C G Q",
+        "@K_F": "FP",
+        "@K_lc_round": "acdegoqsœæ",
+        "@K_lc_vy": "vwy",
+        "@K_lc_rn": "mnpru",
+        "@K_punct": ".,",
+        "@K_O": "OCGQ",
     }
-    out = []
-    for k, v in groups.items():
-        members = [n for n in v.split() if n in names]
-        out.append(f"{k} = [{' '.join(members)}];")
+    base = {g.name: unicodedata.normalize("NFD", chr(g.uni[0]))[0] for g in glyphs if g.uni}
+    return {k: [n for n, letter in base.items() if letter in v] for k, v in groups.items()}
+
+
+def latin_kerning(glyphs: list[Glyph], clear: float) -> str:
+    classes = kern_classes(glyphs)
+    shapes = spaced_shapes(glyphs)
+    out = [f"{name} = [{' '.join(members)}];" for name, members in classes.items()]
     pairs = [
         ("@K_T", "@K_lc_round", -70),
         ("@K_T", "@K_lc_rn", -50),
@@ -403,8 +423,10 @@ def latin_kerning(names, clearance):
         ("@K_lc_vy", "@K_punct", -50),
         ("@K_O", "@K_punct", -15),
     ]
-    # glyph pairs ahead of the class pairs, so a clearance wins over a class
-    body = "\n".join(f"  pos {a} {b} {v};" for a, b, v in clearance + pairs)
+    # glyph pairs ahead of the class pairs, so a pair's own room wins over its class
+    own = {(a, b): v for a, b, v in eased_pairs(shapes, classes, pairs, KERN_CLEAR)}
+    own.update({(a, b): v for a, b, v in clearance_pairs(shapes, clear)})
+    body = "\n".join(f"  pos {a} {b} {v};" for a, b, v in [(*k, v) for k, v in own.items()] + pairs)
     return "\n".join(out) + f"\nfeature kern {{\n  script latn;\n{body}\n}} kern;\n"
 
 
@@ -417,7 +439,6 @@ if __name__ == "__main__":
         p, fea = build(style, ttf_dir, with_arabic=with_ar)
         open(f"fonts/features-{style}.fea", "w").write(fea)
         print("built", p)
-        from fontTools.ttLib import TTFont
 
         f = TTFont(p, recalcTimestamp=False)
         f.flavor = "woff"

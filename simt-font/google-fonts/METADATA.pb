@@ -10,7 +10,7 @@ fonts {
   filename: "SimtFont-Regular.ttf"
   post_script_name: "SimtFont-Regular"
   full_name: "Simt Font Regular"
-  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui); Said Elimam"
+  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui)"
 }
 fonts {
   name: "Simt Font"
@@ -19,7 +19,7 @@ fonts {
   filename: "SimtFont-Bold.ttf"
   post_script_name: "SimtFont-Bold"
   full_name: "Simt Font Bold"
-  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui); Said Elimam"
+  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui)"
 }
 subsets: "arabic"
 subsets: "latin"
@@ -29,5 +29,26 @@ primary_script: "Latn"
 source {
   repository_url: "https://github.com/QuazarMedia/simt-ui"
   commit: "{{SOURCE_COMMIT}}"
+  files {
+    source_file: "simt-font/OFL.txt"
+    dest_file: "OFL.txt"
+  }
+  files {
+    source_file: "simt-font/google-fonts/article/ARTICLE.en_us.html"
+    dest_file: "article/ARTICLE.en_us.html"
+  }
+  files {
+    source_file: "simt-font/documentation/previews/latin-arabic-matched.png"
+    dest_file: "article/latin-arabic-matched.png"
+  }
+  files {
+    source_file: "simt-font/fonts/ttf/SimtFont-Regular.ttf"
+    dest_file: "SimtFont-Regular.ttf"
+  }
+  files {
+    source_file: "simt-font/fonts/ttf/SimtFont-Bold.ttf"
+    dest_file: "SimtFont-Bold.ttf"
+  }
+  branch: "main"
 }
 stroke: "SANS_SERIF"

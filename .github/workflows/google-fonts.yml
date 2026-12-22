@@ -115,7 +115,8 @@ jobs:
             --json "$RUNNER_TEMP/fontspector-report.json" \
             "$package_dir"/ofl/simtfont/SimtFont-*.ttf \
             "$package_dir"/ofl/simtfont/OFL.txt \
-            "$package_dir"/ofl/simtfont/METADATA.pb
+            "$package_dir"/ofl/simtfont/METADATA.pb \
+            "$package_dir"/ofl/simtfont/article/*
 
       - name: Upload package and QA report
         if: always()
@@ -249,7 +250,7 @@ jobs:
           cp "$package_dir"/ofl/simtfont/*.ttf "$target/"
           cp "$package_dir/ofl/simtfont/OFL.txt" "$target/OFL.txt"
           cp "$package_dir/ofl/simtfont/METADATA.pb" "$target/METADATA.pb"
-          cp "$package_dir/ofl/simtfont/article/ARTICLE.en_us.html" "$target/article/ARTICLE.en_us.html"
+          cp "$package_dir"/ofl/simtfont/article/* "$target/article/"
           git -C "$worktree" add ofl/simtfont
           if git -C "$worktree" diff --cached --quiet; then
             echo "The Google Fonts package is unchanged."

@@ -31,7 +31,7 @@ if not _version_line:
 VERSION = _version_line.group(1)
 COPYRIGHT = (
     "Copyright 2026 The Simt Font Project Authors "
-    "(https://github.com/QuazarMedia/simt-ui); Said Elimam"
+    "(https://github.com/QuazarMedia/simt-ui)"
 )
 EXPECTED_STYLE = {
     "fonts/ttf/SimtFont-Regular.ttf": ("Regular", "SimtFont-Regular"),
@@ -249,12 +249,8 @@ def main():
         )
         check(
             "OFL.txt: copyright line",
-            re.search(
-                r"Copyright \d{4} The Simt Font Project Authors "
-                r"\(https://github\.com/QuazarMedia/simt-ui\); Said Elimam",
-                text,
-            )
-            is not None,
+            # the whole first line, the same as name ID 0 and METADATA.pb
+            text.splitlines()[0] == COPYRIGHT,
         )
     else:
         check("OFL.txt present", False, "missing")

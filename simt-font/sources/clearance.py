@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import math
 import unicodedata
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 from geom import Contour, flatten, shift
 from latin_base import Glyph
 
 Profile = dict[int, tuple[float, float]]
+Pair = tuple[str, str, int]
 
 # Heights sampled for the gap between two inks, every STEP units.
 STEP = 10
@@ -56,9 +57,8 @@ def gap(first: Profile, advance: float, second: Profile) -> float:
     return min((second[y][0] + advance - first[y][1] for y in rows), default=math.inf)
 
 
-def clearance_pairs(glyphs: Sequence[Glyph], clear: float) -> list[tuple[str, str, int]]:
-    """A positive kern, in steps of 5, for each pair in which a glyph's
-    hanging stroke comes closer than `clear` to its neighbour's ink."""
+def spaced_shapes(glyphs: Sequence[Glyph]) -> dict[str, tuple[Profile, float]]:
+    """The ink profile and advance of every glyph set beside its neighbours."""
     by = {g.name: g for g in glyphs}
 
     def ink(g: Glyph) -> list[Contour]:
@@ -72,7 +72,13 @@ def clearance_pairs(glyphs: Sequence[Glyph], clear: float) -> list[tuple[str, st
             p = profile(ink(g))
             if p:
                 shapes[g.name] = (p, g.adv)
+    return shapes
 
+
+def clearance_pairs(shapes: Mapping[str, tuple[Profile, float]],
+                    clear: float) -> list[Pair]:
+    """A positive kern, in steps of 5, for each pair in which a glyph's
+    hanging stroke comes closer than `clear` to its neighbour's ink."""
     def hangs(test: Callable[[float, float, float], bool]) -> list[str]:
         return [name for name, (p, adv) in shapes.items()
                 if test(min(lo for lo, _ in p.values()), max(hi for _, hi in p.values()), adv)]
@@ -88,3 +94,17 @@ def clearance_pairs(glyphs: Sequence[Glyph], clear: float) -> list[tuple[str, st
         if short > 0:
             pairs.append((a, b, 5 * math.ceil(short / 5)))
     return pairs
+
+
+def eased_pairs(shapes: Mapping[str, tuple[Profile, float]], classes: Mapping[str, Sequence[str]],
+                pairs: Sequence[Pair], clear: float) -> list[Pair]:
+    """The glyph pairs that a class kern would bring closer than `clear` (an
+    accent under an overhanging capital), each with the kern that stops there."""
+    eased = []
+    for left, right, kern in pairs:
+        for a in classes[left]:
+            for b in classes[right]:
+                short = clear - (gap(shapes[a][0], shapes[a][1], shapes[b][0]) + kern)
+                if short > 0:
+                    eased.append((a, b, kern + 5 * math.ceil(short / 5)))
+    return eased
