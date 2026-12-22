@@ -163,12 +163,12 @@ def g_germandbls(P):
     p = b.path((xs, 0)).L((xs, ASC - 230))
     up = b.spline([(xs, ASC - 230, 90), (xs + 165, yt, 0), (xs + 315, ASC - 175, -90),
                    (xs + 160, 440, -150)], 1.04)
-    p.segs += up.segs
-    p.cur = up.cur
-    b.stroke(p)
-    lo = b.spline([(xs + 150, 448, -20), (xs + 360, 240, -90), (xs + 190, -OV + H / 2, 180),
+    lo = b.spline([(xs + 160, 440, -20), (xs + 360, 240, -90), (xs + 190, -OV + H / 2, 180),
                    (xs + W / 2 + 92, 64, 150)], 1.04)
-    b.stroke(lo, end=("tilt", 0))
+    # one path, so the waist between the bowls is one corner with no nick
+    p.segs += up.segs + lo.segs
+    p.cur = lo.cur
+    b.stroke(p, end=("tilt", 0))
     return b.fit("germandbls", 0xDF, "S", "O")
 
 
@@ -182,10 +182,11 @@ def g_Germandbls(P):
     p.segs += top.segs
     p.cur = top.cur
     p.L((xs + 470, CAP - H / 2)).L((xs + 250, 410))
-    b.stroke(p)
     lo = b.spline([(xs + 250, 410, 0), (xs + 500, 210, -90), (xs + 280, -OVC + H / 2, 180),
                    (xs + 130, 50, 150)], 1.04)
-    b.stroke(lo, end=("tilt", -6))
+    p.segs += lo.segs
+    p.cur = lo.cur
+    b.stroke(p, end=("tilt", -6))
     return _fit(b, "Germandbls", 0x1E9E, "S", "O")
 
 

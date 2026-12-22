@@ -26,7 +26,7 @@ from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
 from geom import Cap, Path, Point, bbox, poly, shift, spline
-from latin_base import ASC, B, CAP, CUT, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
+from latin_base import ASC, B, CAP, CUT, REG_W, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
 V_SCALE = 0.86   # vertical stroke, against the Latin stem
 RATIO = 1.08     # horizontal stroke over vertical stroke
@@ -241,18 +241,32 @@ class A(B):
             super().dot(x, yc, d, -1)
 
     # ------------------------------------------------------------ small marks
-    def hamza(self, x: float, y: float, s: float = 1.0, w: Optional[float] = None,
-              gap: float = 0) -> None:
+    @property
+    def heavier(self) -> float:
+        """How much heavier this weight's stem is than Regular's: 0 in Regular."""
+        return self.P["W"] / REG_W - 1
+
+    def hamza(self, x: float, y: float, s: float = 1.0, w: float = 0.55,
+              gap: float = 0, letter: bool = False) -> None:
         """The hamza: an open head over a slanting foot, drawn whole at its own
         size. (x, y): the bottom of the foot's centre line, gap font units
-        above y; s: its size in font units against a full hamza."""
-        w = w or self.v * 0.66
+        above y; s: its size in font units against a full hamza; w: its pen
+        against the upright's. letter: the hamza that stands alone, at the
+        letters' own weight. On a letter it is small, so its head is drawn
+        more open, and as with the Latin accents a bolder weight grows it a
+        little and its pen far less than the stem, or the head would fill."""
+        w *= self.v
+        lift = 0.0
+        if not letter:
+            w *= (1 + 0.35 * self.heavier) / (1 + self.heavier)
+            s *= 1 + 0.2 * self.heavier
+            lift = 14.0
         x, y = self.pt((x, y))
         y += gap / self.s
         s /= self.s
         # the head turns back into the foot at a point: steep enough to mitre
-        head = spline([(x + 50 * s, y + 142 * s, 165), (x - 28 * s, y + 108 * s, 268),
-                       (x + 44 * s, y + 62 * s, -72)])
+        head = spline([(x + 50 * s, y + (142 + lift) * s, 165),
+                       (x - 28 * s, y + (108 + lift / 3) * s, 268), (x + 44 * s, y + 62 * s, -72)])
         foot = Path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
         self.stroke(self.chain(head, foot), w, start=("tilt", 0), end=("cut", -CUT))
 

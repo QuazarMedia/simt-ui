@@ -108,7 +108,7 @@ def g_Q(P):
     b.oval(O_RX, CAP / 2, O_RX, O_RY, k=0.6)
     # a horizon tail leaves the bowl's foot and runs out below the baseline
     yb = -OVC + b.H / 2
-    p = b.spline([(O_RX - 40, yb + 6, -20), (O_RX + 150, -110, -22), (O_RX + 330, -150, -6)], 1.0)
+    p = b.spline([(O_RX - 34, yb - 2, -20), (O_RX + 150, -110, -22), (O_RX + 330, -150, -6)], 1.0)
     b.stroke(p, profile=[(0.0, 1.0), (0.45, 1.0), (1.0, 0.42)])
     return _fit(b, "Q", 0x51, "O", "V")
 

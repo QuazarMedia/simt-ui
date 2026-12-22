@@ -152,6 +152,21 @@ class Path:
         return sum(_seg_len(s) for s in self.segs)
 
 
+# A quarter turn that passes its own end by more than TURN_OVER units has the
+# handle at fault pulled back to TURN_REACH of the turn's height or width: at
+# the whole of it the curve would flatten out before the node.
+TURN_OVER, TURN_REACH = 1.0, 0.88
+
+
+def _overshoot(p0: Point, p1: Point, p2: Point, p3: Point) -> float:
+    """How far a cubic reaches past its own ends, on either axis."""
+    past = 0.0
+    for t in cubic_extrema(p0, p1, p2, p3):
+        for v, a, b in zip(_cubic(p0, p1, p2, p3, t), p0, p3):
+            past = max(past, min(a, b) - v, v - max(a, b))
+    return past
+
+
 def spline(nodes: Sequence[tuple[float, ...]], tension: float = 1.0) -> Path:
     """A smooth centre line through nodes (x, y, angle) or (x, y, angle, t).
 
@@ -160,6 +175,11 @@ def spline(nodes: Sequence[tuple[float, ...]], tension: float = 1.0) -> Path:
     follow the circular arc that leaves and arrives at those angles, times
     the tension (the node's own t, if given, for the handles either side of
     it): above 1 squares a curve towards a superellipse, below 1 slackens it.
+
+    On a quarter turn (a level node and an upright one) the arc's length
+    alone overshoots a turn much wider than it is tall: the line would dip
+    past the node and come back to it, and a bowl get two bottoms. There the
+    handle stops short of the far node's own height or width.
     """
     def unit(a):
         r = math.radians(a)
@@ -183,8 +203,16 @@ def spline(nodes: Sequence[tuple[float, ...]], tension: float = 1.0) -> Path:
             return (2 / 3) * math.tan(th / 2) / math.sin(th)
         h0 = chord * ratio(d0) * t0
         h1 = chord * ratio(d1) * t1
-        p.C((p0[0] + d0[0] * h0, p0[1] + d0[1] * h0),
-            (p1[0] - d1[0] * h1, p1[1] - d1[1] * h1), p1)
+
+        def handles():
+            return ((p0[0] + d0[0] * h0, p0[1] + d0[1] * h0),
+                    (p1[0] - d1[0] * h1, p1[1] - d1[1] * h1))
+        square = min(abs(d0[0]), abs(d0[1])) < 1e-6 and abs(d0[0] * d1[0] + d0[1] * d1[1]) < 1e-6
+        if square and _overshoot(p0, *handles(), p1) > TURN_OVER:
+            r0, r1 = (abs(c[0] * d[0] + c[1] * d[1]) * chord for d in (d0, d1))
+            h0 = TURN_REACH * r0 if h0 > r0 else h0
+            h1 = TURN_REACH * r1 if h1 > r1 else h1
+        p.C(*handles(), p1)
     return p
 
 

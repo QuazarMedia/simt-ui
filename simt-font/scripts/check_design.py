@@ -16,7 +16,9 @@ change to the design, not a detail:
   hang over a neighbour (the f's hook, the j's tail, the bars of đ and ħ),
   whose letters are spaced by their bodies and kept clear of every neighbour;
 - every joining Arabic form reaches the edge it joins on;
-- a hamza or madda stands clear of the letter it sits on;
+- a hamza or madda stands clear of the letter it sits on, and a hamza keeps
+  its head open;
+- a joined ain's head closes on a counter;
 - alef and lam stand as tall as l, and under a hamza or madda at the capital
   height.
 """
@@ -47,6 +49,7 @@ Point = tuple[float, float]
 STYLES = ("Regular", "Bold")
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
+HAMZA_OPENING = 10     # least opening of a small hamza's head
 TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
 failures = []
 
@@ -506,6 +509,33 @@ def forms_of(glyphset: GlyphSet, names: tuple[str, ...]) -> list[str]:
             if n + suffix in glyphset]
 
 
+def head_opening(piece: list[Point]) -> float:
+    """How far a hamza's head stands open, two thirds of the way across it:
+    the room between the crest and the stroke that turns back under it, 0
+    where the head has filled."""
+    x0, x1 = min(p[0] for p in piece), max(p[0] for p in piece)
+    x = x0 + (x1 - x0) * 2 / 3
+    ys = sorted(p[1] + (x - p[0]) / (q[0] - p[0]) * (q[1] - p[1])
+                for p, q in zip(piece, piece[1:]) if (p[0] <= x < q[0]) or (q[0] <= x < p[0]))
+    return max((b - a for a, b in zip(ys[1::2], ys[2::2])), default=0.0)
+
+
+def check_open_heads(glyphset: GlyphSet, style: str) -> None:
+    """The small shapes that fill first: the hamza on a letter keeps an
+    opening in its head, and the head of a joined ain or ghain a counter."""
+    shut = []
+    for name in ("uni0654", "uni0655", *forms_of(glyphset, ("uni0623", "uni0624", "uni0625", "uni0626")),
+                 "uni0643", "uni0643.fina"):
+        mark = min(outer_contours(glyphset, name), key=lambda c: abs(signed_area(c)))
+        opening = head_opening(mark)
+        if opening < HAMZA_OPENING:
+            shut.append(f"{name} {opening:.0f}")
+    check(f"{style} small hamzas keep their heads open by {HAMZA_OPENING}", not shut, ", ".join(shut))
+    shut = [name for name in ("uni0639.medi", "uni0639.fina", "uni063A.medi", "uni063A.fina")
+            if len(polylines(glyphset, name)) == len(outer_contours(glyphset, name))]
+    check(f"{style} a joined ain's head keeps its counter", not shut, ", ".join(shut))
+
+
 def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     """A hamza or madda drawn into a letter is a piece of its own, at least
     HAMZA_CLEARANCE from the letter; alef and lam reach the top of l, and an
@@ -561,6 +591,7 @@ def main() -> None:
         check_hanging(font, glyphset, style, path)
         check_arabic_joins(font, glyphset, style)
         check_arabic_marks(font, glyphset, style)
+        check_open_heads(glyphset, style)
         check_arabic_digits(font, glyphset, style)
     if failures:
         raise SystemExit(f"{len(failures)} design check(s) failed")

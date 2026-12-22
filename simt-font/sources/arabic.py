@@ -16,6 +16,7 @@ from typing import Optional
 
 from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TALL, TIP, TOOTH, YEH, YEH_TIP, A, overlap
 from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
+from geom import Cap
 from latin_base import CUT, Glyph, oval_arc_path
 
 Forms = dict[str, Glyph]
@@ -143,9 +144,9 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
         if hamza:
             # alone, in the lap between the bowl's tip and the S head; over the bowl at the end
             if form == "isol":
-                a.hamza(xr - 225 - a.e * 0.5, h, s=0.74, gap=90)
+                a.hamza(xr - 225 - a.e * 0.5, h, s=0.76, w=0.52, gap=90)
             else:
-                a.hamza(xm - 16, h, s=0.74, gap=64)
+                a.hamza(xm - 16, h, s=0.76, w=0.52, gap=64)
         a.ax = xm + 20
         out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
     return out
@@ -239,11 +240,12 @@ def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
 
 # ====================================================================== hah, ain
 
-def _c_bowl_nodes(a: A, xl: float, xt: float) -> list[tuple[float, ...]]:
+def _c_bowl_nodes(a: A, xl: float, xt: float, side: float = -40) -> list[tuple[float, ...]]:
     """The open bowl of hah and ain after its start: down the left side,
-    along the bottom, and up to a tail on the right."""
+    along the bottom, and up to a tail on the right. side: the height at
+    which the left side runs straight down."""
     yb = a.low(BOWL)
-    return [(xl, -40, 270), (xl + 210 + a.e * 0.4, yb, 0), (xt, yb + 70, 38)]
+    return [(xl, side, 270), (xl + 210 + a.e * 0.4, yb, 0), (xt, yb + 70, 38)]
 
 
 def _hat(a: A) -> float:
@@ -346,15 +348,15 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
                 # curve on the left is what tells it from the joined hah's point
                 rx, ry = 116 + a.e * 0.6, 180 + a.e * 0.2
                 cx = 40 + rx
-                a.oval_arc(cx, ry, rx, ry, 34, 272, start=("tilt", 0))
-                a.join(0, cx - 6)
+                a.oval_arc(cx, ry, rx, ry, 34, 270, start=("tilt", 0))
+                a.join(0, cx)      # the foot ends square, level with the curve's
             else:
                 rx, ry = 124 + a.e * 0.4, 130
                 cx = 40 + rx
-                arc = a.bend(oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262))
-                bowl = a.spline([(arc.cur[0], arc.cur[1], 226)]
-                                + _c_bowl_nodes(a, a.v / 2, cx + rx + 40))
-                a.stroke(a.chain(arc, bowl), start=("tilt", 0), end=a.rise)
+                arc = oval_arc_path(cx, low + ry, rx - a.v / 2, ry - a.h / 2, 42, 262)
+                bowl = a.spline([(*arc.cur, 226)] + _c_bowl_nodes(a, a.v / 2, cx + rx + 40))
+                # one path, so the waist's point is one straight cut
+                a.stroke(a.chain(a.bend(arc), bowl), start=("tilt", 0), end=a.rise)
             top = low + 2 * ry
             xm = cx
         elif form == "medi":
@@ -375,9 +377,12 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             head = a.path((xm + 56, h / 2)).L((xb2, yt)).L((xa, yt)).L((xm - 56, h / 2))
             top = yt + h / 2
             right = xb2 + 56
-            bowl = a.spline([(xm - 56, h / 2, 236)] + _c_bowl_nodes(a, a.v / 2 - 10, xb2 + 10))
+            # the bowl leaves the head level and turns down low, so its inside
+            # is one round curve and not a fold under the join
+            bowl = a.spline([(xm - 56, h / 2, 184)]
+                            + _c_bowl_nodes(a, a.v / 2 - 10, xb2 + 10, side=-78))
             a.stroke(a.chain(head, bowl), start=("cut", 0), end=a.rise)
-            a.join(xm, right)
+            a.join(xm - 56, right)     # to the left leg, so the head is closed
         a.freeze()
         if dot:
             a.dots(1, xm, top, gap=70)
@@ -409,11 +414,14 @@ def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
     return out
 
 
-def _tail(a: A, head: list[tuple[float, ...]], xl: float) -> None:
-    """The reh and waw tail: down and away to the left under the line."""
-    x, y = head[-1][0], head[-1][1]
-    a.nodes(head + [(x - 70, -120, 228), (xl, a.low(TAIL), 196)], start=a.rise,
-            end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+def _tail(a: A, nodes: list[tuple[float, ...]], start: Cap = "butt") -> None:
+    """The reh and waw tail: down and away to the left under the line, thinning
+    to its end. It ends at x = 0 with its lower edge, thinned, at TAIL's depth,
+    so the underside never turns up again."""
+    thin = 0.78
+    end = a.low(TAIL) - a.h * a.s * (1 - thin) / 2
+    a.nodes(nodes + [(0, end, 196)], start=start, end=("tilt", 0),
+            profile=[(0.0, 1.0), (0.6, 1.0), (1.0, thin)])
 
 
 def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
@@ -423,14 +431,13 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
         h = a.h
         xr = 190 + a.e * 0.6
         if form == "isol":
-            _tail(a, [(xr, a.top(290), -90), (xr, 60, -90)], 0)
+            _tail(a, [(xr, a.top(290), -90), (xr, 60, -90), (xr - 70, a.low(TAIL) + 55, 228)],
+                  start=a.rise)
             right: object = "S"
             dot_y, gap = 290.0, 70
         else:
             right = xr + 70
-            a.nodes([(right, h / 2, 180), (xr + 20, h / 2, 196), (xr - 60, -120, 228),
-                     (0, a.low(TAIL), 196)], end=("tilt", 0),
-                    profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+            _tail(a, [(right, h / 2, 180), (xr + 34, h / 2, 180), (xr - 60, a.low(TAIL) + 55, 228)])
             dot_y, gap = h, 80
         a.freeze()
         if n:
@@ -447,8 +454,9 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
         a = A(P)
         cx, rx, ry = _head(a, 60 + a.e * 0.5)
         xa = cx + rx - a.v / 2
-        a.nodes([(xa, ry, -90), (xa - 22, -60, 246), (xa - 110, -150, 208), (0, a.low(TAIL), 192)],
-                end=("tilt", 0), profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.78)])
+        # the side leaves the head straight down and only leans in: at a flatter
+        # angle it swung out past the head first; and the tail falls to its end
+        _tail(a, [(xa, ry, -90), (xa - 26, a.low(TAIL) + 124 + 40 * a.heavier, 250)])
         right: object = "O"
         if form == "fina":
             right = xa + 70
@@ -634,7 +642,7 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.join(xs, right)
                 a.square_foot(xs)
             xm = xs * 0.44
-            a.hamza(xm, h, s=0.6, w=a.v * 0.58, gap=100)
+            a.hamza(xm, h, s=0.66, w=0.45, gap=92)
             a.ax = xm
         a.freeze()
         left = "join" if joined else "T"
@@ -730,7 +738,7 @@ def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
 
 def hamza_glyph(P: Params) -> Glyph:
     a = A(P)
-    a.hamza(0, 0, s=1.4 * a.s, w=a.v * 0.86, gap=20)
+    a.hamza(0, 0, s=1.4 * a.s, w=0.86, gap=20, letter=True)
     a.ax = 0
     return a.finish("uni0621", 0x621, "O", "O")
 

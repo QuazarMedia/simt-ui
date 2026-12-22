@@ -31,16 +31,20 @@ def arch(b, xl, xr, leg=True, end=None, end_cap="butt"):
     yA = X + OV - b.H / 2
     s = (xl + W * 0.12, ARCH_FROM)
     xm = xl + (xr - xl) * 0.5 + 10
-    p = b.path(s).C((s[0] + 6, s[1] + 105), (xm - (xm - s[0]) * 0.62, yA), (xm, yA))
-    if end is None:
-        yR = X - 215
-        p.C((xm + (xr - xm) * 0.6, yA), (xr, yR + (yA - yR) * 0.6), (xr, yR))
-        if leg:
-            p.L((xr, 0))
-    else:
+
+    def line(leg, end):
+        p = b.path(s).C((s[0] + 6, s[1] + 105), (xm - (xm - s[0]) * 0.62, yA), (xm, yA))
+        if end is None:
+            yR = X - 215
+            p.C((xm + (xr - xm) * 0.6, yA), (xr, yR + (yA - yR) * 0.6), (xr, yR))
+            return p.L((xr, 0)) if leg else p
         ex, ey = end
-        p.C((xm + (ex - xm) * 0.55, yA), (ex - 12, ey + 18), (ex, ey))
-    b.stroke(p, start="butt", end=end_cap, profile=[(0.0, JOIN_SCALE), (0.24, 1.0)])
+        return p.C((xm + (ex - xm) * 0.55, yA), (ex - 12, ey + 18), (ex, ey))
+    p = line(leg, end)
+    # the pen reaches its full width as far from the stem as in n, however
+    # short the arch: any sooner and the crotch under it bulges
+    full = 0.24 * line(True, None).length() / p.length()
+    b.stroke(p, start="butt", end=end_cap, profile=[(0.0, JOIN_SCALE), (full, 1.0)])
 
 
 def g_n(P, name="n", uni=0x6E, asc=False):
@@ -203,7 +207,9 @@ def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None
     yt = top + OV - h / 2
     yb = bottom - OV + h / 2
     xf = xs + sgn * (width - W / 2)          # far side, centre line
-    xm = xs + sgn * (width * 0.47)           # crest and trough
+    # crest and trough: a bolder weight turns sooner, or the turn is tighter
+    # than half its pen and the counter gets corners
+    xm = xs + sgn * width * (0.47 - 0.16 * max(0.0, b.heft))
     cy = (top + bottom) / 2
     jt = top - 150 if join_top is None else join_top
     jb = bottom + 140 if join_bot is None else join_bot
@@ -219,7 +225,10 @@ def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None
     p.C((xm + (xf - xm) * k, yt), (xf, cy + (yt - cy) * k), (xf, cy))
     p.C((xf, cy + (yb - cy) * k), (xm + (xf - xm) * k, yb), (xm, yb))
     p.C((xm + (s1[0] - xm) * 0.55, yb), (s1[0] + sgn * 8, s1[1] - 90), s1)
-    prof = [(0.0, JOIN_SCALE if thin_top else 1.0), (0.17, 1.0), (0.83, 1.0),
+    # a flush top starts without its join, so the rest of the line is shorter:
+    # the pen still thins over the same length at the foot
+    foot = 0.79 if flush_top else 0.83
+    prof = [(0.0, JOIN_SCALE if thin_top else 1.0), (0.17, 1.0), (foot, 1.0),
             (1.0, JOIN_SCALE if thin_bot else 1.0)]
     b.stroke(p, w, profile=prof)
 
@@ -281,7 +290,9 @@ def g_a(P):
     # the bowl: out of the stem along its top, round the left, back up thinly
     p = b.spline([(xs, yt, 180), (xl + 150, yt, 180, 0.9), (xl, 145, -90), (xl + 150, yb, 0),
                   (xs - W * 0.14, 125, 72)], 1.08)
-    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (0.8, 1.0), (1.0, JOIN_SCALE)])
+    # a heavy pen thins only once it rises to the stem, or the counter's floor dips
+    thins = 0.92 if b.heft > 0.4 else 0.8
+    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0), (1.0, JOIN_SCALE)])
     return b.fit("a", 0x61, "O", "S")
 
 

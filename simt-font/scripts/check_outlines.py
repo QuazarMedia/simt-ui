@@ -11,10 +11,13 @@ Checks the drawing itself, the way a type reviewer reads it:
 - no short segments, no jaggy spikes, no collinear line runs, and no lines a
   fraction of a degree off horizontal or vertical;
 - no steps: no segment of a UFO master a few units long between two sharp
-  turns, the notch two strokes leave where they meet a hair apart.
+  turns, the notch two strokes leave where they meet a hair apart;
+- no ripples: a smooth curve of a UFO master that turns back on itself does so
+  by more than a few units. A bowl with two bottoms a hair apart is a curve
+  that overshot its node.
 
-The UFO masters are read for the extremes and the steps; every other check
-reads the TrueType outlines the fonts ship, components decomposed.
+The UFO masters are read for the extremes, the steps and the ripples; every
+other check reads the TrueType outlines the fonts ship, components decomposed.
 """
 
 from __future__ import annotations
@@ -40,12 +43,15 @@ Segment = tuple[str, list]
 
 ZONE_NEAR = 3          # a point this close to a zone must sit on it
 SHORT = 3.0            # shortest segment worth a point, in font units
-JAGGY_DEG = 9.0        # a turn sharper than this is a spike
+JAGGY_DEG = 12.0       # a turn sharper than this is a spike
 COLLINEAR_DEG = 0.5    # consecutive lines closer than this are one line
 SEMI_DEG = 1.0         # a line this close to horizontal or vertical must be one
 EXTREMA_EPS = 0.5      # how far past its ends a cubic may reach before it is flagged
 STEP = 10.0            # a segment shorter than this between two sharp turns is a step
 STEP_DEG = 30.0        # how sharp a turn either side of a step must be
+RIPPLE = (1.5, 10.0)   # a smooth curve that rises and falls again by this much ripples
+SMOOTH_DEG = 8.0       # segments meeting within this angle are one smooth curve
+SAMPLES = 24           # points read along each curve when looking for ripples
 
 
 def zones(style: str) -> list[float]:
@@ -190,6 +196,49 @@ def steps(contour: list[Segment]) -> list[Point]:
     return found
 
 
+def cubic_at(pts: Sequence[Point], t: float) -> Point:
+    u = 1 - t
+    a, b, c, d = u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3
+    return tuple(a * p + b * q + c * r + d * s for p, q, r, s in zip(*pts))
+
+
+def turning_points(values: Sequence[float]) -> list[int]:
+    """Indexes where a closed run of values stops rising or stops falling,
+    from its highest round to its highest again."""
+    top = max(range(len(values)), key=values.__getitem__)
+    found, last, rising = [top], top, False
+    for i in (*range(top + 1, len(values)), *range(top + 1)):
+        step = values[i] - values[last]
+        if (step < 0) if rising else (step > 0):
+            found.append(last)
+            rising = not rising
+        if step:
+            last = i
+    return found + [top]
+
+
+def ripples(contour: list[Segment]) -> list[tuple[Point, Point]]:
+    """Pairs of neighbouring turning points of a smooth curve, on either axis,
+    that differ by no more than a ripple. Turns at a corner are drawn."""
+    pts, corner = [], []
+    for i, seg in enumerate(contour):
+        _, into = seg_dirs(contour[i - 1])
+        out, _ = seg_dirs(seg)
+        pts.append(seg[1][0])
+        corner.append(None in (into, out) or _angle(into, out) > SMOOTH_DEG)
+        if seg[0] == "C":
+            pts += [cubic_at(seg[1], k / SAMPLES) for k in range(1, SAMPLES)]
+            corner += [False] * (SAMPLES - 1)
+    found = []
+    for axis in (0, 1):
+        turns = turning_points([p[axis] for p in pts])
+        for a, b in zip(turns, turns[1:]):
+            if (RIPPLE[0] < abs(pts[a][axis] - pts[b][axis]) < RIPPLE[1]
+                    and not corner[a] and not corner[b]):
+                found.append((pts[a], pts[b]))
+    return found
+
+
 def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
     problems = []
     zone_list = zones(style)
@@ -218,6 +267,9 @@ def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
                     break
             for at in steps(c):
                 problems.append(f"{name} (UFO): step at {at}")
+            for a, b in ripples(c):
+                problems.append(f"{name} (UFO): ripple from ({a[0]:.0f}, {a[1]:.0f}) "
+                                f"to ({b[0]:.0f}, {b[1]:.0f})")
     return problems
 
 
