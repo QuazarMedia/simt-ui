@@ -42,10 +42,11 @@ body{margin:0;background:#EEF1F5;color:#15233F;font-family:'Simt Font';width:160
 """
 
 LATIN = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>"
-         "0123456789 .,:;!?¡¿&amp;@#%*/+−=×÷&lt;&gt;€$£¥°§¶<br>"
+         "0123456789 .,:;!?¡¿&amp;@#%*/+−=×÷&lt;&gt;€$£¥₹°§¶<br>"
          "‘’“”«»‹›()[]{}–—… ÀÁÂÄÅÆÇÉÈÊËÍÎÏÑÓÔÖØŒÚÛÜŸ ßàáâäåæçéèêëíîïñóôöøœúûüÿ")
 ARABIC = ("ا أ إ آ ء ب ت ث پ ج ح خ چ د ذ ر ز ژ س ش ص ض ط ظ ع غ ف ق ك ک گ ل م ن ه ة و ؤ ي ى ئ ی<br>"
-          "لا لأ لإ لآ · بَ بِ بُ بّ بْ بً بٍ بٌ · ٠١٢٣٤٥٦٧٨٩ · ، ؛ ؟")
+          "ٹ ڈ ڑ ں ھ ہ ے ٱ ݣ ٮ ٯ ڡ · ۰۱۲۳۴۵۶۷۸۹ · ٪ ؉ ٫ ٬ ؍ ٭ ۔ ﴿ ﴾<br>"
+          "لا لأ لإ لآ لٱ · بَ بِ بُ بّ بْ بً بٍ بٌ · ٠١٢٣٤٥٦٧٨٩ · ، ؛ ؟")
 TEXT_LA = ("A bearing is the angle a traveller holds against north. Simt draws every terminal on one "
            "bearing, so Latin leans the way it is read, and its Arabic answers from the other side.")
 TEXT_AR = "السمت هو الاتجاه الذي يسلكه المسافر نحو هدفه، كالبوصلة التي تشير دائماً إلى الشمال. والخط الذي يحفظ وجهته يبقى واضحاً مهما طال الطريق."
@@ -74,7 +75,7 @@ def overview(style: str) -> tuple[str, int]:
             f'<div class="hero"><span>Simt<span class="needle">.</span></span><span lang="ar">سمت</span></div>'
             f'<p class="set">{LATIN}</p><p class="set ar" lang="ar">{ARABIC}</p>'
             f'<div class="text"><p>{html.escape(TEXT_LA)}</p><p class="ar" lang="ar">{TEXT_AR}</p></div></div>')
-    return body, 1100
+    return body, 1170
 
 
 def matched() -> tuple[str, int]:

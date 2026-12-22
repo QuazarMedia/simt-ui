@@ -1,6 +1,6 @@
 # Simt Font
 
-Project release **0.6.3** · Font software version **2.103**
+Project release **0.7.0** · Font software version **2.200**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
@@ -42,8 +42,8 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
 - `scripts/check-integrity.py` — offline verification script (checksums, name table, cmap, license)
 - `scripts/check_ufo_sources.py` — verifies that each TTF glyph is the build's conversion of its UFO master, and the metrics, Unicode mappings, metadata and features
-- `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments, no steps where strokes meet
-- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear, hamzas clear of their letter, alef and lam as tall as l
+- `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments, no steps where strokes meet, no ripples in a curve
+- `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear, hamzas and small tahs clear of their letter and open, accented letters kerned as their base, alef and lam as tall as l
 - `scripts/check_shaping.py` — Arabic shaping through HarfBuzz: joining forms and lam-alef, and no collision between dots, marks and neighbouring letters
 - `scripts/check_fontspector_report.py` — narrow QA gate for the documented U+0331 subset-data issue
 - `scripts/package_google_fonts.py` — builds the exact `ofl/simtfont` contribution package
@@ -51,6 +51,34 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## What's new in 0.7.0
+
+Font software version `2.200` completes Google Fonts' Arabic Core, adds the rupee sign, and
+cleans the outlines a type reviewer would flag. The design is the same: apart from the new
+characters, only waw and its hamza form change width, by at most 7 units.
+
+- **Urdu, and the rest of Arabic Core.** 36 new characters bring the Arabic to all 224 of
+  GF Arabic Core: the Urdu letters ٹ ڈ ڑ ں ھ ہ ے with their joining forms, alef wasla ٱ and its
+  lam-alef, the dotless ٮ ٯ ڡ, the Moroccan ݣ, the Persian and Urdu digits ۰–۹, the signs
+  ٪ ؉ ٫ ٬ ؍ ٭ ۔, the ornate parentheses ﴿ ﴾, four Quranic and Urdu marks, and the dotted circle
+  that carries a mark shown on its own. The Latin gains ₹.
+- **Smoother curves.** Curves that overshot their own turning point, and so rippled by a few
+  units, now turn once: the bowls and arches of the Latin lowercase, the bowl of ain, and the
+  tails of reh and waw. ß, ẞ and ع are each one continuous stroke, and the final ain's head,
+  which stood open at its foot, is closed.
+- **Small shapes stay open.** The hamza over or under a letter keeps an opening in its head in
+  both weights, a joined ain keeps its counter in Bold, and the bars of the Bold yen no longer
+  crowd each other.
+- **Accented letters kern like their base.** Tā is set as tight as Ta, in every kerning class,
+  and no accent comes closer than 30 units to its neighbour. In Bold, Yä used to touch.
+- **Google Fonts rules.** The copyright line has the exact form Google Fonts asks for, the
+  fonts carry the `prep` table of an unhinted font and state the code pages they cover, the
+  package lists the source of each file, and the article is rewritten with an image.
+- **Checks.** The outline check finds ripples; the design check measures the heads of small
+  hamzas, the counters of the small tah and the wasla, and the kerning of accented letters;
+  the shaping check covers Urdu, the new digits and the dotted circle; and the Google Fonts
+  workflow now passes the article to Fontspector.
 
 ## What's new in 0.6.3
 
@@ -351,6 +379,11 @@ opens or updates a pull request in `google/fonts` only after that gate passes.
 
 Before the first submission:
 
+The family was first submitted at version 1.000 in
+[google/fonts issue 11525](https://github.com/google/fonts/issues/11525), which was closed on
+2 December 2026 because the outlines did not meet the required quality. Show the redrawn
+outlines there, or in a new issue that links to it, before opening a pull request.
+
 1. [Open an Add Font issue](https://github.com/google/fonts/issues/new?assignees=&labels=I+New+Font%2C+II+Submission&template=1_add-font.md&title=Add+%5BFont+Name%5D)
    in `google/fonts`; Google Fonts requires an issue before a font PR.
 2. [Sign the Google Contributor License Agreement](https://cla.developers.google.com/about)
@@ -371,16 +404,17 @@ the family. See the [official contribution guide](https://googlefonts.github.io/
 
 ## Status and next steps
 
-Version 2.103 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
+Version 2.200 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
 parametrically from the design rules. These steps remain recommended:
 
 - **Optical review by hand** in the included UFO sources: curve tension and spacing proofs at
   text sizes. Port approved changes back into the parametric generator before rebuilding.
-- **Native-reader testing** of the hah, ain and kaf families with Arabic and Persian readers.
+- **Native-reader testing** of the hah, ain and kaf families with Arabic and Persian readers,
+  and of the Urdu letters ھ ہ ے and the small tah with Urdu readers.
 - **Spacing and kerning.** Latin has basic class kerning; Arabic needs its own kerning pass.
 - **WOFF2.** Create with `fonttools ttLib.woff2 compress SimtFont-Regular.ttf` (needs `brotli`).
 - **Hinting.** Run ttfautohint for crisper Windows rendering at small sizes.
-- **Wider coverage.** Persian digits ۴ ۵ ۶, Urdu letters, and additional Latin
+- **Wider coverage.** The Urdu shapes of ۴ ۶ ۷ under the Urdu language tag, and Latin
   Extended-A characters beyond the Google Fonts Latin Core set.
 - **Variable font.** Add the planned axes: weight, slit opening (SLIT) and horizon length (HRZN).
 - **Google Fonts QA.** Fix every non-exempt failure reported by the `google-fonts`

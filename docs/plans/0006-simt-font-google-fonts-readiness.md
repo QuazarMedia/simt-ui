@@ -1,8 +1,8 @@
 # Plan 0006 — Simt Font: ready for a second Google Fonts submission
 
-Status: **in progress**. Opened 2026-12-22 after the owner asked whether the font is ready for a
-Google Fonts pull request, and for the remaining issues to be fixed without regressions and
-without changing the design.
+Status: **done in this repository**; the submission itself is the owner's. Opened 2026-12-22
+after the owner asked whether the font is ready for a Google Fonts pull request, and for the
+remaining issues to be fixed without regressions and without changing the design.
 
 ## 1. Scope
 
@@ -18,7 +18,7 @@ without changing the design.
 
 ## 2. Decision basis
 
-- Google Fonts declined 1.100 on the quality and consistency of its outlines (issue 11525,
+- Google Fonts declined 1.000 on the quality and consistency of its outlines (issue 11525,
   2026-12-02). Fontspector passes 2.103 but for the known U+0331 subsetting failures, so what is
   left is what a tool does not see. Each fault found by eye gets a check that fails on 2.103.
 - Google Fonts asks a family that claims a script for that script's Core glyph set. 2.103 has all
@@ -32,5 +32,5 @@ without changing the design.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | G01 | Outline faults and the checks that missed them | font | M | `simt-font/sources/`, `simt-font/scripts/check_outlines.py`, `simt-font/scripts/check_design.py` | — | Done | 763cd19; `build.sh` green; the new checks fail on the 2.103 binaries |
 | G02 | Arabic Core complete, the rupee sign | font | L | `simt-font/sources/`, `simt-font/scripts/` | G01 | Done | 507a672; `build.sh` green; Latin Core 319/319, Arabic Core 224/224 |
-| G03 | Google Fonts rules: copyright line, unhinted tables, kerning of accented letters, METADATA, article, workflow | font | M | `simt-font/sources/build.py`, `simt-font/google-fonts/`, `simt-font/OFL.txt`, `.github/workflows/google-fonts.yml`, `scripts/test_google_fonts_workflow.py` | G02 | Done | this commit; Fontspector 1.9.1 with the article: only the five known U+0331 results fail |
-| G04 | Release prepared: version, binaries, previews, specimen, notes | font | S | `simt-font/`, `CHANGELOG.md`, `README.md`, `NOTICE`, `scripts/test_check_release.py` | G03 | Open | |
+| G03 | Google Fonts rules: copyright line, unhinted tables, kerning of accented letters, METADATA, article, workflow | font | M | `simt-font/sources/build.py`, `simt-font/google-fonts/`, `simt-font/OFL.txt`, `.github/workflows/google-fonts.yml`, `scripts/test_google_fonts_workflow.py` | G02 | Done | c5cf1e2; Fontspector 1.9.1 with the article: only the five known U+0331 results fail |
+| G04 | Release prepared: version, binaries, previews, specimen, notes | font | S | `simt-font/`, `CHANGELOG.md`, `README.md`, `NOTICE`, `scripts/test_check_release.py` | G03 | Done | this commit; font 2.200, project 0.7.0; `check_release.py --tag-version 0.7.0` passes; not tagged, not pushed |

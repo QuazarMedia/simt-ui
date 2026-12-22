@@ -46,6 +46,26 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.7.0 — 2026-12-22
+
+### Added
+
+- Font software version `2.200` (project release `0.7.0`). The 36 characters of GF Arabic Core the font lacked: the Urdu letters ٹ ڈ ڑ ں ھ ہ ے, alef wasla and its lam-alef, the dotless ٮ ٯ ڡ, ݣ, the Persian and Urdu digits ۰–۹, the signs ٪ ؉ ٫ ٬ ؍ ٭ ۔, the ornate parentheses, four marks and the dotted circle. The Latin gains the rupee sign. Each font has 574 glyphs, from 507.
+- Checks that fail on 2.103: ripples in a curve, the heads of small hamzas, the counters of a joined ain, the small tah and the wasla, and the kerning of accented letters.
+
+### Changed
+
+- Outlines: curves that overshot their turning point no longer ripple, ß, ẞ and ع are each one continuous stroke, the tails of reh and waw share one drawing, and the bars of the Bold yen stand apart. Waw is 4 units narrower in Regular and 7 in Bold.
+- Kerning: accented letters join their base letter's class, and a pair whose accent would come closer than 30 units to its neighbour takes the kern that stops there.
+- The copyright line is `Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui)`, the exact form Google Fonts asks for. The author stays credited in the designer and manufacturer names and in `AUTHORS.txt`.
+- The fonts carry the `prep` table of an unhinted font, and their Unicode ranges and code pages are computed from the character map.
+- Google Fonts package: `METADATA.pb` lists each file's source, and the article is rewritten, with an image.
+
+### Fixed
+
+- The final ain's head stood open at its foot, small hamzas filled at text sizes, and in Bold Yä touched.
+- The Google Fonts article linked to a page that does not exist. The `google-fonts` workflow now passes the article to Fontspector, which reports such links.
+
 ## simt-font 0.6.3 — 2026-12-20
 
 ### Changed
