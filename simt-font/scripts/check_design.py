@@ -50,6 +50,7 @@ STYLES = ("Regular", "Bold")
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
 HAMZA_OPENING = 10     # least opening of a small hamza's head
+RING_OPENING = 34      # least height of the counter in a small tah or a wasla
 TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
 failures = []
 
@@ -416,13 +417,13 @@ def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> N
 
 # ---------------------------------------------------------------- Arabic
 
-ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩"
+ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹"
 
 
 def check_arabic_digits(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    """The Arabic-Indic digits share their own tabular advance, sit centred
+    """The Arabic-Indic and Persian digits share their own tabular advance, sit centred
     on it with room to spare on both sides, and stay apart from one another:
-    ٢ and ٣ are told apart by their teeth, ٥ and ٩ keep a counter."""
+    ٢ and ٣ are told apart by their teeth, ٥, ٩ and ۵ keep a counter."""
     sx = font_build.WEIGHTS[style]["sx"]
     hmtx, glyf = font["hmtx"], font["glyf"]
     want = round(DIGITW * sx)
@@ -444,8 +445,8 @@ def check_arabic_digits(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     check(f"{style} each tooth widens ٢ and ٣ by a cup of 100 or more",
           widths[1] - widths[0] >= 100 and widths[2] - widths[1] >= 100,
           ", ".join(f"{c} {w:.0f}" for c, w in zip("١٢٣", widths)))
-    open_ = [c for c in "٥٩" if glyf[name_of(font, c)].numberOfContours != 2]
-    check(f"{style} ٥ and ٩ keep their counters", not open_, ", ".join(open_))
+    open_ = [c for c in "٥٩۵" if glyf[name_of(font, c)].numberOfContours != 2]
+    check(f"{style} ٥, ٩ and ۵ keep their counters", not open_, ", ".join(open_))
 
 
 def check_arabic_joins(font: TTFont, glyphset: GlyphSet, style: str) -> None:
@@ -454,7 +455,7 @@ def check_arabic_joins(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     hmtx = font["hmtx"]
     band = (-30, 220)
     broken = []
-    names = [n for n in font.getGlyphOrder() if n.startswith("uni06") and
+    names = [n for n in font.getGlyphOrder() if n.startswith(("uni06", "uni07")) and
              n.endswith((".init", ".medi", ".fina"))]
     for name in names:
         adv = hmtx[name][0]
@@ -468,9 +469,11 @@ def check_arabic_joins(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 
 HAMZA_CARRIERS = ("uni0622", "uni0623", "uni0624", "uni0625", "uni0626", "uni0643",
-                  "uni0644_uni0622", "uni0644_uni0623", "uni0644_uni0625")
+                  "uni0644_uni0622", "uni0644_uni0623", "uni0644_uni0625",
+                  "uni0671", "uni0644_uni0671", "uni0679", "uni0688", "uni0691")
+RINGED = ("uni0671", "uni0679", "uni0688", "uni0691")   # letters under a wasla or a small tah
 TALL_STROKES = ("uni0627", "uni0644", "uni0644_uni0627")
-CAPPED_STROKES = ("uni0622", "uni0623")  # in the ligatures the lam stands taller beside them
+CAPPED_STROKES = ("uni0622", "uni0623", "uni0671")  # in the ligatures the lam stands taller beside them
 
 
 def signed_area(contour: list[Point]) -> float:
@@ -534,12 +537,20 @@ def check_open_heads(glyphset: GlyphSet, style: str) -> None:
     shut = [name for name in ("uni0639.medi", "uni0639.fina", "uni063A.medi", "uni063A.fina")
             if len(polylines(glyphset, name)) == len(outer_contours(glyphset, name))]
     check(f"{style} a joined ain's head keeps its counter", not shut, ", ".join(shut))
+    shut = []
+    for name in ("uni0615", *forms_of(glyphset, RINGED)):
+        ink = outer_contours(glyphset, name)
+        holes = [c for c in polylines(glyphset, name) if c not in ink]
+        height = max((max(y for _, y in c) - min(y for _, y in c) for c in holes), default=0)
+        if height < RING_OPENING:
+            shut.append(f"{name} {height:.0f}")
+    check(f"{style} small tahs and waslas keep a counter {RING_OPENING} high", not shut, ", ".join(shut))
 
 
 def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    """A hamza or madda drawn into a letter is a piece of its own, at least
+    """A hamza, madda, wasla or small tah drawn into a letter is a piece of its own, at least
     HAMZA_CLEARANCE from the letter; alef and lam reach the top of l, and an
-    alef under a hamza or madda stops at the capital height."""
+    alef under one of them stops at the capital height."""
     close = []
     for name in forms_of(glyphset, HAMZA_CARRIERS):
         if name.startswith("uni0643") and not name.endswith(("uni0643", ".fina")):
@@ -551,7 +562,7 @@ def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
         gap = min(gap_between(mark, pieces[0]) for mark in pieces[1:])
         if gap < HAMZA_CLEARANCE:
             close.append(f"{name} {gap:.0f}")
-    check(f"{style} hamza and madda clear their letter by {HAMZA_CLEARANCE}", not close,
+    check(f"{style} hamza, madda, wasla and small tah clear their letter by {HAMZA_CLEARANCE}", not close,
           ", ".join(close))
     tall = bounds(glyphset, "l")[3]
     off = []

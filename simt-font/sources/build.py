@@ -71,9 +71,9 @@ def collect(P, with_arabic=True):
     glyphs += latin.build_latin(P)
     feats = ""
     if with_arabic:
-        import arabic
+        from arabic_build import build_arabic
 
-        ag, feats = arabic.build_arabic(P)
+        ag, feats = build_arabic(P)
         glyphs += ag
     # zero-width controls, and the line and paragraph separators
     for name, u in (
@@ -343,7 +343,8 @@ def latin_marks(glyphs, W):
     lines += ["feature mark {", "  script latn;"]
     for g in glyphs:
         latin_letter = any(unicodedata.name(chr(u), "").startswith("LATIN ") for u in g.uni)
-        if not (g.contours or g.components) or not (latin_letter or g.name in SOFT_DOTTED.values()):
+        carries = latin_letter or g.name in SOFT_DOTTED.values() or 0x25CC in g.uni
+        if not (g.contours or g.components) or not carries:
             continue
         # over an accented letter a mark stacks on the accent
         stacked = any(cn in LATIN_MARK_ANCHORS for cn, _, _ in g.components)

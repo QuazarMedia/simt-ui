@@ -29,6 +29,7 @@ feature kern {
   pos f backslash 60;
   pos f bar 25;
   pos f yen 45;
+  pos f uni20B9 30;
   pos f Eth 10;
   pos f Dcroat 10;
   pos f hbar 90;
@@ -101,6 +102,7 @@ feature kern {
   pos dcroat degree 65;
   pos dcroat dollar 40;
   pos dcroat yen 95;
+  pos dcroat uni20B9 80;
   pos dcroat section 65;
   pos dcroat trademark 80;
   pos dcroat paragraph 60;
@@ -290,6 +292,7 @@ feature kern {
   pos Euro hbar 50;
   pos sterling hbar 50;
   pos yen hbar 65;
+  pos uni20B9 hbar 20;
   pos section hbar 10;
   pos trademark hbar 25;
   pos paragraph hbar 25;
@@ -623,6 +626,7 @@ feature mark {
   pos base oe <anchor 476 588> mark @MC_top;
   pos base ae <anchor 436 588> mark @MC_top;
   pos base OE <anchor 574 770> mark @MC_top;
+  pos base uni25CC <anchor 295 590> mark @MC_top;
 } mark;
 feature mkmk {
   script latn;
@@ -645,7 +649,10 @@ feature init {
     sub uni062A by uni062A.init;
     sub uni062B by uni062B.init;
     sub uni067E by uni067E.init;
+    sub uni066E by uni066E.init;
+    sub uni0679 by uni0679.init;
     sub uni0646 by uni0646.init;
+    sub uni06BA by uni06BA.init;
     sub uni064A by uni064A.init;
     sub uni0649 by uni0649.init;
     sub uni0626 by uni0626.init;
@@ -663,13 +670,18 @@ feature init {
     sub uni0639 by uni0639.init;
     sub uni063A by uni063A.init;
     sub uni0641 by uni0641.init;
+    sub uni06A1 by uni06A1.init;
     sub uni0642 by uni0642.init;
+    sub uni066F by uni066F.init;
     sub uni0643 by uni0643.init;
     sub uni06A9 by uni06A9.init;
     sub uni06AF by uni06AF.init;
+    sub uni0763 by uni0763.init;
     sub uni0644 by uni0644.init;
     sub uni0645 by uni0645.init;
     sub uni0647 by uni0647.init;
+    sub uni06C1 by uni06C1.init;
+    sub uni06BE by uni06BE.init;
   } init_arab;
 } init;
 
@@ -680,7 +692,10 @@ feature medi {
     sub uni062A by uni062A.medi;
     sub uni062B by uni062B.medi;
     sub uni067E by uni067E.medi;
+    sub uni066E by uni066E.medi;
+    sub uni0679 by uni0679.medi;
     sub uni0646 by uni0646.medi;
+    sub uni06BA by uni06BA.medi;
     sub uni064A by uni064A.medi;
     sub uni0649 by uni0649.medi;
     sub uni0626 by uni0626.medi;
@@ -698,13 +713,18 @@ feature medi {
     sub uni0639 by uni0639.medi;
     sub uni063A by uni063A.medi;
     sub uni0641 by uni0641.medi;
+    sub uni06A1 by uni06A1.medi;
     sub uni0642 by uni0642.medi;
+    sub uni066F by uni066F.medi;
     sub uni0643 by uni0643.medi;
     sub uni06A9 by uni06A9.medi;
     sub uni06AF by uni06AF.medi;
+    sub uni0763 by uni0763.medi;
     sub uni0644 by uni0644.medi;
     sub uni0645 by uni0645.medi;
     sub uni0647 by uni0647.medi;
+    sub uni06C1 by uni06C1.medi;
+    sub uni06BE by uni06BE.medi;
   } medi_arab;
 } medi;
 
@@ -715,20 +735,26 @@ feature fina {
     sub uni062A by uni062A.fina;
     sub uni062B by uni062B.fina;
     sub uni067E by uni067E.fina;
+    sub uni066E by uni066E.fina;
+    sub uni0679 by uni0679.fina;
     sub uni0646 by uni0646.fina;
+    sub uni06BA by uni06BA.fina;
     sub uni064A by uni064A.fina;
     sub uni0649 by uni0649.fina;
     sub uni0626 by uni0626.fina;
     sub uni06CC by uni06CC.fina;
+    sub uni06D2 by uni06D2.fina;
     sub uni062C by uni062C.fina;
     sub uni062D by uni062D.fina;
     sub uni062E by uni062E.fina;
     sub uni0686 by uni0686.fina;
     sub uni062F by uni062F.fina;
     sub uni0630 by uni0630.fina;
+    sub uni0688 by uni0688.fina;
     sub uni0631 by uni0631.fina;
     sub uni0632 by uni0632.fina;
     sub uni0698 by uni0698.fina;
+    sub uni0691 by uni0691.fina;
     sub uni0633 by uni0633.fina;
     sub uni0634 by uni0634.fina;
     sub uni0635 by uni0635.fina;
@@ -738,20 +764,26 @@ feature fina {
     sub uni0639 by uni0639.fina;
     sub uni063A by uni063A.fina;
     sub uni0641 by uni0641.fina;
+    sub uni06A1 by uni06A1.fina;
     sub uni0642 by uni0642.fina;
+    sub uni066F by uni066F.fina;
     sub uni0643 by uni0643.fina;
     sub uni06A9 by uni06A9.fina;
     sub uni06AF by uni06AF.fina;
+    sub uni0763 by uni0763.fina;
     sub uni0644 by uni0644.fina;
     sub uni0645 by uni0645.fina;
     sub uni0647 by uni0647.fina;
     sub uni0629 by uni0629.fina;
+    sub uni06C1 by uni06C1.fina;
+    sub uni06BE by uni06BE.fina;
     sub uni0648 by uni0648.fina;
     sub uni0624 by uni0624.fina;
     sub uni0627 by uni0627.fina;
     sub uni0623 by uni0623.fina;
     sub uni0625 by uni0625.fina;
     sub uni0622 by uni0622.fina;
+    sub uni0671 by uni0671.fina;
   } fina_arab;
 } fina;
 
@@ -767,11 +799,13 @@ feature rlig {
     sub uni0644.medi uni0625.fina by uni0644_uni0625.fina;
     sub uni0644.init uni0622.fina by uni0644_uni0622;
     sub uni0644.medi uni0622.fina by uni0644_uni0622.fina;
+    sub uni0644.init uni0671.fina by uni0644_uni0671;
+    sub uni0644.medi uni0671.fina by uni0644_uni0671.fina;
   } rlig_lamalef;
 } rlig;
 
-markClass [uni064E uni064B uni064F uni064C uni0652 uni0651 uni0654 uni0653 uni0670] <anchor 0 0> @MC_arab_top;
-markClass [uni0650 uni064D uni0655] <anchor 0 0> @MC_arab_bottom;
+markClass [uni064E uni064B uni064F uni064C uni0652 uni0651 uni0654 uni0653 uni0670 uni0615 uni0658 uni06DB] <anchor 0 0> @MC_arab_top;
+markClass [uni0650 uni064D uni0655 uni0656] <anchor 0 0> @MC_arab_bottom;
 
 feature kern {
   script arab;
@@ -783,6 +817,8 @@ feature kern {
     pos uni0632.fina uni0625 <3 0 3 0>;
     pos uni0698 uni0625 <3 0 3 0>;
     pos uni0698.fina uni0625 <3 0 3 0>;
+    pos uni0691 uni0625 <3 0 3 0>;
+    pos uni0691.fina uni0625 <3 0 3 0>;
     pos uni0648 uni0625 <3 0 3 0>;
     pos uni0648.fina uni0625 <3 0 3 0>;
     pos uni0624 uni0625 <3 0 3 0>;
@@ -809,10 +845,22 @@ feature mark {
     pos base uni067E.init <anchor 330 635> mark @MC_arab_top <anchor 330 -505> mark @MC_arab_bottom;
     pos base uni067E.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -505> mark @MC_arab_bottom;
     pos base uni067E.fina <anchor 524 209> mark @MC_arab_top <anchor 524 -505> mark @MC_arab_bottom;
+    pos base uni066E <anchor 524 209> mark @MC_arab_top <anchor 524 -50> mark @MC_arab_bottom;
+    pos base uni066E.init <anchor 330 635> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni066E.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni066E.fina <anchor 524 209> mark @MC_arab_top <anchor 524 -50> mark @MC_arab_bottom;
+    pos base uni0679 <anchor 524 569> mark @MC_arab_top <anchor 524 -50> mark @MC_arab_bottom;
+    pos base uni0679.init <anchor 330 959> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni0679.medi <anchor 330 959> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni0679.fina <anchor 524 569> mark @MC_arab_top <anchor 524 -50> mark @MC_arab_bottom;
     pos base uni0646 <anchor 383 535> mark @MC_arab_top <anchor 383 -300> mark @MC_arab_bottom;
     pos base uni0646.init <anchor 330 895> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
     pos base uni0646.medi <anchor 330 895> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
     pos base uni0646.fina <anchor 383 535> mark @MC_arab_top <anchor 383 -300> mark @MC_arab_bottom;
+    pos base uni06BA <anchor 383 225> mark @MC_arab_top <anchor 383 -300> mark @MC_arab_bottom;
+    pos base uni06BA.init <anchor 330 635> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni06BA.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
+    pos base uni06BA.fina <anchor 383 225> mark @MC_arab_top <anchor 383 -300> mark @MC_arab_bottom;
     pos base uni064A <anchor 479 602> mark @MC_arab_top <anchor 479 -495> mark @MC_arab_bottom;
     pos base uni064A.init <anchor 330 635> mark @MC_arab_top <anchor 330 -310> mark @MC_arab_bottom;
     pos base uni064A.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -310> mark @MC_arab_bottom;
@@ -829,6 +877,8 @@ feature mark {
     pos base uni06CC.init <anchor 330 635> mark @MC_arab_top <anchor 330 -310> mark @MC_arab_bottom;
     pos base uni06CC.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -310> mark @MC_arab_bottom;
     pos base uni06CC.fina <anchor 479 54> mark @MC_arab_top <anchor 479 -245> mark @MC_arab_bottom;
+    pos base uni06D2 <anchor 436 634> mark @MC_arab_top <anchor 436 -260> mark @MC_arab_bottom;
+    pos base uni06D2.fina <anchor 436 185> mark @MC_arab_top <anchor 436 -260> mark @MC_arab_bottom;
     pos base uni062C <anchor 727 676> mark @MC_arab_top <anchor 727 -298> mark @MC_arab_bottom;
     pos base uni062C.init <anchor 387 629> mark @MC_arab_top <anchor 387 -305> mark @MC_arab_bottom;
     pos base uni062C.medi <anchor 387 629> mark @MC_arab_top <anchor 387 -305> mark @MC_arab_bottom;
@@ -849,12 +899,16 @@ feature mark {
     pos base uni062F.fina <anchor 265 642> mark @MC_arab_top <anchor 265 -50> mark @MC_arab_bottom;
     pos base uni0630 <anchor 265 879> mark @MC_arab_top <anchor 265 -50> mark @MC_arab_bottom;
     pos base uni0630.fina <anchor 265 879> mark @MC_arab_top <anchor 265 -50> mark @MC_arab_bottom;
+    pos base uni0688 <anchor 265 980> mark @MC_arab_top <anchor 265 -50> mark @MC_arab_bottom;
+    pos base uni0688.fina <anchor 265 980> mark @MC_arab_top <anchor 265 -50> mark @MC_arab_bottom;
     pos base uni0631 <anchor 432 522> mark @MC_arab_top <anchor 432 -201> mark @MC_arab_bottom;
     pos base uni0631.fina <anchor 432 185> mark @MC_arab_top <anchor 432 -216> mark @MC_arab_bottom;
     pos base uni0632 <anchor 432 782> mark @MC_arab_top <anchor 432 -201> mark @MC_arab_bottom;
     pos base uni0632.fina <anchor 432 455> mark @MC_arab_top <anchor 432 -216> mark @MC_arab_bottom;
     pos base uni0698 <anchor 432 978> mark @MC_arab_top <anchor 432 -201> mark @MC_arab_bottom;
     pos base uni0698.fina <anchor 432 650> mark @MC_arab_top <anchor 432 -216> mark @MC_arab_bottom;
+    pos base uni0691 <anchor 432 853> mark @MC_arab_top <anchor 432 -201> mark @MC_arab_bottom;
+    pos base uni0691.fina <anchor 432 525> mark @MC_arab_top <anchor 432 -216> mark @MC_arab_bottom;
     pos base uni0633 <anchor 967 538> mark @MC_arab_top <anchor 967 -50> mark @MC_arab_bottom;
     pos base uni0633.init <anchor 616 538> mark @MC_arab_top <anchor 616 -50> mark @MC_arab_bottom;
     pos base uni0633.medi <anchor 616 538> mark @MC_arab_top <anchor 616 -50> mark @MC_arab_bottom;
@@ -891,10 +945,18 @@ feature mark {
     pos base uni0641.init <anchor 311 853> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
     pos base uni0641.medi <anchor 311 853> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
     pos base uni0641.fina <anchor 1027 853> mark @MC_arab_top <anchor 1027 -50> mark @MC_arab_bottom;
+    pos base uni06A1 <anchor 1027 603> mark @MC_arab_top <anchor 1027 -50> mark @MC_arab_bottom;
+    pos base uni06A1.init <anchor 311 603> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
+    pos base uni06A1.medi <anchor 311 603> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
+    pos base uni06A1.fina <anchor 1027 603> mark @MC_arab_top <anchor 1027 -50> mark @MC_arab_bottom;
     pos base uni0642 <anchor 882 853> mark @MC_arab_top <anchor 882 -50> mark @MC_arab_bottom;
     pos base uni0642.init <anchor 311 853> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
     pos base uni0642.medi <anchor 311 853> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
     pos base uni0642.fina <anchor 882 853> mark @MC_arab_top <anchor 882 -50> mark @MC_arab_bottom;
+    pos base uni066F <anchor 882 603> mark @MC_arab_top <anchor 882 -50> mark @MC_arab_bottom;
+    pos base uni066F.init <anchor 311 603> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
+    pos base uni066F.medi <anchor 311 603> mark @MC_arab_top <anchor 311 -50> mark @MC_arab_bottom;
+    pos base uni066F.fina <anchor 882 603> mark @MC_arab_top <anchor 882 -50> mark @MC_arab_bottom;
     pos base uni0643 <anchor 405 417> mark @MC_arab_top <anchor 405 -50> mark @MC_arab_bottom;
     pos base uni0643.init <anchor 330 760> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
     pos base uni0643.medi <anchor 330 760> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
@@ -907,6 +969,10 @@ feature mark {
     pos base uni06AF.init <anchor 330 978> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
     pos base uni06AF.medi <anchor 330 978> mark @MC_arab_top <anchor 330 -50> mark @MC_arab_bottom;
     pos base uni06AF.fina <anchor 943 978> mark @MC_arab_top <anchor 943 -50> mark @MC_arab_bottom;
+    pos base uni0763 <anchor 943 760> mark @MC_arab_top <anchor 943 -50> mark @MC_arab_bottom;
+    pos base uni0763.init <anchor 664 760> mark @MC_arab_top <anchor 664 -50> mark @MC_arab_bottom;
+    pos base uni0763.medi <anchor 664 760> mark @MC_arab_top <anchor 664 -50> mark @MC_arab_bottom;
+    pos base uni0763.fina <anchor 943 760> mark @MC_arab_top <anchor 943 -50> mark @MC_arab_bottom;
     pos base uni0644 <anchor 662 811> mark @MC_arab_top <anchor 662 -245> mark @MC_arab_bottom;
     pos base uni0644.init <anchor 291 811> mark @MC_arab_top <anchor 291 -50> mark @MC_arab_bottom;
     pos base uni0644.medi <anchor 291 811> mark @MC_arab_top <anchor 291 -50> mark @MC_arab_bottom;
@@ -921,6 +987,14 @@ feature mark {
     pos base uni0647.fina <anchor 244 529> mark @MC_arab_top <anchor 244 -50> mark @MC_arab_bottom;
     pos base uni0629 <anchor 252 894> mark @MC_arab_top <anchor 252 -50> mark @MC_arab_bottom;
     pos base uni0629.fina <anchor 244 778> mark @MC_arab_top <anchor 244 -50> mark @MC_arab_bottom;
+    pos base uni06C1 <anchor 252 668> mark @MC_arab_top <anchor 252 -50> mark @MC_arab_bottom;
+    pos base uni06C1.init <anchor 330 635> mark @MC_arab_top <anchor 330 -266> mark @MC_arab_bottom;
+    pos base uni06C1.medi <anchor 330 635> mark @MC_arab_top <anchor 330 -266> mark @MC_arab_bottom;
+    pos base uni06C1.fina <anchor 244 529> mark @MC_arab_top <anchor 244 -50> mark @MC_arab_bottom;
+    pos base uni06BE <anchor 309 757> mark @MC_arab_top <anchor 309 -50> mark @MC_arab_bottom;
+    pos base uni06BE.init <anchor 325 757> mark @MC_arab_top <anchor 325 -50> mark @MC_arab_bottom;
+    pos base uni06BE.medi <anchor 325 757> mark @MC_arab_top <anchor 325 -50> mark @MC_arab_bottom;
+    pos base uni06BE.fina <anchor 309 757> mark @MC_arab_top <anchor 309 -50> mark @MC_arab_bottom;
     pos base uni0648 <anchor 429 603> mark @MC_arab_top <anchor 429 -249> mark @MC_arab_bottom;
     pos base uni0648.fina <anchor 429 603> mark @MC_arab_top <anchor 429 -249> mark @MC_arab_bottom;
     pos base uni0624 <anchor 429 873> mark @MC_arab_top <anchor 429 -249> mark @MC_arab_bottom;
@@ -933,6 +1007,8 @@ feature mark {
     pos base uni0625.fina <anchor 99 811> mark @MC_arab_top <anchor 99 -310> mark @MC_arab_bottom;
     pos base uni0622 <anchor 99 945> mark @MC_arab_top <anchor 99 -50> mark @MC_arab_bottom;
     pos base uni0622.fina <anchor 99 945> mark @MC_arab_top <anchor 99 -50> mark @MC_arab_bottom;
+    pos base uni0671 <anchor 99 966> mark @MC_arab_top <anchor 99 -50> mark @MC_arab_bottom;
+    pos base uni0671.fina <anchor 99 966> mark @MC_arab_top <anchor 99 -50> mark @MC_arab_bottom;
     pos base uni0644_uni0627 <anchor 699 811> mark @MC_arab_top <anchor 699 -50> mark @MC_arab_bottom;
     pos base uni0644_uni0627.fina <anchor 699 811> mark @MC_arab_top <anchor 699 -50> mark @MC_arab_bottom;
     pos base uni0644_uni0623 <anchor 701 811> mark @MC_arab_top <anchor 701 -50> mark @MC_arab_bottom;
@@ -941,8 +1017,11 @@ feature mark {
     pos base uni0644_uni0625.fina <anchor 699 811> mark @MC_arab_top <anchor 699 -50> mark @MC_arab_bottom;
     pos base uni0644_uni0622 <anchor 701 811> mark @MC_arab_top <anchor 701 -50> mark @MC_arab_bottom;
     pos base uni0644_uni0622.fina <anchor 701 811> mark @MC_arab_top <anchor 701 -50> mark @MC_arab_bottom;
+    pos base uni0644_uni0671 <anchor 701 811> mark @MC_arab_top <anchor 701 -50> mark @MC_arab_bottom;
+    pos base uni0644_uni0671.fina <anchor 701 811> mark @MC_arab_top <anchor 701 -50> mark @MC_arab_bottom;
     pos base uni0621 <anchor 238 460> mark @MC_arab_top <anchor 238 -56> mark @MC_arab_bottom;
     pos base uni0640 <anchor 213 185> mark @MC_arab_top <anchor 213 -50> mark @MC_arab_bottom;
+    pos base uni25CC <anchor 295 589> mark @MC_arab_top <anchor 295 -61> mark @MC_arab_bottom;
   } mark_arab;
 } mark;
 
@@ -958,14 +1037,18 @@ feature mkmk {
     pos mark uni0654 <anchor 0 197> mark @MC_arab_top;
     pos mark uni0653 <anchor 0 184> mark @MC_arab_top;
     pos mark uni0670 <anchor 0 215> mark @MC_arab_top;
+    pos mark uni0615 <anchor 0 299> mark @MC_arab_top;
+    pos mark uni0658 <anchor 0 168> mark @MC_arab_top;
+    pos mark uni06DB <anchor 0 284> mark @MC_arab_top;
     pos mark uni0650 <anchor 0 -176> mark @MC_arab_bottom;
     pos mark uni064D <anchor 0 -306> mark @MC_arab_bottom;
     pos mark uni0655 <anchor 0 -197> mark @MC_arab_bottom;
+    pos mark uni0656 <anchor 0 -195> mark @MC_arab_bottom;
   } mkmk_arab;
 } mkmk;
-@GDEF_base = [.notdef a b c d e f g h i j k l m n o p q r s t u v w x y z dotlessi jdotless A B C D E F G H I J K L M N O P Q R S T U V W X Y Z AE zero one two three four five six seven eight nine period comma colon semicolon ellipsis periodcentered bullet exclam question exclamdown questiondown quoteright quoteleft quotedblright quotedblleft quotesinglbase quotedblbase apostrophemod quotesingle quotedbl guilsinglleft guilsinglright guillemotleft guillemotright hyphen endash emdash underscore parenleft parenright bracketleft bracketright braceleft braceright slash backslash bar plus minus equal multiply divide less greater asciitilde asciicircum grave asterisk numbersign percent degree at ampersand dollar cent Euro sterling yen section copyright registered trademark paragraph ordfeminine ordmasculine Eth eth Oslash oslash Thorn thorn Dcroat dcroat Hbar hbar Lslash lslash germandbls Germandbls Eng eng dieresis macron acute cedilla circumflex caron breve dotaccent ring ogonek tilde hungarumlaut Agrave Aacute Acircumflex Atilde Adieresis Aring Ccedilla Egrave Eacute Ecircumflex Edieresis Igrave Iacute Icircumflex Idieresis Ntilde Ograve Oacute Ocircumflex Otilde Odieresis Ugrave Uacute Ucircumflex Udieresis Yacute agrave aacute acircumflex atilde adieresis aring ccedilla egrave eacute ecircumflex edieresis igrave iacute icircumflex idieresis ntilde ograve oacute ocircumflex otilde odieresis ugrave uacute ucircumflex udieresis yacute ydieresis Amacron amacron Abreve abreve Aogonek aogonek Cacute cacute Cdotaccent cdotaccent Ccaron ccaron Dcaron dcaron Emacron emacron Edotaccent edotaccent Eogonek eogonek Ecaron ecaron Gbreve gbreve Gdotaccent gdotaccent Gcedilla gcedilla Imacron imacron Iogonek iogonek iogonek.dotless Idotaccent Kcedilla kcedilla Lacute lacute Lcedilla lcedilla Lcaron lcaron Nacute nacute Ncedilla ncedilla Ncaron ncaron Ohungarumlaut ohungarumlaut Racute racute Rcaron rcaron Sacute sacute Scedilla scedilla Scaron scaron Tcaron tcaron Umacron umacron Uring uring Uhungarumlaut uhungarumlaut Uogonek uogonek Wcircumflex wcircumflex Ycircumflex ycircumflex Ydieresis Zacute zacute Zdotaccent zdotaccent Zcaron zcaron Scommaaccent scommaaccent Tcommaaccent tcommaaccent Wgrave wgrave Wacute wacute Wdieresis wdieresis Ygrave ygrave oe ae OE uni0628 uni0628.init uni0628.medi uni0628.fina uni062A uni062A.init uni062A.medi uni062A.fina uni062B uni062B.init uni062B.medi uni062B.fina uni067E uni067E.init uni067E.medi uni067E.fina uni0646 uni0646.init uni0646.medi uni0646.fina uni064A uni064A.init uni064A.medi uni064A.fina uni0649 uni0649.init uni0649.medi uni0649.fina uni0626 uni0626.init uni0626.medi uni0626.fina uni06CC uni06CC.init uni06CC.medi uni06CC.fina uni062C uni062C.init uni062C.medi uni062C.fina uni062D uni062D.init uni062D.medi uni062D.fina uni062E uni062E.init uni062E.medi uni062E.fina uni0686 uni0686.init uni0686.medi uni0686.fina uni062F uni062F.fina uni0630 uni0630.fina uni0631 uni0631.fina uni0632 uni0632.fina uni0698 uni0698.fina uni0633 uni0633.init uni0633.medi uni0633.fina uni0634 uni0634.init uni0634.medi uni0634.fina uni0635 uni0635.init uni0635.medi uni0635.fina uni0636 uni0636.init uni0636.medi uni0636.fina uni0637 uni0637.init uni0637.medi uni0637.fina uni0638 uni0638.init uni0638.medi uni0638.fina uni0639 uni0639.init uni0639.medi uni0639.fina uni063A uni063A.init uni063A.medi uni063A.fina uni0641 uni0641.init uni0641.medi uni0641.fina uni0642 uni0642.init uni0642.medi uni0642.fina uni0643 uni0643.init uni0643.medi uni0643.fina uni06A9 uni06A9.init uni06A9.medi uni06A9.fina uni06AF uni06AF.init uni06AF.medi uni06AF.fina uni0644 uni0644.init uni0644.medi uni0644.fina uni0645 uni0645.init uni0645.medi uni0645.fina uni0647 uni0647.init uni0647.medi uni0647.fina uni0629 uni0629.fina uni0648 uni0648.fina uni0624 uni0624.fina uni0627 uni0627.fina uni0623 uni0623.fina uni0625 uni0625.fina uni0622 uni0622.fina uni0621 uni0640 uni0660 uni0661 uni0662 uni0663 uni0664 uni0665 uni0666 uni0667 uni0668 uni0669 uni060C uni061B uni061F];
-@GDEF_lig = [uni0644_uni0627 uni0644_uni0627.fina uni0644_uni0623 uni0644_uni0623.fina uni0644_uni0625 uni0644_uni0625.fina uni0644_uni0622 uni0644_uni0622.fina];
-@GDEF_mark = [acutecomb gravecomb circumflexcomb tildecomb macroncomb brevecomb dotaccentcomb dieresiscomb ringcomb hungarumlautcomb caroncomb commaaccentcomb cedillacomb ogonekcomb macronbelowcomb caroncomb.alt uni064E uni064B uni0650 uni064D uni064F uni064C uni0652 uni0651 uni0654 uni0655 uni0653 uni0670];
+@GDEF_base = [.notdef a b c d e f g h i j k l m n o p q r s t u v w x y z dotlessi jdotless A B C D E F G H I J K L M N O P Q R S T U V W X Y Z AE zero one two three four five six seven eight nine period comma colon semicolon ellipsis periodcentered bullet exclam question exclamdown questiondown quoteright quoteleft quotedblright quotedblleft quotesinglbase quotedblbase apostrophemod quotesingle quotedbl guilsinglleft guilsinglright guillemotleft guillemotright hyphen endash emdash underscore parenleft parenright bracketleft bracketright braceleft braceright slash backslash bar plus minus equal multiply divide less greater asciitilde asciicircum grave asterisk numbersign percent degree at ampersand dollar cent Euro sterling yen uni20B9 section copyright registered trademark paragraph ordfeminine ordmasculine Eth eth Oslash oslash Thorn thorn Dcroat dcroat Hbar hbar Lslash lslash germandbls Germandbls Eng eng dieresis macron acute cedilla circumflex caron breve dotaccent ring ogonek tilde hungarumlaut Agrave Aacute Acircumflex Atilde Adieresis Aring Ccedilla Egrave Eacute Ecircumflex Edieresis Igrave Iacute Icircumflex Idieresis Ntilde Ograve Oacute Ocircumflex Otilde Odieresis Ugrave Uacute Ucircumflex Udieresis Yacute agrave aacute acircumflex atilde adieresis aring ccedilla egrave eacute ecircumflex edieresis igrave iacute icircumflex idieresis ntilde ograve oacute ocircumflex otilde odieresis ugrave uacute ucircumflex udieresis yacute ydieresis Amacron amacron Abreve abreve Aogonek aogonek Cacute cacute Cdotaccent cdotaccent Ccaron ccaron Dcaron dcaron Emacron emacron Edotaccent edotaccent Eogonek eogonek Ecaron ecaron Gbreve gbreve Gdotaccent gdotaccent Gcedilla gcedilla Imacron imacron Iogonek iogonek iogonek.dotless Idotaccent Kcedilla kcedilla Lacute lacute Lcedilla lcedilla Lcaron lcaron Nacute nacute Ncedilla ncedilla Ncaron ncaron Ohungarumlaut ohungarumlaut Racute racute Rcaron rcaron Sacute sacute Scedilla scedilla Scaron scaron Tcaron tcaron Umacron umacron Uring uring Uhungarumlaut uhungarumlaut Uogonek uogonek Wcircumflex wcircumflex Ycircumflex ycircumflex Ydieresis Zacute zacute Zdotaccent zdotaccent Zcaron zcaron Scommaaccent scommaaccent Tcommaaccent tcommaaccent Wgrave wgrave Wacute wacute Wdieresis wdieresis Ygrave ygrave oe ae OE uni0628 uni0628.init uni0628.medi uni0628.fina uni062A uni062A.init uni062A.medi uni062A.fina uni062B uni062B.init uni062B.medi uni062B.fina uni067E uni067E.init uni067E.medi uni067E.fina uni066E uni066E.init uni066E.medi uni066E.fina uni0679 uni0679.init uni0679.medi uni0679.fina uni0646 uni0646.init uni0646.medi uni0646.fina uni06BA uni06BA.init uni06BA.medi uni06BA.fina uni064A uni064A.init uni064A.medi uni064A.fina uni0649 uni0649.init uni0649.medi uni0649.fina uni0626 uni0626.init uni0626.medi uni0626.fina uni06CC uni06CC.init uni06CC.medi uni06CC.fina uni06D2 uni06D2.fina uni062C uni062C.init uni062C.medi uni062C.fina uni062D uni062D.init uni062D.medi uni062D.fina uni062E uni062E.init uni062E.medi uni062E.fina uni0686 uni0686.init uni0686.medi uni0686.fina uni062F uni062F.fina uni0630 uni0630.fina uni0688 uni0688.fina uni0631 uni0631.fina uni0632 uni0632.fina uni0698 uni0698.fina uni0691 uni0691.fina uni0633 uni0633.init uni0633.medi uni0633.fina uni0634 uni0634.init uni0634.medi uni0634.fina uni0635 uni0635.init uni0635.medi uni0635.fina uni0636 uni0636.init uni0636.medi uni0636.fina uni0637 uni0637.init uni0637.medi uni0637.fina uni0638 uni0638.init uni0638.medi uni0638.fina uni0639 uni0639.init uni0639.medi uni0639.fina uni063A uni063A.init uni063A.medi uni063A.fina uni0641 uni0641.init uni0641.medi uni0641.fina uni06A1 uni06A1.init uni06A1.medi uni06A1.fina uni0642 uni0642.init uni0642.medi uni0642.fina uni066F uni066F.init uni066F.medi uni066F.fina uni0643 uni0643.init uni0643.medi uni0643.fina uni06A9 uni06A9.init uni06A9.medi uni06A9.fina uni06AF uni06AF.init uni06AF.medi uni06AF.fina uni0763 uni0763.init uni0763.medi uni0763.fina uni0644 uni0644.init uni0644.medi uni0644.fina uni0645 uni0645.init uni0645.medi uni0645.fina uni0647 uni0647.init uni0647.medi uni0647.fina uni0629 uni0629.fina uni06C1 uni06C1.init uni06C1.medi uni06C1.fina uni06BE uni06BE.init uni06BE.medi uni06BE.fina uni0648 uni0648.fina uni0624 uni0624.fina uni0627 uni0627.fina uni0623 uni0623.fina uni0625 uni0625.fina uni0622 uni0622.fina uni0671 uni0671.fina uni0621 uni0640 uni0660 uni0661 uni0662 uni0663 uni0664 uni0665 uni0666 uni0667 uni0668 uni0669 uni06F0 uni06F1 uni06F2 uni06F3 uni06F4 uni06F5 uni06F6 uni06F7 uni06F8 uni06F9 uni060C uni061B uni061F uni066A uni0609 uni066B uni066C uni060D uni066D uni06D4 uniFD3E uniFD3F uni25CC];
+@GDEF_lig = [uni0644_uni0627 uni0644_uni0627.fina uni0644_uni0623 uni0644_uni0623.fina uni0644_uni0625 uni0644_uni0625.fina uni0644_uni0622 uni0644_uni0622.fina uni0644_uni0671 uni0644_uni0671.fina];
+@GDEF_mark = [acutecomb gravecomb circumflexcomb tildecomb macroncomb brevecomb dotaccentcomb dieresiscomb ringcomb hungarumlautcomb caroncomb commaaccentcomb cedillacomb ogonekcomb macronbelowcomb caroncomb.alt uni064E uni064B uni0650 uni064D uni064F uni064C uni0652 uni0651 uni0654 uni0655 uni0653 uni0670 uni0615 uni0656 uni0658 uni06DB];
 table GDEF {
   GlyphClassDef @GDEF_base, @GDEF_lig, @GDEF_mark, ;
   LigatureCaretByPos uni0644_uni0627 399;
@@ -976,4 +1059,6 @@ table GDEF {
   LigatureCaretByPos uni0644_uni0625.fina 424;
   LigatureCaretByPos uni0644_uni0622 400;
   LigatureCaretByPos uni0644_uni0622.fina 426;
+  LigatureCaretByPos uni0644_uni0671 400;
+  LigatureCaretByPos uni0644_uni0671.fina 426;
 } GDEF;

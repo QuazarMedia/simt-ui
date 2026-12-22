@@ -43,6 +43,13 @@ STRINGS = (
     "فيلم كتب مكتبة طبيب حبيب لجنة يجب نخبة عجيب غريب",
     "إسلام أحمد آمنة مؤمن سائل رئيس هيئة بيئة",
     "ريم زيت وين ربي زبيب وبين دين ذيل رنين",
+    # Urdu, the dotless letters, alef wasla and the Moroccan gaf
+    "ٹ ڈ ڑ ں ھ ہ ے ٮ ٯ ڡ ٱ ݣ ٹٹٹ ہہہ ھھھ ٮٮٮ ٯٯٯ ڡڡڡ ݣݣݣ بے ںں",
+    "ٹماٹر ڈاکٹر لڑکا پہاڑ بڑی بڑے ہے ہیں یہ وہ کہا مہینہ بھائی گھر پھول ساتھ میں یہاں کے لئے۔",
+    "ٱلرحمن ٱلْكتاب لٱ سلٱ ݣال حݣم نݣٱ بٖ نٛ م٘ طؕ ٱَ ہَ ھَ بےَ ٹَ ڈَ",
+    "۰۱۲۳۴۵۶۷۸۹ ٥٠٪ ٥؉ ١٬٢٣٤٫٥٦ ١٢؍٢٠٢٦ ٭ ﴿بسم الله﴾",
+    "\u25cc\u064e \u25cc\u0650 \u25cc\u0651 \u25cc\u0656 \u25cc\u0658 \u25cc\u0615 \u25cc\u06db",
+    "o \u25cc\u0301 \u25cc\u0308 \u25cc\u0327",
     # Latin marks stacked on an accent, decomposed and on precomposed letters
     "i\u0307\u0301 i\u0307\u0300 i\u0307\u0303 \u0117\u0303 \u0116\u0301 \u016b\u0301 \u016a\u0303 a\u0301\u0302",
 )
@@ -54,6 +61,12 @@ FORMS = {
     "لا": ["uni0644_uni0627"],
     "سلام": ["uni0645", "uni0644_uni0627.fina", "uni0633.init"],
     "لأ": ["uni0644_uni0623"],
+    "لٱ": ["uni0644_uni0671"],
+    "ٹٹٹ": ["uni0679.fina", "uni0679.medi", "uni0679.init"],
+    "ہہہ": ["uni06C1.fina", "uni06C1.medi", "uni06C1.init"],
+    "ھھھ": ["uni06BE.fina", "uni06BE.medi", "uni06BE.init"],
+    "ݣݣݣ": ["uni0763.fina", "uni0763.medi", "uni0763.init"],
+    "بے": ["uni06D2.fina", "uni0628.init"],
     # a soft-dotted letter loses its dot under a mark above it
     "j\u0303": ["jdotless", "tildecomb"],
     "\u012f\u0301": ["iogonek.dotless", "acutecomb"],

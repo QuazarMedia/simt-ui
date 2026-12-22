@@ -565,9 +565,28 @@ def g_yen(P):
     ym = 330
     vee(b, 0, 580, xm, CAP, ym, w, flat=w)
     b.stem(xm, 0, ym + 4)
-    b.bar(110, 470, 290 - b.H)
-    b.bar(110, 470, 150 - b.H)
+    h = b.light(1.0, 0.4) * b.ratio      # a bolder weight keeps the bars apart
+    b.bar(110, 470, 290 - b.H, h)
+    b.bar(110, 470, 150 - b.H, h)
     return b.fit("yen", 0xA5, "V", "V")
+
+
+def g_rupee(P):
+    """Two bars from the left, the upper the top of a bowl that turns back into
+    the lower one's level, and a leg from there to the foot."""
+    b = B(P)
+    w = b.W * 0.94
+    h = b.light(0.94, 0.5) * b.ratio     # a bolder weight keeps the bars apart
+    yt, ym = CAP - h / 2, CAP * 0.42
+    b.bar(0, 450, CAP - h, h)
+    b.bar(0, 450, CAP * 0.71 - h / 2, h)
+    xb = 330 + b.heft * 6
+    p = b.spline([(120, yt, 0), (xb, (yt + ym) / 2, -90), (120, ym, 180)], 1.0)
+    p.L((20, ym))
+    # the bowl leaves the bar at the bar's own thickness
+    b.stroke(p, w, profile=[(0.0, h / (w * b.ratio)), (0.3, 1.0), (1.0, 1.0)])
+    b.diag((120, ym), (400, 0), w)
+    return b.fit("uni20B9", 0x20B9, "T", "T")
 
 
 def g_section(P):
@@ -663,6 +682,6 @@ SIGNS = [g_space, g_nbsp, g_period, g_comma, g_colon, g_semicolon, g_ellipsis,
          g_plus, g_minus, g_equal, g_multiply, g_divide, g_less, g_greater,
          g_asciitilde, g_asciicircum, g_grave,
          g_asterisk, g_numbersign, g_percent, g_degree, g_at, g_ampersand,
-         g_dollar, g_cent, g_euro, g_sterling, g_yen, g_section,
+         g_dollar, g_cent, g_euro, g_sterling, g_yen, g_rupee, g_section,
          g_copyright, g_registered, g_trademark, g_paragraph,
          g_ordfeminine, g_ordmasculine]

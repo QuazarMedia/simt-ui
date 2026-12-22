@@ -130,6 +130,7 @@
       <string>Euro</string>
       <string>sterling</string>
       <string>yen</string>
+      <string>uni20B9</string>
       <string>section</string>
       <string>copyright</string>
       <string>registered</string>
@@ -346,10 +347,22 @@
       <string>uni067E.init</string>
       <string>uni067E.medi</string>
       <string>uni067E.fina</string>
+      <string>uni066E</string>
+      <string>uni066E.init</string>
+      <string>uni066E.medi</string>
+      <string>uni066E.fina</string>
+      <string>uni0679</string>
+      <string>uni0679.init</string>
+      <string>uni0679.medi</string>
+      <string>uni0679.fina</string>
       <string>uni0646</string>
       <string>uni0646.init</string>
       <string>uni0646.medi</string>
       <string>uni0646.fina</string>
+      <string>uni06BA</string>
+      <string>uni06BA.init</string>
+      <string>uni06BA.medi</string>
+      <string>uni06BA.fina</string>
       <string>uni064A</string>
       <string>uni064A.init</string>
       <string>uni064A.medi</string>
@@ -366,6 +379,8 @@
       <string>uni06CC.init</string>
       <string>uni06CC.medi</string>
       <string>uni06CC.fina</string>
+      <string>uni06D2</string>
+      <string>uni06D2.fina</string>
       <string>uni062C</string>
       <string>uni062C.init</string>
       <string>uni062C.medi</string>
@@ -386,12 +401,16 @@
       <string>uni062F.fina</string>
       <string>uni0630</string>
       <string>uni0630.fina</string>
+      <string>uni0688</string>
+      <string>uni0688.fina</string>
       <string>uni0631</string>
       <string>uni0631.fina</string>
       <string>uni0632</string>
       <string>uni0632.fina</string>
       <string>uni0698</string>
       <string>uni0698.fina</string>
+      <string>uni0691</string>
+      <string>uni0691.fina</string>
       <string>uni0633</string>
       <string>uni0633.init</string>
       <string>uni0633.medi</string>
@@ -428,10 +447,18 @@
       <string>uni0641.init</string>
       <string>uni0641.medi</string>
       <string>uni0641.fina</string>
+      <string>uni06A1</string>
+      <string>uni06A1.init</string>
+      <string>uni06A1.medi</string>
+      <string>uni06A1.fina</string>
       <string>uni0642</string>
       <string>uni0642.init</string>
       <string>uni0642.medi</string>
       <string>uni0642.fina</string>
+      <string>uni066F</string>
+      <string>uni066F.init</string>
+      <string>uni066F.medi</string>
+      <string>uni066F.fina</string>
       <string>uni0643</string>
       <string>uni0643.init</string>
       <string>uni0643.medi</string>
@@ -444,6 +471,10 @@
       <string>uni06AF.init</string>
       <string>uni06AF.medi</string>
       <string>uni06AF.fina</string>
+      <string>uni0763</string>
+      <string>uni0763.init</string>
+      <string>uni0763.medi</string>
+      <string>uni0763.fina</string>
       <string>uni0644</string>
       <string>uni0644.init</string>
       <string>uni0644.medi</string>
@@ -458,6 +489,14 @@
       <string>uni0647.fina</string>
       <string>uni0629</string>
       <string>uni0629.fina</string>
+      <string>uni06C1</string>
+      <string>uni06C1.init</string>
+      <string>uni06C1.medi</string>
+      <string>uni06C1.fina</string>
+      <string>uni06BE</string>
+      <string>uni06BE.init</string>
+      <string>uni06BE.medi</string>
+      <string>uni06BE.fina</string>
       <string>uni0648</string>
       <string>uni0648.fina</string>
       <string>uni0624</string>
@@ -470,6 +509,8 @@
       <string>uni0625.fina</string>
       <string>uni0622</string>
       <string>uni0622.fina</string>
+      <string>uni0671</string>
+      <string>uni0671.fina</string>
       <string>uni0644_uni0627</string>
       <string>uni0644_uni0627.fina</string>
       <string>uni0644_uni0623</string>
@@ -478,6 +519,8 @@
       <string>uni0644_uni0625.fina</string>
       <string>uni0644_uni0622</string>
       <string>uni0644_uni0622.fina</string>
+      <string>uni0644_uni0671</string>
+      <string>uni0644_uni0671.fina</string>
       <string>uni0621</string>
       <string>uni0640</string>
       <string>uni064E</string>
@@ -492,6 +535,10 @@
       <string>uni0655</string>
       <string>uni0653</string>
       <string>uni0670</string>
+      <string>uni0615</string>
+      <string>uni0656</string>
+      <string>uni0658</string>
+      <string>uni06DB</string>
       <string>uni0660</string>
       <string>uni0661</string>
       <string>uni0662</string>
@@ -502,9 +549,29 @@
       <string>uni0667</string>
       <string>uni0668</string>
       <string>uni0669</string>
+      <string>uni06F0</string>
+      <string>uni06F1</string>
+      <string>uni06F2</string>
+      <string>uni06F3</string>
+      <string>uni06F4</string>
+      <string>uni06F5</string>
+      <string>uni06F6</string>
+      <string>uni06F7</string>
+      <string>uni06F8</string>
+      <string>uni06F9</string>
       <string>uni060C</string>
       <string>uni061B</string>
       <string>uni061F</string>
+      <string>uni066A</string>
+      <string>uni0609</string>
+      <string>uni066B</string>
+      <string>uni066C</string>
+      <string>uni060D</string>
+      <string>uni066D</string>
+      <string>uni06D4</string>
+      <string>uniFD3E</string>
+      <string>uniFD3F</string>
+      <string>uni25CC</string>
       <string>uni200C</string>
       <string>uni200D</string>
       <string>uni200E</string>

@@ -262,7 +262,8 @@ def _anchor(g: Glyph, where: str, window: float = 115) -> tuple[int, int]:
     return round(ax), round(min(min(near), 0) - 50)
 
 
-TAILS = ("uni0631", "uni0632", "uni0698", "uni0648", "uni0624")   # reh, zain, jeh, waw, waw hamza
+# reh, zain, jeh, rreh, waw, waw hamza
+TAILS = ("uni0631", "uni0632", "uni0698", "uni0691", "uni0648", "uni0624")
 TAIL_CLEAR = 40      # least room between a tail and the ink below the line after it
 
 
@@ -298,10 +299,11 @@ def _tail_kerning(fam: Mapping[str, Mapping[str, Glyph]],
             + "\n".join(rules) + "\n  } kern_arab;\n} kern;\n")
 
 
-def arabic_features(glyphs: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyph]],
+def arabic_features(letters: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyph]],
                     ligs: Mapping[str, Mapping[str, Glyph]], marks: Sequence[Glyph]) -> str:
     """The joining, lam-alef and mark feature code for the Arabic (its glyph
-    classes are in the one GDEF table build.gdef writes for both scripts)."""
+    classes are in the one GDEF table build.gdef writes for both scripts).
+    letters: every glyph that carries marks."""
     init, medi, fina = [], [], []
     for base, forms in fam.items():
         for f, lst in (("init", init), ("medi", medi), ("fina", fina)):
@@ -324,20 +326,10 @@ def arabic_features(glyphs: Sequence[Glyph], fam: Mapping[str, Mapping[str, Glyp
     mc = []
     mc.append(f"markClass [{' '.join(m.name for m in tops)}] <anchor 0 0> @MC_arab_top;")
     mc.append(f"markClass [{' '.join(m.name for m in bots)}] <anchor 0 0> @MC_arab_bottom;")
-    bases = [g for g in glyphs if g.kind in ("base", "lig") and g.name.startswith("uni06") or
-             (g.kind in ("base", "lig") and g.name.startswith("uni064") and g.contours)]
     # a base's top anchor clears its ink as far out as the widest mark above reaches
     reach = max((x1 - x0) / 2 for x0, _, x1, _ in (bbox(m.contours) for m in tops)) + 10
-    seen = set()
     base_rules = []
-    for g in glyphs:
-        if g.kind not in ("base", "lig") or not g.contours or g.name in seen:
-            continue
-        if not (g.name.startswith("uni06") or g.name.startswith("uni0644_")):
-            continue
-        if g.name.startswith("uni066") or g.name.startswith("uni060") or g.name.startswith("uni061"):
-            continue
-        seen.add(g.name)
+    for g in letters:
         tx, ty = _anchor(g, "top", max(115, reach))
         bx_, by_ = _anchor(g, "bottom")
         base_rules.append(f"    pos base {g.name} <anchor {tx} {ty}> mark @MC_arab_top <anchor {bx_} {by_}> mark @MC_arab_bottom;")

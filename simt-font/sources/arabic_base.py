@@ -138,6 +138,11 @@ class A(B):
             x0, x1 = x0 * self.wx, x1 * self.wx
             self.c += poly((x0, 0), (x1, 0), (x1, self.h), (x0, self.h))
 
+    def join_at(self, x0: float, x1: float, y: float) -> None:
+        """A bar as thick as the join, its lower edge at y."""
+        self.c += poly((x0 * self.wx, y), (x1 * self.wx, y), (x1 * self.wx, y + self.h),
+                       (x0 * self.wx, y + self.h))
+
     def stem(self, xc: float, y0: float, y1: float) -> None:
         """Upright from y0 to y1, its top cut at the mirrored bearing."""
         (xc, y0), (_, y1) = self.pt((xc, y0)), self.pt((xc, y1))
@@ -246,6 +251,12 @@ class A(B):
         """How much heavier this weight's stem is than Regular's: 0 in Regular."""
         return self.P["W"] / REG_W - 1
 
+    def small_pen(self, w: float) -> float:
+        """The pen of a mark drawn on a letter, `w` of the upright's in Regular.
+        As with the Latin accents a bolder weight grows it far less than the
+        stem, or the mark's own counter would fill."""
+        return w * self.v * (1 + 0.35 * self.heavier) / (1 + self.heavier)
+
     def hamza(self, x: float, y: float, s: float = 1.0, w: float = 0.55,
               gap: float = 0, letter: bool = False) -> None:
         """The hamza: an open head over a slanting foot, drawn whole at its own
@@ -253,14 +264,11 @@ class A(B):
         above y; s: its size in font units against a full hamza; w: its pen
         against the upright's. letter: the hamza that stands alone, at the
         letters' own weight. On a letter it is small, so its head is drawn
-        more open, and as with the Latin accents a bolder weight grows it a
-        little and its pen far less than the stem, or the head would fill."""
-        w *= self.v
-        lift = 0.0
+        more open and a bolder weight grows it a little."""
+        pen, lift = w * self.v, 0.0
         if not letter:
-            w *= (1 + 0.35 * self.heavier) / (1 + self.heavier)
+            pen, lift = self.small_pen(w), 14.0
             s *= 1 + 0.2 * self.heavier
-            lift = 14.0
         x, y = self.pt((x, y))
         y += gap / self.s
         s /= self.s
@@ -268,7 +276,35 @@ class A(B):
         head = spline([(x + 50 * s, y + (142 + lift) * s, 165),
                        (x - 28 * s, y + (108 + lift / 3) * s, 268), (x + 44 * s, y + 62 * s, -72)])
         foot = Path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
-        self.stroke(self.chain(head, foot), w, start=("tilt", 0), end=("cut", -CUT))
+        self.stroke(self.chain(head, foot), pen, start=("tilt", 0), end=("cut", -CUT))
+
+    def small_tah(self, x: float, y: float, gap: float = 0, s: float = 1.0) -> None:
+        """The small tah of the Urdu retroflex letters: a flat loop with an
+        upright from its left, its foot gap font units over (x, y)."""
+        w = self.small_pen(0.42)
+        h = w * self.ratio
+        u = s * (1 + 0.2 * self.heavier) / self.s
+        x, y = self.pt((x, y))
+        y += gap / self.s
+        rx, ry = 88 * u, 62 * u
+        self.c += closed_stroke(oval_path(x, y + ry, rx - w / 2, ry - h / 2, 0.64), w, self.ratio)
+        a, b = x - rx * 0.42 - w / 2, x - rx * 0.42 + w / 2
+        foot, top = y + 2 * ry - h, y + 226 * u
+        self.c += poly((a, foot), (b, foot), (b, top - w * math.tan(math.radians(CUT))), (a, top))
+
+    def wasla(self, x: float, y: float, gap: float = 0) -> None:
+        """The wasla over an alef: a small sad's head, its loop to the right of
+        a tooth, gap font units over (x, y)."""
+        w = self.small_pen(0.42)
+        h = w * self.ratio
+        u = (1 + 0.2 * self.heavier) / self.s
+        x, y = self.pt((x, y))
+        y += gap / self.s
+        rx, ry = 72 * u, 58 * u
+        cx = x + 34 * u
+        self.c += closed_stroke(oval_path(cx, y + ry, rx - w / 2, ry - h / 2, 0.62), w, self.ratio)
+        tooth = spline([(cx, y + h / 2, 180), (cx - rx - 26 * u, y + 104 * u, 96)])
+        self.stroke(tooth, w, end=self.rise)
 
     def madda(self, x: float, y: float, w: Optional[float] = None, gap: float = 0,
               s: float = 1.0) -> None:

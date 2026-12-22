@@ -30,7 +30,7 @@ without changing the design.
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| G01 | Outline faults and the checks that missed them | font | M | `simt-font/sources/`, `simt-font/scripts/check_outlines.py`, `simt-font/scripts/check_design.py` | — | Done | this commit; `build.sh` green; the new checks fail on the 2.103 binaries |
-| G02 | Arabic Core complete, the rupee sign | font | L | `simt-font/sources/`, `simt-font/scripts/` | G01 | Open | |
+| G01 | Outline faults and the checks that missed them | font | M | `simt-font/sources/`, `simt-font/scripts/check_outlines.py`, `simt-font/scripts/check_design.py` | — | Done | 763cd19; `build.sh` green; the new checks fail on the 2.103 binaries |
+| G02 | Arabic Core complete, the rupee sign | font | L | `simt-font/sources/`, `simt-font/scripts/` | G01 | Done | this commit; `build.sh` green; Latin Core 319/319, Arabic Core 224/224 |
 | G03 | Google Fonts rules: copyright line, vertical metrics, METADATA, article, workflow | font | M | `simt-font/sources/build.py`, `simt-font/google-fonts/`, `simt-font/OFL.txt`, `.github/workflows/google-fonts.yml`, `scripts/test_google_fonts_workflow.py` | G02 | Open | |
 | G04 | Release prepared: version, binaries, previews, specimen, notes | font | S | `simt-font/`, `CHANGELOG.md`, `README.md`, `NOTICE`, `scripts/test_check_release.py` | G03 | Open | |

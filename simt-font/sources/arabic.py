@@ -14,8 +14,7 @@ import math
 from collections.abc import Mapping
 from typing import Optional
 
-from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TALL, TIP, TOOTH, YEH, YEH_TIP, A, overlap
-from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
+from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TALL, TIP, TOOTH, YEH, YEH_TIP, A
 from geom import Cap
 from latin_base import CUT, Glyph, oval_arc_path
 
@@ -25,19 +24,20 @@ Params = Mapping[str, object]
 FORMS = ("isol", "init", "medi", "fina")
 
 
-def _name(base: str, form: str) -> str:
+def form_name(base: str, form: str) -> str:
     return base if form == "isol" else f"{base}.{form}"
 
 
-def _uni(uni: Optional[int], form: str) -> Optional[int]:
+def form_uni(uni: Optional[int], form: str) -> Optional[int]:
     return uni if form == "isol" else None
 
 
 # ====================================================================== teeth
 
 def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: float = TOOTH,
-                hamza: bool = False) -> Forms:
-    """Initial and medial beh, teh, theh, peh, noon and yeh: one tooth."""
+                hamza: bool = False, tah: bool = False) -> Forms:
+    """Initial and medial beh, teh, theh, peh, noon and yeh: one tooth. tah:
+    the small tah that makes teh an Urdu tteh."""
     out = {}
     for form in ("init", "medi"):
         a = A(P)
@@ -59,8 +59,10 @@ def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: floa
                 a.dots(n, xd, top, gap=70)
         if hamza:
             a.hamza(xc - 12 if form == "init" else xc + 4, top, s=0.78, gap=100)  # init: off a madda
+        if tah:
+            a.small_tah(xc + 6, top, gap=70)
         a.ax = xc
-        out[form] = a.finish(_name(name, form), None, "join", right)
+        out[form] = a.finish(form_name(name, form), None, "join", right)
     return out
 
 
@@ -70,9 +72,9 @@ def _left_tip(a: A, xl: float) -> list[tuple[float, ...]]:
     return [(xl + 150 + a.e * 0.5, a.h / 2, 180), (xl - 6, a.top(TIP), 96)]
 
 
-def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
+def beh_family(P: Params, name: str, n: int, below: bool, uni: int, tah: bool = False) -> Forms:
     """beh: a tooth joined on, a long flat boat alone or at the end."""
-    out = tooth_forms(P, name, n, below)
+    out = tooth_forms(P, name, n, below, tah=tah)
     for form in ("isol", "fina"):
         a = A(P)
         h, f = a.h, a.f
@@ -92,13 +94,16 @@ def beh_family(P: Params, name: str, n: int, below: bool, uni: int) -> Forms:
                 a.dots(n, xm, 0, below=True, gap=70)
             else:
                 a.dots(n, xm, h, gap=150)   # clear of the boat at small sizes
+        if tah:
+            a.small_tah(xm, h, gap=130)
         a.ax = xm
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
-def noon(P: Params) -> Forms:
-    out = tooth_forms(P, "uni0646", 1)
+def noon_family(P: Params, name: str, uni: int, dot: bool = True) -> Forms:
+    """noon, and noon ghunna without its dot: a tooth joined on, a deep bowl."""
+    out = tooth_forms(P, name, 1 if dot else 0)
     for form in ("isol", "fina"):
         a = A(P)
         h, f = a.h, a.f
@@ -113,9 +118,10 @@ def noon(P: Params) -> Forms:
             start = "butt"
         xm = a.bowl(entry, 0, TIP, start=start)
         a.freeze()
-        a.dots(1, xm + 6, 180)
+        if dot:
+            a.dots(1, xm + 6, 180)
         a.ax = xm
-        out[form] = a.finish(_name("uni0646", form), _uni(0x646, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
@@ -148,7 +154,7 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
             else:
                 a.hamza(xm - 16, h, s=0.76, w=0.52, gap=64)
         a.ax = xm + 20
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
@@ -176,7 +182,7 @@ def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
         if dots3:
             a.dots(3, xs[1], SEEN, gap=70)
         a.ax = xs[1]
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T" if bowl else "join", right)
     return out
 
 
@@ -210,7 +216,7 @@ def sad_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         if dot:
             a.dots(1, cx, high, gap=70)
         a.ax = cx
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T" if bowl else "join", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T" if bowl else "join", right)
     return out
 
 
@@ -234,7 +240,7 @@ def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             a.dots(1, xs + width * 0.36, high, gap=60)
         a.ax = cx + 20
         left = "join" if form in ("init", "medi") else "O"
-        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), left, right)
     return out
 
 
@@ -294,7 +300,7 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
             elif dot in ("below", "three"):
                 a.dots(1 if dot == "below" else 3, (xf + xv) / 2 + 10, 0, below=True, gap=70)
             a.ax = (xl + xv) / 2
-            out[form] = a.finish(_name(name, form), _uni(uni, form), "join", right)
+            out[form] = a.finish(form_name(name, form), form_uni(uni, form), "join", right)
             continue
         xb = 200 + a.e * 1.1
         xr = xb + 214 + a.e * 1.8
@@ -329,7 +335,7 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
             top = cy + d * (0.5 + math.tan(math.radians(CUT)) / 2) + (d * 0.725 if n == 3 else 0)
             a.dots(n, xr - 163 - a.e * 0.9, top, below=True, size=d)
         a.ax = (xb + xr) / 2
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "O", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "O", right)
     return out
 
 
@@ -388,13 +394,13 @@ def ain_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
             a.dots(1, xm, top, gap=70)
         a.ax = xm
         left = "join" if form in ("init", "medi") else "O"
-        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), left, right)
     return out
 
 
 # ====================================================================== dal, reh, waw
 
-def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
+def dal_family(P: Params, name: str, uni: int, dot: bool = False, tah: bool = False) -> Forms:
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
@@ -409,8 +415,10 @@ def dal_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         a.freeze()
         if dot:
             a.dots(1, xl + 80, 330 + h / 2, gap=38)
+        if tah:
+            a.small_tah(xl + 90, 330 + h / 2, gap=74)
         a.ax = (xl + xr) / 2
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
@@ -424,7 +432,7 @@ def _tail(a: A, nodes: list[tuple[float, ...]], start: Cap = "butt") -> None:
             profile=[(0.0, 1.0), (0.6, 1.0), (1.0, thin)])
 
 
-def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
+def reh_family(P: Params, name: str, uni: int, n: int = 0, tah: bool = False) -> Forms:
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
@@ -442,8 +450,10 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0) -> Forms:
         a.freeze()
         if n:
             a.dots(n, xr - 6, dot_y, gap=gap)
+        if tah:
+            a.small_tah(xr, dot_y, gap=gap + 6)
         a.ax = xr
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
@@ -465,7 +475,7 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
         if hamza:
             a.hamza(cx, 2 * ry, s=0.8, gap=100)
         a.ax = cx
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
 
 
@@ -480,7 +490,7 @@ def _head(a: A, x0: float) -> tuple[float, float, float]:
     return x0 + rx, rx, ry
 
 
-def feh_family(P: Params, name: str, uni: int, qaf: bool = False) -> Forms:
+def feh_family(P: Params, name: str, uni: int, qaf: bool = False, dotted: bool = True) -> Forms:
     """feh and qaf: the round head and its dots on the line; alone or at the
     end, feh's boat runs on to beh's tip and qaf's left side drops into a bowl."""
     out = {}
@@ -500,9 +510,10 @@ def feh_family(P: Params, name: str, uni: int, qaf: bool = False) -> Forms:
             right = cx + rx + 24
             a.join(cx, right)
         a.freeze()
-        a.dots(2 if qaf else 1, cx, 2 * ry, gap=60)
+        if dotted:
+            a.dots(2 if qaf else 1, cx, 2 * ry, gap=60)
         a.ax = cx
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "join" if joined else "T", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "join" if joined else "T", right)
     return out
 
 
@@ -525,8 +536,23 @@ def meem_family(P: Params) -> Forms:
         a.freeze()
         a.ax = cx
         left = "join" if form in ("init", "medi") else "T"
-        out[form] = a.finish(_name("uni0645", form), _uni(0x645, form), left, right)
+        out[form] = a.finish(form_name("uni0645", form), form_uni(0x645, form), left, right)
     return out
+
+
+def split_loop(a: A, x0: float) -> tuple[float, float, float]:
+    """The initial heh and the two-eyed heh: a tall loop on the baseline, its
+    outer edge from x0, split by a light diagonal into two counters, each kept
+    open at every weight. Returns its centre x, outer half width and height."""
+    cw, ch = 124 + a.e * 0.8, 300 - a.e * 0.9
+    rx, ry = cw / 2 + a.v, ch / 2 + a.h
+    cx = rx + x0
+    a.loop(cx, ry, cw, ch, k=0.62)
+    # ends on the loop's centre line, so the butt corners stay in its stroke
+    ex, ey = rx - a.v / 2, ry - a.h / 2
+    a.line(*[(cx + ex * math.cos(math.radians(t)), ry + ey * math.sin(math.radians(t)))
+             for t in (214, 22)], w=a.v * 0.72)
+    return cx, rx, ry
 
 
 def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool = False) -> Forms:
@@ -546,16 +572,7 @@ def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool
             a.line((cx + rx * 0.1, 2 * ry - h / 2), (cx + rx * 0.42, 2 * ry + 46), end=a.rise)
             top = 2 * ry + 46
         elif form == "init":
-            # a tall loop split by a light diagonal into two counters, each
-            # kept open at every weight
-            cw, ch = 124 + a.e * 0.8, 300 - a.e * 0.9
-            rx, ry = cw / 2 + a.v, ch / 2 + h
-            cx = rx + 20
-            a.loop(cx, ry, cw, ch, k=0.62)
-            # ends on the loop's centre line, so the butt corners stay in its stroke
-            ex, ey = rx - a.v / 2, ry - h / 2
-            a.line(*[(cx + ex * math.cos(math.radians(t)), ry + ey * math.sin(math.radians(t)))
-                     for t in (214, 22)], w=a.v * 0.72)
+            cx, rx, ry = split_loop(a, 20)
             a.join(0, cx)
             top = 2 * ry
         elif form == "medi":
@@ -580,7 +597,7 @@ def heh_family(P: Params, name: str = "uni0647", uni: int = 0x647, marbuta: bool
             a.dots(2, cx - 10, top, gap=60)
         a.ax = cx
         left = "join" if form in ("init", "medi") else "O"
-        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), left, right)
     return out
 
 
@@ -613,7 +630,8 @@ def _kaf_arms(a: A, xv: float, after: list[tuple[float, ...]], start_x: Optional
     return xu, xf
 
 
-def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = False) -> Forms:
+def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = False,
+               dots3: bool = False) -> Forms:
     """kaf, keheh and gaf. Joined on, each is the '<' whose foot turns into
     the join. Alone or at the end, kaf stands on its own upright with the
     small mark inside its base, keheh and gaf keep the '<'; either way the
@@ -625,13 +643,19 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
         joined = form in ("init", "medi")
         right: object = "T"
         if joined or keheh:
-            xv = 26 + a.v / 2 if joined else 300 + a.e
+            # three dots stand in the lap left of the arm: joined on, the base
+            # runs further out to carry them
+            xv = 26 + a.v / 2 + (dots3 * (150 + a.e * 0.8)) if joined else 300 + a.e
             after = [(0, h / 2, 180)] if joined else _left_tip(a, 0)
             xu, xf = _kaf_arms(a, xv, after, gaf=gaf)
             if form in ("medi", "fina"):
                 right = xu + a.v / 2 + 30
                 a.join(xf - f, right)
             a.ax = (xv + xu) / 2
+            if dots3:
+                lap = xv / 2 if joined else xv * 0.48
+                a.freeze()
+                a.dots(3, lap, h, gap=250 if joined else 150)
         else:
             xs = 330 + a.e
             a.nodes([(xs, a.top(ALEF), -90), (xs, h / 2 + f, -90), (xs - f, h / 2, 180)]
@@ -644,9 +668,10 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
             xm = xs * 0.44
             a.hamza(xm, h, s=0.66, w=0.45, gap=92)
             a.ax = xm
-        a.freeze()
+        if not dots3:
+            a.freeze()
         left = "join" if joined else "T"
-        out[form] = a.finish(_name(name, form), _uni(uni, form), left, right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), left, right)
     return out
 
 
@@ -672,14 +697,14 @@ def lam_family(P: Params) -> Forms:
             xc = xs
         a.freeze()
         a.ax = xc
-        out[form] = a.finish(_name("uni0644", form), _uni(0x644, form), left, right)
+        out[form] = a.finish(form_name("uni0644", form), form_uni(0x644, form), left, right)
     return out
 
 
 def _alef_top(mark: Optional[str]) -> float:
     """Alef's height: the tallest stroke, but at the capital height under a
-    hamza or madda, so the mark stands no higher than the letters' own."""
-    return ALEF if mark in ("hamza_above", "madda") else TALL
+    hamza, madda or wasla, so the mark stands no higher than the letters' own."""
+    return ALEF if mark in ("hamza_above", "madda", "wasla") else TALL
 
 
 def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
@@ -689,6 +714,8 @@ def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
         a.hamza(x + 8, 0, s=0.8, gap=-118 - 140 * 0.8 - a.e * 0.6)
     elif mark == "madda":
         a.madda(x, ALEF, gap=90, s=0.84)   # narrower: off the dots of the teeth beside it
+    elif mark == "wasla":
+        a.wasla(x + 14, ALEF, gap=80)
 
 
 def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
@@ -705,7 +732,7 @@ def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
         a.freeze()
         _alef_mark(a, 0, mark)
         a.ax = 0
-        out[form] = a.finish(_name(name, form), _uni(uni, form), "S", right)
+        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "S", right)
     return out
 
 
@@ -748,88 +775,3 @@ def tatweel(P: Params) -> Glyph:
     a.join(0, 220)
     a.ax = 110
     return a.finish("uni0640", 0x640, "join", 220)
-
-
-# ====================================================================== assembly
-
-DUAL: dict[str, Forms] = {}    # base glyph name -> its forms
-RIGHT: dict[str, Forms] = {}
-
-
-def build_arabic(P: Params) -> tuple[list[Glyph], str]:
-    import latin as L
-    fam: dict[str, Forms] = {}
-
-    def reg(forms: Forms, dual: bool = True) -> None:
-        base = forms["isol"].name
-        (DUAL if dual else RIGHT)[base] = forms
-        fam[base] = forms
-
-    DUAL.clear()
-    RIGHT.clear()
-    reg(beh_family(P, "uni0628", 1, True, 0x628))
-    reg(beh_family(P, "uni062A", 2, False, 0x62A))
-    reg(beh_family(P, "uni062B", 3, False, 0x62B))
-    reg(beh_family(P, "uni067E", 3, True, 0x67E))
-    reg(noon(P))
-    reg(yeh_family(P, "uni064A", 0x64A))
-    reg(yeh_family(P, "uni0649", 0x649, n_joined=0, n_alone=0))
-    reg(yeh_family(P, "uni0626", 0x626, n_joined=0, n_alone=0, hamza=True))
-    reg(yeh_family(P, "uni06CC", 0x6CC, n_alone=0))     # Farsi yeh: dotted only when joined on
-    reg(hah_family(P, "uni062C", 0x62C, "below"))
-    reg(hah_family(P, "uni062D", 0x62D))
-    reg(hah_family(P, "uni062E", 0x62E, "above"))
-    reg(hah_family(P, "uni0686", 0x686, "three"))
-    reg(dal_family(P, "uni062F", 0x62F), dual=False)
-    reg(dal_family(P, "uni0630", 0x630, dot=True), dual=False)
-    reg(reh_family(P, "uni0631", 0x631), dual=False)
-    reg(reh_family(P, "uni0632", 0x632, 1), dual=False)
-    reg(reh_family(P, "uni0698", 0x698, 3), dual=False)
-    reg(seen_family(P, "uni0633", 0x633))
-    reg(seen_family(P, "uni0634", 0x634, dots3=True))
-    reg(sad_family(P, "uni0635", 0x635))
-    reg(sad_family(P, "uni0636", 0x636, dot=True))
-    reg(tah_family(P, "uni0637", 0x637))
-    reg(tah_family(P, "uni0638", 0x638, dot=True))
-    reg(ain_family(P, "uni0639", 0x639))
-    reg(ain_family(P, "uni063A", 0x63A, dot=True))
-    reg(feh_family(P, "uni0641", 0x641))
-    reg(feh_family(P, "uni0642", 0x642, qaf=True))
-    reg(kaf_family(P, "uni0643", 0x643))
-    reg(kaf_family(P, "uni06A9", 0x6A9, keheh=True))
-    reg(kaf_family(P, "uni06AF", 0x6AF, keheh=True, gaf=True))
-    reg(lam_family(P))
-    reg(meem_family(P))
-    reg(heh_family(P))
-    reg(heh_family(P, "uni0629", 0x629, marbuta=True), dual=False)
-    reg(waw_family(P), dual=False)
-    reg(waw_family(P, "uni0624", 0x624, hamza=True), dual=False)
-    reg(alef_family(P), dual=False)
-    reg(alef_family(P, "uni0623", 0x623, "hamza_above"), dual=False)
-    reg(alef_family(P, "uni0625", 0x625, "hamza_below"), dual=False)
-    reg(alef_family(P, "uni0622", 0x622, "madda"), dual=False)
-
-    h = A(P).join_h
-    glyphs: list[Glyph] = []
-    for forms in fam.values():
-        for f in FORMS:
-            if f in forms:
-                overlap(forms[f], f in ("init", "medi"), f in ("medi", "fina"), h)
-                glyphs.append(forms[f])
-    ligs = {}
-    for alef, mark in (("uni0627", None), ("uni0623", "hamza_above"), ("uni0625", "hamza_below"),
-                       ("uni0622", "madda")):
-        la = lam_alef(P, alef, mark)
-        ligs[alef] = la
-        overlap(la["fina"], False, True, h)
-        glyphs += [la["isol"], la["fina"]]
-    glyphs.append(hamza_glyph(P))
-    tw = tatweel(P)
-    overlap(tw, True, True, h)
-    glyphs.append(tw)
-    marks = mark_glyphs(P)
-    glyphs += marks
-    glyphs += arabic_digits(P)
-    latin_by = {g.name: g for g in L.build_latin(P)}
-    glyphs += arabic_punct(latin_by)
-    return glyphs, arabic_features(glyphs, fam, ligs, marks)
