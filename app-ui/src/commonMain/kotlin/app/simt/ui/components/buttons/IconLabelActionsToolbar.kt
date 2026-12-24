@@ -6,11 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -22,7 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -53,6 +52,12 @@ public object IconLabelActionsToolbarDefaults {
         }
 }
 
+/**
+ * A bar of actions with optional fixed content at its two ends.
+ *
+ * [height] is the least height: the bar grows with the labels of its actions at large text sizes.
+ * When the fixed ends leave no room for one whole action, the whole bar scrolls.
+ */
 @Composable
 public fun IconLabelActionsToolbar(
     actions: List<IconLabelAction>,
@@ -114,45 +119,52 @@ public fun IconLabelActionsToolbar(
         shape = effectiveShape,
         color = colors.containerColor,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().height(height),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (prefixContent != null) {
-                Box(
-                    modifier = Modifier.background(Brush.horizontalGradient(leftEdgeGradientColors)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        prefixContent()
-                        if (showDividers) ToolbarVerticalDivider(color = colors.dividerColor)
+        ToolbarContent(
+            actions = actions,
+            leastHeight = height,
+            itemSpacing = itemSpacing,
+            contentPadding = contentPadding,
+            isRedMode = isRedMode,
+            prefix =
+                prefixContent?.let { content ->
+                    { extraHeight ->
+                        Box(
+                            modifier = Modifier.background(Brush.horizontalGradient(leftEdgeGradientColors)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                content()
+                                if (showDividers) ToolbarVerticalDivider(colors.dividerColor, extraHeight)
+                            }
+                        }
                     }
-                }
-            }
-
+                },
+            suffix =
+                suffixContent?.let { content ->
+                    { extraHeight ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .background(Brush.horizontalGradient(rightEdgeGradientColors))
+                                    .padding(fixedEdgePadding),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (showDividers) ToolbarVerticalDivider(colors.dividerColor, extraHeight)
+                                content()
+                            }
+                        }
+                    }
+                },
+        ) { rowModifier ->
             IconLabelButtonRow(
                 actions = actions,
-                modifier = Modifier.weight(1f),
+                modifier = rowModifier,
                 contentPadding = contentPadding,
                 itemSpacing = itemSpacing,
                 isRedMode = isRedMode,
                 showOverflowIndicators = showOverflowIndicators,
             )
-
-            if (suffixContent != null) {
-                Box(
-                    modifier =
-                        Modifier
-                            .background(Brush.horizontalGradient(rightEdgeGradientColors))
-                            .padding(fixedEdgePadding),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (showDividers) ToolbarVerticalDivider(color = colors.dividerColor)
-                        suffixContent()
-                    }
-                }
-            }
         }
     }
 }
@@ -160,15 +172,14 @@ public fun IconLabelActionsToolbar(
 @Composable
 private fun ToolbarVerticalDivider(
     color: Color,
-    width: Dp = 1.dp,
-    height: Dp = 32.dp,
+    extraHeight: () -> Dp,
 ) {
     Spacer(
         modifier =
             Modifier
-                .width(width)
-                .height(height)
-                .fillMaxHeight()
-                .background(color),
+                .layout { measurable, _ ->
+                    val placeable = measurable.measure(Constraints.fixed(1.dp.roundToPx(), (32.dp + extraHeight()).roundToPx()))
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                }.background(color),
     )
 }

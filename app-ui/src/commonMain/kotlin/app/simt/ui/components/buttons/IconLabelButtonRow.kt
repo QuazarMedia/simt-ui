@@ -148,7 +148,7 @@ private fun ScrollableIconLabelButtonRow(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ActionButton(
+internal fun ActionButton(
     action: IconLabelAction,
     defaultColor: Color,
     isRedMode: Boolean,
