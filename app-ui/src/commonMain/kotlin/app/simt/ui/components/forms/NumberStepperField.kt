@@ -34,6 +34,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.SteadyControl
+import app.simt.ui.effects.gradualSize
+import app.simt.ui.effects.steadied
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
 import app.simt.ui.resources.simt_ui_stepper_increment_fmt
@@ -117,7 +120,10 @@ public fun NumberStepperField(
         pendingValue = null
     }
 
+    val steady = remember { SteadyControl() }
+
     fun applyStep(next: Int) {
+        steady.hold()
         val coerced = coerce(next)
         displayValue = coerced
         pendingValue = coerced
@@ -192,6 +198,8 @@ public fun NumberStepperField(
             ),
         modifier =
             modifier
+                .steadied(steady)
+                .gradualSize()
                 .then(
                     if (canEdit) {
                         Modifier

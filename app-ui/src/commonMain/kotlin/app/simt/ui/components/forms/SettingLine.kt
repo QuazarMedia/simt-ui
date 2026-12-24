@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.gradualSize
 
 @Composable
 public fun SettingLine(
@@ -32,7 +33,7 @@ public fun SettingLine(
 ) {
     val grantClick = onGrantPermissionClick
 
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().gradualSize()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

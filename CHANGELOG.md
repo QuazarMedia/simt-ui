@@ -166,6 +166,15 @@
 
 ## app-ui Unreleased
 
+### Added
+
+- `Modifier.steadyVerticalScroll`: a vertical scroll that keeps a stepped `NumberStepperField` under the finger when something above it grows, shrinks or goes.
+- `Reveal` and `Modifier.gradualSize` in `app.simt.ui.effects`: parts of a form open, close and change size gradually, or at once with reduced motion.
+
+### Changed
+
+- `SimtSheetSurface`, `SettingsBottomSheet`, `ContentDialog` and `AppScreen` scroll with `steadyVerticalScroll`. Single-line `ClearableTextField`, `NumberStepperField` and `SettingLine` make room for their messages gradually.
+
 ### Fixed
 
 - `NumberStepperField` buttons say what they do to which value, such as "Interval: increase", instead of "Add" and "Delete" (English, French, Spanish, Arabic).

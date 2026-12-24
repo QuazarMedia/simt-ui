@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.effects.steadyVerticalScroll
 
 /** Theme-owned modal sheet for live settings with caller-owned header, accent and content. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -159,7 +159,7 @@ private fun SettingsSheetPanel(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .verticalScroll(bodyScrollState)
+                            .steadyVerticalScroll(bodyScrollState)
                             .padding(horizontal = 24.dp)
                             .padding(top = 18.dp, bottom = 32.dp)
                             .navigationBarsPadding(),

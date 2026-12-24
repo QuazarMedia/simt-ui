@@ -890,6 +890,12 @@ public final class app/simt/ui/effects/MotionKt {
 	public static final fun getLocalCosmosTier ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class app/simt/ui/effects/RevealKt {
+	public static final fun Reveal (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+	public static final fun Reveal (ZLandroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun gradualSize (Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)Landroidx/compose/ui/Modifier;
+}
+
 public final class app/simt/ui/effects/ScrollEdgeEffectDefaults {
 	public static final field $stable I
 	public static final field INSTANCE Lapp/simt/ui/effects/ScrollEdgeEffectDefaults;
@@ -917,6 +923,11 @@ public final class app/simt/ui/effects/SimtMotion {
 	public final fun getEnterEasing ()Landroidx/compose/animation/core/Easing;
 	public final fun getExitEasing ()Landroidx/compose/animation/core/Easing;
 	public final fun getTransformEasing ()Landroidx/compose/animation/core/Easing;
+}
+
+public final class app/simt/ui/effects/SteadyScrollKt {
+	public static final fun steadyVerticalScroll (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;Z)Landroidx/compose/ui/Modifier;
+	public static synthetic fun steadyVerticalScroll$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
 }
 
 public final class app/simt/ui/effects/UiHapticsKt {

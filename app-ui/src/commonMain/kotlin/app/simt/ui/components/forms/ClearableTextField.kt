@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.VisualTransformation
+import app.simt.ui.effects.gradualSize
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_clear
 import org.jetbrains.compose.resources.stringResource
@@ -69,7 +70,11 @@ public fun ClearableTextField(
             } else {
                 null
             },
-        modifier = modifier.then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
+        // A longer text must not be cut while it grows, so only a message under a single line is gradual.
+        modifier =
+            modifier
+                .then(if (singleLine) Modifier.gradualSize() else Modifier)
+                .then(if (testTag != null) Modifier.testTag(testTag) else Modifier),
         isError = isError,
         singleLine = singleLine,
         readOnly = readOnly,

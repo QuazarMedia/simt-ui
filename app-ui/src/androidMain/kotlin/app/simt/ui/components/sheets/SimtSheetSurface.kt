@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ import app.simt.ui.components.loader.BlockingLoaderHandle
 import app.simt.ui.components.loader.LocalBlockingLoaderState
 import app.simt.ui.components.loader.showHandle
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.effects.steadyVerticalScroll
 
 /** Which screen edge a [SimtSheetSurface] anchors to and slides in from. */
 public enum class SheetEdge {
@@ -249,7 +249,7 @@ public fun SimtSheetSurface(
                                         modifier =
                                             modifier
                                                 .fillMaxWidth()
-                                                .verticalScroll(contentScrollState)
+                                                .steadyVerticalScroll(contentScrollState)
                                                 .padding(horizontal = 16.dp)
                                                 .padding(top = 16.dp, bottom = 8.dp),
                                     ) {

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
@@ -50,6 +49,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.effects.steadyVerticalScroll
 import app.simt.ui.internal.platform.currentViewParent
 import app.simt.ui.internal.platform.suppressDialogWindowAnimations
 import app.simt.ui.resources.Res
@@ -202,7 +202,7 @@ public fun ContentDialog(
                                         Modifier
                                             .fillMaxWidth()
                                             .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 0.dp)
-                                            .verticalScroll(contentScrollState),
+                                            .steadyVerticalScroll(contentScrollState),
                                 ) {
                                     content()
                                 }

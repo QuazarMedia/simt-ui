@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,6 +24,7 @@ import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.effects.steadyVerticalScroll
 
 /** A full-screen layout with caller-owned title, background, actions and content. */
 @Composable
@@ -92,7 +92,7 @@ public fun AppScreen(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .verticalScroll(contentScrollState)
+                                    .steadyVerticalScroll(contentScrollState)
                                     .padding(horizontal = 16.dp)
                                     .padding(top = 16.dp, bottom = 8.dp),
                         ) {
