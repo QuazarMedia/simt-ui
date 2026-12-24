@@ -2,7 +2,6 @@ package app.simt.ui.components.buttons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
@@ -15,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,7 +50,7 @@ public fun IconLabelButton(
         shape = MaterialTheme.shapes.extraSmall,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = effectiveHorizontalPadding, vertical = verticalPadding),
+            modifier = Modifier.labelPadding(effectiveHorizontalPadding, verticalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp),
         ) {
@@ -70,8 +69,7 @@ public fun IconLabelButton(
                         letterSpacing = 0.5.sp,
                     ),
                 color = contentColor,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
+                textAlign = TextAlign.Center,
             )
         }
     }
