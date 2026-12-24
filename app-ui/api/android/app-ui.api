@@ -571,6 +571,63 @@ public final class app/simt/ui/components/forms/TleValidationError : java/lang/E
 	public static fun values ()[Lapp/simt/ui/components/forms/TleValidationError;
 }
 
+public final class app/simt/ui/components/instruments/ComposableSingletons$RadialScaffoldKt {
+	public static final field INSTANCE Lapp/simt/ui/components/instruments/ComposableSingletons$RadialScaffoldKt;
+	public fun <init> ()V
+	public final fun getLambda$-834381053$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+}
+
+public final class app/simt/ui/components/instruments/RadialLabel {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()F
+	public final fun component3 ()Landroidx/compose/ui/text/TextStyle;
+	public final fun copy (Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;)Lapp/simt/ui/components/instruments/RadialLabel;
+	public static synthetic fun copy$default (Lapp/simt/ui/components/instruments/RadialLabel;Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;ILjava/lang/Object;)Lapp/simt/ui/components/instruments/RadialLabel;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAngleDegrees ()F
+	public final fun getStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/simt/ui/components/instruments/RadialScaffoldKt {
+	public static final fun RadialScaffold (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/util/List;Ljava/util/List;FZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public abstract interface class app/simt/ui/components/instruments/RadialScope {
+	public abstract fun radialPosition (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;)Landroidx/compose/ui/Modifier;
+}
+
+public final class app/simt/ui/components/instruments/RadialTicks {
+	public static final field $stable I
+	public synthetic fun <init> (FFFJFJLjava/lang/Float;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FFFJFJLjava/lang/Float;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun component3-D9Ej5fM ()F
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-D9Ej5fM ()F
+	public final fun component6-0d7_KjU ()J
+	public final fun component7 ()Ljava/lang/Float;
+	public final fun component8-D9Ej5fM ()F
+	public final fun copy-7wMnDSw (FFFJFJLjava/lang/Float;F)Lapp/simt/ui/components/instruments/RadialTicks;
+	public static synthetic fun copy-7wMnDSw$default (Lapp/simt/ui/components/instruments/RadialTicks;FFFJFJLjava/lang/Float;FILjava/lang/Object;)Lapp/simt/ui/components/instruments/RadialTicks;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor-0d7_KjU ()J
+	public final fun getDotRadius-D9Ej5fM ()F
+	public final fun getHaloColor-0d7_KjU ()J
+	public final fun getHaloRadius-D9Ej5fM ()F
+	public final fun getLength-D9Ej5fM ()F
+	public final fun getRadiusFraction ()F
+	public final fun getSkipEveryDegrees ()Ljava/lang/Float;
+	public final fun getStepDegrees ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/simt/ui/components/layout/AccordionGroupKt {
 	public static final fun AccordionGroup (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/Integer;Landroidx/compose/ui/state/ToggleableState;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }

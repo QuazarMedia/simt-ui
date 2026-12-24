@@ -95,6 +95,10 @@ final enum class app.simt.ui.effects/CosmosTier : kotlin/Enum<app.simt.ui.effect
     final fun values(): kotlin/Array<app.simt.ui.effects/CosmosTier> // app.simt.ui.effects/CosmosTier.values|values#static(){}[0]
 }
 
+abstract interface app.simt.ui.components.instruments/RadialScope { // app.simt.ui.components.instruments/RadialScope|null[0]
+    abstract fun (androidx.compose.ui/Modifier).radialPosition(kotlin/Function0<kotlin/Float>, kotlin/Function0<kotlin/Float>): androidx.compose.ui/Modifier // app.simt.ui.components.instruments/RadialScope.radialPosition|radialPosition@androidx.compose.ui.Modifier(kotlin.Function0<kotlin.Float>;kotlin.Function0<kotlin.Float>){}[0]
+}
+
 abstract interface app.simt.ui.features.update/UpdateChecker { // app.simt.ui.features.update/UpdateChecker|null[0]
     abstract fun startUpdateFlow(kotlin/Function0<kotlin/Any?>) // app.simt.ui.features.update/UpdateChecker.startUpdateFlow|startUpdateFlow(kotlin.Function0<kotlin.Any?>){}[0]
     abstract suspend fun checkForUpdate(): app.simt.ui.features.update/UpdateCheckResult // app.simt.ui.features.update/UpdateChecker.checkForUpdate|checkForUpdate(){}[0]
@@ -276,6 +280,59 @@ final class app.simt.ui.components.buttons/RoundMultiButtonItem { // app.simt.ui
     final fun toString(): kotlin/String // app.simt.ui.components.buttons/RoundMultiButtonItem.toString|toString(){}[0]
 }
 
+final class app.simt.ui.components.instruments/RadialLabel { // app.simt.ui.components.instruments/RadialLabel|null[0]
+    constructor <init>(kotlin/String, kotlin/Float, androidx.compose.ui.text/TextStyle) // app.simt.ui.components.instruments/RadialLabel.<init>|<init>(kotlin.String;kotlin.Float;androidx.compose.ui.text.TextStyle){}[0]
+
+    final val angleDegrees // app.simt.ui.components.instruments/RadialLabel.angleDegrees|{}angleDegrees[0]
+        final fun <get-angleDegrees>(): kotlin/Float // app.simt.ui.components.instruments/RadialLabel.angleDegrees.<get-angleDegrees>|<get-angleDegrees>(){}[0]
+    final val style // app.simt.ui.components.instruments/RadialLabel.style|{}style[0]
+        final fun <get-style>(): androidx.compose.ui.text/TextStyle // app.simt.ui.components.instruments/RadialLabel.style.<get-style>|<get-style>(){}[0]
+    final val text // app.simt.ui.components.instruments/RadialLabel.text|{}text[0]
+        final fun <get-text>(): kotlin/String // app.simt.ui.components.instruments/RadialLabel.text.<get-text>|<get-text>(){}[0]
+
+    final fun component1(): kotlin/String // app.simt.ui.components.instruments/RadialLabel.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // app.simt.ui.components.instruments/RadialLabel.component2|component2(){}[0]
+    final fun component3(): androidx.compose.ui.text/TextStyle // app.simt.ui.components.instruments/RadialLabel.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Float = ..., androidx.compose.ui.text/TextStyle = ...): app.simt.ui.components.instruments/RadialLabel // app.simt.ui.components.instruments/RadialLabel.copy|copy(kotlin.String;kotlin.Float;androidx.compose.ui.text.TextStyle){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.components.instruments/RadialLabel.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // app.simt.ui.components.instruments/RadialLabel.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // app.simt.ui.components.instruments/RadialLabel.toString|toString(){}[0]
+}
+
+final class app.simt.ui.components.instruments/RadialTicks { // app.simt.ui.components.instruments/RadialTicks|null[0]
+    constructor <init>(kotlin/Float, kotlin/Float, androidx.compose.ui.unit/Dp, androidx.compose.ui.graphics/Color, androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float? = ..., androidx.compose.ui.unit/Dp = ...) // app.simt.ui.components.instruments/RadialTicks.<init>|<init>(kotlin.Float;kotlin.Float;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;kotlin.Float?;androidx.compose.ui.unit.Dp){}[0]
+
+    final val color // app.simt.ui.components.instruments/RadialTicks.color|{}color[0]
+        final fun <get-color>(): androidx.compose.ui.graphics/Color // app.simt.ui.components.instruments/RadialTicks.color.<get-color>|<get-color>(){}[0]
+    final val dotRadius // app.simt.ui.components.instruments/RadialTicks.dotRadius|{}dotRadius[0]
+        final fun <get-dotRadius>(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.dotRadius.<get-dotRadius>|<get-dotRadius>(){}[0]
+    final val haloColor // app.simt.ui.components.instruments/RadialTicks.haloColor|{}haloColor[0]
+        final fun <get-haloColor>(): androidx.compose.ui.graphics/Color // app.simt.ui.components.instruments/RadialTicks.haloColor.<get-haloColor>|<get-haloColor>(){}[0]
+    final val haloRadius // app.simt.ui.components.instruments/RadialTicks.haloRadius|{}haloRadius[0]
+        final fun <get-haloRadius>(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.haloRadius.<get-haloRadius>|<get-haloRadius>(){}[0]
+    final val length // app.simt.ui.components.instruments/RadialTicks.length|{}length[0]
+        final fun <get-length>(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.length.<get-length>|<get-length>(){}[0]
+    final val radiusFraction // app.simt.ui.components.instruments/RadialTicks.radiusFraction|{}radiusFraction[0]
+        final fun <get-radiusFraction>(): kotlin/Float // app.simt.ui.components.instruments/RadialTicks.radiusFraction.<get-radiusFraction>|<get-radiusFraction>(){}[0]
+    final val skipEveryDegrees // app.simt.ui.components.instruments/RadialTicks.skipEveryDegrees|{}skipEveryDegrees[0]
+        final fun <get-skipEveryDegrees>(): kotlin/Float? // app.simt.ui.components.instruments/RadialTicks.skipEveryDegrees.<get-skipEveryDegrees>|<get-skipEveryDegrees>(){}[0]
+    final val stepDegrees // app.simt.ui.components.instruments/RadialTicks.stepDegrees|{}stepDegrees[0]
+        final fun <get-stepDegrees>(): kotlin/Float // app.simt.ui.components.instruments/RadialTicks.stepDegrees.<get-stepDegrees>|<get-stepDegrees>(){}[0]
+
+    final fun component1(): kotlin/Float // app.simt.ui.components.instruments/RadialTicks.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // app.simt.ui.components.instruments/RadialTicks.component2|component2(){}[0]
+    final fun component3(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.component3|component3(){}[0]
+    final fun component4(): androidx.compose.ui.graphics/Color // app.simt.ui.components.instruments/RadialTicks.component4|component4(){}[0]
+    final fun component5(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.component5|component5(){}[0]
+    final fun component6(): androidx.compose.ui.graphics/Color // app.simt.ui.components.instruments/RadialTicks.component6|component6(){}[0]
+    final fun component7(): kotlin/Float? // app.simt.ui.components.instruments/RadialTicks.component7|component7(){}[0]
+    final fun component8(): androidx.compose.ui.unit/Dp // app.simt.ui.components.instruments/RadialTicks.component8|component8(){}[0]
+    final fun copy(kotlin/Float = ..., kotlin/Float = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float? = ..., androidx.compose.ui.unit/Dp = ...): app.simt.ui.components.instruments/RadialTicks // app.simt.ui.components.instruments/RadialTicks.copy|copy(kotlin.Float;kotlin.Float;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color;kotlin.Float?;androidx.compose.ui.unit.Dp){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.components.instruments/RadialTicks.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // app.simt.ui.components.instruments/RadialTicks.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // app.simt.ui.components.instruments/RadialTicks.toString|toString(){}[0]
+}
+
 final class app.simt.ui.components.layout/EditableItemViewAction { // app.simt.ui.components.layout/EditableItemViewAction|null[0]
     constructor <init>(kotlin/Function0<kotlin/Unit>, kotlin/String, androidx.compose.ui.graphics.vector/ImageVector, kotlin/Boolean = ...) // app.simt.ui.components.layout/EditableItemViewAction.<init>|<init>(kotlin.Function0<kotlin.Unit>;kotlin.String;androidx.compose.ui.graphics.vector.ImageVector;kotlin.Boolean){}[0]
 
@@ -380,6 +437,8 @@ final val app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoi
 final val app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoiceState$stableprop // app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoiceState$stableprop|#static{}app_simt_ui_components_forms_AppMultiChoiceState$stableprop[0]
 final val app.simt.ui.components.forms/app_simt_ui_components_forms_AppSelectOption$stableprop // app.simt.ui.components.forms/app_simt_ui_components_forms_AppSelectOption$stableprop|#static{}app_simt_ui_components_forms_AppSelectOption$stableprop[0]
 final val app.simt.ui.components.forms/app_simt_ui_components_forms_AppSingleChoiceState$stableprop // app.simt.ui.components.forms/app_simt_ui_components_forms_AppSingleChoiceState$stableprop|#static{}app_simt_ui_components_forms_AppSingleChoiceState$stableprop[0]
+final val app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialLabel$stableprop // app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialLabel$stableprop|#static{}app_simt_ui_components_instruments_RadialLabel$stableprop[0]
+final val app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialTicks$stableprop // app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialTicks$stableprop|#static{}app_simt_ui_components_instruments_RadialTicks$stableprop[0]
 final val app.simt.ui.components.layout/app_simt_ui_components_layout_EditableItemViewAction$stableprop // app.simt.ui.components.layout/app_simt_ui_components_layout_EditableItemViewAction$stableprop|#static{}app_simt_ui_components_layout_EditableItemViewAction$stableprop[0]
 final val app.simt.ui.components/app_simt_ui_components_TopOverlayToolToggle$stableprop // app.simt.ui.components/app_simt_ui_components_TopOverlayToolToggle$stableprop|#static{}app_simt_ui_components_TopOverlayToolToggle$stableprop[0]
 final val app.simt.ui.effects/LocalCosmosTier // app.simt.ui.effects/LocalCosmosTier|{}LocalCosmosTier[0]
@@ -454,6 +513,9 @@ final fun app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoi
 final fun app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoiceState$stableprop_getter(): kotlin/Int // app.simt.ui.components.forms/app_simt_ui_components_forms_AppMultiChoiceState$stableprop_getter|app_simt_ui_components_forms_AppMultiChoiceState$stableprop_getter(){}[0]
 final fun app.simt.ui.components.forms/app_simt_ui_components_forms_AppSelectOption$stableprop_getter(): kotlin/Int // app.simt.ui.components.forms/app_simt_ui_components_forms_AppSelectOption$stableprop_getter|app_simt_ui_components_forms_AppSelectOption$stableprop_getter(){}[0]
 final fun app.simt.ui.components.forms/app_simt_ui_components_forms_AppSingleChoiceState$stableprop_getter(): kotlin/Int // app.simt.ui.components.forms/app_simt_ui_components_forms_AppSingleChoiceState$stableprop_getter|app_simt_ui_components_forms_AppSingleChoiceState$stableprop_getter(){}[0]
+final fun app.simt.ui.components.instruments/RadialScaffold(kotlin/Function0<kotlin/Float>, androidx.compose.ui/Modifier?, kotlin.collections/List<app.simt.ui.components.instruments/RadialTicks>?, kotlin.collections/List<app.simt.ui.components.instruments/RadialLabel>?, kotlin/Float, kotlin/Boolean, kotlin/Function3<app.simt.ui.components.instruments/RadialScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // app.simt.ui.components.instruments/RadialScaffold|RadialScaffold(kotlin.Function0<kotlin.Float>;androidx.compose.ui.Modifier?;kotlin.collections.List<app.simt.ui.components.instruments.RadialTicks>?;kotlin.collections.List<app.simt.ui.components.instruments.RadialLabel>?;kotlin.Float;kotlin.Boolean;kotlin.Function3<app.simt.ui.components.instruments.RadialScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialLabel$stableprop_getter(): kotlin/Int // app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialLabel$stableprop_getter|app_simt_ui_components_instruments_RadialLabel$stableprop_getter(){}[0]
+final fun app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialTicks$stableprop_getter(): kotlin/Int // app.simt.ui.components.instruments/app_simt_ui_components_instruments_RadialTicks$stableprop_getter|app_simt_ui_components_instruments_RadialTicks$stableprop_getter(){}[0]
 final fun app.simt.ui.components.layout/AccordionGroup(kotlin/String, kotlin/Boolean, kotlin/Function1<kotlin/Boolean, kotlin/Unit>, kotlin/String, kotlin/String, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Int?, androidx.compose.ui.state/ToggleableState?, kotlin/Function0<kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int) // app.simt.ui.components.layout/AccordionGroup|AccordionGroup(kotlin.String;kotlin.Boolean;kotlin.Function1<kotlin.Boolean,kotlin.Unit>;kotlin.String;kotlin.String;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Int?;androidx.compose.ui.state.ToggleableState?;kotlin.Function0<kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun app.simt.ui.components.layout/AppScreen(kotlin/String, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, kotlin/String?, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin.collections/List<app.simt.ui.components/TopOverlayToolToggle>?, kotlin/Function0<kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, kotlin/Function0<kotlin/Unit>?, kotlin/Boolean, kotlin/String?, kotlin/String?, kotlin/Function3<androidx.compose.foundation.layout/RowScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Boolean, kotlin/Function2<androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function3<androidx.compose.ui/Modifier, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>?, kotlin/Function3<androidx.compose.foundation.layout/ColumnScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int) // app.simt.ui.components.layout/AppScreen|AppScreen(kotlin.String;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;kotlin.String?;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.collections.List<app.simt.ui.components.TopOverlayToolToggle>?;kotlin.Function0<kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;kotlin.Function0<kotlin.Unit>?;kotlin.Boolean;kotlin.String?;kotlin.String?;kotlin.Function3<androidx.compose.foundation.layout.RowScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Boolean;kotlin.Function2<androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function3<androidx.compose.ui.Modifier,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>?;kotlin.Function3<androidx.compose.foundation.layout.ColumnScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 final fun app.simt.ui.components.layout/CustomToolbar(kotlin.collections/List<kotlin/Function3<androidx.compose.foundation.layout/RowScope, androidx.compose.runtime/Composer, kotlin/Int, kotlin/Unit>>, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // app.simt.ui.components.layout/CustomToolbar|CustomToolbar(kotlin.collections.List<kotlin.Function3<androidx.compose.foundation.layout.RowScope,androidx.compose.runtime.Composer,kotlin.Int,kotlin.Unit>>;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
