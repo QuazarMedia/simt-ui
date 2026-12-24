@@ -25,6 +25,17 @@ import zipfile
 
 GROUP = 'app.simt'
 TARGETS = ('app-ui', 'app-ui-android', 'app-ui-iosarm64', 'app-ui-iossimulatorarm64')
+# Owner-approved exceptions to the dependency rule (2026-12-24), by exact name.
+# They back the Android update, sign-in and QR features. qrose has two names: the
+# POM records its Android artifact, the Gradle module metadata its root module.
+APPROVED_DEPENDENCIES = frozenset({
+    ('com.google.android.play', 'app-update-ktx'),
+    ('org.jetbrains.kotlinx', 'kotlinx-coroutines-play-services'),
+    ('androidx.credentials', 'credentials-play-services-auth'),
+    ('com.google.android.libraries.identity.googleid', 'googleid'),
+    ('io.github.alexzhirkevich', 'qrose'),
+    ('io.github.alexzhirkevich', 'qrose-android'),
+})
 MAX_FILE = 32 * 1024 * 1024
 MAX_TEXT = 8 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
@@ -667,6 +678,8 @@ class Publication:
 def validate_dependency(group, module, label):
     if not isinstance(group, str) or not isinstance(module, str) or not module:
         raise ValidationError(label, 'private-dependency')
+    if (group, module) in APPROVED_DEPENDENCIES:
+        return
     public = group in ('org.jetbrains.kotlin', 'org.jetbrains.kotlinx') or group.startswith(('org.jetbrains.compose.', 'androidx.'))
     banned = re.search(r'(?:bom|ktor|okhttp|retrofit|firebase|hilt|room|navigation|play-services|simt|host|network)', group + ':' + module, re.I)
     if not public or banned or not re.fullmatch(r'[A-Za-z0-9_.-]+', group + module):

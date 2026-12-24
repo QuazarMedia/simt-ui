@@ -12,6 +12,8 @@
 
 ### Changed
 
+- The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
+- The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.
 - Registered `simt-font` as a third namespaced release library. `simt-font/scripts/check_release.py` owns the version rule (tag against the project release in `simt-font/NOTICE`, that release against `VERSION` in `simt-font/sources/build.py`) and compares the released TTF and WOFF files with a fresh rebuild across glyph order, advances, cmap, names, `OS/2`, `hhea`, `GDEF` class definitions and the full `GSUB`/`GPOS` lookup content. A rerun also publishes a release that a tag move turned into a draft. The job also verifies `checksums.sha256`, checks both builds against the same editable sources, runs the design checks, and the GitHub Release carries the TTF and WOFF files.
 - Corrected public installation instructions, artifact names, module boundaries and actual `0.1.0` publication status in the README and app-ui module documentation.
@@ -162,10 +164,15 @@
 
 - Corrected the FontTools license name-table keys and canonical Google Fonts copyright/OFL declarations so the parametric source build and integrity checks pass.
 
-## app-ui Unreleased
+## app-ui 0.2.0 — 2026-12-24
 
 ### Added
 
+- `app.simt.ui.features.update`: the in-app update feature as a self-contained package — `UpdateAvailableDialog` (animated header banner, dynamic `appName` input, cancel/update actions, English/French/Spanish/Arabic strings) plus the `UpdateChecker` / `UpdateCheckResult` contract and `PlayCoreUpdateChecker`, the Google Play in-app updates implementation that owns all play-core wiring.
+- Button set in `app.simt.ui.components.buttons` (commonMain) — `IconLabelButton`, `PremiumIconLabelButton`, `QuickActionButton`, `IconLabelActionsToolbar`, `RoundMultiButton`, `OverlayIconButton` and the favorite, lock, visibility, save, cancel and close buttons — plus `BetaChip` in `components.chips`.
+- Cosmos rendering in commonMain — `CosmosBackground` and `CosmosSpecks` in `components.backgrounds`, and `CosmosWaveField`, `CosmosSuccessBurst` and `CosmosErrorBurst` in `components`.
+- `appScreenTransition` with its enter and exit transitions in `app.simt.ui.transitions`, and staggered entrance motion (commonMain).
+- `NumberStepperField` in `app.simt.ui.components.forms` (commonMain), with optional one-sided or absent bounds and tap-to-edit on by default (`disableTapToEdit` turns it off).
 - Modal foundation extracted from simt-app `core:ui` — `SimtDialog` (Layer-1 centered glass dialog with `wrapInDialog` window hosting, suppressed window animations, tier-aware entrance, Alert/Glass panels) plus the Layer-2 presets `ConfirmDialog`, `PromptDialog`, `InfoDialog`, `ActionListDialog`, `DateTimePickerDialog` and `RateAppDialog`, and `ContentDialog` / `ModalDefaults`, in `app.simt.ui.components.dialogs` (androidMain).
 - `SimtSheetSurface` / `SheetEdge` in `app.simt.ui.components.sheets` (androidMain).
 - `SettingsBottomSheet` in `app.simt.ui.components.sheets` (commonMain), a Material3 live-settings modal with caller-owned title/content/dismissal, optional overline/icon, theme-derived chrome, a custom drag handle, top-only accent border and shared scroll edges.
@@ -221,7 +228,11 @@
 
 - `FullScreenExperienceEffect` now coordinates overlapping callers per window and restores status and navigation bars independently. An early owner no longer releases another owner's active policy, combined visibility no longer leaves a previously visible bar hidden, and the latest remaining hide-bars owner selects gesture behavior until the final relevant owner restores the host.
 
-- `LongPressTooltipEffect` accepts caller-owned `enabled` state and an optional semantic `role`; disabled anchors suppress click, long-click and tooltip input.
+- `LongPressTooltipEffect` accepts caller-owned `enabled` state and an optional semantic `role`; disabled anchors suppress click, long-click and tooltip input. Source calls are unaffected, but the binary signature changed: recompile libraries built against `0.1.0`.
+
+### Dependencies
+
+- The Android artifact now brings in `com.google.android.play:app-update-ktx`, `kotlinx-coroutines-play-services`, `androidx.credentials` with its Play Services provider, `googleid` and `qrose` at run time, plus `androidx.core:core-ktx` as part of its API.
 
 ### Notes
 
@@ -229,7 +240,6 @@
 
 - `SettingsBottomSheet` is now consumed by simt-app's game, GNSS and track settings surfaces; the duplicate app implementation and unused `FeatureSelector` were removed. `CurrentLocationCard`, `SnapTargetLocationCard` and `TravelTag` remain app-owned because they encode target-domain behavior.
 
-- `app.simt.ui.features.update`: the in-app update feature as a self-contained package — `UpdateAvailableDialog` (animated header banner, dynamic `appName` input, cancel/update actions, English/French/Spanish/Arabic strings) plus the `UpdateChecker` / `UpdateCheckResult` contract and `PlayCoreUpdateChecker`, the Google Play in-app updates implementation that owns all play-core wiring.
 - `app.simt.ui.features.onboarding`: the onboarding spotlight as a self-contained feature — `OnboardingOverlay` takes the highlighted region, copy and callbacks; the `enabled` flag replaces the app's settings-local gate so no host types leak into the library.
 - `app.simt.ui.features.notifications`: the notifications kit as a self-contained feature — applications keep the DI binding (`SystemNotificationService` is a plain-constructor singleton) and the channel/icon constants; the library ships the contract, the platform implementation and the action factories.
 - `app.simt.ui.features.auth`: the Google sign-in feature as a self-contained package — `rememberGoogleSignInLauncher(webClientId, onIdToken, onError, onStart)` runs the full Credential Manager flow (saved-account request with web sign-in fallback, ID-token extraction) and reports ready-to-display error messages; the application supplies the `default_web_client_id` resolved from its own build-time resources.

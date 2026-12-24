@@ -93,6 +93,7 @@ class PublishWorkflowTests(unittest.TestCase):
     def test_current_library_release_notes_are_extractable(self):
         releases = (
             ('app-ui', '0.1.0', 'Maven Central publication'),
+            ('app-ui', '0.2.0', 'PlayCoreUpdateChecker'),
             ('web-ui', '0.1.0', 'Published `@simt-dev/web-ui`'),
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
             ('simt-font', '0.4.0', 'Font software version `1.100`'),
@@ -106,6 +107,12 @@ class PublishWorkflowTests(unittest.TestCase):
                 )
                 self.assertIn(marker, result.stdout)
                 self.assertNotIn('\n## ', result.stdout)
+
+    def test_app_ui_installs_the_font_tooling_before_the_release_check(self):
+        app_job = WORKFLOW.split('\n  app_ui:\n', 1)[1].split('\n  web_ui:\n', 1)[0]
+        install = app_job.index('-r simt-font/requirements.txt')
+        self.assertLess(install, app_job.index('releaseCheck\n'))
+        self.assertIn('font-build-venv/bin" >> "$GITHUB_PATH"', app_job)
 
     def test_registry_credentials_are_scoped_to_the_maven_publish_step(self):
         self.assertNotIn('Check release secrets', WORKFLOW)

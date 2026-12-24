@@ -335,6 +335,23 @@ class PublicationTests(unittest.TestCase):
                 self.fixture.save_module('app-ui')
                 self.assertBlocked('private-or-network-dependency')
 
+    def test_only_exactly_approved_dependencies_pass(self):
+        for group, module in sorted(audit.APPROVED_DEPENDENCIES):
+            with self.subTest(approved=f'{group}:{module}'):
+                audit.validate_dependency(group, module, 'label')
+        for group, module in (
+            ('com.google.android.gms', 'play-services-auth'),
+            ('com.google.android.play', 'app-update'),
+            ('com.google.android.play', 'review-ktx'),
+            ('androidx.credentials', 'credentials-play-services-auth-extra'),
+            ('io.github.alexzhirkevich', 'qrose-ios'),
+            ('evil.example', 'app-update-ktx'),
+        ):
+            with self.subTest(blocked=f'{group}:{module}'):
+                with self.assertRaises(audit.ValidationError) as raised:
+                    audit.validate_dependency(group, module, 'label')
+                self.assertEqual(raised.exception.category, 'private-or-network-dependency')
+
     def test_forced_bom(self):
         self.fixture.modules['app-ui']['variants'][0]['dependencies'] = [{'group': 'org.jetbrains.compose.ui', 'module': 'ui',
                                                                         'attributes': {'org.gradle.category': 'enforced-platform'}}]

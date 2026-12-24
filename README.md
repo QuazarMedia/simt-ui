@@ -90,7 +90,7 @@ Both examples resolve group `app.simt` from `../../build/maven-repository` by de
 
 ## Android IDE previews
 
-Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.1.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
+Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.2.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
 
 Samples use synthetic values, a small Material theme, bounded viewports and disabled motion/haptics. Light/dark, French/RTL and large-text variants supplement the component samples. Host composition tests do not establish that the Android IDE Preview panel rendered, nor native/device runtime or haptic correctness.
 
@@ -162,7 +162,7 @@ Workflow files cannot enable GitHub protections. Maintainers must also protect `
 ```sh
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B scripts/check_publication.py source --root .
-python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.1.0
+python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.2.0
 ./gradlew --no-daemon --max-workers=2 localQuality
 ./gradlew --no-daemon --max-workers=2 stageIntegration
 ./gradlew --no-daemon --max-workers=2 releaseCheck

@@ -134,6 +134,14 @@ jobs:
           npm --prefix design-spec ci --ignore-scripts --no-audit --no-fund
           npm --prefix design-site ci --ignore-scripts --no-audit --no-fund
 
+      # releaseCheck runs every script test, and one imports the font sources.
+      - name: Install pinned font tooling
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/font-build-venv"
+          "$RUNNER_TEMP/font-build-venv/bin/pip" install --quiet -r simt-font/requirements.txt
+          echo "$RUNNER_TEMP/font-build-venv/bin" >> "$GITHUB_PATH"
+
       - name: Verify release authorization
         run: >-
           ./gradlew --no-daemon --max-workers=2 releaseCheck
