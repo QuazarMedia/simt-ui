@@ -63,7 +63,8 @@
 // The scroll-to-top control comes from the web library with a blur of its own,
 // which made a second blur region on every screen it appeared on (C10). On the
 // site it takes the opaque highest surface instead, and its state changes snap
-// like every other control's (C18, C31); only its press travels.
+// like every other control's (C18, C31), the library's zoom in and out included,
+// because no motif names it; only its press travels.
 .scroll-to-top {
   --scroll-top-background: var(--hull-highest, var(--hull));
   -webkit-backdrop-filter: none;

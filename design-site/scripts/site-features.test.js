@@ -398,6 +398,15 @@ test('the root field is one fixed layer, and the overview keeps one nebula (C27)
 const PRESSABLE = ":where(button, .button, .pill, .header-download, .gallery-family a, .text-link):not(.scroll-to-top, :disabled, [aria-disabled='true'])";
 const literal = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// The transition a selector ends up with when a sheet declares it more than
+// once: the last one outside every at-rule. A declaration inside @media or
+// @supports holds only sometimes, so it never counts as a replacement.
+function settledTransition(css, selector) {
+  const unconditional = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@[\w-]+[^{};]*\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+  const rules = [...unconditional.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, at]) => at.trim() === selector);
+  return rules.flatMap(([, , body]) => [...body.matchAll(/(?<![\w-])transition:\s*([^;}]+)/g)].map(([, value]) => value.trim())).at(-1);
+}
+
 test('contactPress: contact sinks in the frame it lands, and only the release travels', () => {
   const core = builtSheet('site');
   // The resting rule carries the release: scale and translate over feedback on the standard curve.
@@ -408,25 +417,32 @@ test('contactPress: contact sinks in the frame it lands, and only the release tr
   assert.match(core, /\.palette-option:active\s*\{\s*scale: 0\.99;\s*transition-duration: 0s;/);
   assert.match(core, /\.button-primary:active\s*\{[^}]*box-shadow: none;/, 'the primary action drops its shadow on press');
   // Only contactPress transitions scale. Translate travels for the press release, the arrivals (listReveal),
-  // the toast and the palette sheet (sheetRise), and in the lab for the depth planes (parallaxDrift) and
-  // the dock's icons, never the buttons that hold them (magneticPull); nothing else.
+  // the toast and the palette sheet (sheetRise), the depth planes of the home hero and the lab
+  // (parallaxDrift), and the lab dock's icons, never the buttons that hold them (magneticPull); nothing else.
   // The craft sheet is the reference implementation of C43, where a crafted
   // component's own surface, thumb or glyph travels; everything it moves is a
   // crafted component, and the site's own sheets keep the closed list below.
   for (const [, selector] of builtSheet('craft').matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(?:scale|translate)\b/g))
     assert.match(selector.trim(), /^\.simt-[\w-]+|\s\.simt-[\w-]+/, `craft: ${selector.trim()} moves something that is not a crafted component`);
+  // The core inlines the web library's scroll-to-top, whose zoom no motif names
+  // (C31). The site replaces that transition, so the rule reads the one that
+  // applies: the control may travel on its own press and on nothing else.
+  assert.equal(settledTransition(core, '.scroll-to-top'), 'transform var(--motion-feedback) var(--ease-standard)', 'the site replaces the library zoom');
+  const HERO_PLANES = '.orbit-atmosphere, .orbit-field, .orbit-focal, .orbit-tilt, .quasar .accretion';
   const travelling = [];
   for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name).filter((name) => name !== 'craft')]) {
-    for (const [, selector, property] of builtSheet(name).matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
-      const at = selector.trim();
+    const css = builtSheet(name);
+    for (const [, selector, property] of css.matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
+      const at = selector.trim().replace(/\s+/g, ' ');
+      if (name === 'site' && at === '.scroll-to-top') continue;
       if (property === 'scale') assert([PRESSABLE, '.palette-option'].includes(at), `${name}: ${at} transitions scale`);
-      else assert([PRESSABLE, '[data-reveal]', '.design-toast', '.palette', '.lab-sky i', '.lab-dock button svg'].includes(at), `${name}: ${at} transitions translate`);
+      else assert([PRESSABLE, '[data-reveal]', '.design-toast', '.palette', HERO_PLANES, '.lab-sky i', '.lab-dock button svg'].includes(at), `${name}: ${at} transitions translate`);
       travelling.push(`${at} ${property}`);
     }
   }
   assert.deepEqual(
     travelling.sort(),
-    ['.design-toast translate', '.palette translate', '.palette-option scale', `${PRESSABLE} scale`, '[data-reveal] translate', '.lab-sky i translate', '.lab-dock button svg translate'].sort(),
+    ['.design-toast translate', '.palette translate', '.palette-option scale', `${PRESSABLE} scale`, '[data-reveal] translate', `${HERO_PLANES} translate`, '.lab-sky i translate', '.lab-dock button svg translate'].sort(),
   );
 });
 
