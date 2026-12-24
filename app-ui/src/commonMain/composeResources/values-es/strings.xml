@@ -43,8 +43,8 @@
     <string name="simt_ui_blocking_loader_background_processing_warning">Mantén la app en primer plano. No salgas de la app ni apagues la pantalla.</string>
     <string name="simt_ui_google_sign_in_failed">Error al iniciar sesión. Inténtalo de nuevo.</string>
     <string name="simt_ui_qr_scanner_prompt">Apunta la cámara a un código QR</string>
-    <string name="simt_ui_stepper_increment">Añadir</string>
-    <string name="simt_ui_stepper_decrement">Eliminar</string>
+    <string name="simt_ui_stepper_increment_fmt">%1$s: aumentar</string>
+    <string name="simt_ui_stepper_decrement_fmt">%1$s: disminuir</string>
     <string name="simt_ui_tle_label">TLE</string>
     <string name="simt_ui_tle_placeholder">Pega 2 líneas (o 3 con una línea de nombre)</string>
     <string name="simt_ui_tle_hint_typing">Elemento orbital de dos líneas (TLE)</string>

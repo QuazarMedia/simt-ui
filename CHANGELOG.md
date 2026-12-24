@@ -164,6 +164,12 @@
 
 - Corrected the FontTools license name-table keys and canonical Google Fonts copyright/OFL declarations so the parametric source build and integrity checks pass.
 
+## app-ui Unreleased
+
+### Fixed
+
+- `NumberStepperField` buttons say what they do to which value, such as "Interval: increase", instead of "Add" and "Delete" (English, French, Spanish, Arabic).
+
 ## app-ui 0.2.0 — 2026-12-24
 
 ### Added

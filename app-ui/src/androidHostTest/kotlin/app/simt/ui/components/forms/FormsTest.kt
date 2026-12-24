@@ -2,6 +2,7 @@ package app.simt.ui.components.forms
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
@@ -505,7 +507,7 @@ class FormsTest {
 
         // The stepper buttons stay enabled below any lower bound: stepping down
         // from 75 works even though there is no minimum.
-        compose.onNodeWithContentDescription("Delete").performTouchInput { click() }
+        compose.onNodeWithContentDescription("Synthetic stepper: decrease").performTouchInput { click() }
         compose.onNodeWithText("74").assertExists()
         compose.runOnIdle {
             assertEquals(listOf(100, 10, 1, 7, 75, 74), changes)
@@ -561,7 +563,7 @@ class FormsTest {
         }
 
         // Without an upper bound the increment button stays enabled at any value.
-        compose.onNodeWithContentDescription("Add").performTouchInput { click() }
+        compose.onNodeWithContentDescription("Synthetic stepper: increase").performTouchInput { click() }
         compose.onNodeWithText("51").assertExists()
         compose.runOnIdle {
             assertEquals(51, value.value)
@@ -613,6 +615,28 @@ class FormsTest {
         compose.runOnIdle {
             assertEquals(10, value.value)
             assertEquals(emptyList<Int>(), changes)
+        }
+    }
+
+    @Test
+    fun eachStepperButtonSaysWhatItDoesToWhichValue() {
+        val hours = mutableStateOf(5)
+        val minutes = mutableStateOf(10)
+        compose.setContent {
+            MaterialTheme {
+                Column {
+                    NumberStepperField(label = "Hours", value = hours.value, onValueChange = { hours.value = it }, debounceMs = 0)
+                    NumberStepperField(label = "Minutes", value = minutes.value, onValueChange = { minutes.value = it }, debounceMs = 0)
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("Hours: increase").performClick()
+        compose.onNodeWithContentDescription("Minutes: decrease").performClick()
+
+        compose.runOnIdle {
+            assertEquals(6, hours.value)
+            assertEquals(9, minutes.value)
         }
     }
 }

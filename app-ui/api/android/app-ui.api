@@ -475,13 +475,6 @@ public final class app/simt/ui/components/forms/ComposableSingletons$IconColorNa
 	public final fun getLambda$909911990$app_simt_app_ui ()Lkotlin/jvm/functions/Function4;
 }
 
-public final class app/simt/ui/components/forms/ComposableSingletons$NumberStepperFieldKt {
-	public static final field INSTANCE Lapp/simt/ui/components/forms/ComposableSingletons$NumberStepperFieldKt;
-	public fun <init> ()V
-	public final fun getLambda$-2083678073$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1429426224$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class app/simt/ui/components/forms/ComposableSingletons$TLEFieldKt {
 	public static final field INSTANCE Lapp/simt/ui/components/forms/ComposableSingletons$TLEFieldKt;
 	public fun <init> ()V

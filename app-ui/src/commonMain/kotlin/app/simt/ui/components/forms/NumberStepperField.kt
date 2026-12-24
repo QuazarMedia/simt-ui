@@ -35,8 +35,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.simt.ui.resources.Res
-import app.simt.ui.resources.simt_ui_stepper_decrement
-import app.simt.ui.resources.simt_ui_stepper_increment
+import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
+import app.simt.ui.resources.simt_ui_stepper_increment_fmt
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,6 +50,7 @@ private val StepperHintInnerSpacing = 8.dp
  * An integer value with long-press-repeating +/- stepper buttons and, when [min]/[max]
  * are given, tappable edge hints.
  *
+ * @param label Names the value, also in what a screen reader says for the stepper buttons.
  * @param min Lower bound the value is coerced up to. When `null` (the default) there is
  *   no lower bound: no minimum edge hint, typed values are not coerced upward, and the
  *   decrement button is always enabled.
@@ -213,7 +214,7 @@ public fun NumberStepperField(
                         icon = {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowUp,
-                                contentDescription = stringResource(Res.string.simt_ui_stepper_increment),
+                                contentDescription = stringResource(Res.string.simt_ui_stepper_increment_fmt, label),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
@@ -226,7 +227,7 @@ public fun NumberStepperField(
                         icon = {
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowDown,
-                                contentDescription = stringResource(Res.string.simt_ui_stepper_decrement),
+                                contentDescription = stringResource(Res.string.simt_ui_stepper_decrement_fmt, label),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         },
