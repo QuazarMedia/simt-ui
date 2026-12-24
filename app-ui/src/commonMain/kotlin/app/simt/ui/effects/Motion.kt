@@ -17,6 +17,10 @@ public object SimtMotion {
     // Durations (ms)
     public const val FAST: Int = 150
     public const val MEDIUM: Int = 300
+    public const val SLOW: Int = 500
+
+    /** The published standard curve: a change of state in place. */
+    public val StandardEasing: Easing = CubicBezierEasing(0.2f, 0f, 0.2f, 1f)
 
     /** Emphasized decelerate — entrances, expansions. */
     public val EnterEasing: Easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -30,6 +34,9 @@ public object SimtMotion {
     public fun <T> enterSpec(durationMs: Int = MEDIUM): FiniteAnimationSpec<T> = tween<T>(durationMs, easing = EnterEasing)
 
     public fun <T> exitSpec(durationMs: Int = FAST): FiniteAnimationSpec<T> = tween<T>(durationMs, easing = ExitEasing)
+
+    /** A change in place on [StandardEasing]. */
+    public fun <T> standardSpec(durationMs: Int = FAST): FiniteAnimationSpec<T> = tween<T>(durationMs, easing = StandardEasing)
 }
 
 /**

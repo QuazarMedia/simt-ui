@@ -124,6 +124,14 @@ Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destruct
 
 `SimtMotion` is the central Cosmos motion spec (FAST 150 ms / MEDIUM 300 ms, enter/exit/transform easings, `enterSpec`/`exitSpec`). `CosmosTier` (`FULL` / `REDUCED` / `STATIC`) with `LocalCosmosTier` (default `FULL`) lets shared UI degrade ambient animation on lower-performance devices; app roots should provide the tier from their device performance level.
 
+`SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the six published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`); a spring with overshoot never moves text or a value being read.
+
+`rememberSimtHaptics()` plays a `SimtHaptic` while `LocalUiHapticsEnabled` is true, at most once in 50 ms per haptic, and follows the system setting. A threshold that a sensor can cross back and forth still needs the caller's dead band or a longer pause.
+
+`rememberAngleFollower` follows an angle that arrives in samples, the short way round and on the display's clock. In a steady turn it is at most `maxLagMillis` (50) behind the samples, and at rest it asks for no frames. Read `degrees` in draw or `graphicsLayer`; show and speak `targetDegrees` or the sample itself. It goes to each sample at once with UI motion off or on the STATIC tier; on REDUCED a step of more than 30 degrees lands at once.
+
+`rememberDetentScale(key)` pulses 1 to 1.06 to 1 over 150 ms when `key` changes to a new value that is not null. It stays 1 with UI motion off and on the REDUCED and STATIC tiers, where the caller shows the change with opacity.
+
 `app.simt.ui.transitions` provides the shared screen fade/scale transitions and `Modifier.staggeredEntrance`. The entrance runs once per composition, keeps its delay and offset caller-controlled, and renders immediately at the final position when `LocalUiMotionEnabled` is false or the cosmos tier is `STATIC`.
 
 `CosmosBackground` provides the shared warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. With UI motion enabled, full tier adds ambient drift and twinkle while reduced tier retains parallax without infinite motion. Disabled UI motion or `frozen` stops ambient animation while FULL/REDUCED tiers retain heading parallax; the STATIC tier stops both ambient motion and parallax.
