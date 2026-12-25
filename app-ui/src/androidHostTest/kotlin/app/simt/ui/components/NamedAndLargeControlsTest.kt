@@ -35,6 +35,7 @@ import app.simt.ui.components.dialogs.ContentDialog
 import app.simt.ui.components.dialogs.SimtDialog
 import app.simt.ui.components.dialogs.SimtDialogVariant
 import app.simt.ui.components.forms.NumberStepperField
+import app.simt.ui.components.forms.SettingLine
 import app.simt.ui.components.layout.AccordionGroup
 import app.simt.ui.effects.LocalUiMotionEnabled
 import org.junit.Assert.assertEquals
@@ -185,5 +186,15 @@ class NamedAndLargeControlsTest {
 
         assertEquals("Deep sky", box.name())
         assertEquals(ToggleableState.Indeterminate, box.config[SemanticsProperties.ToggleableState])
+    }
+
+    @Test
+    fun theSwitchOfASettingLineIsNamedAfterIt() {
+        var isOn by mutableStateOf(false)
+        show { SettingLine(label = "Show on map", checked = isOn, onCheckedChange = { isOn = it }) }
+
+        assertEquals(listOf("Show on map"), clickable().map { it.name() })
+        compose.onNodeWithContentDescription("Show on map").performClick()
+        assertTrue(isOn)
     }
 }
