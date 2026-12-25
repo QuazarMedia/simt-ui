@@ -15,22 +15,32 @@ import kotlinx.coroutines.withContext
  * [UpdateChecker] backed by Google Play in-app updates.
  *
  * Construct with the application context; the underlying [AppUpdateManager]
- * is created lazily and reused for the process lifetime. [checkForUpdate]
- * never throws: when the Play service is unavailable (sideloaded
- * installation, store outage) it reports [UpdateCheckResult.Unavailable].
+ * is reused for the lifetime of this checker. [checkForUpdate] reports
+ * failures as results: when the Play service is unavailable (sideloaded
+ * installation, store outage) it returns [UpdateCheckResult.Unavailable].
+ * Only immediate updates are offered, so a newer version that Play does not
+ * allow as an immediate update is [UpdateCheckResult.NoUpdate].
  */
-public class PlayCoreUpdateChecker(context: Context) : UpdateChecker {
-    private val appUpdateManager: AppUpdateManager =
-        AppUpdateManagerFactory.create(context.applicationContext)
+public class PlayCoreUpdateChecker internal constructor(
+    private val appUpdateManager: AppUpdateManager,
+) : UpdateChecker {
+    public constructor(context: Context) : this(AppUpdateManagerFactory.create(context.applicationContext))
 
     public override suspend fun checkForUpdate(): UpdateCheckResult =
         withContext(Dispatchers.IO) {
             runCatching { appUpdateManager.appUpdateInfo.await() }.fold(
                 onSuccess = { info ->
-                    val available =
-                        info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
-                            info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-                    if (available) UpdateCheckResult.Available else UpdateCheckResult.Unavailable
+                    when (info.updateAvailability()) {
+                        UpdateAvailability.UPDATE_AVAILABLE ->
+                            if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
+                                UpdateCheckResult.Available
+                            } else {
+                                UpdateCheckResult.NoUpdate
+                            }
+
+                        UpdateAvailability.UPDATE_NOT_AVAILABLE -> UpdateCheckResult.NoUpdate
+                        else -> UpdateCheckResult.Unavailable
+                    }
                 },
                 onFailure = { UpdateCheckResult.Unavailable },
             )

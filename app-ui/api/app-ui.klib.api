@@ -142,6 +142,12 @@ sealed interface app.simt.ui.features.update/UpdateCheckResult { // app.simt.ui.
         final fun toString(): kotlin/String // app.simt.ui.features.update/UpdateCheckResult.Available.toString|toString(){}[0]
     }
 
+    final object NoUpdate : app.simt.ui.features.update/UpdateCheckResult { // app.simt.ui.features.update/UpdateCheckResult.NoUpdate|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.features.update/UpdateCheckResult.NoUpdate.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // app.simt.ui.features.update/UpdateCheckResult.NoUpdate.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // app.simt.ui.features.update/UpdateCheckResult.NoUpdate.toString|toString(){}[0]
+    }
+
     final object Unavailable : app.simt.ui.features.update/UpdateCheckResult { // app.simt.ui.features.update/UpdateCheckResult.Unavailable|null[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.features.update/UpdateCheckResult.Unavailable.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // app.simt.ui.features.update/UpdateCheckResult.Unavailable.hashCode|hashCode(){}[0]
@@ -727,6 +733,7 @@ final val app.simt.ui.effects/app_simt_ui_effects_ScrollEdgeEffectDefaults$stabl
 final val app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop // app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop|#static{}app_simt_ui_effects_SimtMotion$stableprop[0]
 final val app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop // app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop|#static{}app_simt_ui_effects_SimtSprings$stableprop[0]
 final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_Available$stableprop[0]
+final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop[0]
 final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop[0]
 final val app.simt.ui.resources/app_simt_ui_resources_Res_array$stableprop // app.simt.ui.resources/app_simt_ui_resources_Res_array$stableprop|#static{}app_simt_ui_resources_Res_array$stableprop[0]
 final val app.simt.ui.resources/app_simt_ui_resources_Res_drawable$stableprop // app.simt.ui.resources/app_simt_ui_resources_Res_drawable$stableprop|#static{}app_simt_ui_resources_Res_drawable$stableprop[0]
@@ -865,6 +872,7 @@ final fun app.simt.ui.effects/rememberFocalHandoffState(androidx.compose.runtime
 final fun app.simt.ui.effects/rememberSimtHaptics(androidx.compose.runtime/Composer?, kotlin/Int): app.simt.ui.effects/SimtHaptics // app.simt.ui.effects/rememberSimtHaptics|rememberSimtHaptics(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun app.simt.ui.features.update/UpdateAvailableDialog(kotlin/String, kotlin/String, kotlin/Function0<kotlin/Unit>, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // app.simt.ui.features.update/UpdateAvailableDialog|UpdateAvailableDialog(kotlin.String;kotlin.String;kotlin.Function0<kotlin.Unit>;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter(): kotlin/Int // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter|app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter(){}[0]
+final fun app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter(): kotlin/Int // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter|app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter(){}[0]
 final fun app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop_getter(): kotlin/Int // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop_getter|app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop_getter(){}[0]
 final fun app.simt.ui.resources/app_simt_ui_resources_Res_array$stableprop_getter(): kotlin/Int // app.simt.ui.resources/app_simt_ui_resources_Res_array$stableprop_getter|app_simt_ui_resources_Res_array$stableprop_getter(){}[0]
 final fun app.simt.ui.resources/app_simt_ui_resources_Res_drawable$stableprop_getter(): kotlin/Int // app.simt.ui.resources/app_simt_ui_resources_Res_drawable$stableprop_getter|app_simt_ui_resources_Res_drawable$stableprop_getter(){}[0]
