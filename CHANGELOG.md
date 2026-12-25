@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The `google-fonts` workflow runs Fontspector on every pull request that touches `simt-font`, not only by hand. It downloads the pinned release without a token; the earlier step called `gh` with none, which GitHub Actions refuses.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
 - The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.

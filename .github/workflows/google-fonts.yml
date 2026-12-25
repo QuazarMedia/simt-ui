@@ -1,6 +1,12 @@
 name: google-fonts
 
+# A pull request that touches the font builds, packages and validates it, without
+# secrets and with a read-only token. Submitting to google/fonts stays manual.
 on:
+  pull_request:
+    paths:
+      - 'simt-font/**'
+      - '.github/workflows/google-fonts.yml'
   workflow_dispatch:
     inputs:
       submit:
@@ -24,7 +30,7 @@ permissions:
 
 concurrency:
   group: google-fonts-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -93,10 +99,8 @@ jobs:
         run: |
           set -euo pipefail
           asset="$RUNNER_TEMP/fontspector-$FONTSPECTOR_VERSION-x86_64-unknown-linux-gnu.tar.gz"
-          gh release download "fontspector-v$FONTSPECTOR_VERSION" \
-            --repo fonttools/fontspector \
-            --pattern "fontspector-$FONTSPECTOR_VERSION-x86_64-unknown-linux-gnu.tar.gz" \
-            --dir "$RUNNER_TEMP"
+          curl -fsSL --retry 3 --output "$asset" \
+            "https://github.com/fonttools/fontspector/releases/download/fontspector-v$FONTSPECTOR_VERSION/${asset##*/}"
           printf '%s  %s\n' "$FONTSPECTOR_SHA256" "$asset" | shasum -a 256 --check
           mkdir -p "$RUNNER_TEMP/fontspector"
           tar -xzf "$asset" -C "$RUNNER_TEMP/fontspector" --strip-components=1
@@ -142,7 +146,7 @@ jobs:
   submit:
     name: open Google Fonts pull request
     needs: package
-    if: ${{ inputs.submit && github.ref == 'refs/heads/main' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.submit && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: google-fonts

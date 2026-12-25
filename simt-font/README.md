@@ -392,12 +392,13 @@ Run the focused punctuation, numeral, and spacing regression checks with:
 ## Google Fonts contribution CI
 
 The `google-fonts` GitHub Actions workflow builds the sources, verifies the released binaries,
-packages `ofl/simtfont`, and runs Fontspector's stock `googlefonts` profile. A normal manual
-run uploads the package and JSON/Markdown/HTML QA reports without credentials. The gate rejects
-every FAIL/FATAL/ERROR except the five known U+0331 `missing-subsetted` results caused by the
+packages `ofl/simtfont`, and runs Fontspector's stock `googlefonts` profile. It runs on every
+pull request that touches `simt-font/`, and by hand, so Fontspector need not be installed
+locally. Each run uploads the package and JSON/Markdown/HTML QA reports without credentials.
+The gate rejects every FAIL/FATAL/ERROR except the five known U+0331 `missing-subsetted` results caused by the
 [upstream subset-data issue](https://github.com/fonttools/fontspector/issues/946); those remain
 visible as warnings in the run and are disclosed in the submitted PR. Setting `submit=true`
-opens or updates a pull request in `google/fonts` only after that gate passes.
+on a manual run opens or updates a pull request in `google/fonts` only after that gate passes.
 
 Before the first submission:
 
