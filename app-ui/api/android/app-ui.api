@@ -272,9 +272,15 @@ public final class app/simt/ui/components/controls/ComposableSingletons$MapContr
 }
 
 public final class app/simt/ui/components/controls/MapControlPanelKt {
+	public static final fun MapControlButton (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun MapControlButton-FHprtrg (Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/Modifier;JZLandroidx/compose/runtime/Composer;II)V
 	public static final fun MapControlLabel-jxWH9Kg (Ljava/lang/String;Landroidx/compose/ui/Modifier;JJLandroidx/compose/ui/text/font/FontWeight;Landroidx/compose/runtime/Composer;II)V
 	public static final fun MapControlPanel (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MapToolbox-DTcfvLk (Landroidx/compose/ui/Modifier;JJLandroidx/compose/foundation/BorderStroke;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class app/simt/ui/components/controls/MapScaleKt {
+	public static final fun MapScale-kSZVxtw (Ljava/lang/String;FLjava/lang/String;Landroidx/compose/ui/Modifier;JJLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/controls/SimtSegment {
