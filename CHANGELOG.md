@@ -171,6 +171,10 @@
 - `LocalSurfaceLeaving`: `true` for the content of a dialog or a sheet that is on its way out.
 - `ContentDialog`, `SimtDialog` and `SimtSheetSurface` take `confirmDismiss`, asked before the surface closes.
 - `SimtSheetSurface` can be pulled back to its edge to close it.
+- `SimtReadoutTicker`, the published `readoutTicker`: a large one-line number with tabular digits, an optional unit and label, that shrinks to its width and keeps its height. `rolls` turns on the `numberRoll` motif for the digits that changed.
+- `SweepArc`: a solid arc between two angles of an instrument, read in the draw phase.
+- `DirectionArrow`: a small needle turned in its layer by a lambda.
+- `SimtCompletionMark`, the published `completionMark` with `successBloom`, with sparks within the form factor's particle budget.
 - `SimtMotion.SLOW` (500 ms), `StandardEasing` and `standardSpec`.
 - `SimtSprings`: the six published springs of SIMT Design.
 - `rememberSimtHaptics`: the seven published haptics, at most once in 50 ms each, following `LocalUiHapticsEnabled` and the system setting.
@@ -179,6 +183,9 @@
 - `RadialScaffold` in `app.simt.ui.components.instruments`: a round instrument whose ticks and labels are drawn once and only turned, with `radialPosition` to place marks by angle and distance.
 - `Modifier.steadyVerticalScroll`: a vertical scroll that keeps a stepped `NumberStepperField` under the finger when something above it grows, shrinks or goes.
 - `Reveal` and `Modifier.gradualSize` in `app.simt.ui.effects`: parts of a form open, close and change size gradually, or at once with reduced motion.
+- `RecordRow` (with `RecordSign`): an aligned list row whose value moves below the title when it would take more than half of the row.
+- `SwipeActions`, `SwipeActionsState`, `Modifier.closesSwipeActions`, `RowAction`, `LocalRowActions` and `MoreActionsMenu`: one list of actions behind a swipe, a "more" button and the screen reader.
+- `EmptyState` (with `EmptyStateAction`) and `UndoSnackbar` (with `UNDO_MINIMUM_MILLIS`).
 
 ### Changed
 
