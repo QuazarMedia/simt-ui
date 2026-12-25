@@ -19,6 +19,7 @@
     <string name="simt_ui_confirm">Confirm</string>
     <string name="simt_ui_next">Next</string>
     <string name="simt_ui_back">Back</string>
+    <string name="simt_ui_more_tools">More tools</string>
     <string name="simt_ui_ok">OK</string>
     <string name="simt_ui_rate_app_title">Enjoying SIMT?</string>
     <string name="simt_ui_rate_app_message">Your feedback powers the next improvements. Pick the mood that matches your SIMT experience.</string>

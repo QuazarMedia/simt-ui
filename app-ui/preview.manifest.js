@@ -141,7 +141,7 @@ ScrollEdgeEffect(state, Orientation.Vertical) {
     {
       id: 'header',
       title: 'Top overlay header',
-      description: 'A bounded overlay header with selected, unselected and disabled tool toggles.',
+      description: 'A bounded overlay header with its first tool on the bar and the others in a menu.',
       capture: 'header.png',
       source: ['src/commonMain/kotlin/app/simt/ui/components/TopOverlayHeader.kt'],
       contracts: ['Caller-owned selection', 'Selected and disabled semantics', 'Optional top-inset application'],

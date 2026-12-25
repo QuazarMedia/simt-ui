@@ -138,8 +138,11 @@ class SharedUiPreviewsTest(private val sample: Sample) {
                 compose.onNodeWithText("Synthetic session").assertIsDisplayed()
                 compose.onNodeWithText("Synthetic header card").assertIsDisplayed()
                 compose.onNodeWithContentDescription("Selected tool").assertIsSelected().performClick().assertIsNotSelected()
-                compose.onNodeWithContentDescription("Unselected tool").assertIsNotSelected().performClick().assertIsSelected()
-                compose.onNodeWithContentDescription("Disabled tool").assertIsNotEnabled().assertIsNotSelected()
+                val more = compose.onNodeWithContentDescription("More tools").performClick()
+                compose.onNodeWithText("Disabled tool").assertIsNotEnabled().assertIsNotSelected()
+                compose.onNodeWithText("Unselected tool").assertIsNotSelected().performClick()
+                more.performClick()
+                compose.onNodeWithText("Unselected tool").assertIsSelected()
             }
             Sample.COUNTDOWN -> {
                 compose.onNodeWithText("1").assertIsDisplayed()

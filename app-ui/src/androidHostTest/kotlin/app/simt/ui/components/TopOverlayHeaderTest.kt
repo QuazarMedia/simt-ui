@@ -341,7 +341,7 @@ class TopOverlayHeaderTest {
 
     @Test
     fun titleGivesWayToToolsWithoutOverlapAndDropsItsIconFirst() {
-        show(width = 328, tools = 3, title = "A rather long title for a narrow bar", subtitle = "And an equally long subtitle under it")
+        show(width = 296, tools = 3, title = "A rather long title for a narrow bar", subtitle = "And an equally long subtitle under it")
 
         val title = bounds("title")
         val firstTool = compose.onNodeWithContentDescription("Tool 0").fetchSemanticsNode().boundsInRoot
@@ -349,6 +349,49 @@ class TopOverlayHeaderTest {
         assertTrue("$title starts after $close", title.left >= close.right)
         assertTrue("$title ends before $firstTool", title.right <= firstTool.left)
         compose.onNodeWithTag("icon").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun twoToolsStayOnTheBarWithoutAMenu() {
+        show(width = 440, tools = 2)
+        compose.onNodeWithContentDescription("Tool 0").assertHasClickAction()
+        compose.onNodeWithContentDescription("Tool 1").assertHasClickAction()
+        compose.onNodeWithContentDescription("More tools").assertDoesNotExist()
+    }
+
+    @Test
+    fun moreThanTwoToolsKeepTheFirstAndListTheOthersInAMenu() {
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                TopOverlayHeader(
+                    title = "Title",
+                    onClose = {},
+                    applyTopInsets = false,
+                    tools =
+                        listOf(
+                            TopOverlayToolToggle(false, Icons.Default.Star, onClick = { calls += "first:$it" }, contentDescription = "First"),
+                            TopOverlayToolToggle(true, Icons.Default.Info, onClick = { calls += "second:$it" }, contentDescription = "Second"),
+                            TopOverlayToolToggle(false, Icons.Default.Star, onClick = { calls += "third:$it" }, contentDescription = "Third", disabled = true),
+                        ),
+                )
+            }
+        }
+        val more = compose.onNodeWithContentDescription("More tools")
+        compose.onNodeWithContentDescription("First").assertHasClickAction()
+        compose.onNodeWithContentDescription("Second").assertDoesNotExist()
+        compose.onNodeWithText("Second").assertDoesNotExist()
+
+        more.performTouchInput { click() }
+        compose.onNodeWithText("First").assertDoesNotExist()
+        compose.onNodeWithText("Third").assertIsNotEnabled().assertIsNotSelected()
+        val second = compose.onNodeWithText("Second").assertIsSelected()
+        assertTrue(second.fetchSemanticsNode().boundsInRoot.top < compose.onNodeWithText("Third").fetchSemanticsNode().boundsInRoot.top)
+        second.performTouchInput { click() }
+        compose.waitForIdle()
+
+        assertEquals(listOf("second:true"), calls)
+        compose.onNodeWithText("Second").assertDoesNotExist()
     }
 
     @Test
