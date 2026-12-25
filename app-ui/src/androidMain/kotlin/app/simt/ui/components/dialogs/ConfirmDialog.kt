@@ -40,8 +40,10 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.CancelLinkButton
 import app.simt.ui.components.buttons.SaveButton
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.internal.Overhang
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
+import app.simt.ui.resources.simt_ui_close
 import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -153,13 +155,15 @@ public fun ConfirmDialog(
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     if (onClose != null) {
-                        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                        Overhang(width = 32.dp, height = 32.dp) {
+                            IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(Res.string.simt_ui_close),
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

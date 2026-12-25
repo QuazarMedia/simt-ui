@@ -3,9 +3,9 @@ package app.simt.ui.components.forms
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,10 +33,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.SteadyControl
 import app.simt.ui.effects.gradualSize
 import app.simt.ui.effects.steadied
+import app.simt.ui.internal.Overhang
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
 import app.simt.ui.resources.simt_ui_stepper_increment_fmt
@@ -216,9 +218,11 @@ public fun NumberStepperField(
                 },
         supportingText = supportingText,
         trailingIcon = {
-            Row(horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x4)) {
+            // Two buttons of 48 dp over the room of two of 36 dp, so that the field stays as it is.
+            Overhang(width = 36.dp, height = 72.dp) {
                 Column {
                     StepperIconButton(
+                        iconOffset = 6.dp,
                         enabled = enabled && canIncrement,
                         icon = {
                             Icon(
@@ -232,6 +236,7 @@ public fun NumberStepperField(
                     )
 
                     StepperIconButton(
+                        iconOffset = -6.dp,
                         enabled = enabled && canDecrement,
                         icon = {
                             Icon(
@@ -251,6 +256,7 @@ public fun NumberStepperField(
 
 @Composable
 private fun StepperIconButton(
+    iconOffset: Dp,
     enabled: Boolean,
     icon: @Composable () -> Unit,
     onStep: () -> Unit,
@@ -289,9 +295,10 @@ private fun StepperIconButton(
         },
         enabled = enabled,
         interactionSource = interactionSource,
-        modifier = Modifier.size(36.dp),
+        modifier = Modifier.size(48.dp),
     ) {
-        icon()
+        // Back to where it was drawn in the smaller button.
+        Box(Modifier.offset(y = iconOffset)) { icon() }
     }
 }
 

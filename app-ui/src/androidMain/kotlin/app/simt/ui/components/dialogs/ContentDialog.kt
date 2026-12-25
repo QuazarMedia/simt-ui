@@ -3,9 +3,8 @@ package app.simt.ui.components.dialogs
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -32,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.window.Dialog
@@ -127,6 +126,8 @@ public fun ContentDialog(
             transition.close { currentOnDismissRequest() }
         }
     }
+    // For the gesture detector of the scrim, which outlives a recomposition.
+    val currentRequestDismiss by rememberUpdatedState(::requestDismiss)
 
     @Composable
     fun DialogContentInternal() {
@@ -161,11 +162,11 @@ public fun ContentDialog(
                     .fillMaxSize()
                     .drawBehind { drawRect(Color.Black, alpha = dim * transition.progress.value) }
                     .systemBarsPadding()
-                    .clickable(
-                        enabled = dismissOnClickOutside && !isLeaving,
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                    ) { requestDismiss() },
+                    // A gesture and not a click: a screen reader closes with Back or Close, and
+                    // would otherwise find a control without a name behind the card.
+                    .pointerInput(dismissOnClickOutside, isLeaving) {
+                        if (dismissOnClickOutside && !isLeaving) detectTapGestures { currentRequestDismiss() }
+                    },
             contentAlignment = Alignment.Center,
         ) {
             CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving) {
@@ -186,11 +187,9 @@ public fun ContentDialog(
                             .heightIn(max = maxCardHeight)
                             .padding(SimtSpacing.x8)
                             .canopyGlass(shape = MaterialTheme.shapes.large, surfaceAlpha = 0.96f)
-                            .clickable(
-                                indication = null,
-                                interactionSource =
-                                    remember { MutableInteractionSource() },
-                            ) {},
+                            // Keeps a tap on the card from the scrim. Not clickable, which would
+                            // make a screen reader take all the text in the card for one control.
+                            .pointerInput(Unit) { detectTapGestures { } },
                     shape = MaterialTheme.shapes.large,
                     // canopyGlass paints the surface itself; the Card just needs the
                     // matching content color so text doesn't fall back to black.
@@ -226,27 +225,21 @@ public fun ContentDialog(
                             }
                         }
 
-                        // Close button
-                        Box(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.TopEnd)
-                                    .padding(SimtSpacing.x8)
-                                    .clickable(enabled = !isLeaving) { requestDismiss() },
+                        // Close button: 48 dp to touch around a circle of 32 dp.
+                        IconButton(
+                            onClick = { requestDismiss() },
+                            enabled = !isLeaving,
+                            modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
                         ) {
-                            IconButton(
-                                onClick = { requestDismiss() },
-                                enabled = !isLeaving,
+                            Box(
                                 modifier =
                                     Modifier
+                                        .size(32.dp)
                                         .background(
-                                            color =
-                                                MaterialTheme.colorScheme.surfaceVariant.copy(
-                                                    alpha = 0.5f,
-                                                ),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                                             shape = RoundedCornerShape(50.dp),
-                                        )
-                                        .size(32.dp),
+                                        ),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
