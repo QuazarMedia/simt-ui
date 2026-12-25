@@ -1,0 +1,45 @@
+/* The light leaves in forced colours; focus is the native outline (C42). */
+@media (forced-colors: active) {
+  .simt-sheen,
+  .simt-lantern {
+    display: none;
+  }
+  .simt-action::before,
+  .simt-icon-action::before,
+  .simt-chip::before,
+  .simt-segmented > label::before,
+  .simt-switch-track::before,
+  .simt-field-box::before,
+  .simt-row::before,
+  .simt-tablist > [role='tab']::before,
+  .simt-disclosure > summary::before,
+  .simt-card::before,
+  .simt-capsule::before,
+  .simt-dock > button::before,
+  .simt-spine-step::before,
+  .simt-bearing-dial::before {
+    box-shadow: none;
+  }
+}
+
+/* Reduced keeps a change of light and drops travel; Static keeps neither (C17). */
+:root[data-motion='reduced'] :is([class^='simt-'], [class*=' simt-']),
+:root[data-motion='reduced'] :is([class^='simt-'], [class*=' simt-'])::before,
+:root[data-motion='reduced'] :is([class^='simt-'], [class*=' simt-'])::after {
+  animation: none;
+  transition-property: opacity;
+}
+:root[data-motion='static'] :is([class^='simt-'], [class*=' simt-']),
+:root[data-motion='static'] :is([class^='simt-'], [class*=' simt-'])::before,
+:root[data-motion='static'] :is([class^='simt-'], [class*=' simt-'])::after {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) :is([class^='simt-'], [class*=' simt-']),
+  :root:not([data-motion='full']) :is([class^='simt-'], [class*=' simt-'])::before,
+  :root:not([data-motion='full']) :is([class^='simt-'], [class*=' simt-'])::after {
+    animation: none;
+    transition-property: opacity;
+  }
+}

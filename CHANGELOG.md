@@ -13,6 +13,16 @@
 ### Changed
 
 - The `google-fonts` workflow runs Fontspector on every pull request that touches `simt-font`, not only by hand. It downloads the pinned release without a token; the earlier step called `gh` with none, which GitHub Actions refuses.
+- `web-ui`: every control keeps the 44px target (`--target-min`). `.icon-button`, `.button--small`, the header links and the locale control were 40px. `.icon-button` is redrawn with light from above, an ember warmth on hover, a focus ring, and selected (`aria-pressed`) and disabled looks. `.button--primary` is the SIMT Design dawn with a deep-brown label by default, takes `--gradient-action` where a page defines it, and takes its sheen from `--gradient-sheen` where a page defines it.
+- `web-ui`: a select and a multi-select, `initSelect` with `select.css`, drawn over a native `<select>` or `<select multiple>`. A single select leads with its choice's own star and closes on a choice. A multi-select has chips, limits, an always-open form, and a sigil that joins the chosen options into a constellation and turns to open the list. Both filter, group and describe their options. `syncSelect` redraws one after its value is set from code.
+- `web-ui`: hovering the `.marquee` pauses it again, and the ring of a full-width `.button--halo` no longer widens a phone page.
+- `web-ui`: the web components of SIMT Design 2.5.0, in `components.css` and wired by one call, `initComponents`: actions with pending, confirmed and failed states, chips, segmented control, switch, field, records and reorderable records, tabs, disclosure, command palette, cards, glass, live capsule, dock, dialog, sheet, toast, banner, empty state, badge, readout and completion mark. The context spine, horizon ribbon and bearing dial, until now only drawings in the gallery, are built for the first time.
+- `web-ui`: `tokens.css`, defaults for the variables the components read, for a site without the SIMT Design tokens. The design site's build writes it from the specification.
+- Design site: the gallery and the package share one set of component styles, and the theme and version pickers in the header use the package's select. The runtime budget for the published package source rises from 48 to 256 KiB. The budget for `app-ui`'s published source, ABI and captures rises from 1 to 1.5 MiB.
+- SIMT Design 2.5.0: the select and multi-select components, and when to use them rather than a segmented control or chips (C13).
+- `web-ui`: `initTheme` changes theme in a circle that grows from its button, through the new `shiftProfile` export that any theme control can use. The design site uses the same module.
+- SIMT Design 2.5.0: `profileShift` is the default theme change on every surface with a profile control (C06).
+- SIMT Design 2.5.0: the primary action keeps its dawn, now with a deep-brown label, in Deep Space, and a deeper ember with a white label in Daylight. The icon action is redrawn, and the toast action and command-palette rows are 44px.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
 - The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.
@@ -180,6 +190,7 @@
 
 ### Added
 
+- `LongPressTooltip`: names a button on a long press, without clicking it or adding a node for a screen reader. `VerticalTwinControl`, `LockButton` and `MoreActionsMenu` use it.
 - `LocalSurfaceLeaving`: `true` for the content of a dialog or a sheet that is on its way out.
 - `ContentDialog`, `SimtDialog` and `SimtSheetSurface` take `confirmDismiss`, asked before the surface closes.
 - `SimtSheetSurface` can be pulled back to its edge to close it.

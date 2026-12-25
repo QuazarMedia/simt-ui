@@ -1,3 +1,5 @@
+import { shiftProfile } from "./profile-shift.mjs";
+
 const noop = () => {};
 
 const read = (storage, key) => {
@@ -17,7 +19,7 @@ const write = (storage, key, value) => {
   } catch {}
 };
 
-function bindToggle({ button, values, key, media, systemValue, current, apply, label, pressed, followSystem, storage }) {
+function bindToggle({ button, values, key, media, systemValue, current, apply, label, pressed, followSystem, storage, change = (commit) => commit() }) {
   const system = () => systemValue(media.matches);
   const fallbackLabel = button.getAttribute("aria-label");
   const sync = () => {
@@ -26,12 +28,19 @@ function bindToggle({ button, values, key, media, systemValue, current, apply, l
     button.setAttribute("aria-label", label(value) ?? fallbackLabel ?? "");
     button.setAttribute("aria-pressed", String(value === pressed));
   };
+  // A change may land a frame later, so a second click answers the first one's
+  // choice and not the value still on the page.
+  let chosen = null;
   const onClick = () => {
-    const next = current() === values[0] ? values[1] : values[0];
+    const next = (chosen ?? current()) === values[0] ? values[1] : values[0];
     const follows = followSystem && next === system();
     write(storage, key, follows ? null : next);
-    apply(next, follows);
-    sync();
+    chosen = next;
+    change(() => {
+      apply(next, follows);
+      sync();
+      if (chosen === next) chosen = null;
+    });
   };
   const onMediaChange = () => {
     if (followSystem && read(storage, key) === null) apply(system(), true);
@@ -78,6 +87,7 @@ export function initTheme(button, options = {}) {
     followSystem,
     storage: options.storage ?? null,
     pressed: "light",
+    change: (commit) => shiftProfile(commit, { from: button, root, document }),
     label: (theme) => (theme === "light" ? messages.themeToDark : messages.themeToLight),
     apply: (theme, follows) => {
       if (follows) delete root.dataset.theme;

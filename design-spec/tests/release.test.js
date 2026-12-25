@@ -31,6 +31,8 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     .map(([id]) => id);
   assert.deepEqual(moved.toSorted(), Object.keys(current.release.revisions).toSorted());
   assert.deepEqual(current.release.revisions, {
+    C06: 'normative',
+    C13: 'normative',
     C22: 'normative',
     C31: 'normative',
     P05: 'normative',
@@ -246,7 +248,7 @@ test('every profile keeps one hue per surface ramp, and Daylight passes on every
   // The rule is the reason for the change: 2.4.0's Daylight put a lilac header on a peach page.
   assert(ramp(previous.tokens.themeProfiles.daylight) > 20);
   const daylight = current.tokens.themeProfiles.daylight;
-  assert(contrastRatio(daylight.onAction, daylight.action) >= 5, 'the dark label on the action fill');
+  assert(contrastRatio(daylight.onAction, daylight.action) >= 5, 'the white label on the action fill');
   for (const surface of SURFACES) assert(contrastRatio(daylight.action, daylight[surface]) >= 3, `action fill on ${surface}`);
   const note = current.release.notes.find((entry) => entry.startsWith('Daylight migration (C24)'));
   for (const [role, value] of Object.entries(daylight))
@@ -301,7 +303,13 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
       const shadow = ADDED_SHADOWS.reduce(without, b.shadow);
       assert.deepEqual({ ...b, gradient, shadow, color: without(b.color, 'starlight') }, { ...a, gradient: REDRAWN.reduce(without, a.gradient) });
     }
-    else if (name === 'themeProfiles' || name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
+    else if (name === 'themeProfiles') {
+      // Outside Daylight, the Deep Space action label is the one role that moves.
+      const { onAction } = b.deepSpace;
+      assert.notEqual(onAction, a.deepSpace.onAction);
+      assert(current.release.notes.includes(`Deep Space migration (C24): onAction ${a.deepSpace.onAction} → ${onAction}. No other Deep Space role changes.`));
+      assert.deepEqual(without(b, 'daylight'), { ...without(a, 'daylight'), deepSpace: { ...a.deepSpace, onAction } }, name);
+    } else if (name === 'adapters') assert.deepEqual(without(b, 'daylight'), without(a, 'daylight'), name);
     else if (name === 'metrics') assert.deepEqual(without(b, 'delivery'), a);
     else if (name === 'colors') assert.deepEqual(anchors(b), a);
     else if (name === 'anchor') assert.deepEqual(without(b, 'starlight'), a);

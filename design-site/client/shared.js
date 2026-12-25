@@ -96,31 +96,20 @@ export function acquire(element) {
 const THEME_KEY = 'simt:design-theme';
 const lightQuery = matchMedia('(prefers-color-scheme: light)');
 const themeListeners = new Set();
-// profileShift (C31, 2.5.0): a profile a control chose reveals in a circle that
-// grows from that control to the farthest corner of the window; with no control,
-// or under Reduced, the new profile resolves over the old from the root
-// (motion.less). Listeners run in the update, so no control shows the new
-// choice on the old surface; Static and older browsers apply it at once.
-let shifting = null;
-function shiftProfile(commit, from) {
-  if (motion.effective === 'static' || !document.startViewTransition) return commit();
-  const box = motion.effective === 'full' ? from?.getBoundingClientRect() : undefined;
-  if (box) {
-    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
-    rootEl.style.setProperty('--shift-x', `${Math.round(x)}px`);
-    rootEl.style.setProperty('--shift-y', `${Math.round(y)}px`);
-    rootEl.style.setProperty('--shift-r', `${Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)))}px`);
-  }
-  rootEl.dataset.profileShift = box ? 'reveal' : '';
-  const shift = document.startViewTransition(commit);
-  shifting = shift;
-  // A shift the next choice interrupts rejects `ready`; its choice still landed.
-  shift.ready.catch(() => {});
-  const settle = () => {
-    if (shifting === shift) delete rootEl.dataset.profileShift;
-  };
-  shift.finished.then(settle, settle);
-}
+// profileShift (C06, C31): web-ui owns the change, so this site and every page
+// built on the package reveal a chosen profile the same way. Listeners run in the
+// update, so no control shows the new choice on the old surface. The module loads
+// when a reader reaches for a profile control; if it cannot, the choice still
+// lands, at once.
+let shifter;
+const loadShift = () =>
+  (shifter ??= import('/libraries/web-ui/runtime/src/profile-shift.mjs').then(
+    (module) => module.shiftProfile,
+    () => (commit) => commit(),
+  ));
+for (const type of ['pointerover', 'focusin'])
+  document.addEventListener(type, ({ target }) => target.closest?.('.theme-picker, [data-set-theme]') && loadShift(), { passive: true });
+let turn = 0;
 export const theme = {
   get choice() {
     return rootEl.dataset.cosmosTheme || '';
@@ -133,14 +122,17 @@ export const theme = {
   },
   // `from` is the control that chose the profile, when one did.
   set(name, from) {
+    const mine = ++turn;
     const commit = () => {
+      // A later choice already landed or is on its way.
+      if (mine !== turn) return;
       if (name) rootEl.dataset.cosmosTheme = name;
       else delete rootEl.dataset.cosmosTheme;
       themeListeners.forEach((fn) => fn(this.effective, this.choice));
     };
     write(THEME_KEY, name || null);
     if (this.effective === (name || this.system)) commit();
-    else shiftProfile(commit, from);
+    else loadShift().then((shiftProfile) => shiftProfile(commit, { from, motion: motion.effective }));
   },
   subscribe(fn) {
     themeListeners.add(fn);

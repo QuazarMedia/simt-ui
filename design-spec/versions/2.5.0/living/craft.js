@@ -21,7 +21,7 @@ import { gradients, shadows, themeProfiles } from '../tokens.js';
 export const craftLayers = [
   { name: 'glow', moves: ['opacity'], job: 'The light beneath a surface: shadow.glow under the primary action, shadow.lift under any other, or a raised wash under an option inside a track. It rests at zero and a hover resolves it.' },
   { name: 'surface', essential: true, moves: ['transform'], job: 'The fill, the label or glyph and the essential boundary, moved as one box.' },
-  { name: 'thumb', moves: ['transform', 'opacity'], job: 'The selection of a segmented control, a switch or a tab strip: one fill that travels between options under labels that hold still.' },
+  { name: 'thumb', moves: ['transform', 'opacity'], job: 'The selection of a segmented control, a switch or a tab strip: one fill that travels between options under labels that hold still. In a select, the star of the choice; in a multi-select, each chosen chip.' },
   { name: 'bevel', moves: [], job: 'A 1 px inner top light of starlight that gives a fill its edge. It holds still in every state.' },
   { name: 'sheen', moves: ['transform', 'opacity'], job: 'The specular band that crosses a surface once as a pointer arrives: gradient.sheen on the primary action, gradient.glint on a glass surface.' },
   { name: 'rim', moves: ['opacity'], job: 'The rim gradient beside the boundary of a focal, selected or pointer-lit surface; never the boundary itself.' },
@@ -102,6 +102,27 @@ export const componentCraft = {
   segmentedControl: {
     layers: { surface: 'surface', thumb: 'raised', glow: 'raised', ring: 'focus' },
     answers: { hover: [GLOW], pressed: [at('thumb', 'sink', 'contactPress')], focus: FOCUS, selected: [GLIDE] },
+  },
+  // The field holds still, as a field does; its star sinks and lands.
+  singleSelect: {
+    layers: { glow: 'shadow.lift', surface: 'surface', thumb: 'raised', rim: 'gradient.rim', ring: 'focus' },
+    answers: {
+      hover: [GLOW],
+      pressed: [at('thumb', 'sink', 'contactPress')],
+      focus: FOCUS,
+      selected: [at('thumb', 'resolve', 'targetAcquired'), at('rim', 'resolve', 'targetAcquired')],
+    },
+  },
+  // The field holds still, as a field does; its chips sink and land. The rim is
+  // the light of a field that holds a choice.
+  multiSelect: {
+    layers: { glow: 'shadow.lift', surface: 'surface', thumb: 'raised', rim: 'gradient.rim', ring: 'focus' },
+    answers: {
+      hover: [GLOW],
+      pressed: [at('thumb', 'sink', 'contactPress')],
+      focus: FOCUS,
+      selected: [at('thumb', 'resolve', 'targetAcquired'), at('rim', 'resolve', 'targetAcquired')],
+    },
   },
   switchControl: {
     layers: { surface: 'raised', thumb: 'text', glow: 'shadow.lift', ring: 'focus' },

@@ -24,6 +24,42 @@ if (features.has('reveal')) runtime.observeReveals($$('[data-reveal]'));
 if (features.has('ambient')) runtime.pauseOffscreen($$('[data-ambient]'));
 if (features.has('header')) runtime.trackHeader($('[data-header]'));
 if (features.has('sections')) runtime.trackSections($$('[data-nav-link]'));
+if (features.has('components')) {
+  runtime.initComponents();
+  // What a product would do with a press: here each one only plays its result.
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let height = 2418;
+  let progress = 0.62;
+  const ribbon = $('[data-demo-ribbon]');
+  const read = () => runtime.setProgress(ribbon, progress, `${(progress * 2.9).toFixed(1)} of 2.9 km`);
+  read();
+  const toast = () => runtime.showToast({ message: 'Route saved', tone: 'confirmed', action: { label: 'Undo', run: () => runtime.showToast({ message: 'Route removed again' }) } });
+  const demos = {
+    send: (button) => runtime.runAction(button, () => wait(1200), { confirmed: 'Report sent' }),
+    fail: (button) => runtime.runAction(button, () => wait(900).then(() => Promise.reject(new Error('demo'))), { failed: 'Not sent · Retry' }),
+    delete: async () => {
+      if (await runtime.confirmAction({ title: 'Delete Ridge trail?', body: 'It leaves this device and every device you sync.', confirm: 'Delete route', cancel: 'Keep it' }))
+        runtime.showToast({ message: 'Route deleted', tone: 'confirmed' });
+    },
+    toast,
+    step: (button) => {
+      button.closest('ol').querySelector('[aria-current]')?.removeAttribute('aria-current');
+      button.closest('li').setAttribute('aria-current', 'step');
+    },
+    reading: () => {
+      height += 13;
+      progress = progress >= 1 ? 0.1 : Math.min(1, progress + 0.19);
+      runtime.updateTicker($('.simt-ticker'), height, `${height} metres`);
+      read();
+      runtime.pulseBadge($('.simt-badge'));
+      runtime.completeMark($('.simt-complete'), progress === 1 ? 'You have arrived' : 'On the way', { done: progress === 1 });
+    },
+  };
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-demo]');
+    if (button) demos[button.dataset.demo]?.(button);
+  });
+}
 if (features.has('pointer')) {
   runtime.initPointerScene({
     area: $('[data-pointer-area]'),

@@ -1,0 +1,197 @@
+/* SIMT Design components (C42-C44). A component is its essential surface plus
+   light, and a state moves a layer by opacity or transform alone:
+     ::before        glow   resting at opacity 0
+     .simt-sheen     sheen  crossing once as a pointer arrives
+     .simt-lantern   rim and lantern, following a fine pointer
+     ::after         ring   the focus ring, landing on the outline
+   Depth is spent only where motion is full: never under Reduced, Static or Lite. */
+:where([class^='simt-'], [class*=' simt-']),
+:where([class^='simt-'], [class*=' simt-'])::before,
+:where([class^='simt-'], [class*=' simt-'])::after {
+  box-sizing: border-box;
+}
+.simt-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The glow layer and the focus ring: the two pseudo-elements every control owns.
+   Each control names its light in --simt-glow. */
+.simt-action,
+.simt-icon-action,
+.simt-chip,
+.simt-segmented > label,
+.simt-switch-track,
+.simt-field-box,
+.simt-row,
+.simt-tablist > [role='tab'],
+.simt-disclosure > summary,
+.simt-card,
+.simt-capsule,
+.simt-dock > button,
+.simt-spine-step,
+.simt-bearing-dial {
+  position: relative;
+  isolation: isolate;
+}
+.simt-action::before,
+.simt-icon-action::before,
+.simt-chip::before,
+.simt-segmented > label::before,
+.simt-switch-track::before,
+.simt-field-box::before,
+.simt-row::before,
+.simt-tablist > [role='tab']::before,
+.simt-disclosure > summary::before,
+.simt-card::before,
+.simt-capsule::before,
+.simt-dock > button::before,
+.simt-spine-step::before,
+.simt-bearing-dial::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--simt-glow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+.simt-action::after,
+.simt-icon-action::after,
+.simt-chip::after,
+.simt-segmented > label::after,
+.simt-switch-track::after,
+.simt-field-box::after,
+.simt-row::after,
+.simt-tablist > [role='tab']::after,
+.simt-disclosure > summary::after,
+.simt-card::after,
+.simt-capsule::after,
+.simt-dock > button::after,
+.simt-spine-step::after,
+.simt-bearing-dial::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--cosmos-focus, var(--gold));
+  border-radius: calc(var(--simt-radius, 8px) + 5px);
+  box-shadow: 0 0 0 1px var(--void), inset 0 0 0 1px var(--void);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The native outline stays, transparent, so forced colours still draw focus. */
+.simt-action:focus-visible,
+.simt-icon-action:focus-visible,
+.simt-chip:focus-visible,
+.simt-segmented > label:focus-visible,
+.simt-switch-track:focus-visible,
+.simt-field-box:focus-visible,
+.simt-row:focus-visible,
+.simt-tablist > [role='tab']:focus-visible,
+.simt-disclosure > summary:focus-visible,
+.simt-card:focus-visible,
+.simt-capsule:focus-visible,
+.simt-dock > button:focus-visible,
+.simt-spine-step:focus-visible,
+.simt-bearing-dial:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+.simt-action:focus-visible::after,
+.simt-icon-action:focus-visible::after,
+.simt-chip:focus-visible::after,
+.simt-segmented > label:focus-visible::after,
+.simt-switch-track:focus-visible::after,
+.simt-field-box:focus-visible::after,
+.simt-row:focus-visible::after,
+.simt-tablist > [role='tab']:focus-visible::after,
+.simt-disclosure > summary:focus-visible::after,
+.simt-card:focus-visible::after,
+.simt-capsule:focus-visible::after,
+.simt-dock > button:focus-visible::after,
+.simt-spine-step:focus-visible::after,
+.simt-bearing-dial:focus-visible::after,
+.simt-action[data-state='focus']::after,
+.simt-icon-action[data-state='focus']::after,
+.simt-chip[data-state='focus']::after,
+.simt-segmented > label[data-state='focus']::after,
+.simt-switch-track[data-state='focus']::after,
+.simt-field-box[data-state='focus']::after,
+.simt-row[data-state='focus']::after,
+.simt-tablist > [role='tab'][data-state='focus']::after,
+.simt-disclosure > summary[data-state='focus']::after,
+.simt-card[data-state='focus']::after,
+.simt-capsule[data-state='focus']::after,
+.simt-dock > button[data-state='focus']::after,
+.simt-spine-step[data-state='focus']::after,
+.simt-bearing-dial[data-state='focus']::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+/* The ring arrives larger than its outline and contracts onto it. */
+@keyframes simt-focus-land {
+  from {
+    scale: var(--craft-focus-scale);
+  }
+}
+[dir='rtl'] {
+  --simt-flip: -1;
+}
+[dir='ltr'] {
+  --simt-flip: 1;
+}
+.simt-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.simt-sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0 -60%;
+  background: var(--gradient-sheen);
+  translate: -100% 0;
+  opacity: 0;
+}
+.simt-lantern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.simt-lantern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--gradient-rim);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: var(--rim-rest, 0);
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+.simt-lantern::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 26rem;
+  block-size: 26rem;
+  margin-block-start: -13rem;
+  margin-inline-start: -13rem;
+  background: var(--gradient-lantern);
+  translate: var(--lantern-dx, 0px) var(--lantern-dy, 0px);
+  opacity: 0;
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}

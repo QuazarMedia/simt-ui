@@ -92,8 +92,12 @@
 }
 
 .button--primary {
-  color: var(--text-on-primary, #251b28);
-  background: linear-gradient(135deg, var(--action-primary-from, #ff9a52), var(--action-primary-to, #ff6f7d));
+  color: var(--text-on-primary, #2a0f06);
+  background-color: var(--action-primary-from, #ff8c42);
+  background-image: var(--gradient-action,
+    radial-gradient(36% 90% at 50% 118%, #ffc766 36%, rgb(255 199 102 / 70%) 40%, rgb(255 178 124 / 35%) 62%, rgb(255 178 124 / 0%)),
+    radial-gradient(75% 85% at 50% -50%, rgb(255 178 124 / 42%), rgb(255 178 124 / 0%)),
+    linear-gradient(90deg, var(--action-primary-to, #ff7e8a), var(--action-primary-from, #ff8c42) 30% 70%, var(--action-primary-to, #ff7e8a)));
   box-shadow: var(--elevation-primary, 0 10px 30px rgb(0 0 0 / 28%)), inset 0 1px 0 rgb(255 255 255 / 22%);
 }
 
@@ -103,7 +107,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 30%) 50%, transparent 65%) no-repeat;
+  background: var(--gradient-sheen, linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 30%) 50%, transparent 65%)) no-repeat;
   background-size: 250% 100%;
   background-position: 150% 0;
   transition: background-position 0.9s var(--ease-emphasis, cubic-bezier(0.22, 1, 0.36, 1));
@@ -141,7 +145,7 @@
 }
 
 .button--small {
-  min-height: 40px;
+  min-height: var(--target-min, 44px);
   padding-inline: var(--space-4, 16px);
   font-size: 0.9rem;
 }
@@ -175,32 +179,73 @@
 
 @keyframes simt-halo {
   from { opacity: 0.7; transform: scale(1); }
-  to { opacity: 0; transform: scale(1.18, 1.6); }
+  to { opacity: 0; transform: scale(var(--halo-x, 1.18), 1.6); }
 }
+/* A phone's full-width button: the ring stays inside the page gutter. */
+@media (width < 480px) { .button--halo { --halo-x: 1.08; } }
 
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: var(--target-min, 44px);
+  height: var(--target-min, 44px);
   padding: 0;
   border: 1px solid var(--outline, rgb(255 236 226 / 12%));
   border-radius: var(--radius-pill, 999px);
-  background: var(--surface-subtle, rgb(255 255 255 / 4%));
+  background: radial-gradient(90% 70% at 50% 0%, rgb(255 255 255 / 14%), transparent) var(--surface-subtle, rgb(255 255 255 / 4%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), 0 2px 6px -2px rgb(18 10 20 / 45%);
   color: var(--text, #fff8f2);
   cursor: pointer;
-  transition:
-    background-color var(--fast, 150ms),
-    border-color var(--fast, 150ms),
-    transform var(--fast, 150ms);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0.2, 1));
 }
 
-.icon-button:hover {
-  background: var(--state-hover, rgb(255 255 255 / 6%));
-  border-color: var(--outline-strong, rgb(255 199 102 / 26%));
+.icon-button > svg { width: 20px; height: 20px; }
+
+.icon-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(75% 65% at 50% 100%, color-mix(in srgb, var(--ember, #ff8c42) 30%, transparent), transparent);
+  box-shadow: 0 12px 28px -10px rgb(18 10 20 / 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--fast, 150ms) var(--ease-standard, cubic-bezier(0.2, 0, 0.2, 1));
 }
 
-.icon-button:active {
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+}
+
+.icon-button:focus-visible {
+  outline: 2px solid var(--cosmos-focus, var(--gold, #ffc766));
+  outline-offset: 3px;
+}
+
+.icon-button[aria-pressed="true"]:not([data-theme-toggle], [data-motion-toggle]) {
+  border-color: var(--ember, #ff8c42);
+  background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ember, #ff8c42) 34%, transparent), color-mix(in srgb, var(--ember, #ff8c42) 14%, transparent)) var(--surface-subtle, rgb(255 255 255 / 4%));
+  color: var(--accent-text, var(--ember, #ff8c42));
+}
+
+.icon-button[aria-pressed="true"]:not([data-theme-toggle], [data-motion-toggle]) > svg { fill: currentColor; }
+
+.icon-button:disabled {
+  border-color: var(--outline, rgb(255 236 226 / 12%));
+  background: var(--surface-subtle, rgb(255 255 255 / 4%));
+  box-shadow: none;
+  color: var(--text-faint, #9a8b9a);
+  cursor: not-allowed;
+}
+
+.icon-button:active:not(:disabled) {
   transform: scale(0.94);
 }
 
@@ -323,7 +368,7 @@
 .site-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: var(--target-min, 44px);
   padding-inline: 14px;
   border-radius: var(--radius-pill, 999px);
   color: var(--text-muted, var(--muted, #b9adbd));
@@ -357,7 +402,7 @@
 }
 
 .locale-switch__select {
-  min-height: 40px;
+  min-height: var(--target-min, 44px);
   max-inline-size: 12rem;
   padding-inline: 12px 8px;
   border: 1px solid var(--outline, var(--line, rgb(255 236 226 / 12%)));
@@ -394,8 +439,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  min-height: 40px;
+  min-width: var(--target-min, 44px);
+  min-height: var(--target-min, 44px);
   padding-inline: 7px;
   border: 1px solid var(--outline, var(--line, rgb(255 236 226 / 12%)));
   border-radius: var(--radius-pill, 999px);
@@ -517,9 +562,7 @@
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--hue, var(--ember, #ff8c42)) 20%, transparent), 0 0 18px var(--hue, var(--ember, #ff8c42));
 }
 
-.marquee__item:nth-child(even) {
-  color: var(--text-muted, #c0b2c6);
-}
+.marquee__item:nth-child(even) { color: var(--text-muted, #c0b2c6); }
 
 .marquee__item:nth-child(5n + 1) { --hue: var(--ember, #ff8c42); }
 .marquee__item:nth-child(5n + 2) { --hue: var(--violet, #c9a0ff); }
@@ -546,7 +589,7 @@
   display: flex;
 }
 
-.marquee__viewport:hover .marquee__rail {
+:root[data-motion="full"]:not([data-perf="lite"]) .marquee__viewport:hover .marquee__rail {
   animation-play-state: paused;
 }
 
@@ -746,7 +789,7 @@
   rotate: 45deg;
   border-color: transparent;
   background: var(--ember, #ff8c42);
-  color: var(--text-on-primary, #251b28);
+  color: var(--text-on-primary, #2a0f06);
 }
 
 .faq-item__a {

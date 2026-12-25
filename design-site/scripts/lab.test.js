@@ -95,5 +95,7 @@ test('the aliveness guard counts what a page would run and refuses what it canno
   assert.deepEqual(aliveAt(rules, classesIn(page), { width: 1000, pointer: 'fine' }).ambientMotions, ['.a']);
   assert.equal(mediaMatches('(min-width: 1600px) and (pointer: coarse), (max-width: 239px)', { width: 200, pointer: 'fine' }), true);
   assert.throws(() => mediaMatches('(orientation: portrait)', { width: 400, pointer: 'coarse' }), /cannot read the media query/);
+  assert.deepEqual(cssRules('@container (width < 26rem) { .a { position: absolute; } }'), []);
+  assert.throws(() => cssRules('@container (width < 26rem) { .a { animation: drift 40s infinite; } }'), /cannot read @container/);
   assert.throws(() => cssRules('@scope (.a) { .b { color: red; } }'), /cannot read @scope/);
 });

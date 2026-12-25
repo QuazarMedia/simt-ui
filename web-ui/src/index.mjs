@@ -4,4 +4,10 @@ export { observeReveals, pauseOffscreen, trackHeader, trackSections } from "./ob
 export { detectPerformance } from "./performance.mjs";
 export { initPointerScene } from "./pointer.mjs";
 export { initMotion, initTheme } from "./preferences.mjs";
+export { shiftProfile } from "./profile-shift.mjs";
 export { initScrollToTop, renderScrollToTop } from "./scroll-to-top.mjs";
+export { initSelect, renderSelect, syncSelect } from "./select.mjs";
+export { initComponents, selectTab } from "./components/components.mjs";
+export { initBearing, renderBearing } from "./components/bearing.mjs";
+export { confirmAction, initCommandPalette, showToast } from "./components/overlays.mjs";
+export { completeMark, pulseBadge, renderTicker, runAction, setProgress, updateTicker } from "./components/readings.mjs";

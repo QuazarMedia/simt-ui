@@ -13,17 +13,22 @@ const themeColors = new Map(
     .filter((option) => option.value)
     .map((option) => [option.value, option.dataset.color]),
 );
+// Replaced by web-ui's syncSelect once the header's pickers are drawn.
+let repaint = () => {};
 // A stored profile this page does not publish is dropped rather than half applied.
 if (theme.choice && themeSelect && !themeColors.has(theme.choice)) theme.set('');
 theme.subscribe((effective, choice) => {
-  if (themeSelect) themeSelect.value = choice;
+  if (themeSelect) {
+    themeSelect.value = choice;
+    repaint(themeSelect);
+  }
   // Both media-scoped theme-color tags carry an explicit choice, so the browser
   // chrome matches the page whichever system scheme is active.
   for (const meta of themeMeta) meta.content = (choice && themeColors.get(choice)) || meta.dataset.color || meta.content;
   for (const pill of document.querySelectorAll('[data-set-theme]'))
     pill.setAttribute('aria-pressed', String(pill.dataset.setTheme === effective));
 });
-themeSelect?.addEventListener('change', () => theme.set(themeSelect.value, themeSelect));
+themeSelect?.addEventListener('change', () => theme.set(themeSelect.value, themeSelect.parentElement));
 for (const pill of document.querySelectorAll('[data-set-theme]')) {
   pill.addEventListener('click', () => {
     theme.set(pill.dataset.setTheme, pill);
@@ -66,6 +71,26 @@ const versionSelect = document.querySelector('[data-version-select]');
 versionSelect?.addEventListener('change', () => {
   if (versionSelect.value) location.assign(`${versionSelect.value}${location.search}${location.hash}`);
 });
+
+// Both pickers become web-ui's select once the page is idle. They are native
+// selects that work until then, for good when the reader saves data or the module
+// cannot load. A picker in use is left alone until the reader leaves it.
+const drawPickers = async () => {
+  const styled = new Promise((onload, onerror) => {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/styles/select.css', onload, onerror }));
+  });
+  const [{ initSelect, syncSelect }] = await Promise.all([import('/libraries/web-ui/runtime/src/select.mjs'), styled]);
+  repaint = syncSelect;
+  for (const select of [versionSelect, themeSelect]) {
+    if (select === document.activeElement) select.addEventListener('blur', () => initSelect(select), { once: true });
+    else initSelect(select);
+  }
+};
+if (!navigator.connection?.saveData) {
+  const idle = () => (window.requestIdleCallback ?? setTimeout)(() => drawPickers().catch(() => {}));
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
+}
 
 // Back to top (web-ui). The control is rendered hidden and shows only once the
 // reader has scrolled a fifth of the page, so its module loads on the first

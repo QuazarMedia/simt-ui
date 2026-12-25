@@ -64,6 +64,8 @@ export function cssRules(css) {
       else if (prelude.startsWith('@layer')) walk(open + 1, close - 1, { ...context, layer: prelude.slice(6).trim() });
       else if (INERT.test(prelude)) {
         // Nothing here selects an element.
+      } else if (prelude.startsWith('@container') && !/animation|backdrop-filter/.test(body)) {
+        // A container's size is not known here, and layout alone spends nothing.
       } else if (prelude.startsWith('@')) throw new Error(`The aliveness guard cannot read ${prelude}`);
       else {
         const declarations = splitTop(body, ';').map((line) => {

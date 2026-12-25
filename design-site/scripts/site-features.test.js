@@ -15,6 +15,9 @@ const shells = html.filter(([, page]) => page.includes('src="/assets/site.js"'))
 const of = (changes, kind) => [...changes].filter(([, change]) => change === kind).map(([id]) => id).sort();
 const archived = (version) => products.find((candidate) => !candidate.isLatest && candidate.version === version);
 
+// web-ui's own component sheets, which the site links but does not author.
+const COMPONENT_SHEETS = ['craft', 'components', 'instruments', 'select'];
+
 test('a release reports exactly the rules it added and revised, by stable ID', () => {
   // 2.4.0 keeps no revisions record, so every rewrite in it reads as revised.
   const v240 = archived('2.4.0');
@@ -42,7 +45,7 @@ test('a release reports exactly the rules it added and revised, by stable ID', (
   // the visuals back: C10, C17, C18 and C27, with C31 rewritten again. Component
   // craft (plan 0004) adds C42 to C44 and P15 and revises C18 and C27 again.
   assert.deepEqual(of(changes, 'new'), ['A16', 'A17', 'C33', 'C34', 'C35', 'C36', 'C37', 'C38', 'C39', 'C40', 'C41', 'C42', 'C43', 'C44', 'M17', 'P14', 'P15', 'W15']);
-  assert.deepEqual(of(changes, 'revised'), ['C10', 'C17', 'C18', 'C22', 'C27', 'C31', 'M13', 'P05', 'P13']);
+  assert.deepEqual(of(changes, 'revised'), ['C06', 'C10', 'C13', 'C17', 'C18', 'C22', 'C27', 'C31', 'M13', 'P05', 'P13']);
   assert.deepEqual(of(changes, 'reworded'), ['C02', 'C32', 'P10']);
   assert.deepEqual(of(changes, 'retired'), ['C28', 'M16', 'P12']);
 });
@@ -50,7 +53,7 @@ test('a release reports exactly the rules it added and revised, by stable ID', (
 test('a release that keeps a revisions record must declare every rewrite', () => {
   const previous = previousRelease(product, products);
   const declaring = (revisions) => ({ ...product, spec: { ...product.spec, release: { ...product.spec.release, revisions } } });
-  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, C10, C17, C18, C22, C27, C31, C32, M13, P05, P10, P13/);
+  assert.throws(() => ruleChanges(declaring({ C02: 'editorial' }), previous), /differs from 2\.4\.0 in C02, C06, C10, C13, C17, C18, C22, C27, C31, C32, M13, P05, P10, P13/);
   assert.throws(() => ruleChanges(declaring({ ...product.spec.release.revisions, C01: 'editorial' }), previous), /C01/);
   // A rule that leaves without a tombstone is a broken address (C22, R01).
   const { C28: _kept, ...retired } = product.spec.release.retired;
@@ -84,7 +87,7 @@ test('changed rules carry a badge, and a revision carries its diff', () => {
   assert.match(common('c02'), /<details class="rule-diff">/);
   assert.match(ruleIn('web-page/index.html')('p13'), /data-change="revised">Revised</);
   assert.match(outputs.get('common/index.html'), /data-since="2\.4\.0"/);
-  assert.match(outputs.get('common/index.html'), /12 new, 6 revised, 2 reworded, 1 retired since 2\.4\.0/);
+  assert.match(outputs.get('common/index.html'), /12 new, 8 revised, 2 reworded, 1 retired since 2\.4\.0/);
   // The archived release has no predecessor, so it shows no change marks.
   assert.doesNotMatch(outputs.get('v/2.3.0/common/index.html'), /data-change=/);
 });
@@ -212,10 +215,12 @@ test('each route links the core and only the feature sheets its body holds', () 
   assert.deepEqual(linkedSheets(outputs.get('index.html')), ['site', 'stage', 'overview', 'craft']);
   assert.deepEqual(linkedSheets(outputs.get('common/index.html')), ['site', 'stage', 'part']);
   assert.deepEqual(linkedSheets(outputs.get('v/2.3.0/watch-app/index.html')), ['site', 'stage', 'part']);
-  // A gallery of crafted components links the craft sheet before its own.
-  assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'craft', 'gallery']);
+  // A gallery of crafted components links the craft sheet before its own, and the actions family holds the dock.
+  assert.deepEqual(linkedSheets(outputs.get('gallery/actions/index.html')), ['site', 'craft', 'components', 'gallery']);
   assert.deepEqual(linkedSheets(outputs.get('v/2.4.0/gallery/actions/index.html')), ['site', 'gallery']);
   assert.deepEqual(linkedSheets(outputs.get('libraries/index.html')), ['site']);
+  // A select in the page brings web-ui's own sheet, and only where one is shown.
+  assert.deepEqual(linkedSheets(outputs.get('gallery/inputs/index.html')), ['site', 'craft', 'components', 'select', 'gallery']);
   // The font page's actions are crafted, and its specimens are its own sheet.
   assert.deepEqual(linkedSheets(outputs.get('font/index.html')), ['site', 'craft', 'font']);
   // The palette's sheet arrives with the palette, on intent, never with a page.
@@ -422,15 +427,15 @@ test('contactPress: contact sinks in the frame it lands, and only the release tr
   // The craft sheet is the reference implementation of C43, where a crafted
   // component's own surface, thumb or glyph travels; everything it moves is a
   // crafted component, and the site's own sheets keep the closed list below.
-  for (const [, selector] of builtSheet('craft').matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(?:scale|translate)\b/g))
-    assert.match(selector.trim(), /^\.simt-[\w-]+|\s\.simt-[\w-]+/, `craft: ${selector.trim()} moves something that is not a crafted component`);
+  for (const [, selector] of `${COMPONENT_SHEETS.map(builtSheet).join('')}`.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(?:scale|translate)\b/g))
+    assert.match(selector.trim(), /^\.simt[\w-]+|\s\.simt[\w-]+/, `craft: ${selector.trim()} moves something that is not a crafted component`);
   // The core inlines the web library's scroll-to-top, whose zoom no motif names
   // (C31). The site replaces that transition, so the rule reads the one that
   // applies: the control may travel on its own press and on nothing else.
   assert.equal(settledTransition(core, '.scroll-to-top'), 'transform var(--motion-feedback) var(--ease-standard)', 'the site replaces the library zoom');
   const HERO_PLANES = '.orbit-atmosphere, .orbit-field, .orbit-focal, .orbit-tilt, .quasar .accretion';
   const travelling = [];
-  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name).filter((name) => name !== 'craft')]) {
+  for (const name of ['site', ...STYLE_SHEETS.map((sheet) => sheet.name).filter((name) => !COMPONENT_SHEETS.includes(name))]) {
     const css = builtSheet(name);
     for (const [, selector, property] of css.matchAll(/([^{}]+)\{[^{}]*transition:[^;{}]*?\b(scale|translate)\b/g)) {
       const at = selector.trim().replace(/\s+/g, ' ');
@@ -456,28 +461,20 @@ test('rule arrival: rules resolve on a view timeline in Full only, visible by de
   assert.match(core, /html\[data-motion='reduced'\] \*[^{]*\{\s*animation: none !important;/);
 });
 
-test('profileShift: a chosen profile reveals in a circle from its control, and anything else resolves from the root', () => {
+test('profileShift: the site changes profile through the web-ui module and keeps no copy of its own', () => {
   const core = builtSheet('site');
-  // Every name, the part marker's pseudo-element included, gives way while a profile shifts.
-  assert.match(core, /html\[data-profile-shift\] \*,\s*html\[data-profile-shift\] \*::before,\s*html\[data-profile-shift\] \*::after\s*\{\s*view-transition-name: none !important;/);
-  assert.match(core, /html\[data-profile-shift\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-state\) var\(--ease-standard\) both;/);
-  assert.match(core, /html\[data-profile-shift\]::view-transition-new\(root\)\s*\{\s*animation: route-resolve-in var\(--motion-state\) var\(--ease-standard\) both;/);
-  // Reduced and System under the reader's preference resolve within feedback, from the modes layer.
-  assert.match(core, /html\[data-motion='reduced'\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-feedback\)/);
+  assert.doesNotMatch(core, /profile-shift|profile-reveal/);
   const shared = readFileSync(new URL('../client/shared.js', import.meta.url), 'utf8');
-  // Static and browsers without same-document transitions apply at once; the listeners run inside the update.
-  assert.match(shared, /if \(motion\.effective === 'static' \|\| !document\.startViewTransition\) return commit\(\);/);
-  assert.match(shared, /const commit = \(\) => \{[^}]*rootEl\.dataset\.cosmosTheme = name;[\s\S]*?themeListeners\.forEach[\s\S]*?\};/);
-  assert.match(shared, /document\.startViewTransition\(commit\)/);
-  assert.match(shared, /shift\.ready\.catch\(\(\) => \{\}\);/, 'an interrupted shift is not an unhandled rejection');
-  // 2.5.0: the reveal runs on the new snapshot, from the control, over context on the arrival curve,
-  // and only in Full; the old snapshot holds still beneath it.
-  assert.match(core, /html\[data-profile-shift='reveal'\]::view-transition-old\(root\)\s*\{\s*animation: none;\s*mix-blend-mode: normal;/);
-  assert.match(core, /html\[data-profile-shift='reveal'\]::view-transition-new\(root\)\s*\{\s*animation: profile-reveal var\(--motion-context\) var\(--ease-entrance\) both;/);
-  assert.match(core, /@keyframes profile-reveal\s*\{\s*from\s*\{\s*clip-path: circle\(0 at var\(--shift-x\) var\(--shift-y\)\);\s*\}\s*to\s*\{\s*clip-path: circle\(var\(--shift-r\) at var\(--shift-x\) var\(--shift-y\)\);/);
-  assert.match(shared, /const box = motion\.effective === 'full' \? from\?\.getBoundingClientRect\(\) : undefined;/);
-  assert.match(shared, /rootEl\.dataset\.profileShift = box \? 'reveal' : '';/);
+  assert.match(shared, /import\('\/libraries\/web-ui\/runtime\/src\/profile-shift\.mjs'\)/);
+  assert.match(shared, /\(\) => \(commit\) => commit\(\)/, 'a module that cannot load does not hold the choice back');
+  assert.match(shared, /if \(mine !== turn\) return;/, 'the last of two quick choices wins');
+  assert.match(shared, /shiftProfile\(commit, \{ from, motion: motion\.effective \}\)/);
+  assert.doesNotMatch(shared, /startViewTransition/);
+  // The listeners run inside the update.
+  assert.match(shared, /const commit = \(\) => \{[\s\S]*?rootEl\.dataset\.cosmosTheme = name;[\s\S]*?themeListeners\.forEach[\s\S]*?\};/);
+  // Under Reduced and System with the reader's preference, routes still resolve within feedback.
+  assert.match(core, /html\[data-motion='reduced'\]::view-transition-old\(root\)\s*\{\s*animation: route-resolve-out var\(--motion-feedback\)/);
   const site = readFileSync(new URL('../client/site.js', import.meta.url), 'utf8');
-  assert.match(site, /theme\.set\(themeSelect\.value, themeSelect\)/);
+  assert.match(site, /theme\.set\(themeSelect\.value, themeSelect\.parentElement\)/);
   assert.match(site, /theme\.set\(pill\.dataset\.setTheme, pill\)/);
 });

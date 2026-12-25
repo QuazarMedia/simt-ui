@@ -1,0 +1,580 @@
+/* Actions and selection (C12, C43): the crafted controls. Each one is its
+   surface plus the layers layers.css defines; a state moves a layer, never a
+   paint, except a state that settles at once (C31, C42). */
+.simt-glyph {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--motion-feedback) var(--ease-emphasis);
+}
+/* The action. Secondary is the base; primary and danger change its paint. */
+.simt-action {
+  --simt-radius: var(--radius-control);
+  --simt-glow: var(--shadow-lift);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--simt-radius);
+  background-color: var(--hull-raised);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 9%, transparent), transparent 1.5px);
+  color: var(--ink);
+  font: 600 0.9375rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-action:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-action[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-action:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-action[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-action:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-action[data-state='pressed']::before {
+  opacity: 0.5;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--secondary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--secondary[data-state='hover'] .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-action--large {
+  min-block-size: 52px;
+  padding-inline: 28px;
+  font-size: 1.0625rem;
+}
+.simt-action--primary {
+  --simt-glow: var(--shadow-glow);
+  border-color: transparent;
+  background-color: var(--ember);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 34%, transparent), transparent 1.5px), var(--gradient-action);
+  color: var(--on-action);
+  box-shadow: var(--shadow-action);
+  /* The frozen picture holds the band mid-crossing, where a reader can see it. */
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-sheen::before {
+    translate: 100% 0;
+    opacity: 1;
+    transition: translate var(--motion-context) var(--ease-standard), opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary[data-state='hover'] .simt-sheen::before {
+    translate: 100% 0;
+    opacity: 1;
+    transition: translate var(--motion-context) var(--ease-standard), opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary[data-state='hover'] .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-action--primary[data-state='hover'] .simt-sheen::before {
+  translate: 0 0;
+  opacity: 1;
+}
+.simt-action--danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+/* Pending keeps the label and the width and adds a turning mark (C12); the
+   waiting is said in the status text beside it, never by the mark alone (C18). */
+.simt-orbit {
+  display: none;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: simt-orbit 0.9s linear infinite;
+}
+@keyframes simt-orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+.simt-action[aria-busy='true'],
+.simt-action[data-state='pending'] {
+  cursor: progress;
+}
+.simt-action[aria-busy='true'] .simt-orbit,
+.simt-action[data-state='pending'] .simt-orbit {
+  display: block;
+}
+.simt-action[aria-busy='true'] .simt-glyph,
+.simt-action[data-state='pending'] .simt-glyph {
+  display: none;
+}
+/* Disabled is a paint, applied at once, with no light at all. */
+.simt-action:is(:disabled, [aria-disabled='true'], [data-state='disabled']) {
+  border-color: var(--line);
+  background: var(--hull);
+  color: var(--faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.simt-action:is(:disabled, [aria-disabled='true'], [data-state='disabled']) .simt-sheen {
+  display: none;
+}
+/* Error and confirmed name what happened in the label and carry a mark, so
+   neither relies on colour (C16). */
+.simt-status {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.simt-action[data-state='error'] {
+  border-color: var(--danger);
+  background: var(--hull-raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+.simt-action[data-state='error'] .simt-status {
+  color: var(--danger);
+}
+.simt-action[data-state='confirmed'] {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, var(--hull-raised));
+  color: var(--ink);
+  box-shadow: none;
+}
+.simt-action[data-state='confirmed'] .simt-status {
+  color: var(--success);
+}
+/* Icon action: a round control whose name is its aria-label (C19). A lens under
+   light from above: the dome and the edge are brightest at the top, and a
+   hovering pointer resolves an ember warmth inside it with its lift. Selected is
+   an ember lens around a filled glyph, so it reads by shape as well (C12). */
+.simt-icon-action {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--starlight) 16%, var(--hull-raised)), var(--hull-raised)) padding-box, linear-gradient(color-mix(in srgb, var(--starlight) 34%, var(--hull-raised)), color-mix(in srgb, var(--ink) 12%, var(--hull-raised)) 62%) border-box;
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, #120a14 45%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+  /* The warmth shares the glow's layer, so one opacity moves both (C18). */
+}
+.simt-icon-action .simt-glyph {
+  inline-size: 20px;
+  block-size: 20px;
+  stroke-width: 1.8;
+}
+.simt-icon-action::before {
+  background: radial-gradient(75% 65% at 50% 100%, color-mix(in srgb, var(--ember) 30%, transparent), transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-icon-action:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-icon-action:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-icon-action[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-icon-action[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-icon-action:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-icon-action[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-icon-action:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-icon-action[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-icon-action[aria-pressed='true'],
+.simt-icon-action[data-state='selected'] {
+  background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ember) 34%, var(--hull-raised)), color-mix(in srgb, var(--ember) 14%, var(--hull-raised))) padding-box, linear-gradient(var(--ember), var(--ember)) border-box;
+  color: var(--accent-text);
+}
+.simt-icon-action[aria-pressed='true'] .simt-glyph,
+.simt-icon-action[data-state='selected'] .simt-glyph {
+  fill: currentColor;
+}
+.simt-icon-action:is(:disabled, [data-state='disabled']) {
+  border-color: var(--line);
+  background: var(--hull);
+  box-shadow: none;
+  color: var(--faint);
+  cursor: not-allowed;
+}
+/* Chip: a leading dot that becomes a check, so selection is a shape (C12). */
+.simt-chip {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--hull);
+  color: var(--muted);
+  font: 500 0.875rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  cursor: pointer;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-chip:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-chip:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-chip[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-chip[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-chip:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-chip[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-chip:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-chip[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-chip .simt-chip-mark {
+  position: relative;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+}
+.simt-chip .simt-chip-mark::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-chip .simt-chip-mark svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  scale: 0;
+  transition: scale var(--spring-snap-duration) var(--spring-snap);
+}
+.simt-chip[aria-pressed='true'],
+.simt-chip[data-state='selected'] {
+  border-color: var(--ember);
+  background-color: color-mix(in srgb, var(--ember) 14%, var(--hull));
+  color: var(--ink);
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark,
+.simt-chip[data-state='selected'] .simt-chip-mark {
+  color: var(--accent-text);
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark::before,
+.simt-chip[data-state='selected'] .simt-chip-mark::before {
+  scale: 0;
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark svg,
+.simt-chip[data-state='selected'] .simt-chip-mark svg {
+  scale: 1;
+}
+.simt-chip:is(:disabled, [data-state='disabled']) {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+/* Segmented control: native radios under one thumb that glides (thumbGlide).
+   The thumb's place is read from which radio is checked, so it works without
+   script, and the labels above it never move. */
+.simt-segmented {
+  --index: 0;
+  --options: 3;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius-control) + 4px);
+  background: var(--void);
+}
+.simt-segmented > label {
+  --simt-radius: var(--radius-control);
+  --simt-glow: none;
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font: 600 0.875rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  cursor: pointer;
+}
+.simt-segmented > label::before {
+  background: color-mix(in srgb, var(--hull-raised) 70%, transparent);
+}
+.simt-segmented > label:has(input:checked) {
+  color: var(--ink);
+}
+.simt-segmented > label:has(input:focus-visible)::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-segmented > label:hover:not(:has(input:checked))::before {
+    opacity: 1;
+  }
+}
+.simt-segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.simt-segmented > .simt-thumb {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  z-index: -1;
+  inline-size: calc((100% - 8px) / var(--options));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background-color: var(--hull-raised);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 9%, transparent), transparent 1.5px);
+  box-shadow: var(--shadow-lift);
+  translate: calc(var(--index) * 100% * var(--simt-flip, 1)) 0;
+  transition: translate var(--spring-snap-duration) var(--spring-snap), scale var(--motion-feedback) var(--ease-standard);
+}
+/* The thumb reads how many options there are and which one is chosen. */
+.simt-segmented:has(> label:nth-of-type(2)) {
+  --options: 2;
+}
+.simt-segmented:has(> label:nth-of-type(3)) {
+  --options: 3;
+}
+.simt-segmented:has(> label:nth-of-type(4)) {
+  --options: 4;
+}
+.simt-segmented:has(> label:nth-of-type(5)) {
+  --options: 5;
+}
+.simt-segmented:has(> label:nth-of-type(6)) {
+  --options: 6;
+}
+.simt-segmented:has(> label:nth-of-type(2) input:checked) {
+  --index: 1;
+}
+.simt-segmented:has(> label:nth-of-type(3) input:checked) {
+  --index: 2;
+}
+.simt-segmented:has(> label:nth-of-type(4) input:checked) {
+  --index: 3;
+}
+.simt-segmented:has(> label:nth-of-type(5) input:checked) {
+  --index: 4;
+}
+.simt-segmented:has(> label:nth-of-type(6) input:checked) {
+  --index: 5;
+}
+.simt-segmented:has(input:active) > .simt-thumb,
+.simt-segmented[data-state='pressed'] > .simt-thumb {
+  scale: 0.96;
+  transition-duration: 0s;
+}
+.simt-segmented[data-state='hover'] > label:not(:has(input:checked)):last-of-type::before {
+  opacity: 1;
+}
+.simt-segmented[data-state='focus'] > label:has(input:checked)::after {
+  opacity: 1;
+}
+.simt-segmented:has(input:disabled) > label,
+.simt-segmented[data-state='disabled'] > label {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+.simt-segmented:has(input:disabled) > .simt-thumb,
+.simt-segmented[data-state='disabled'] > .simt-thumb {
+  background: var(--hull);
+  box-shadow: none;
+}
+/* Switch: a native checkbox with role="switch"; the thumb glides on the snap
+   spring and the track's on-fill resolves in opacity beneath it. */
+.simt-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--ink);
+  font: 500 0.9375rem / 1.2 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+  cursor: pointer;
+}
+.simt-switch input {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+}
+.simt-switch-track {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  inline-size: 52px;
+  block-size: 30px;
+  flex: none;
+  border: 1px solid var(--boundary);
+  border-radius: 999px;
+  background: var(--hull-highest);
+  /* The on-fill: a layer whose opacity is the state. */
+}
+.simt-switch-track > .simt-switch-fill {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background-color: var(--ember);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 34%, transparent), transparent 1.5px), var(--gradient-action);
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+.simt-switch-track > .simt-thumb {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--void) 45%, transparent);
+  transition: translate var(--spring-snap-duration) var(--spring-snap), scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-switch-state {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.simt-switch-state [data-on] {
+  display: none;
+}
+.simt-switch:has(input:checked) .simt-switch-fill,
+.simt-switch[data-state='selected'] .simt-switch-fill {
+  opacity: 1;
+}
+.simt-switch:has(input:checked) .simt-thumb,
+.simt-switch[data-state='selected'] .simt-thumb {
+  background: var(--on-action);
+  translate: calc(22px * var(--simt-flip, 1)) 0;
+}
+.simt-switch:has(input:checked) .simt-switch-state [data-on],
+.simt-switch[data-state='selected'] .simt-switch-state [data-on] {
+  display: inline;
+}
+.simt-switch:has(input:checked) .simt-switch-state [data-off],
+.simt-switch[data-state='selected'] .simt-switch-state [data-off] {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-switch:hover .simt-switch-track::before {
+    opacity: 1;
+  }
+}
+.simt-switch[data-state='hover'] .simt-switch-track::before {
+  opacity: 1;
+}
+.simt-switch:has(input:active) .simt-thumb,
+.simt-switch[data-state='pressed'] .simt-thumb {
+  scale: 0.86;
+  transition-duration: 0s;
+}
+.simt-switch:has(input:focus-visible) .simt-switch-track::after,
+.simt-switch[data-state='focus'] .simt-switch-track::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+.simt-switch:has(input:disabled),
+.simt-switch[data-state='disabled'] {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+.simt-switch:has(input:disabled) .simt-switch-track,
+.simt-switch[data-state='disabled'] .simt-switch-track {
+  border-color: var(--line);
+  background: var(--hull);
+}
+.simt-switch:has(input:disabled) .simt-thumb,
+.simt-switch[data-state='disabled'] .simt-thumb {
+  background: var(--faint);
+}
