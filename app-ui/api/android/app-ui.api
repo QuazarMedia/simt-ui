@@ -434,7 +434,7 @@ public final class app/simt/ui/components/feedback/SimtCompletionMarkKt {
 }
 
 public final class app/simt/ui/components/feedback/SimtLiveCapsuleKt {
-	public static final fun SimtLiveCapsule-ULtc_mU (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/Boolean;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/util/List;FLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
+	public static final fun SimtLiveCapsule-pU6N4AM (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/Boolean;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/util/List;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Alignment;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class app/simt/ui/components/forms/AppMultiChoiceColor : java/lang/Enum {

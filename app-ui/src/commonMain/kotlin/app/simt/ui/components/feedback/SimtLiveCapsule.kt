@@ -53,7 +53,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -99,6 +101,9 @@ public class LiveCapsuleAction(
  * @param actions at most three.
  * @param onSizeChange the size of the closed capsule, and zero when it leaves, so that a screen can
  * keep its commands free of it.
+ * @param anchor the part of the capsule that stays where it is when it opens. With
+ * [Alignment.BottomCenter], for a capsule low on a screen, it opens upwards to both sides, and its
+ * head stays below the detail. Where that does not fit the screen, it opens as far as it can.
  * @param leading a small mark before the title, shown closed and open. It is not read out.
  * @param detail more of the status, between the head and the actions.
  */
@@ -115,6 +120,7 @@ public fun SimtLiveCapsule(
     actions: List<LiveCapsuleAction> = emptyList(),
     maxWidth: Dp = 280.dp,
     onSizeChange: (DpSize) -> Unit = {},
+    anchor: Alignment = Alignment.TopStart,
     leading: (@Composable () -> Unit)? = null,
     detail: (@Composable () -> Unit)? = null,
 ) {
@@ -189,7 +195,7 @@ public fun SimtLiveCapsule(
         }
 
         if (open || shown) {
-            val places = remember { CapsulePlaces() }
+            val places = remember(anchor) { CapsulePlaces(anchor) }
             Popup(
                 popupPositionProvider = places,
                 onDismissRequest = { setOpen(false) },
@@ -217,30 +223,39 @@ public fun SimtLiveCapsule(
                             .width(IntrinsicSize.Max)
                             .graphicsLayer { if (grows) alpha = progress.value.coerceIn(0f, 1f) },
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = TOUCH)
-                                .clickable(onClickLabel = collapseLabel, role = Role.Button) { setOpen(false) }
-                                .semantics {
-                                    collapse(collapseLabel) {
-                                        setOpen(false)
-                                        true
+                    val head = @Composable {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = TOUCH)
+                                    // Read before the detail, also from below it.
+                                    .semantics {
+                                        isTraversalGroup = true
+                                        traversalIndex = -1f
                                     }
-                                },
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Head(
-                            title = title,
-                            value = value,
-                            leading = leading,
-                            titleLines = 3,
-                            modifier = Modifier.clearAndSetSemantics { contentDescription = "$title, $valueDescription" },
-                        )
+                                    .clickable(onClickLabel = collapseLabel, role = Role.Button) { setOpen(false) }
+                                    .semantics {
+                                        collapse(collapseLabel) {
+                                            setOpen(false)
+                                            true
+                                        }
+                                    },
+                            contentAlignment = places.headAlignment,
+                        ) {
+                            Head(
+                                title = title,
+                                value = value,
+                                leading = leading,
+                                titleLines = 3,
+                                modifier = Modifier.clearAndSetSemantics { contentDescription = "$title, $valueDescription" },
+                            )
+                        }
                     }
+                    if (!places.opensUp) head()
                     detail?.let { Box(Modifier.padding(horizontal = SIDE)) { it() } }
                     if (actions.isNotEmpty()) Actions(actions.take(MAX_ACTIONS)) { setOpen(false) }
+                    if (places.opensUp) head()
                 }
             }
         }
@@ -299,10 +314,28 @@ private fun Actions(
     }
 }
 
-/** Puts the detail over the capsule, growing down and to the end, or the other way when it must. */
-private class CapsulePlaces : PopupPositionProvider {
+/** Puts the detail over the capsule, growing away from [anchor], or the other way when it must. */
+internal class CapsulePlaces(
+    private val anchor: Alignment,
+) : PopupPositionProvider {
     var capsuleLeft = 0
+        private set
     var capsuleTop = 0
+        private set
+
+    val opensUp: Boolean = shift(IntSize(1, 1), IntSize(1, 3), LayoutDirection.Ltr).y < 0
+
+    /** Where the head stands in the width of the detail, so that it does not move. */
+    val headAlignment: Alignment =
+        Alignment { size, space, direction ->
+            IntOffset(anchor.align(size, space, direction).x, (space.height - size.height) / 2)
+        }
+
+    private fun shift(
+        capsule: IntSize,
+        detail: IntSize,
+        direction: LayoutDirection,
+    ): IntOffset = anchor.align(detail, capsule, direction)
 
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -310,10 +343,15 @@ private class CapsulePlaces : PopupPositionProvider {
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
-        val start = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.left else anchorBounds.right - popupContentSize.width
-        val x = start.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
-        val fitsBelow = anchorBounds.top + popupContentSize.height <= windowSize.height
-        val y = (if (fitsBelow) anchorBounds.top else anchorBounds.bottom - popupContentSize.height).coerceAtLeast(0)
+        val shift = shift(anchorBounds.size, popupContentSize, layoutDirection)
+        val x = (anchorBounds.left + shift.x).coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        val wanted = anchorBounds.top + shift.y
+        val y =
+            when {
+                wanted < 0 -> anchorBounds.top.coerceAtMost(windowSize.height - popupContentSize.height)
+                wanted + popupContentSize.height > windowSize.height -> anchorBounds.bottom - popupContentSize.height
+                else -> wanted
+            }.coerceAtLeast(0)
         capsuleLeft = anchorBounds.left - x
         capsuleTop = anchorBounds.top - y
         return IntOffset(x, y)
