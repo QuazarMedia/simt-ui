@@ -455,7 +455,8 @@ def check_source(root):
                         HISTORICAL_PERSONAL_PATH_BLOBS.get(path.decode('utf-8', 'surrogateescape')) ==
                         hashlib.sha256(data).hexdigest()
                     )
-                    scanner.scan(data, label, allow_personal_path=allow_personal_path)
+                    # Each old file has its own limits, as history only grows; MAX_OBJECTS bounds their number.
+                    Scanner(audit).scan(data, label, allow_personal_path=allow_personal_path)
                 except ValidationError as error:
                     audit.catch(error)
     except ValidationError as error:
