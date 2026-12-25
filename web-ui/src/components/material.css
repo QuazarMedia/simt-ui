@@ -1,0 +1,46 @@
+/* The materials (C37) spend blur only where a window affords it (C40): glass
+   from a phone up and frost only where a third region is allowed, beside the
+   header's own. Everywhere else, and under reduced transparency, a material
+   takes its own opaque fallback, which keeps the same contrast floor. */
+.simt-material--glass {
+  background-color: var(--material-glass-solid);
+}
+@media (min-width: 240px) and (max-width: 1599px), (min-width: 1600px) and (pointer: fine) {
+  .simt-material--glass {
+    background-color: var(--material-glass);
+    -webkit-backdrop-filter: var(--material-glass-backdrop);
+    backdrop-filter: var(--material-glass-backdrop);
+  }
+}
+.simt-material--frost {
+  background-color: var(--material-frost-solid);
+}
+@media (min-width: 840px) and (max-width: 1599px), (min-width: 1600px) and (pointer: fine) {
+  .simt-material--frost {
+    background-color: var(--material-frost);
+    -webkit-backdrop-filter: var(--material-frost-backdrop);
+    backdrop-filter: var(--material-frost-backdrop);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .simt-material--glass {
+    background-color: var(--material-glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .simt-material--frost {
+    background-color: var(--material-frost-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* A scene for glass to sit over: field, nebula and a few stars, so a material's
+   backdrop has something to process (C37). Decorative only. */
+.simt-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-record);
+  background-color: var(--void);
+  background-image: radial-gradient(1.5px 1.5px at 12% 22%, var(--ink) 50%, transparent 51%), radial-gradient(1px 1px at 68% 14%, var(--ink) 50%, transparent 51%), radial-gradient(1px 1px at 84% 62%, var(--ink) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 30% 78%, var(--ink) 50%, transparent 51%), var(--gradient-aurora), var(--gradient-nebula), var(--gradient-field);
+}

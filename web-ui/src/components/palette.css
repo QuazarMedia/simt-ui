@@ -1,0 +1,85 @@
+/* Command palette: a frost layer over the page with a search field and a
+   result list whose current item carries a marker, not colour alone. */
+.simt-palette {
+  --simt-radius: var(--radius-overlay);
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-overlay);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 10%, transparent), transparent 1.5px);
+  box-shadow: var(--shadow-float);
+}
+.simt-palette ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simt-palette li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font: 500 0.875rem / 1.2 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-palette li[aria-selected='true'] {
+  background: var(--hull-raised);
+  box-shadow: inset 3px 0 0 var(--ember);
+  color: var(--ink);
+}
+.simt-palette kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--faint);
+  font: 500 0.75rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-palette[data-state='offline'] li:not([aria-selected='true'], .simt-palette-note) {
+  color: var(--faint);
+}
+.simt-palette .simt-palette-note {
+  justify-content: flex-start;
+  gap: 10px;
+  color: var(--muted);
+}
+.simt-palette .simt-palette-note .simt-orbit {
+  display: block;
+}
+.simt-palette .simt-input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* In use the palette is a modal dialog, high on the page so its list can grow. */
+dialog.simt-palette {
+  position: fixed;
+  inset-block: 12dvh auto;
+  inline-size: min(40rem, 100% - 32px);
+  max-block-size: 72dvh;
+  margin-inline: auto;
+  overflow: auto;
+  color: var(--ink);
+}
+.simt-palette [role='option'] {
+  cursor: pointer;
+}
+.simt-palette [role='option'][hidden] {
+  display: none;
+}
+dialog.simt-palette:not([open]) {
+  display: none;
+}
+dialog.simt-palette::backdrop {
+  background: var(--material-veil);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.simt-palette[open] {
+    animation: simt-rise var(--motion-state) var(--ease-emphasis) 1;
+  }
+}

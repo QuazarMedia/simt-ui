@@ -18,6 +18,25 @@ test("components.css brings every component sheet, layers first and preferences 
   for (const target of Object.values(exports)) if (!target.includes("*")) assert(existsSync(new URL(`../${target}`, import.meta.url)), target);
 });
 
+test("a page can import one component's sheet, with layers.css as its only shared rules", () => {
+  const keyframes = (css) => [...css.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name);
+  const shared = keyframes(source("components/layers.css"));
+  for (const sheet of sheets) {
+    assert.equal(import.meta.resolve(`@simt-dev/web-ui/components/${sheet}`), new URL(`../src/components/${sheet}`, import.meta.url).href);
+    const css = source(`components/${sheet}`);
+    assert.doesNotMatch(css, /@import/, `${sheet} inlines into any preprocessor`);
+    const own = [...shared, ...keyframes(css)];
+    for (const [, name] of css.matchAll(/animation:\s*(simt-[\w-]+)/g)) assert(own.includes(name), `${sheet}: ${name}`);
+  }
+  for (const [sheet, name] of [["palette", "dialog.simt-palette"], ["dialog", "dialog:is(.simt-dialog, .simt-sheet)"]])
+    assert(source(`components/${sheet}.css`).includes(`${name}:not([open]) {\n  display: none;`), `${sheet}: a closed dialog stays hidden`);
+});
+
+test("the README lists every component sheet", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  for (const sheet of sheets) assert(readme.includes(`\`${sheet}\``), sheet);
+});
+
 test("states move only compositor properties, apart from a disclosure's height", () => {
   for (const sheet of sheets) {
     const css = source(`components/${sheet}`).replace(/\/\*[\s\S]*?\*\//g, "");
@@ -42,7 +61,7 @@ test("every variable a component reads has a default in tokens.css or belongs to
 test("motion preferences reach every component", () => {
   const css = source("components/preferences.css");
   for (const query of ["data-motion='reduced'", "data-motion='static'", "prefers-reduced-motion: reduce", "forced-colors: active"]) assert(css.includes(query), query);
-  assert(source("components/actions.css").includes("[data-perf='lite']"));
+  assert(source("components/action.css").includes("[data-perf='lite']"));
 });
 
 test("a heading wraps, turns the short way and follows the pointer", () => {
@@ -99,13 +118,12 @@ test("readings speak their value and keep it in range", () => {
 });
 
 test("an action's busy ring shows only while it is pending, inside a notice too", () => {
-  const feedback = source("components/feedback.css");
-  for (const [, selector] of feedback.matchAll(/([^{}]*\.simt-orbit)\s*\{[^}]*display/g))
-    for (const part of selector.split(",")) assert.match(part, /\.simt-note-icon/, part.trim());
+  const css = sheets.filter((sheet) => sheet !== "action.css").map((sheet) => source(`components/${sheet}`)).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, selector] of css.matchAll(/([^{}]*\.simt-orbit)\s*\{[^}]*display/g))
+    for (const part of selector.split(",")) if (part.trim() !== ".simt-orbit") assert.match(part, /\.simt-(?:note-icon|palette-note|spine-note|field\[data-state='pending'\]) /, part.trim());
 });
 
 test("a moving part never widens the page, and a number keeps its order right to left", () => {
-  const instruments = source("components/instruments.css");
-  for (const part of ["simt-bearing", "simt-ribbon-track"]) assert.match(instruments, new RegExp(`\\n\\.${part} \\{[^}]*overflow: clip;`), part);
-  assert.match(source("components/feedback.css"), /\.simt-digits \{[^}]*direction: ltr;/);
+  for (const [sheet, part] of [["bearing", "simt-bearing"], ["ribbon", "simt-ribbon-track"]]) assert.match(source(`components/${sheet}.css`), new RegExp(`\\n\\.${part} \\{[^}]*overflow: clip;`), part);
+  assert.match(source("components/ticker.css"), /\.simt-digits \{[^}]*direction: ltr;/);
 });

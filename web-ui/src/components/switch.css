@@ -1,0 +1,104 @@
+/* Switch: a native checkbox with role="switch"; the thumb glides on the snap
+   spring and the track's on-fill resolves in opacity beneath it. */
+.simt-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--ink);
+  font: 500 0.9375rem / 1.2 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+  cursor: pointer;
+}
+.simt-switch input {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+}
+.simt-switch-track {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  inline-size: 52px;
+  block-size: 30px;
+  flex: none;
+  border: 1px solid var(--boundary);
+  border-radius: 999px;
+  background: var(--hull-highest);
+  /* The on-fill: a layer whose opacity is the state. */
+}
+.simt-switch-track > .simt-switch-fill {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background-color: var(--ember);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 34%, transparent), transparent 1.5px), var(--gradient-action);
+  opacity: 0;
+  transition: opacity var(--motion-state) var(--ease-standard);
+}
+.simt-switch-track > .simt-thumb {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--void) 45%, transparent);
+  transition: translate var(--spring-snap-duration) var(--spring-snap), scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-switch-state {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.simt-switch-state [data-on] {
+  display: none;
+}
+.simt-switch:has(input:checked) .simt-switch-fill,
+.simt-switch[data-state='selected'] .simt-switch-fill {
+  opacity: 1;
+}
+.simt-switch:has(input:checked) .simt-thumb,
+.simt-switch[data-state='selected'] .simt-thumb {
+  background: var(--on-action);
+  translate: calc(22px * var(--simt-flip, 1)) 0;
+}
+.simt-switch:has(input:checked) .simt-switch-state [data-on],
+.simt-switch[data-state='selected'] .simt-switch-state [data-on] {
+  display: inline;
+}
+.simt-switch:has(input:checked) .simt-switch-state [data-off],
+.simt-switch[data-state='selected'] .simt-switch-state [data-off] {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-switch:hover .simt-switch-track::before {
+    opacity: 1;
+  }
+}
+.simt-switch[data-state='hover'] .simt-switch-track::before {
+  opacity: 1;
+}
+.simt-switch:has(input:active) .simt-thumb,
+.simt-switch[data-state='pressed'] .simt-thumb {
+  scale: 0.86;
+  transition-duration: 0s;
+}
+.simt-switch:has(input:focus-visible) .simt-switch-track::after,
+.simt-switch[data-state='focus'] .simt-switch-track::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+.simt-switch:has(input:disabled),
+.simt-switch[data-state='disabled'] {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+.simt-switch:has(input:disabled) .simt-switch-track,
+.simt-switch[data-state='disabled'] .simt-switch-track {
+  border-color: var(--line);
+  background: var(--hull);
+}
+.simt-switch:has(input:disabled) .simt-thumb,
+.simt-switch[data-state='disabled'] .simt-thumb {
+  background: var(--faint);
+}

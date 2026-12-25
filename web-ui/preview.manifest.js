@@ -159,7 +159,7 @@ initPointerScene({ area: document.querySelector('[data-pointer-area]') });`,
       title: 'Controls and their states',
       description:
         'The specification’s action in every state, with chips, a segmented control, switches and a clearable field. initComponents wires them all from their markup.',
-      source: ['src/components/actions.css', 'src/components/layers.css', 'src/components/records.css', 'src/components/components.mjs', 'src/components/readings.mjs'],
+      source: ['src/components/layers.css', 'src/components/action.css', 'src/components/icon-action.css', 'src/components/chip.css', 'src/components/segmented.css', 'src/components/switch.css', 'src/components/field.css', 'src/components/components.mjs', 'src/components/readings.mjs'],
       contracts: ['.simt-action', '.simt-action--primary', '.simt-action--danger', '.simt-icon-action', '.simt-chip', '.simt-segmented', '.simt-switch', '.simt-field', 'simt:change', 'initComponents', 'runAction'],
       usage: `<button type="button" class="simt-action simt-action--primary" id="save">
   <span class="simt-sheen" aria-hidden="true"></span>
@@ -201,7 +201,7 @@ initPointerScene({ area: document.querySelector('[data-pointer-area]') });`,
       title: 'Records, tabs and disclosure',
       description:
         'Rows that a pointer lights, rows a grip reorders by pointer or arrow keys, a tab strip and native disclosure.',
-      source: ['src/components/records.css', 'src/components/components.mjs'],
+      source: ['src/components/row.css', 'src/components/tabs.css', 'src/components/disclosure.css', 'src/components/palette.css', 'src/components/components.mjs'],
       contracts: ['.simt-list', '.simt-row', '.simt-row--reorder', '.simt-grip', '.simt-tablist', '.simt-tabpanel', '.simt-disclosure', 'simt:reorder', 'selectTab'],
       usage: `<ul class="simt-list" aria-label="Stops, in order">
   <li class="simt-row simt-row--reorder">
@@ -236,7 +236,7 @@ initPointerScene({ area: document.querySelector('[data-pointer-area]') });`,
       title: 'Dialogs, toasts and notices',
       description:
         'Native dialogs and sheets opened from markup, a confirmation that resolves to yes or no, toasts with Undo, and the notices that stay in the page.',
-      source: ['src/components/feedback.css', 'src/components/overlays.mjs', 'src/components/components.mjs'],
+      source: ['src/components/notice.css', 'src/components/dialog.css', 'src/components/empty.css', 'src/components/overlays.mjs', 'src/components/components.mjs'],
       contracts: ['dialog.simt-dialog', 'dialog.simt-sheet', 'dialog.simt-palette', '.simt-banner', '.simt-empty', 'data-simt-open', 'data-simt-close', 'confirmAction', 'showToast', 'initCommandPalette'],
       usage: `<button type="button" class="simt-action simt-action--secondary" data-simt-open="options">Route options</button>
 <dialog class="simt-sheet" id="options" aria-labelledby="options-title">
@@ -269,7 +269,7 @@ initPointerScene({ area: document.querySelector('[data-pointer-area]') });`,
       title: 'Glass, cards and the dock',
       description:
         'A feature card and a glass panel that carry the lantern, the live capsule and the command dock.',
-      source: ['src/components/surfaces.css', 'src/components/components.mjs'],
+      source: ['src/components/material.css', 'src/components/card.css', 'src/components/glass.css', 'src/components/capsule.css', 'src/components/dock.css', 'src/components/components.mjs'],
       contracts: ['.simt-card', '.simt-glass', '.simt-capsule', '.simt-dock', '.simt-lantern', '.simt-material--glass', '.simt-scene'],
       usage: `<article class="simt-card">
   <span class="simt-lantern" aria-hidden="true"></span>
@@ -296,7 +296,7 @@ initPointerScene({ area: document.querySelector('[data-pointer-area]') });`,
       title: 'Instruments and readings',
       description:
         'A bearing dial over a native range, the context spine, the horizon ribbon, a rolling readout, the live badge and the completion mark.',
-      source: ['src/components/instruments.css', 'src/components/bearing.mjs', 'src/components/readings.mjs', 'src/components/feedback.css'],
+      source: ['src/components/spine.css', 'src/components/ribbon.css', 'src/components/bearing.css', 'src/components/bearing.mjs', 'src/components/readings.mjs', 'src/components/badge.css', 'src/components/ticker.css', 'src/components/complete.css', 'src/components/reading.css'],
       contracts: ['input[data-simt-bearing]', 'data-target', '.simt-spine', 'aria-current="step"', '.simt-ribbon', '--progress', '.simt-ticker', '.simt-badge', '.simt-complete', 'initBearing', 'renderBearing', 'setProgress', 'renderTicker', 'updateTicker', 'pulseBadge', 'completeMark'],
       usage: `<label for="heading">Heading</label>
 <input id="heading" type="range" min="0" max="359" value="42" data-target="78" data-simt-bearing>

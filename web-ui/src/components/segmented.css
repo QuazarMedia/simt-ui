@@ -1,0 +1,118 @@
+/* Segmented control: native radios under one thumb that glides (thumbGlide).
+   The thumb's place is read from which radio is checked, so it works without
+   script, and the labels above it never move. */
+.simt-segmented {
+  --index: 0;
+  --options: 3;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius-control) + 4px);
+  background: var(--void);
+}
+.simt-segmented > label {
+  --simt-radius: var(--radius-control);
+  --simt-glow: none;
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font: 600 0.875rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  cursor: pointer;
+}
+.simt-segmented > label::before {
+  background: color-mix(in srgb, var(--hull-raised) 70%, transparent);
+}
+.simt-segmented > label:has(input:checked) {
+  color: var(--ink);
+}
+.simt-segmented > label:has(input:focus-visible)::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-segmented > label:hover:not(:has(input:checked))::before {
+    opacity: 1;
+  }
+}
+.simt-segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.simt-segmented > .simt-thumb {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  z-index: -1;
+  inline-size: calc((100% - 8px) / var(--options));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background-color: var(--hull-raised);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 9%, transparent), transparent 1.5px);
+  box-shadow: var(--shadow-lift);
+  translate: calc(var(--index) * 100% * var(--simt-flip, 1)) 0;
+  transition: translate var(--spring-snap-duration) var(--spring-snap), scale var(--motion-feedback) var(--ease-standard);
+}
+/* The thumb reads how many options there are and which one is chosen. */
+.simt-segmented:has(> label:nth-of-type(2)) {
+  --options: 2;
+}
+.simt-segmented:has(> label:nth-of-type(3)) {
+  --options: 3;
+}
+.simt-segmented:has(> label:nth-of-type(4)) {
+  --options: 4;
+}
+.simt-segmented:has(> label:nth-of-type(5)) {
+  --options: 5;
+}
+.simt-segmented:has(> label:nth-of-type(6)) {
+  --options: 6;
+}
+.simt-segmented:has(> label:nth-of-type(2) input:checked) {
+  --index: 1;
+}
+.simt-segmented:has(> label:nth-of-type(3) input:checked) {
+  --index: 2;
+}
+.simt-segmented:has(> label:nth-of-type(4) input:checked) {
+  --index: 3;
+}
+.simt-segmented:has(> label:nth-of-type(5) input:checked) {
+  --index: 4;
+}
+.simt-segmented:has(> label:nth-of-type(6) input:checked) {
+  --index: 5;
+}
+.simt-segmented:has(input:active) > .simt-thumb,
+.simt-segmented[data-state='pressed'] > .simt-thumb {
+  scale: 0.96;
+  transition-duration: 0s;
+}
+.simt-segmented[data-state='hover'] > label:not(:has(input:checked)):last-of-type::before {
+  opacity: 1;
+}
+.simt-segmented[data-state='focus'] > label:has(input:checked)::after {
+  opacity: 1;
+}
+.simt-segmented:has(input:disabled) > label,
+.simt-segmented[data-state='disabled'] > label {
+  color: var(--faint);
+  cursor: not-allowed;
+}
+.simt-segmented:has(input:disabled) > .simt-thumb,
+.simt-segmented[data-state='disabled'] > .simt-thumb {
+  background: var(--hull);
+  box-shadow: none;
+}

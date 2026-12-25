@@ -10,6 +10,7 @@ import {
   publishedLibraries,
   webLibraries,
   nativeLibraries,
+  publicExports,
 } from '../src/design/library-previews.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,6 +41,19 @@ test('package source and exports are discovered without a second component regis
     assert.equal(library.metadata.version, manifest.version);
     assert(library.manifest.usage.includes(library.metadata.name));
   }
+});
+
+test('a pattern export is listed as the files it reaches', () => {
+  const library = {
+    metadata: { exports: { '.': './src/index.mjs', './parts/*.css': './src/parts/*.css' } },
+    files: ['index.mjs', 'parts/a.css', 'parts/b.mjs', 'parts/c.css'],
+  };
+  assert.deepEqual(publicExports(library), [
+    ['.', './src/index.mjs'],
+    ['./parts/a.css', './src/parts/a.css'],
+    ['./parts/c.css', './src/parts/c.css'],
+  ]);
+  for (const web of webLibraries) assert.doesNotMatch(outputs.get(`${web.route}/index.html`), /href="[^"]*\*/);
 });
 
 test('every manifest component reaches both the catalog and the live document', () => {

@@ -1,0 +1,22 @@
+/* Reading: value, unit and qualifier, numerals tabular (C08). */
+.simt-reading {
+  display: grid;
+  gap: 4px;
+  color: var(--ink);
+}
+.simt-reading b {
+  font: 600 2.75rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.simt-reading small {
+  margin-inline-start: 4px;
+  color: var(--muted);
+  font: 500 1rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-reading span {
+  color: var(--muted);
+  font: 400 0.875rem / 1.4 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-reading:is([data-state='stale'], [data-state='offline']) b {
+  color: var(--muted);
+}

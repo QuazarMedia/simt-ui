@@ -195,3 +195,76 @@
   opacity: 0;
   transition: opacity var(--motion-feedback) var(--ease-standard);
 }
+
+/* Parts more than one component draws. */
+.simt-glyph {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate var(--motion-feedback) var(--ease-emphasis);
+}
+/* The busy ring beside a pending label, and the mark a settled state carries. */
+.simt-orbit {
+  display: none;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: simt-orbit 0.9s linear infinite;
+}
+@keyframes simt-orbit {
+  to {
+    rotate: 1turn;
+  }
+}
+.simt-status {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.simt-live-dot {
+  position: relative;
+  inline-size: 10px;
+  block-size: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 22%, transparent);
+}
+.simt-eyebrow {
+  margin: 0;
+  color: var(--accent-text);
+  font: 600 0.6875rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* Entrances and rings more than one component plays. */
+@keyframes simt-rise {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+  }
+}
+@keyframes simt-ripple {
+  from {
+    opacity: 0.9;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}

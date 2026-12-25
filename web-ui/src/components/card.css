@@ -1,0 +1,109 @@
+/* Feature card (C44): rises, glows, lights its rim, carries the lantern and
+   tilts toward a fine pointer by at most --craft-card-tilt. The whole card is
+   one link target through a stretched link, and its content never moves alone. */
+.simt-card {
+  --simt-radius: var(--radius-record);
+  /* A feature card keeps a trace of its rim at rest, so the light a pointer
+   brings is the rim resolving rather than appearing from nothing. */
+  --rim-rest: 0.4;
+  --simt-glow: var(--shadow-lift);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 22px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background-color: var(--hull-raised);
+  background-image: var(--gradient-horizon);
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 70% 1px;
+  color: var(--ink);
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard), transform var(--motion-state) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-card:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+  .simt-card:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-lantern::before,
+  .simt-card:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-lantern::after {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-card:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-card:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-card[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-card[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-card[data-state='hover'] .simt-lantern::before,
+.simt-card[data-state='hover'] .simt-lantern::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-card[data-state='hover'] .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-card:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-card[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-card:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-card[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-card[data-state='hover'] {
+  --lantern-dx: 22%;
+  --lantern-dy: -28%;
+  --tilt-x: 1.5deg;
+  --tilt-y: -2deg;
+}
+.simt-card:has(.simt-card-link:focus-visible)::after,
+.simt-card[data-state='focus']::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+.simt-card-title {
+  margin: 0;
+  font: 600 1.1875rem / 1.25 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-card-link {
+  color: inherit;
+  text-decoration: none;
+  outline: 2px solid transparent;
+}
+.simt-card-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.simt-card-body {
+  margin: 0;
+  color: var(--muted);
+  font: 400 0.9375rem / 1.5 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 6px;
+  color: var(--accent-text);
+  font: 600 0.875rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}

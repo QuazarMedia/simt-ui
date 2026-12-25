@@ -1,0 +1,131 @@
+/* Notices (C15, C16, C18): the toast and the banner. Each says what happened in
+   words and carries a mark, so neither rests on colour alone. */
+.simt-note-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.simt-note-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.simt-note-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.simt-note-text strong {
+  font: 600 0.9375rem / 1.3 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-note-text span {
+  color: var(--muted);
+  font: 400 0.875rem / 1.4 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+/* Toast: glass on the feedback layer, with the result, an Undo where it can be
+   undone (A16) and a dismiss action. It arrives once (routeChange) and never
+   pulses. */
+.simt-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-inline-size: 26rem;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 14%, transparent);
+  border-radius: var(--radius-record);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+}
+.simt-toast > .simt-note-icon {
+  color: var(--cyan);
+}
+.simt-toast[data-state='confirmed'] > .simt-note-icon {
+  color: var(--success);
+}
+.simt-toast[data-state='error'] {
+  border-color: var(--danger);
+}
+.simt-toast[data-state='error'] > .simt-note-icon {
+  color: var(--danger);
+}
+.simt-toast[data-state='pending'] > .simt-note-icon {
+  color: var(--muted);
+}
+.simt-toast .simt-action {
+  padding: 8px 14px;
+}
+.simt-toast.is-arriving {
+  animation: simt-arrive var(--motion-state) var(--ease-emphasis) 1;
+}
+@keyframes simt-arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+/* Banner: a screen-wide condition with its recovery in reach, under a horizon
+   top light inset from its corners (C10). */
+.simt-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background-color: var(--hull-raised);
+  background-image: var(--gradient-horizon);
+  background-position: 50% 0;
+  background-repeat: no-repeat;
+  background-size: 80% 1px;
+  color: var(--ink);
+}
+.simt-banner > .simt-note-icon {
+  color: var(--gold);
+}
+.simt-banner > .simt-note-text {
+  flex: 1 1 14rem;
+}
+.simt-banner[data-state='error'] {
+  border-color: var(--danger);
+}
+.simt-banner[data-state='error'] > .simt-note-icon {
+  color: var(--danger);
+}
+.simt-banner:is([data-state='stale'], [data-state='offline']) > .simt-note-icon {
+  color: var(--muted);
+}
+
+/* The feedback layer: toasts stack at the end of the screen, above any dialog. */
+.simt-toasts {
+  position: fixed;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  inline-size: auto;
+  margin: 0;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  border: 0;
+  background: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.simt-toasts .simt-toast {
+  pointer-events: auto;
+}
+.simt-toast > .simt-note-text {
+  flex: 1 1 auto;
+}
+.simt-toast > .simt-note-icon .simt-orbit,
+.simt-banner > .simt-note-icon .simt-orbit {
+  display: block;
+}

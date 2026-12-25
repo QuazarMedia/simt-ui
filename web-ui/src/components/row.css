@@ -1,0 +1,127 @@
+/* Record row: the lantern follows a fine pointer across it (C44); a selected
+   row adds a leading marker beside aria-current, never colour alone (C14). */
+.simt-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simt-row {
+  --simt-radius: var(--radius-record);
+  --simt-glow: var(--shadow-lift);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 64px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  color: var(--ink);
+  text-decoration: none;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-row:hover:not([data-state])::before {
+    opacity: 1;
+  }
+  .simt-row:hover:not([data-state]) .simt-lantern::before,
+  .simt-row:hover:not([data-state]) .simt-lantern::after {
+    opacity: 1;
+  }
+}
+.simt-row[data-state='hover'] {
+  --lantern-dx: -30%;
+  --lantern-dy: -20%;
+}
+.simt-row[data-state='hover']::before {
+  opacity: 1;
+}
+.simt-row[data-state='hover'] .simt-lantern::before,
+.simt-row[data-state='hover'] .simt-lantern::after {
+  opacity: 1;
+}
+.simt-row:active:not([data-state]),
+.simt-row[data-state='pressed'] {
+  scale: 0.99;
+  transition-duration: 0s;
+}
+.simt-row[aria-current='true'],
+.simt-row[data-state='selected'] {
+  border-color: color-mix(in srgb, var(--violet) 55%, var(--line));
+  box-shadow: inset 3px 0 0 var(--violet);
+}
+.simt-row[data-state='stale'] {
+  background: var(--void);
+  color: var(--muted);
+}
+.simt-row[data-state='stale'] .simt-row-reading {
+  color: var(--muted);
+}
+.simt-avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--ember), var(--violet), var(--cyan), var(--ember));
+  color: var(--void);
+  font: 700 0.8125rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-row-main {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.simt-row-main strong {
+  overflow: hidden;
+  font: 600 0.9375rem / 1.3 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simt-row-main span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.simt-age {
+  display: block;
+  color: var(--faint);
+  font: 400 0.75rem / 1.3 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-row-reading {
+  color: var(--accent-text);
+  font: 600 0.9375rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.simt-grip {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  cursor: grab;
+}
+/* dragLift: a held row rises onto the float plane with the float shadow. */
+.simt-row--reorder {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+}
+.simt-row--reorder[data-state='pressed'],
+.simt-row--reorder.is-held {
+  scale: 1.01;
+  translate: 0 calc(-1 * var(--craft-lift));
+  box-shadow: var(--shadow-float);
+  cursor: grabbing;
+}
+.simt-row--reorder[data-state='pressed']::before,
+.simt-row--reorder.is-held::before {
+  opacity: 1;
+}
+.simt-row--reorder[data-state='error'] {
+  border-color: var(--danger);
+  box-shadow: inset 3px 0 0 var(--danger);
+}

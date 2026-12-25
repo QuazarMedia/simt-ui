@@ -296,6 +296,50 @@ initComponents();
 
 The [playground](https://design.simt.app/libraries/web-ui) shows the complete markup of each one.
 
+#### One component's styles
+
+`components.css` brings every component. A page that uses a few can import only their sheets from `components/`: `layers.css` first, then the components, then `preferences.css` last, which holds the reduced-motion and forced-colors rules.
+
+```js
+import "@simt-dev/web-ui/tokens.css";
+import "@simt-dev/web-ui/components/layers.css";
+import "@simt-dev/web-ui/components/action.css";
+import "@simt-dev/web-ui/components/card.css";
+import "@simt-dev/web-ui/components/preferences.css";
+```
+
+| Sheet | Styles | Also import |
+| --- | --- | --- |
+| `layers.css` | The glow, sheen, lantern and focus ring, and the parts components share | Always, first |
+| `action.css` | `.simt-action` | |
+| `icon-action.css` | `.simt-icon-action` | |
+| `chip.css` | `.simt-chip` | |
+| `segmented.css` | `.simt-segmented` | |
+| `switch.css` | `.simt-switch` | |
+| `field.css` | `.simt-field`, `.simt-input`, `.simt-hint` | |
+| `row.css` | `.simt-list`, `.simt-row`, `.simt-row--reorder` | |
+| `tabs.css` | `.simt-tablist`, `.simt-tabpanel` | |
+| `disclosure.css` | `.simt-disclosure` | |
+| `palette.css` | `.simt-palette` | `field.css`, `material.css` |
+| `material.css` | `.simt-material--glass`, `.simt-material--frost`, `.simt-scene` | |
+| `card.css` | `.simt-card` | |
+| `glass.css` | `.simt-glass` | `material.css` |
+| `capsule.css` | `.simt-capsule` | `material.css` |
+| `dock.css` | `.simt-dock` | `material.css` |
+| `notice.css` | `.simt-toast`, `.simt-banner` | `material.css`; `action.css` and `icon-action.css` for `showToast` |
+| `dialog.css` | `.simt-dialog`, `.simt-sheet` | `action.css` for `confirmAction` |
+| `empty.css` | `.simt-empty` | |
+| `badge.css` | `.simt-badge` | |
+| `ticker.css` | `.simt-ticker` | |
+| `complete.css` | `.simt-complete` | |
+| `reading.css` | `.simt-reading` | |
+| `spine.css` | `.simt-spine` | |
+| `ribbon.css` | `.simt-ribbon` | |
+| `bearing.css` | `.simt-bearing` | |
+| `preferences.css` | Reduced and static motion, and forced colors | Always, last |
+
+A sheet you leave out leaves its markup unstyled, so import the sheet of every component a page draws, including any inside another one, such as an action in a banner.
+
 #### Component calls
 
 | Export | Use |
@@ -324,7 +368,7 @@ Returns a `{get, set, remove}` adapter over `localStorage` that fails closed: re
 
 ## Stylesheet
 
-Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `select.css` for the selects, `components.css` for the SIMT Design components and `tokens.css` for their default values. Import `@simt-dev/web-ui/cards.css` for the standalone card variants and `@simt-dev/web-ui/scroll-to-top.css` when using the scroll-to-top control. They contain:
+Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `select.css` for the selects, `components.css` for the SIMT Design components (or [only the sheets a page uses](#one-components-styles)) and `tokens.css` for their default values. Import `@simt-dev/web-ui/cards.css` for the standalone card variants and `@simt-dev/web-ui/scroll-to-top.css` when using the scroll-to-top control. They contain:
 
 - **Controls** — `.button` with `--primary` (a dawn from `--action-primary-from` and `--action-primary-to`, or the page's own `--gradient-action`; set that to `none` for a flat fill, as under a light label), `--ghost`, `--outline` variants, `--small` / `--large` / `--xl` sizes and an animated `.button--halo`; `.icon-button`, with a selected look under `aria-pressed="true"`.
 - **Site chrome** — `.site-header` (fixed, `.is-scrolled` glass state), `.brand`, `.site-nav` with `aria-current` styling, `.locale-switch` (progressive enhancement: the `<select>` is hidden without JS and a link list is shown instead), and `.site-footer` with responsive link groups and an optional stacked-brand layout.

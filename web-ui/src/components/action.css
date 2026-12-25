@@ -1,0 +1,153 @@
+/* The action. Secondary is the base; primary and danger change its paint. */
+.simt-action {
+  --simt-radius: var(--radius-control);
+  --simt-glow: var(--shadow-lift);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--simt-radius);
+  background-color: var(--hull-raised);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 9%, transparent), transparent 1.5px);
+  color: var(--ink);
+  font: 600 0.9375rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-action:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-action[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-action:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-action[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-action:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-action[data-state='pressed']::before {
+  opacity: 0.5;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--secondary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--secondary[data-state='hover'] .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-action--large {
+  min-block-size: 52px;
+  padding-inline: 28px;
+  font-size: 1.0625rem;
+}
+.simt-action--primary {
+  --simt-glow: var(--shadow-glow);
+  border-color: transparent;
+  background-color: var(--ember);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 34%, transparent), transparent 1.5px), var(--gradient-action);
+  color: var(--on-action);
+  box-shadow: var(--shadow-action);
+  /* The frozen picture holds the band mid-crossing, where a reader can see it. */
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-sheen::before {
+    translate: 100% 0;
+    opacity: 1;
+    transition: translate var(--motion-context) var(--ease-standard), opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary:hover:not(:disabled, [aria-disabled='true'], [data-state]) .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary[data-state='hover'] .simt-sheen::before {
+    translate: 100% 0;
+    opacity: 1;
+    transition: translate var(--motion-context) var(--ease-standard), opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-action--primary[data-state='hover'] .simt-glyph {
+    translate: calc(var(--craft-nudge) * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-action--primary[data-state='hover'] .simt-sheen::before {
+  translate: 0 0;
+  opacity: 1;
+}
+.simt-action--danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger);
+}
+/* Pending keeps the label and the width and adds a turning mark (C12); the
+   waiting is said in the status text beside it, never by the mark alone (C18). */
+.simt-action[aria-busy='true'],
+.simt-action[data-state='pending'] {
+  cursor: progress;
+}
+.simt-action[aria-busy='true'] .simt-orbit,
+.simt-action[data-state='pending'] .simt-orbit {
+  display: block;
+}
+.simt-action[aria-busy='true'] .simt-glyph,
+.simt-action[data-state='pending'] .simt-glyph {
+  display: none;
+}
+/* Disabled is a paint, applied at once, with no light at all. */
+.simt-action:is(:disabled, [aria-disabled='true'], [data-state='disabled']) {
+  border-color: var(--line);
+  background: var(--hull);
+  color: var(--faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.simt-action:is(:disabled, [aria-disabled='true'], [data-state='disabled']) .simt-sheen {
+  display: none;
+}
+/* Error and confirmed name what happened in the label and carry a mark, so
+   neither relies on colour (C16). */
+.simt-action[data-state='error'] {
+  border-color: var(--danger);
+  background: var(--hull-raised);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+.simt-action[data-state='error'] .simt-status {
+  color: var(--danger);
+}
+.simt-action[data-state='confirmed'] {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, var(--hull-raised));
+  color: var(--ink);
+  box-shadow: none;
+}
+.simt-action[data-state='confirmed'] .simt-status {
+  color: var(--success);
+}
