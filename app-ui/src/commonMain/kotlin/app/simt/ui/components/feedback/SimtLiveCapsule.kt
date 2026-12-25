@@ -90,7 +90,7 @@ public class LiveCapsuleAction(
  * has no loop.
  *
  * Closed it is at least 48 dp high and as wide as its content up to [maxWidth]; the title ends with
- * an ellipsis, the value never does. The detail lies in a popup above the screen, so nothing moves
+ * an ellipsis after one line, from text size 1.5 after two. The value is never cut. The detail lies in a popup above the screen, so nothing moves
  * when it opens. A screen reader gets one button when closed and no announcement when [value]
  * changes. With reduced motion the detail fades in; with static or no motion it is there at once.
  *
@@ -189,7 +189,7 @@ public fun SimtLiveCapsule(
                 title = title,
                 value = value,
                 leading = leading,
-                titleLines = 1,
+                titleLines = if (density.fontScale >= LARGE_TEXT) 2 else 1,
                 modifier = Modifier.clearAndSetSemantics { contentDescription = "$title, $valueDescription" },
             )
         }
@@ -360,6 +360,7 @@ internal class CapsulePlaces(
 
 private const val MAX_ACTIONS = 3
 private const val MORPH_THRESHOLD = 0.001f
+private const val LARGE_TEXT = 1.5f
 private val TOUCH = 48.dp
 private val SIDE = 16.dp
 private val DETAIL_CORNER = 24.dp

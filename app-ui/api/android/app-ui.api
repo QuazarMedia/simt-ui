@@ -334,13 +334,13 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$ActionLis
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-760081451$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-2087229313$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$1671875402$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-2087407472$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt {
@@ -770,7 +770,8 @@ public final class app/simt/ui/components/layout/ComposableSingletons$AppTabPage
 public final class app/simt/ui/components/layout/ComposableSingletons$AppTabsKt {
 	public static final field INSTANCE Lapp/simt/ui/components/layout/ComposableSingletons$AppTabsKt;
 	public fun <init> ()V
-	public final fun getLambda$199068974$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-1902203190$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$1974696270$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/layout/CustomToolbarKt {

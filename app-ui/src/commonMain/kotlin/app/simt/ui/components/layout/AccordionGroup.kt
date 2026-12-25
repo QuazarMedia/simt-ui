@@ -112,7 +112,8 @@ public fun AccordionGroup(
                         TriStateCheckbox(
                             state = triState,
                             onClick = onToggleAll,
-                            modifier = Modifier.size(48.dp),
+                            // The group's title names it; the box tells whether it is ticked.
+                            modifier = Modifier.size(48.dp).semantics { contentDescription = title },
                         )
                     }
                     Column {
