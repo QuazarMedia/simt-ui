@@ -12,14 +12,8 @@
 
 ### Changed
 
-- `web-ui`: every control keeps the 44px target (`--target-min`). `.icon-button`, `.button--small`, the header links and the locale control were 40px. `.icon-button` is redrawn with light from above, an ember warmth on hover, a focus ring, and selected (`aria-pressed`) and disabled looks. `.button--primary` is the SIMT Design dawn with a deep-brown label by default, takes `--gradient-action` where a page defines it, and takes its sheen from `--gradient-sheen` where a page defines it.
-- `web-ui`: a select and a multi-select, `initSelect` with `select.css`, drawn over a native `<select>` or `<select multiple>`. A single select leads with its choice's own star and closes on a choice. A multi-select has chips, limits, an always-open form, and a sigil that joins the chosen options into a constellation and turns to open the list. Both filter, group and describe their options. `syncSelect` redraws one after its value is set from code.
-- `web-ui`: hovering the `.marquee` pauses it again, and the ring of a full-width `.button--halo` no longer widens a phone page.
-- `web-ui`: the web components of SIMT Design 2.5.0, in `components.css` and wired by one call, `initComponents`: actions with pending, confirmed and failed states, chips, segmented control, switch, field, records and reorderable records, tabs, disclosure, command palette, cards, glass, live capsule, dock, dialog, sheet, toast, banner, empty state, badge, readout and completion mark. The context spine, horizon ribbon and bearing dial, until now only drawings in the gallery, are built for the first time.
-- `web-ui`: `tokens.css`, defaults for the variables the components read, for a site without the SIMT Design tokens. The design site's build writes it from the specification.
 - Design site: the gallery and the package share one set of component styles, and the theme and version pickers in the header use the package's select. The runtime budget for the published package source rises from 48 to 256 KiB. The budget for `app-ui`'s published source, ABI and captures rises from 1 to 1.5 MiB.
 - SIMT Design 2.5.0: the select and multi-select components, and when to use them rather than a segmented control or chips (C13).
-- `web-ui`: `initTheme` changes theme in a circle that grows from its button, through the new `shiftProfile` export that any theme control can use. The design site uses the same module.
 - SIMT Design 2.5.0: `profileShift` is the default theme change on every surface with a profile control (C06).
 - SIMT Design 2.5.0: the primary action keeps its dawn, now with a deep-brown label, in Deep Space, and a deeper ember with a white label in Daylight. The icon action is redrawn, and the toast action and command-palette rows are 44px.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
@@ -35,6 +29,23 @@
 - Added npm trusted publishing through GitHub OIDC with provenance, a pinned supported npm CLI and no long-lived npm token; documented the required npm-side publisher configuration and token retirement.
 - Kept source/history auditing fail-closed while narrowly exempting one reviewed historical generated hook blob from only the personal-path category by its exact SHA-256 digest. No credential, private-key or forbidden-file category is exempt.
 - Documented the remaining release blockers: protect the existing `release` environment, move repository-scoped Central/signing secrets into it, and enable the missing GitHub repository security controls.
+
+## web-ui 0.2.0 — 2026-12-25
+
+### Added
+
+- A select and a multi-select, `initSelect` with `select.css`, drawn over a native `<select>` or `<select multiple>`. A single select leads with its choice's own star and closes on a choice. A multi-select has chips, limits, an always-open form, and a sigil that joins the chosen options into a constellation and turns to open the list. Both filter, group and describe their options. `syncSelect` redraws one after its value is set from code.
+- The web components of SIMT Design 2.5.0, in `components.css` and wired by one call, `initComponents`: actions with pending, confirmed and failed states, chips, segmented control, switch, field, records and reorderable records, tabs, disclosure, command palette, cards, glass, live capsule, dock, dialog, sheet, toast, banner, empty state, badge, readout and completion mark. The context spine, horizon ribbon and bearing dial, until now only drawings in the gallery, are built for the first time.
+- `tokens.css`, defaults for the variables the components read, for a site without the SIMT Design tokens. The design site's build writes it from the specification.
+
+### Changed
+
+- Every control keeps the 44px target (`--target-min`). `.icon-button`, `.button--small`, the header links and the locale control were 40px. `.icon-button` is redrawn with light from above, an ember warmth on hover, a focus ring, and selected (`aria-pressed`) and disabled looks. `.button--primary` is the SIMT Design dawn with a deep-brown label by default, takes `--gradient-action` where a page defines it, and takes its sheen from `--gradient-sheen` where a page defines it.
+- `initTheme` changes theme in a circle that grows from its button, through the new `shiftProfile` export that any theme control can use. The design site uses the same module.
+
+### Fixed
+
+- Hovering the `.marquee` pauses it, and the ring of a full-width `.button--halo` no longer widens a phone page.
 
 ## web-ui 0.1.4 — 2026-12-19
 
