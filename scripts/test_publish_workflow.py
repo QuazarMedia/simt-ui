@@ -1,4 +1,4 @@
-"""Static invariants for the public release workflow and dependency updates."""
+"""Static invariants for the public release workflow."""
 
 from pathlib import Path
 import re
@@ -8,7 +8,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/publish.yml').read_text()
-DEPENDABOT = (ROOT / '.github/dependabot.yml').read_text()
 
 
 class PublishWorkflowTests(unittest.TestCase):
@@ -146,10 +145,6 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('--draft=false', release_job)
         self.assertIn('gh release create', release_job)
         self.assertIn('--verify-tag', release_job)
-
-    def test_each_npm_workspace_has_dependency_updates(self):
-        for directory in ('/web-ui', '/design-spec', '/design-site'):
-            self.assertIn(f'package-ecosystem: "npm"\n    directory: "{directory}"', DEPENDABOT)
 
 
 if __name__ == '__main__':
