@@ -8,7 +8,7 @@ import math
 from collections.abc import Mapping, Sequence
 
 from arabic_base import A
-from geom import Contour, bbox, mirror_x
+from geom import Contour, bbox, mirror_x, shift
 from latin_base import CUT, Glyph, X, centre_ink, closed_stroke, oval_arc_path
 
 Params = Mapping[str, object]
@@ -212,17 +212,25 @@ def arabic_digits(P: Params) -> list[Glyph]:
 
 def arabic_punct(latin_by: Mapping[str, Glyph]) -> list[Glyph]:
     """The Arabic comma and semicolon are the Latin ones turned 180 degrees:
-    the semicolon's dot stands on the baseline under its turned comma. The
+    the semicolon's dot stands on the baseline under its turned comma, and is
+    mirrored there, not turned, so its foot stays level. The
     Arabic question mark is the Latin one mirrored."""
     gl = []
 
-    def turned(g: Glyph, cy: float) -> list[Contour]:
+    def middle(g: Glyph) -> float:
         bx = bbox(g.contours)
-        cx = (bx[0] + bx[2]) / 2
+        return (bx[0] + bx[2]) / 2
+
+    def turned(g: Glyph, cy: float) -> list[Contour]:
+        cx = middle(g)
         return [Contour([(2 * cx - x, 2 * cy - y, on) for x, y, on in k.pts]) for k in g.contours]
     c, s = latin_by["comma"], latin_by["semicolon"]
     gl.append(Glyph("uni060C", 0x60C, c.adv, turned(c, 140)))
-    gl.append(Glyph("uni061B", 0x61B, s.adv, turned(s, X / 2)))
+    point = max(range(len(s.contours)), key=lambda i: bbox([s.contours[i]])[1])
+    semicolon = turned(s, X / 2)
+    semicolon[point:point + 1] = shift(mirror_x([s.contours[point]], middle(s)), 0,
+                                       -bbox([s.contours[point]])[1])
+    gl.append(Glyph("uni061B", 0x61B, s.adv, semicolon))
     q = latin_by["question"]
     gl.append(Glyph("uni061F", 0x61F, q.adv, mirror_x(q.contours, q.adv / 2)))
     return gl

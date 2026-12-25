@@ -6,8 +6,8 @@
     <contour>
       <point x="60" y="0" type="line"/>
       <point x="160" y="0" type="line"/>
-      <point x="160" y="100" type="line"/>
-      <point x="60" y="100" type="line"/>
+      <point x="160" y="80" type="line"/>
+      <point x="60" y="120" type="line"/>
     </contour>
     <contour>
       <point x="60" y="380" type="line"/>

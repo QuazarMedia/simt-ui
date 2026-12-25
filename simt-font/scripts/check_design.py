@@ -26,6 +26,7 @@ change to the design, not a detail:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 import unicodedata
 from pathlib import Path
@@ -43,7 +44,7 @@ sys.path.insert(0, str(MODULE / "sources"))
 
 import build as font_build  # noqa: E402
 from clearance import spaced  # noqa: E402
-from latin_base import CAP, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
+from latin_base import CAP, CUT, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
 from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
 
@@ -290,26 +291,32 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 def check_points(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     """The period, the colon, the ellipsis and the semicolon's dot, in both
-    scripts, are level squares as wide as the weight's dot: a sloped foot
-    stands on one corner."""
+    scripts, stand on a level foot, their tops cut at the bearing: rising to
+    the right, and to the left in the Arabic semicolon."""
     d = font_build.WEIGHTS[style]["dot"]
-    want = {".": [0], ":": [0, X - d], "…": [0, 0, 0], ";": [X - d], "؛": [0]}
+    rise = d * math.tan(math.radians(CUT))
+    low, high = d - rise / 2, d + rise / 2
+    want = {".": [0], ":": [0, X - high], "…": [0, 0, 0], ";": [X - high], "؛": [0]}
     off = []
     for ch, feet in want.items():
+        left, right = (high, low) if ch == "؛" else (low, high)
         pen = RecordingPen()
         glyphset[name_of(font, ch)].draw(pen)
-        squares, corners = [], []
+        found, corners = [], []
         for op, args in pen.value:
             if op in ("moveTo", "lineTo"):
                 corners.append(args[0])
             elif op == "closePath":
-                xs, ys = {x for x, _ in corners}, {y for _, y in corners}
-                if len(xs) == len(ys) == 2 and all(abs(max(v) - min(v) - d) <= 1 for v in (xs, ys)):
-                    squares.append(min(ys))
+                x0, x1 = min(x for x, _ in corners), max(x for x, _ in corners)
+                sides = [sorted(y for x, y in corners if x == at) for at in (x0, x1)]
+                if (len(corners) == 4 and [len(s) for s in sides] == [2, 2] and sides[0][0] == sides[1][0]
+                        and abs(x1 - x0 - d) <= 1
+                        and all(abs(s[1] - s[0] - h) <= 1 for s, h in zip(sides, (left, right)))):
+                    found.append(sides[0][0])
                 corners = []
-        if sorted(squares) != sorted(feet):
-            off.append(f"{ch} {sorted(squares)} not {feet}")
-    check(f"{style} full points are level squares on the baseline and the x-height", not off, ", ".join(off))
+        if len(found) != len(feet) or any(abs(a - b) > 1 for a, b in zip(sorted(found), feet)):
+            off.append(f"{ch} {sorted(found)} not {[round(f) for f in feet]}")
+    check(f"{style} full points stand on a level foot under a cut top", not off, ", ".join(off))
 
 
 # ---------------------------------------------------------------- marks

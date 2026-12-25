@@ -1,7 +1,7 @@
 """Simt Latin: punctuation and symbols.
 
 The period, the colon, the ellipsis and the semicolon's dot are full points,
-level squares that lean toward neither script. The rest is built on the nuqta,
+flat-footed with a cut top. The rest is built on the nuqta,
 the parallelogram dot the two scripts share: the comma is one with a falling
 tail, the quotes are commas raised to the cap height, the divide and the
 bullet are nuqtas at the math axis. Operators share one advance so they tabulate.
@@ -9,7 +9,7 @@ bullet are nuqtas at the math axis. Operators share one advance so they tabulate
 import math
 
 from geom import Contour, _arc_segs, bbox, contour_from_segments, mirror_x, shift
-from latin_base import (ASC, B, CAP, CUT, OPS_ADV, OV, OVC, Glyph, X, centre, refit,
+from latin_base import (ASC, B, CAP, CUT, OPS_ADV, OV, OVC, Glyph, X, centre, point_h, refit,
                         rotated180, scaled)
 from latin_lower import bowl, g_a, g_o, s_path, vee
 from latin_upper import g_C, g_M, g_R, g_T
@@ -85,14 +85,14 @@ def g_comma(P, name="comma", uni=0x2C, y=0):
 def g_colon(P):
     b = B(P)
     b.point(0, 0)
-    b.point(0, X - P["dot"])
+    b.point(0, X - point_h(P["dot"]))
     return b.fit("colon", 0x3A, "S", "S")
 
 
 def g_semicolon(P):
     b = B(P)
     comma_at(b, 0, 0)
-    b.point(0, X - P["dot"])
+    b.point(0, X - point_h(P["dot"]))
     return b.fit("semicolon", 0x3B, "S", "S")
 
 

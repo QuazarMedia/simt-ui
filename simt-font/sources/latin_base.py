@@ -8,7 +8,7 @@ drawing uses. The builder holds the system the drawings share:
 - the bearing cut: a stem's entry is cut along a line rising `CUT` degrees
   toward the reading direction;
 - the nuqta: one parallelogram dot, its long edges sloped at the bearing;
-- the full point: the nuqta set level, for the period, the colon and their kin;
+- the full point: a flat-footed nuqta, for the period, the colon and their kin;
 - one spacing table: each side of a glyph is straight, round, diagonal or a
   terminal, and takes that class's sidebearing in both cases and the figures.
 """
@@ -82,6 +82,11 @@ class Glyph:
 
 # Superellipse handle ratio of the round letters: a touch squarer than a circle.
 ROUND_K = 0.58
+
+
+def point_h(d: float) -> float:
+    """Height of a full point of width d: it holds as much ink as the nuqta."""
+    return d + d * math.tan(math.radians(CUT)) / 2
 
 
 class B:
@@ -231,12 +236,14 @@ class B:
         self.c += poly((a, yc - h - s), (b, yc - h + s), (b, yc + h + s), (a, yc + h - s))
 
     def point(self, xc: float, foot: float) -> None:
-        """The full point: a level square as wide as the nuqta, standing on
-        `foot`. A sloped foot meets the baseline at one corner only, and in
-        Bold the period and the colon looked about to tip."""
+        """The full point: the nuqta on a level foot, its top alone cut at the
+        bearing, as a stem's is. A sloped foot meets the baseline at one corner
+        only, and in Bold the period and the colon looked about to tip."""
         d = self.P["dot"]
         a, b = self.x(xc) - d / 2, self.x(xc) + d / 2
-        self.c += poly((a, foot), (b, foot), (b, foot + d), (a, foot + d))
+        top = point_h(d)
+        self.c += poly((a, foot), (b, foot), (b, foot + top),
+                       (a, foot + top - d * math.tan(math.radians(CUT))))
 
     def glyph(self, name: str, uni: Union[int, Sequence[int], None], adv: float,
               **kw: object) -> Glyph:
