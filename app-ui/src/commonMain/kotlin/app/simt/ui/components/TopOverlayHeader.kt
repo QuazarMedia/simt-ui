@@ -21,13 +21,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -63,6 +67,7 @@ import app.simt.ui.effects.SimtMotion
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_back
 import app.simt.ui.resources.simt_ui_close
+import app.simt.ui.resources.simt_ui_more_tools
 import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenTopInsets
 import kotlinx.coroutines.delay
@@ -71,7 +76,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * A tool of a [TopOverlayHeader]. A screen reader says whether it [isOn], so [contentDescription]
- * names the tool and stays the same in both states: "Markers", not "Hide markers".
+ * names the tool and stays the same in both states: "Markers", not "Hide markers". It is also the
+ * label of the tool in the menu of the header.
  */
 @Immutable
 public data class TopOverlayToolToggle(
@@ -142,6 +148,9 @@ public object TopOverlayHeaderDefaults {
  * height whatever it holds: one line of title over one of subtitle, or two lines of title alone.
  * Where little room is left, [icon] goes first.
  *
+ * The bar holds two buttons at its end. With more [tools] than that, the first one stays and a menu
+ * lists the others, so put the most used tool first.
+ *
  * With [onTitleAreaClick], the middle is one button that [titleClickLabel] describes;
  * [titleTrailingIcon] shows what a tap does, such as an arrow for a list that opens.
  *
@@ -208,7 +217,9 @@ public fun TopOverlayHeader(
                 },
                 tools = {
                     Row(toolsModifier, verticalAlignment = Alignment.CenterVertically) {
-                        tools.forEach { HeaderTool(it, colors) }
+                        val shown = if (tools.size > MAX_TOOLS) MAX_TOOLS - 1 else tools.size
+                        tools.take(shown).forEach { HeaderTool(it, colors) }
+                        if (shown < tools.size) HeaderToolMenu(tools.drop(shown), colors)
                     }
                 },
             )
@@ -347,9 +358,9 @@ private fun HeaderTool(
         ) {
             Box(Modifier.size(DiscSize).then(disc), contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = if (tool.isOn) tool.iconOn else tool.iconOff ?: tool.iconOn,
+                    imageVector = tool.icon,
                     contentDescription = tool.contentDescription,
-                    tint = if (tool.disabled) colors.content.copy(alpha = 0.3f) else tool.iconTint ?: content,
+                    tint = if (tool.disabled) colors.content.copy(alpha = DISABLED_ALPHA) else tool.iconTint ?: content,
                     modifier = Modifier.size(GlyphSize),
                 )
             }
@@ -366,6 +377,70 @@ private fun HeaderTool(
         ) { button() }
     }
 }
+
+/** The last button of a bar with too many tools: it opens a list of [tools], each with its icon and name. */
+@Composable
+private fun HeaderToolMenu(
+    tools: List<TopOverlayToolToggle>,
+    colors: TopOverlayHeaderColors,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    Box {
+        HeaderTool(
+            tool =
+                TopOverlayToolToggle(
+                    isOn = false,
+                    iconOn = Icons.Default.MoreVert,
+                    onClick = { isOpen = true },
+                    contentDescription = stringResource(Res.string.simt_ui_more_tools),
+                ),
+            colors = colors,
+        )
+        DropdownMenu(
+            expanded = isOpen,
+            onDismissRequest = { isOpen = false },
+            // Opaque: the menu covers the screen, not only the picture behind the bar.
+            containerColor = colors.container.copy(alpha = 1f),
+            border = BorderStroke(1.dp, colors.border),
+        ) {
+            tools.forEach { tool ->
+                HeaderMenuItem(tool, colors) {
+                    isOpen = false
+                    tool.onClick(tool.isOn)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeaderMenuItem(
+    tool: TopOverlayToolToggle,
+    colors: TopOverlayHeaderColors,
+    onClick: () -> Unit,
+) {
+    val isLit = tool.isOn && !tool.disabled
+    val content = if (isLit) colors.selectedToolContent else colors.content
+    val disabledContent = colors.content.copy(alpha = DISABLED_ALPHA)
+    DropdownMenuItem(
+        text = { Text(tool.contentDescription.orEmpty()) },
+        onClick = onClick,
+        modifier = Modifier.semantics { selected = tool.isOn }.then(if (isLit) Modifier.background(colors.selectedTool) else Modifier),
+        // Without words: the text beside it names the tool.
+        leadingIcon = { Icon(tool.icon, contentDescription = null, modifier = Modifier.size(GlyphSize)) },
+        enabled = !tool.disabled,
+        colors =
+            MenuDefaults.itemColors(
+                textColor = content,
+                leadingIconColor = tool.iconTint ?: content,
+                disabledTextColor = disabledContent,
+                disabledLeadingIconColor = disabledContent,
+            ),
+    )
+}
+
+private val TopOverlayToolToggle.icon: ImageVector
+    get() = if (isOn) iconOn else iconOff ?: iconOn
 
 @Composable
 private fun TopOverlayHeaderContentCard(
@@ -407,6 +482,10 @@ private fun TopOverlayHeaderContentCard(
 }
 
 private const val CONTAINER_ALPHA = 0.92f
+private const val DISABLED_ALPHA = 0.3f
+
+/** The most buttons at the end of the bar, the one of the menu included. */
+private const val MAX_TOOLS = 2
 private val TargetSize = 48.dp
 private val DiscSize = 40.dp
 private val GlyphSize = 24.dp

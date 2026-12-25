@@ -208,6 +208,12 @@
 
 - Corrected the FontTools license name-table keys and canonical Google Fonts copyright/OFL declarations so the parametric source build and integrity checks pass.
 
+## app-ui Unreleased
+
+### Changed
+
+- `TopOverlayHeader` shows at most two buttons at its end. With three tools or more, the first one stays and a "More tools" menu lists the others with their icon, name and state.
+
 ## app-ui 0.3.0 — 2026-12-25
 
 ### Added

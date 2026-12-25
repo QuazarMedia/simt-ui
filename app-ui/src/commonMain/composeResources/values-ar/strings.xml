@@ -19,6 +19,7 @@
     <string name="simt_ui_confirm">تأكيد</string>
     <string name="simt_ui_next">التالي</string>
     <string name="simt_ui_back">رجوع</string>
+    <string name="simt_ui_more_tools">أدوات أخرى</string>
     <string name="simt_ui_ok">حسنًا</string>
     <string name="simt_ui_rate_app_title">هل تستمتع بـ سِمت؟</string>
     <string name="simt_ui_rate_app_message">ملاحظاتك تصنع التحسينات القادمة. اختر التعبير الذي يطابق تجربتك مع سِمت.</string>
