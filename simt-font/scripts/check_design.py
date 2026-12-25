@@ -34,6 +34,7 @@ import uharfbuzz as hb
 
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.ttGlyphSet import _TTGlyphSet as GlyphSet
 
@@ -285,6 +286,30 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           f"comma {comma}, quote {right}")
     check(f"{style} the left quote is the right quote turned", left[:2] == right[:2] and left[2] == CAP,
           f"left {left}, right {right}")
+
+
+def check_points(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+    """The period, the colon, the ellipsis and the semicolon's dot, in both
+    scripts, are level squares as wide as the weight's dot: a sloped foot
+    stands on one corner."""
+    d = font_build.WEIGHTS[style]["dot"]
+    want = {".": [0], ":": [0, X - d], "…": [0, 0, 0], ";": [X - d], "؛": [0]}
+    off = []
+    for ch, feet in want.items():
+        pen = RecordingPen()
+        glyphset[name_of(font, ch)].draw(pen)
+        squares, corners = [], []
+        for op, args in pen.value:
+            if op in ("moveTo", "lineTo"):
+                corners.append(args[0])
+            elif op == "closePath":
+                xs, ys = {x for x, _ in corners}, {y for _, y in corners}
+                if len(xs) == len(ys) == 2 and all(abs(max(v) - min(v) - d) <= 1 for v in (xs, ys)):
+                    squares.append(min(ys))
+                corners = []
+        if sorted(squares) != sorted(feet):
+            off.append(f"{ch} {sorted(squares)} not {feet}")
+    check(f"{style} full points are level squares on the baseline and the x-height", not off, ", ".join(off))
 
 
 # ---------------------------------------------------------------- marks
@@ -641,6 +666,7 @@ def main() -> None:
         check_tabular(font, glyphset, style)
         check_distinct(font, glyphset, style)
         check_quotes(font, glyphset, style)
+        check_points(font, glyphset, style)
         check_attached_anchors(font, glyphset, style)
         check_advance_box(font, glyphset, style)
         check_hanging(font, glyphset, style, path)

@@ -7,12 +7,13 @@
 - Root [security policy](SECURITY.md) and [contribution guide](CONTRIBUTING.md), linked from the README with private reporting, release ownership and repository-hardening requirements.
 - Static publishing-workflow tests for immutable Action pins, exact package/version guards, pre-publication changelog validation, OIDC-only npm publication, step-scoped Maven credentials, retry behavior and npm Dependabot coverage.
 - npm Dependabot entries for `web-ui`, `design-spec` and `design-site`.
-- `simt-font`: Medium (500), a third weight between Regular and Bold, as TTF, WOFF and a UFO source, for Latin and Arabic. Regular and Bold are byte for byte the same. The font CDN, the font page, the release workflow and the Google Fonts package include it.
+- `simt-font`: Medium (500), a third weight between Regular and Bold, as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include it.
 
 - Font CDN on the design site: every package in `design-site/fonts.json` is published under `/font/<id>/` with a `font.css`, a `font.json` manifest, content-hashed immutable files, release-name aliases and its license, plus `/font/index.json`; family, weights, styles, variable axes and version are read from the font files themselves. `/font/*` answers with `Access-Control-Allow-Origin: *` so any origin can load the fonts. Simt Font is the first entry.
 
 ### Changed
 
+- `simt-font`: the period, the colon, the ellipsis and the dot of the Latin and Arabic semicolons are level squares in every weight, in place of slanted dots that looked unsettled in Bold headings. No advance changes.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
 - The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.

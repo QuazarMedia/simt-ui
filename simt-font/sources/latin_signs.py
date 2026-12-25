@@ -1,9 +1,10 @@
 """Simt Latin: punctuation and symbols.
 
-Every point of punctuation is built on the nuqta, the parallelogram dot the
-two scripts share: the period is one, the comma is one with a falling tail,
-the quotes are commas raised to the cap height, the divide and the bullet
-are nuqtas at the math axis. Operators share one advance so they tabulate.
+The period, the colon, the ellipsis and the semicolon's dot are full points,
+level squares that lean toward neither script. The rest is built on the nuqta,
+the parallelogram dot the two scripts share: the comma is one with a falling
+tail, the quotes are commas raised to the cap height, the divide and the
+bullet are nuqtas at the math axis. Operators share one advance so they tabulate.
 """
 import math
 
@@ -54,7 +55,7 @@ def g_nbsp(P):
 
 def g_period(P, name="period", uni=0x2E):
     b = B(P)
-    b.dot(0, dot_y(P["dot"]))
+    b.point(0, 0)
     return b.fit(name, uni, "S", "S")
 
 
@@ -83,17 +84,15 @@ def g_comma(P, name="comma", uni=0x2C, y=0):
 
 def g_colon(P):
     b = B(P)
-    d = P["dot"]
-    b.dot(0, dot_y(d))
-    b.dot(0, X - dot_y(d))
+    b.point(0, 0)
+    b.point(0, X - P["dot"])
     return b.fit("colon", 0x3A, "S", "S")
 
 
 def g_semicolon(P):
     b = B(P)
-    d = P["dot"]
     comma_at(b, 0, 0)
-    b.dot(0, X - dot_y(d))
+    b.point(0, X - P["dot"])
     return b.fit("semicolon", 0x3B, "S", "S")
 
 
@@ -102,7 +101,7 @@ def g_ellipsis(P):
     d = P["dot"]
     gap = d / b.sx + 110
     for i in range(3):
-        b.dot(i * gap, dot_y(d))
+        b.point(i * gap, 0)
     return b.fit("ellipsis", 0x2026, "S", "S")
 
 

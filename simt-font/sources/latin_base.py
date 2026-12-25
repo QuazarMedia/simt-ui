@@ -8,6 +8,7 @@ drawing uses. The builder holds the system the drawings share:
 - the bearing cut: a stem's entry is cut along a line rising `CUT` degrees
   toward the reading direction;
 - the nuqta: one parallelogram dot, its long edges sloped at the bearing;
+- the full point: the nuqta set level, for the period, the colon and their kin;
 - one spacing table: each side of a glyph is straight, round, diagonal or a
   terminal, and takes that class's sidebearing in both cases and the figures.
 """
@@ -228,6 +229,14 @@ class B:
         a, b = xc - d / 2, xc + d / 2
         h = d * 0.5
         self.c += poly((a, yc - h - s), (b, yc - h + s), (b, yc + h + s), (a, yc + h - s))
+
+    def point(self, xc: float, foot: float) -> None:
+        """The full point: a level square as wide as the nuqta, standing on
+        `foot`. A sloped foot meets the baseline at one corner only, and in
+        Bold the period and the colon looked about to tip."""
+        d = self.P["dot"]
+        a, b = self.x(xc) - d / 2, self.x(xc) + d / 2
+        self.c += poly((a, foot), (b, foot), (b, foot + d), (a, foot + d))
 
     def glyph(self, name: str, uni: Union[int, Sequence[int], None], adv: float,
               **kw: object) -> Glyph:

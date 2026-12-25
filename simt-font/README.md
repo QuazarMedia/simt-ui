@@ -56,8 +56,12 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 - **Medium.** A third weight, 500, between Regular and Bold, with every character, joining form,
   mark and kerning pair of the other two. Its nib, counters and spacing stand a third of the way
-  from Regular to Bold. Regular and Bold are unchanged. Applications that group fonts only as
-  Regular and Bold list it as "Simt Font Medium".
+  from Regular to Bold. Applications that group fonts only as Regular and Bold list it as
+  "Simt Font Medium".
+- **A calmer period and colon.** The period, the colon, the ellipsis and the dot of both
+  semicolons are level squares that stand flat on the baseline, in every weight. Their slanted
+  feet met the line at one corner and looked unsettled in Bold headings. No advance changes, and
+  the dots of letters, the comma, ! and ? keep the slant.
 
 ## What's new in 0.7.0
 
@@ -279,7 +283,8 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
    It rises to the right in Latin and to the left in Arabic, the reading direction of each script.
 2. **One nib.** An oval nib draws every stroke in both scripts, so horizontals run thinner
    than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
-   weight and the square, slanted dot.
+   weight and the square, slanted dot. The period and the colon stand level, leaning toward
+   neither script.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
 4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the teeth stand at
    580, a little over the x-height: every short letter rises near them, as in El Messiri, so
