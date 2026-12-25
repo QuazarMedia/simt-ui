@@ -132,6 +132,14 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `SimtReadoutTicker` shows a value as one line of tabular digits that shrinks to its width, with a height set by `maxFontSize` alone. With `rolls`, changed digits roll (`numberRoll`); leave it off for a value that changes many times a second. A screen reader gets the final value from the first frame. To centre it, give it a width.
 
+### Segmented control (`app.simt.ui.components.controls`)
+
+`SimtSegmentedButton` shows two to seven `SimtSegment`s (label, optional icon and badge) with a thumb that glides under labels that never move (`thumbGlide`). The control looks about 36 dp high and each option takes touches on at least 48 dp; options that do not fit scroll sideways and the selected one is brought into view. Give `position` to let the thumb follow a pager: it is read while drawing only. Each option is a tab for a screen reader, a tap on another option ticks once, and reduced, static or no motion put the thumb at the new option at once (with a 150 ms fade when reduced).
+
+### Live capsule (`app.simt.ui.components.feedback`)
+
+`SimtLiveCapsule` is a small glass pill with a title and a value for an ongoing task, which opens in place into its detail with up to three `LiveCapsuleAction`s (`capsuleMorph`). A tap on its head, a tap outside or Back closes it; it never opens by itself. The detail is a focusable popup, so nothing behind it moves and a tap outside is not passed on. The state is the caller's (`expanded`) or remembered. `onSizeChange` gives the closed size, and zero when it leaves. It uses no blur.
+
 ### Feedback (`app.simt.ui.components.feedback`)
 
 `SimtCompletionMark` plays `successBloom` once when it appears and for each new `playKey`. It plays no haptic: the caller plays `SimtHaptic.CONFIRM`.
@@ -161,6 +169,10 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 `FullScreenExperienceEffect` (androidMain) applies caller-selected keep-screen-on and system-bar policy to the hosting Activity or Compose Dialog window. Overlapping callers share per-window ownership: any active keep-screen-on request holds the screen on, and the latest active hide-bars request selects gesture behavior. Each policy restores the previous view/window flags, behavior and per-bar visibility when its final owner leaves; the final hide-bars owner's `alwaysShowSystemBarsOnDispose` explicitly reveals both bars instead. Disabled options leave host policy untouched. Applications choose screens and gesture behavior; the effect does not establish physical-device immersive-mode behavior.
 
 `DoubleBackToExitHandler` (androidMain) absorbs the first back press and finishes the host Activity when a second press arrives inside the caller-selected window (2 seconds by default). Applications own the optional localized hint and may replace Activity finishing with an `onExit` callback. The internal tracker uses a monotonic clock, has no zero-time sentinel and restarts after confirmation; disabling the handler discards any pending confirmation. `androidx.activity:activity-compose` is implementation-scoped because no Activity types enter the public API.
+
+### Focal hand-over (`app.simt.ui.effects`)
+
+`FocalHandoffHost`, near the root, carries one small element from one place to another above the screen (`apertureMorph`): 300 ms in all, one at a time. `rememberFocalHandoffSource` with `Modifier.focalHandoffSource` takes the picture and the place at the tap; `Modifier.focalHandoffTarget(key)`, or `FocalHandoffTarget(key) { boundsInScreen }` for a mark that is not an element of its own, gives the end place, read every frame. Places are screen coordinates, so the start may be in a dialog; the copy is drawn in the host's window, so it is hidden behind a dialog that stays open. Taps reach the screen below and a screen reader never sees the copy. It fades where it is when no end place comes within 150 ms, on Back and on a change of the window. Nothing flies with reduced, static or no motion.
 
 ### Permissions (`app.simt.ui.components.permissions`, androidMain)
 
