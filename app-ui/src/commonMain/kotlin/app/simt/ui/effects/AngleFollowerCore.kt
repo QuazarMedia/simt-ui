@@ -62,8 +62,8 @@ internal class AngleFollowerCore(
     }
 
     fun land() {
-        // Whole turns are dropped only here, at rest, where the step cannot be seen. It keeps the
-        // Float that is drawn fine-grained.
+        // Whole turns are dropped only here, at rest, and late: a layer that turns at a part of the
+        // speed would show the step. The Float that is drawn is still exact to 0.004 degrees.
         if (abs(target) > REBASE_DEGREES) target -= floor(target / 360.0) * 360.0
         position = target
         velocity = 0.0
@@ -105,6 +105,6 @@ internal class AngleFollowerCore(
         const val ARRIVED_DEGREES = 0.02
         const val ARRIVED_DEGREES_PER_SECOND = 0.5
         const val MAX_FRAME_GAP_SECONDS = 0.25
-        const val REBASE_DEGREES = 3_600.0
+        const val REBASE_DEGREES = 36_000.0
     }
 }
