@@ -196,7 +196,7 @@
 
 - Corrected the FontTools license name-table keys and canonical Google Fonts copyright/OFL declarations so the parametric source build and integrity checks pass.
 
-## app-ui Unreleased
+## app-ui 0.3.0 — 2026-12-25
 
 ### Added
 

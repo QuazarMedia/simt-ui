@@ -6,13 +6,13 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 
 | Module | Artifact | Current public version | Boundary |
 | --- | --- | --- | --- |
-| `app-ui` | `app.simt:app-ui` on Maven Central | `0.2.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `app-ui` | `app.simt:app-ui` on Maven Central | `0.3.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.1.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.8.0` (font software `2.300`) | Latin and Arabic, Light, Regular, Medium and Bold; Google Fonts submission stays a separate workflow |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
-`app-ui 0.2.0` was published to Maven Central and released on GitHub on 2026-12-24. `@simt-dev/web-ui 0.1.0` was published to npm on 2026-11-27. Changes under an `app-ui Unreleased` changelog heading are not in a published artifact yet.
+`app-ui 0.3.0` was published to Maven Central and released on GitHub on 2026-12-25. `@simt-dev/web-ui 0.1.0` was published to npm on 2026-11-27. Changes under an `app-ui Unreleased` changelog heading are not in a published artifact yet.
 
 Said Elimam confirmed the UI and Design redistribution rights. Code is licensed under Apache-2.0; Design specifications and documentation are licensed under CC BY 4.0. Retain [LICENSE](LICENSE), [LICENSE-DOCS](LICENSE-DOCS) and [NOTICE](NOTICE), including the frozen Cosmos attribution. See [the extraction plan](docs/plans/0001-shared-ui-extraction.md), [app-ui provenance](app-ui/source-provenance.json) and [Design provenance](design-spec/provenance.json).
 
@@ -21,7 +21,7 @@ Said Elimam confirmed the UI and Design redistribution rights. Code is licensed 
 Add `mavenCentral()` to the consumer's repositories, then declare the Android or common Kotlin dependency:
 
 ```kotlin
-implementation("app.simt:app-ui:0.2.0")
+implementation("app.simt:app-ui:0.3.0")
 ```
 
 For web projects using Node 22.20+:
@@ -90,7 +90,7 @@ Both examples resolve group `app.simt` from `../../build/maven-repository` by de
 
 ## Android IDE previews
 
-Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.2.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
+Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.3.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
 
 Samples use synthetic values, a small Material theme, bounded viewports and disabled motion/haptics. Light/dark, French/RTL and large-text variants supplement the component samples. Host composition tests do not establish that the Android IDE Preview panel rendered, nor native/device runtime or haptic correctness.
 
@@ -162,7 +162,7 @@ Workflow files cannot enable GitHub protections. Maintainers must also protect `
 ```sh
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B scripts/check_publication.py source --root .
-python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.2.0
+python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.3.0
 ./gradlew --no-daemon --max-workers=2 localQuality
 ./gradlew --no-daemon --max-workers=2 stageIntegration
 ./gradlew --no-daemon --max-workers=2 releaseCheck

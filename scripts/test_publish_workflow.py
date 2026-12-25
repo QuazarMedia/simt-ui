@@ -93,6 +93,7 @@ class PublishWorkflowTests(unittest.TestCase):
         releases = (
             ('app-ui', '0.1.0', 'Maven Central publication'),
             ('app-ui', '0.2.0', 'PlayCoreUpdateChecker'),
+            ('app-ui', '0.3.0', '`SimtSpacing`'),
             ('web-ui', '0.1.0', 'Published `@simt-dev/web-ui`'),
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
             ('simt-font', '0.4.0', 'Font software version `1.100`'),

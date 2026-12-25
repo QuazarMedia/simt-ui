@@ -29,7 +29,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
-            implementation("app.simt:app-ui:${providers.gradleProperty("uiVersion").getOrElse("0.2.0")}")
+            implementation("app.simt:app-ui:${providers.gradleProperty("uiVersion").getOrElse("0.3.0")}")
         }
         named("androidHostTest") {
             kotlin.srcDir("src/androidSmokeTest/kotlin")
