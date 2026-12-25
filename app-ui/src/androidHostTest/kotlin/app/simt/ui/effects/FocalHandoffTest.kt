@@ -291,4 +291,14 @@ class FocalHandoffTest {
         assertFalse(state.isActive)
         assertEquals(220.0, red().meanX, 1.0)
     }
+
+    @Test
+    fun aSlowFrameTakesOnlyAPartOfTheWay() {
+        val ms = 1_000_000L
+        val time = SeenTime(1_000 * ms)
+        assertEquals(16 * ms, time.advanceTo(1_016 * ms))
+        // The next screen is drawn for the first time: a third of a second without a frame.
+        assertEquals(66 * ms, time.advanceTo(1_346 * ms))
+        assertEquals(82 * ms, time.advanceTo(1_362 * ms))
+    }
 }

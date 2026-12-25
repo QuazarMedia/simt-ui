@@ -150,7 +150,7 @@ public fun rememberFocalHandoffState(): FocalHandoffState = remember { FocalHand
  * Carries one small element from one place to another above the screen (motif `apertureMorph`),
  * for example an item tapped in a list to its place on the next screen. Put it near the root.
  *
- * The copy travels and scales in one layer for 300 ms in all, then fades while the real element
+ * The copy travels and scales in one layer for 300 ms in all (longer only where frames are slow), then fades while the real element
  * shows. Taps reach the screen below from the first frame and a screen reader never sees the copy.
  * It fades where it is when no end place comes within 150 ms or goes away, on Back (which still goes
  * back), and when the window changes.
@@ -200,19 +200,19 @@ private fun Carried(
     ObserveBack { flight.cancelled = true }
     LaunchedEffect(flight) {
         val opened = size
-        val start = withFrameNanos { it }
-        var now = start
+        val time = SeenTime(withFrameNanos { it })
+        var now = 0L
         var found = 0L
         var end: Rect? = null
         while (!flight.cancelled && size == opened) {
             val target = state.targetOf(flight.key)
             if (target == null) {
-                if (end != null || now - start >= WAIT_NANOS) break
+                if (end != null || now >= WAIT_NANOS) break
             } else {
                 if (end == null) found = now
                 end = target
                 // What the wait took is taken from the travel, to stay within the whole.
-                val travel = maxOf(TRAVEL_NANOS - (found - start), MIN_TRAVEL_NANOS)
+                val travel = maxOf(TRAVEL_NANOS - found, MIN_TRAVEL_NANOS)
                 val share = ((now - found).toFloat() / travel).coerceIn(0f, 1f)
                 flight.place = lerp(flight.from, target, SimtMotion.EnterEasing.transform(share))
                 if (share >= 1f) {
@@ -220,12 +220,12 @@ private fun Carried(
                     break
                 }
             }
-            now = withFrameNanos { it }
+            now = time.advanceTo(withFrameNanos { it })
         }
         if (!flight.arrived) flight.cancelled = true
-        val fadeStart = withFrameNanos { it }
+        val fadeStart = time.advanceTo(withFrameNanos { it })
         do {
-            now = withFrameNanos { it }
+            now = time.advanceTo(withFrameNanos { it })
             if (flight.arrived) state.targetOf(flight.key)?.let { flight.place = it }
             flight.alpha = 1f - ((now - fadeStart).toFloat() / FADE_NANOS).coerceIn(0f, 1f)
         } while (flight.alpha > 0f)
@@ -257,6 +257,23 @@ private fun Carried(
 private fun Modifier.pixelSize(size: Size): Modifier {
     val density = LocalDensity.current
     return with(density) { this@pixelSize.requiredSize(size.width.toDp(), size.height.toDp()) }
+}
+
+/**
+ * The time of a movement as it is seen. The first frame of a new screen is often a long one, which
+ * would take the whole way with it: one frame counts for no more than [LONGEST_STEP_NANOS].
+ */
+internal class SeenTime(
+    private var frame: Long,
+) {
+    private var seen = 0L
+
+    /** The time seen so far, with the frame at [nanos]. */
+    fun advanceTo(nanos: Long): Long {
+        seen += (nanos - frame).coerceIn(0L, LONGEST_STEP_NANOS)
+        frame = nanos
+        return seen
+    }
 }
 
 private class Placed {
@@ -346,3 +363,6 @@ private const val TRAVEL_NANOS = (SimtMotion.MEDIUM - FADE_MILLIS) * NANOS_PER_M
 private const val MIN_TRAVEL_NANOS = 100 * NANOS_PER_MILLI
 private const val FADE_NANOS = FADE_MILLIS * NANOS_PER_MILLI
 private const val WAIT_NANOS = SimtMotion.FAST * NANOS_PER_MILLI
+
+/** Three frames: what one frame may take from the way at most. */
+private const val LONGEST_STEP_NANOS = 50 * NANOS_PER_MILLI
