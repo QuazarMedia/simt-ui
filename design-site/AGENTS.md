@@ -1,6 +1,6 @@
 <!-- simt:begin -->
 <!-- simt:generated -->
-<!-- simt:sha=34ad720355936daf88245e2c6057b4f509cb0837 -->
+<!-- simt:sha=4d5dd7b88127eb65fc216b470340156462138808 -->
 <!-- simt:sources=rules/stacks/cloudflare-workers.md -->
 <!-- Generated content. Do not edit by hand - your changes are overwritten.
      Run `simt sync --yes` to regenerate, or `simt check` to see what is stale. -->

@@ -1,13 +1,13 @@
 <!-- simt:begin -->
 <!-- simt:generated -->
-<!-- simt:sha=34ad720355936daf88245e2c6057b4f509cb0837 -->
+<!-- simt:sha=4d5dd7b88127eb65fc216b470340156462138808 -->
 <!-- simt:sources=rules/core.md,rules/stacks/jvm.md,rules/work/decisions.md,rules/mdc/intake-questions.mdc,rules/mdc/slice-commit.mdc,rules/mdc/test-gate.mdc -->
 <!-- Generated content. Do not edit by hand - your changes are overwritten.
      Run `simt sync --yes` to regenerate, or `simt check` to see what is stale. -->
 
 ## Core
 
-Where a rule cites a decision, run `simt rules why ADR-NNN` to read it,
+Where a rule cites a decision, run `simt rules why simt:ADR-NNN` to read it,
 including whether it is still in force.
 
 These rules are stack-agnostic. Whatever is specific to your stack, your product or your
@@ -75,7 +75,7 @@ rule; follow it for every commit and push.
 ### Code and review
 
 - No type-system escapes, no unawaited async work, no debug printing in application code.
-- Enforced: by `simt check`: more than 800 lines warns, more than 1000 fails (`limits.fileLines`)
+- Enforced: by `simt check`: a file longer than `limits.fileLines.warn` lines warns and one longer than `limits.fileLines.error` fails (both are set in `simt.json`)
 - Never weaken CSP, CORS, auth, audit, cache or validation controls to silence a test, warning
   or alert.
 - Review verdicts are exactly three: `BLOCK`, `APPROVE WITH RESIDUAL RISK` (must list what was
@@ -149,8 +149,8 @@ along with its effective status and replacement chain (ADR-269, ADR-270).
   as the ecosystem baseline.
 - Follow explicit supersession chains (`simt-supersedes`); never rely on same-number
   shadowing, file order, or recency.
-- Cite `<source>:ADR-NNN` (for example `repo:ADR-001` or `simt:ADR-151`) when
-  provenance matters.
+- Cite `<source>:ADR-NNN` when provenance matters: `simt` for a package decision,
+  and the id `simt conf show decisions` lists for one of this repository's own.
 - Surface authority conflicts instead of choosing a winner by recency or retrieval rank.
 
 ### Authoring and configuring
@@ -326,6 +326,12 @@ A worktree is the unit of isolation for concurrent work. The rules that keep it 
   can do so without discarding untracked work. A kept worktree and branch are named in
   its output; remove them once their contents are accounted for, and report what was
   left behind.
+- **A refusing lifecycle hook is an answer.** When a hook the repository declares
+  stops `slice start`, `slice finish` or another plan or slice command, read its report
+  and fix the cause; never remove the hook or work around it to get past it. When a hook
+  that runs after the action fails, the action is already done: fix the cause and rerun
+  the hook with the command the failure names (`simt hooks run <event> --slice <id>`).
+  `simt hooks status` lists what each event runs.
 - **Never rewrite history across worktrees.** A rebase, reset or amend in one worktree
   changes the base every other worktree branched from; coordinate it, or do not do it.
 
@@ -372,6 +378,6 @@ misses half of the failure they exist to catch.
 
 ## Disclosure
 
-- simt-commands — Command reference for simt-dev: which commands are mutating vs read-only, and a scenario-to-command mapping for the agent.
+- simt-commands — Complete command, MCP tool, prompt, and resource reference for simt-dev: read-only vs mutating permissions, workflow mapping, and live self-discovery for any agent.
 
 <!-- simt:end -->
