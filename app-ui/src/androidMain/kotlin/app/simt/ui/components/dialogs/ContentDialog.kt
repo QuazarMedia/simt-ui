@@ -1,10 +1,7 @@
 package app.simt.ui.components.dialogs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -32,22 +29,29 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.canopyGlass
+import app.simt.ui.components.leavingSemantics
+import app.simt.ui.components.rememberSurfaceMotion
+import app.simt.ui.components.rememberSurfaceTransition
+import app.simt.ui.components.swallowTouches
+import app.simt.ui.components.takeOverWindowDim
+import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
 import app.simt.ui.internal.platform.currentViewParent
@@ -78,12 +82,17 @@ public object ModalDefaults {
         )
 }
 
+/** How small a centred dialog starts before it grows into place. */
+internal const val CENTRED_START_SCALE = 0.92f
+
 /**
  * A reusable dialog component that displays content in a scrollable card. The dialog sizes to
  * content height but won't exceed screen height.
  *
- * It uses custom AnimatedVisibility for transitions and disables the default platform dialog
- * animations to provide a smooth, unified "navigation-like" experience.
+ * It arrives as `sheetRise` says for its tier, and leaves the same way backwards in 150 ms: Back,
+ * a tap outside and the close button all play the exit and then call [onDismissRequest] once.
+ * [LocalSurfaceLeaving] is `true` for the content meanwhile. A caller that removes the dialog
+ * itself gets no exit, and one that keeps it after [onDismissRequest] sees it come back.
  *
  * @param onDismissRequest Callback when dialog should be dismissed
  * @param modifier Modifier for the dialog
@@ -92,6 +101,8 @@ public object ModalDefaults {
  * @param wrapInDialog Whether to wrap in a platform Dialog window
  * @param overlay Optional overlay content to display on top of the dialog (e.g., toasts)
  * @param header Optional header content
+ * @param confirmDismiss Asked before every way of closing. `false` keeps the dialog, for example
+ *   to ask the person first
  * @param content Main content
  */
 @Composable
@@ -103,25 +114,17 @@ public fun ContentDialog(
     wrapInDialog: Boolean = true,
     overlay: (@Composable () -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
+    confirmDismiss: () -> Boolean = { true },
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // In @Preview/inspection the LaunchedEffect below never runs, so seed the target state to
-    // visible up-front — the enter animation then resolves immediately and the card renders.
-    val inInspectionMode = LocalInspectionMode.current
-    val transitionState = remember { MutableTransitionState(false).apply { if (inInspectionMode) targetState = true } }
-    var pendingDismiss by remember { mutableStateOf<Boolean>(false) }
+    val motion = rememberSurfaceMotion()
+    val transition = rememberSurfaceTransition(motion, returnsIfKept = true)
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
 
     fun requestDismiss() {
-        if (!pendingDismiss) {
-            pendingDismiss = true
-            // Call onDismissRequest immediately to match "Back" behavior and avoid
-            // local animation delays that cause MapView freezing.
-            onDismissRequest()
+        if (!transition.isLeaving && confirmDismiss()) {
+            transition.close { currentOnDismissRequest() }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        transitionState.targetState = true
     }
 
     @Composable
@@ -142,28 +145,41 @@ public fun ContentDialog(
         // Disable platform animations if we are in a Dialog window
         val viewParent = currentViewParent()
         SideEffect { suppressDialogWindowAnimations(viewParent) }
+        val dim = takeOverWindowDim()
+        val isLeaving = transition.isLeaving
+
+        // A dialog hosted by the caller, such as a navigation destination, would be popped by
+        // Back before it could leave.
+        if (!wrapInDialog && dismissOnBackPress && LocalOnBackPressedDispatcherOwner.current != null) {
+            BackHandler { requestDismiss() }
+        }
 
         Box(
             modifier =
                 modifier
                     .fillMaxSize()
+                    .drawBehind { drawRect(Color.Black, alpha = dim * transition.progress.value) }
                     .systemBarsPadding()
                     .clickable(
-                        enabled = dismissOnClickOutside && !pendingDismiss,
+                        enabled = dismissOnClickOutside && !isLeaving,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
                     ) { requestDismiss() },
             contentAlignment = Alignment.Center,
         ) {
-            // Unified transition: 400ms Enter (Fade), 200ms Exit (Fade)
-            AnimatedVisibility(
-                visibleState = transitionState,
-                enter = fadeIn(animationSpec = tween(400)),
-                exit = fadeOut(animationSpec = tween(200)),
-            ) {
+            CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving) {
                 Card(
                     modifier =
                         Modifier
+                            .leavingSemantics(isLeaving)
+                            .graphicsLayer {
+                                val shown = transition.progress.value
+                                alpha = shown
+                                if (motion == SurfaceMotion.TRAVEL) {
+                                    scaleX = CENTRED_START_SCALE + (1f - CENTRED_START_SCALE) * shown
+                                    scaleY = scaleX
+                                }
+                            }
                             .widthIn(max = maxContentWidth)
                             .fillMaxWidth()
                             .heightIn(max = maxCardHeight)
@@ -215,11 +231,11 @@ public fun ContentDialog(
                                 Modifier
                                     .align(Alignment.TopEnd)
                                     .padding(8.dp)
-                                    .clickable(enabled = !pendingDismiss) { requestDismiss() },
+                                    .clickable(enabled = !isLeaving) { requestDismiss() },
                         ) {
                             IconButton(
                                 onClick = { requestDismiss() },
-                                enabled = !pendingDismiss,
+                                enabled = !isLeaving,
                                 modifier =
                                     Modifier
                                         .background(
@@ -244,6 +260,10 @@ public fun ContentDialog(
             }
 
             overlay?.invoke()
+
+            if (isLeaving) {
+                Box(Modifier.matchParentSize().swallowTouches())
+            }
         }
     }
 
