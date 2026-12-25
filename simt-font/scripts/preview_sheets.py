@@ -3,7 +3,7 @@
 
     python scripts/preview_sheets.py [--font-dir fonts/ttf] [--out documentation/previews]
 
-Writes six PNGs: a character-set overview for each weight, the matched
+Writes seven PNGs: a character-set overview for each weight, the matched
 Latin and Arabic hero the README shows, and the Arabic joining-forms sheet.
 Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
 text is shaped by the browser exactly as a reader sees it.
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 VERSION = re.search(r'^VERSION = "([^"]+)"', (ROOT / "sources" / "build.py").read_text(), re.M).group(1)
-STYLES = {"Light": 300, "Regular": 400, "Medium": 500, "Bold": 700}
+STYLES = {"Light": 300, "Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
 
 CSS = """
 body{margin:0;background:#EEF1F5;color:#15233F;font-family:'Simt Font';width:1600px}
@@ -83,10 +83,10 @@ def matched() -> tuple[str, int]:
     for style, w in STYLES.items():
         rows.append(f'<div class="hero" style="font-weight:{w};font-size:120px">'
                     f'<span>Bearing</span><span lang="ar">سمت الطريق</span></div>')
-    body = (f'<div class="page">{tag("Latin and Arabic on one baseline · Light, Regular, Medium and Bold")}{"".join(rows)}'
+    body = (f'<div class="page">{tag("Latin and Arabic on one baseline · Light, Regular, Medium, SemiBold and Bold")}{"".join(rows)}'
             f'<div class="text" style="font-size:30px"><p>Hold the bearing, keep the line.</p>'
             f'<p class="ar" lang="ar">احفظ السمت تحفظ الطريق.</p></div></div>')
-    return body, 840
+    return body, 980
 
 
 def forms() -> tuple[str, int]:

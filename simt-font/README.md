@@ -1,6 +1,6 @@
 # Simt Font
 
-Project release **0.8.0** · Font software version **2.300**
+Project release **0.8.1** · Font software version **2.301**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
@@ -30,13 +30,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## What's included
 
-- `fonts/ttf/` — SimtFont-Light.ttf, SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf (install these on desktop)
-- `fonts/webfonts/` — SimtFont-Light.woff, SimtFont-Regular.woff, SimtFont-Medium.woff and SimtFont-Bold.woff (for websites)
+- `fonts/ttf/` — SimtFont-Light.ttf, SimtFont-Regular.ttf, SimtFont-Medium.ttf, SimtFont-SemiBold.ttf and SimtFont-Bold.ttf (install these on desktop)
+- `fonts/webfonts/` — SimtFont-Light.woff, SimtFont-Regular.woff, SimtFont-Medium.woff, SimtFont-SemiBold.woff and SimtFont-Bold.woff (for websites)
 - `simt-specimen.html` — open it in a browser to type and test the font
 - `documentation/previews/` — character-set overviews for each weight, the matched Latin and Arabic
   hero and the Arabic joining forms, all drawn from the built fonts by `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files
-- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Light, Regular, Medium and Bold
+- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Light, Regular, Medium, SemiBold and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
 - `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
@@ -51,6 +51,16 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## What's new in 0.8.1
+
+Font software version `2.301` adds one weight, SemiBold. The drawings, widths and kerning of
+Light, Regular, Medium and Bold are unchanged.
+
+- **SemiBold.** A weight of 600, between Medium and Bold, with every character, joining form,
+  mark and kerning pair of the family. Its nib, counters and spacing stand two thirds of the way
+  from Regular to Bold. Applications that group fonts only as Regular and Bold list it as
+  "Simt Font SemiBold".
 
 ## What's new in 0.8.0
 
@@ -333,6 +343,7 @@ Or self-host the WOFF files:
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Light.woff") format("woff"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Simt Font"; src: url("SimtFont-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
 body { font-family: "Simt Font", system-ui, sans-serif; line-height: 1.6; }
 :lang(ar) { line-height: 1.8; }  /* Arabic marks and descenders need a little more room */
@@ -427,7 +438,7 @@ the family. See the [official contribution guide](https://googlefonts.github.io/
 
 ## Status and next steps
 
-Version 2.300 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
+Version 2.301 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
 parametrically from the design rules. These steps remain recommended:
 
 - **Optical review by hand** in the included UFO sources: curve tension and spacing proofs at

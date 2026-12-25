@@ -10,7 +10,7 @@ import sys
 
 
 MODULE = Path(__file__).resolve().parents[1]
-FONT_FILES = ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf")
+FONT_FILES = ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-SemiBold.ttf", "SimtFont-Bold.ttf")
 ARTICLE_FILES = (
     MODULE / "google-fonts" / "article" / "ARTICLE.en_us.html",
     MODULE / "documentation" / "previews" / "latin-arabic-matched.png",

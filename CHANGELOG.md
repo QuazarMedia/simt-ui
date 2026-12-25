@@ -69,6 +69,12 @@
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
 
+## simt-font 0.8.1 — 2026-12-25
+
+### Added
+
+- Font software version `2.301` (project release `0.8.1`). SemiBold (600), so the family has five weights, each as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include it. The drawings, widths and kerning of the other four weights are unchanged.
+
 ## simt-font 0.8.0 — 2026-12-25
 
 ### Added

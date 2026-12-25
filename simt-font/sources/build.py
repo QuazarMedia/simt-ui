@@ -21,7 +21,7 @@ from latin import GAP, STEM_CENTRED, stem_half
 from latin_base import Glyph, X, CAP, ZONES
 from outline import draw_truetype, finalize
 
-VERSION = "2.300"
+VERSION = "2.301"
 FAMILY = "Simt Font"
 PS_FAMILY = "SimtFont"
 AUTHOR = "Said Elimam"
@@ -42,10 +42,13 @@ BUILD_TIMESTAMP = timestampSinceEpoch(SOURCE_DATE_EPOCH)
 # a bolder design so its counters keep their room. sp is the spacing table:
 # the sidebearing of a straight, round, diagonal or terminal side. Medium
 # stands on the line from Regular to Bold, a third of the way as 500 is
-# between 400 and 700, rounded so that shared advances are whole units and the
-# dot is an even number wider than the stem it is centred on: half a unit there
-# rounds two ways and leaves a nick in the j. Light goes the other way from
-# Regular: a thinner nib in a slightly narrower design with more air around it.
+# between 400 and 700, and SemiBold two thirds, rounded so that shared advances
+# are whole units and the dot is an even number wider than the stem it is
+# centred on: half a unit there rounds two ways and leaves a nick in the j.
+# SemiBold's nib is a unit or two off its two thirds, W=122 and H=100, which
+# leave slivers in the joins of the braces, ٢ and ٣ and a ripple in ª.
+# Light goes the other way from Regular: a thinner nib in a slightly narrower
+# design with more air around it.
 WEIGHTS = {
     "Light": dict(W=62, H=52, dot=78, sx=0.98, wght=300, g=20, k=50,
                   sp=dict(S=64, O=43, V=14, T=33)),
@@ -53,6 +56,8 @@ WEIGHTS = {
                     sp=dict(S=60, O=40, V=12, T=30)),
     "Medium": dict(W=104, H=86, dot=116, sx=1.024, wght=500, g=23, k=71,
                    sp=dict(S=57, O=38, V=11, T=28)),
+    "SemiBold": dict(W=120, H=101, dot=134, sx=1.047, wght=600, g=25, k=79,
+                     sp=dict(S=55, O=36, V=9, T=26)),
     "Bold": dict(W=140, H=114, dot=150, sx=1.07, wght=700, g=26, k=88,
                  sp=dict(S=52, O=34, V=8, T=24)),
 }

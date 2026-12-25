@@ -162,7 +162,7 @@ def main() -> int:
     args = parser.parse_args()
     print("Simt Font shaping check")
     total = 0
-    for style in ("Light", "Regular", "Medium", "Bold"):
+    for style in ("Light", "Regular", "Medium", "SemiBold", "Bold"):
         problems = check_style(style, args.font_dir)
         total += len(problems)
         mark = "ok" if not problems else "FAIL"

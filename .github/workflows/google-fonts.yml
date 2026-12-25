@@ -270,7 +270,7 @@ jobs:
             printf 'Taken from the upstream repo %s at commit %s.\n\n' \
               "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
               "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
-            printf 'Adds Simt Font %s with Light, Regular, Medium and Bold weights for Latin and Arabic.\n\n' "$FONT_VERSION"
+            printf 'Adds Simt Font %s with Light, Regular, Medium, SemiBold and Bold weights for Latin and Arabic.\n\n' "$FONT_VERSION"
             printf 'Google Fonts issue: %s\n' "$issue_url"
             if [[ "${KNOWN_TOFU_FAILURES:-0}" != "0" ]]; then
               printf '\nQA note: Fontspector 1.9.1 reports %s known U+0331 serving-subset failures. The glyph is present; this is the upstream subset-data issue tracked at https://github.com/fonttools/fontspector/issues/946. The CI gate accepts only those documented failures.\n' \

@@ -46,10 +46,11 @@ function glyphs() {
   const light = loupe.querySelector('[data-loupe-light]');
   const regular = loupe.querySelector('[data-loupe-regular]');
   const medium = loupe.querySelector('[data-loupe-medium]');
+  const semibold = loupe.querySelector('[data-loupe-semibold]');
   const bold = loupe.querySelector('[data-loupe-bold]');
   const code = loupe.querySelector('[data-loupe-code]');
   const show = (cell) => {
-    light.textContent = regular.textContent = medium.textContent = bold.textContent = cell.textContent;
+    light.textContent = regular.textContent = medium.textContent = semibold.textContent = bold.textContent = cell.textContent;
     code.textContent = `U+${cell.dataset.cp}`;
   };
   for (const [g, grid] of [...browser.querySelectorAll('.glyph-grid')].entries()) {

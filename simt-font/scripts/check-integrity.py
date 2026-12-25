@@ -37,10 +37,12 @@ EXPECTED_STYLE = {
     "fonts/ttf/SimtFont-Light.ttf": ("Light", "SimtFont-Light"),
     "fonts/ttf/SimtFont-Regular.ttf": ("Regular", "SimtFont-Regular"),
     "fonts/ttf/SimtFont-Medium.ttf": ("Medium", "SimtFont-Medium"),
+    "fonts/ttf/SimtFont-SemiBold.ttf": ("SemiBold", "SimtFont-SemiBold"),
     "fonts/ttf/SimtFont-Bold.ttf": ("Bold", "SimtFont-Bold"),
     "fonts/webfonts/SimtFont-Light.woff": ("Light", "SimtFont-Light"),
     "fonts/webfonts/SimtFont-Regular.woff": ("Regular", "SimtFont-Regular"),
     "fonts/webfonts/SimtFont-Medium.woff": ("Medium", "SimtFont-Medium"),
+    "fonts/webfonts/SimtFont-SemiBold.woff": ("SemiBold", "SimtFont-SemiBold"),
     "fonts/webfonts/SimtFont-Bold.woff": ("Bold", "SimtFont-Bold"),
 }
 LICENSE_TEXT = (

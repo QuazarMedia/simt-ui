@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="apostrophemod" format="2">
+  <advance width="244"/>
+  <unicode hex="02BC"/>
+  <outline>
+    <contour>
+      <point x="101" y="389" type="line"/>
+      <point x="130" y="389" type="line"/>
+      <point x="189" y="539" type="line"/>
+      <point x="189" y="700" type="line"/>
+      <point x="55" y="646" type="line"/>
+      <point x="55" y="539" type="line"/>
+      <point x="106" y="539" type="line"/>
+    </contour>
+  </outline>
+</glyph>

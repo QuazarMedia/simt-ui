@@ -18,6 +18,7 @@ FONTS = {
     300: MODULE / "fonts" / "webfonts" / "SimtFont-Light.woff",
     400: MODULE / "fonts" / "webfonts" / "SimtFont-Regular.woff",
     500: MODULE / "fonts" / "webfonts" / "SimtFont-Medium.woff",
+    600: MODULE / "fonts" / "webfonts" / "SimtFont-SemiBold.woff",
     700: MODULE / "fonts" / "webfonts" / "SimtFont-Bold.woff",
 }
 BLOCK = re.compile(r"@font-face\{[^}]*\}")

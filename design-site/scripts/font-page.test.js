@@ -34,6 +34,7 @@ test('every CDN and download link on the page is a file the CDN publishes', () =
   assert(links.includes('font/simt-font/desktop/SimtFont-Light.ttf'));
   assert(links.includes('font/simt-font/desktop/SimtFont-Regular.ttf'));
   assert(links.includes('font/simt-font/desktop/SimtFont-Medium.ttf'));
+  assert(links.includes('font/simt-font/desktop/SimtFont-SemiBold.ttf'));
   assert(links.includes('font/simt-font/desktop/SimtFont-Bold.ttf'));
   assert(links.includes('font/simt-font/OFL.txt'));
   for (const path of links) assert(cdn.has(path), `${path} is published`);
@@ -58,14 +59,14 @@ test('the character set is every character the font maps, each drawn once', () =
   const undrawn = characters.filter((cp) => !cells.includes(cp));
   // Only characters with no shape are left out, and the page says how many.
   for (const cp of undrawn) assert(cp <= 0x20 || cp === 0xa0 || (cp >= 0x2000 && cp <= 0x206f), cp.toString(16));
-  assert(page.includes(`${characters.length} characters, in four weights.`));
+  assert(page.includes(`${characters.length} characters, in five weights.`));
   assert(page.includes(`the other ${undrawn.length} are spaces`));
   // The Arabic groups run in their own direction.
   assert.match(page, /<ol class="glyph-grid" aria-label="Arabic letters" lang="ar" dir="rtl">/);
 });
 
 test('the tester, the waterfall and the loupe show every weight the font ships', () => {
-  assert.deepEqual(manifest.faces.map((face) => face.weight).sort(), ['300', '400', '500', '700']);
+  assert.deepEqual(manifest.faces.map((face) => face.weight).sort(), ['300', '400', '500', '600', '700']);
   for (const { subfamily, weight } of manifest.faces) {
     assert.match(page, new RegExp(`<button[^>]*data-weight="${weight}"[^>]*>${subfamily}</button>`));
     assert(page.includes(`<ol class="waterfall-rows" data-weight="${weight}">`), subfamily);

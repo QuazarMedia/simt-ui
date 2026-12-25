@@ -33,6 +33,15 @@ fonts {
 fonts {
   name: "Simt Font"
   style: "normal"
+  weight: 600
+  filename: "SimtFont-SemiBold.ttf"
+  post_script_name: "SimtFont-SemiBold"
+  full_name: "Simt Font SemiBold"
+  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui)"
+}
+fonts {
+  name: "Simt Font"
+  style: "normal"
   weight: 700
   filename: "SimtFont-Bold.ttf"
   post_script_name: "SimtFont-Bold"
@@ -70,6 +79,10 @@ source {
   files {
     source_file: "simt-font/fonts/ttf/SimtFont-Medium.ttf"
     dest_file: "SimtFont-Medium.ttf"
+  }
+  files {
+    source_file: "simt-font/fonts/ttf/SimtFont-SemiBold.ttf"
+    dest_file: "SimtFont-SemiBold.ttf"
   }
   files {
     source_file: "simt-font/fonts/ttf/SimtFont-Bold.ttf"
