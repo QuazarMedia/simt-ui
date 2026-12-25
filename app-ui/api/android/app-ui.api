@@ -1494,6 +1494,14 @@ public final class app/simt/ui/features/update/UpdateCheckResult$Available : app
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class app/simt/ui/features/update/UpdateCheckResult$NoUpdate : app/simt/ui/features/update/UpdateCheckResult {
+	public static final field $stable I
+	public static final field INSTANCE Lapp/simt/ui/features/update/UpdateCheckResult$NoUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/simt/ui/features/update/UpdateCheckResult$Unavailable : app/simt/ui/features/update/UpdateCheckResult {
 	public static final field $stable I
 	public static final field INSTANCE Lapp/simt/ui/features/update/UpdateCheckResult$Unavailable;

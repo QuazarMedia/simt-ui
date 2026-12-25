@@ -212,6 +212,7 @@
 
 ### Changed
 
+- `UpdateCheckResult` has a third result, `NoUpdate`, for a store that answered with nothing to install, including a newer version that is not allowed as an immediate update. `Unavailable` now means only that the check could not establish an answer. An exhaustive `when` over the results needs the new branch.
 - `TopOverlayHeader` shows at most two buttons at its end. With three tools or more, the first one stays and a "More tools" menu lists the others with their icon, name and state.
 
 ## app-ui 0.3.0 — 2026-12-25
