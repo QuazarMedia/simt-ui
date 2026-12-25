@@ -70,6 +70,27 @@ const edits = {
     acceptance:
       'Every gradient and shadow in code resolves to a token name and its published geometry. Text over a gradient passes against every stop as an opaque pair. Removing all light leaves hierarchy, selection and boundaries intact. An ambient light moves only `rotate` or `transform`, never a length; every ambient light pauses off screen and in a hidden page, and no screen runs more ambient motions than its budget allows. Forced colors and astronomy red replace light with solid system or semantic borders. In Daylight every text and accent role clears 4.5:1 on each nebula and aurora stop composited over the background.',
   },
+  // C06 let each surface change profile its own way, so only this site revealed
+  // it; profileShift is now how every one does. Its acceptance also asked for a
+  // dark label on Daylight's action, which the deeper fill replaces with a white
+  // one: the role decides, and C05 measures it.
+  C06: {
+    kind: 'normative',
+    requirement: `${before.get('C06').requirement} Every surface that offers a profile control changes profile through profileShift (C31) by default: in Full the new profile grows in a circle from the control that chose it.`,
+    acceptance: before
+      .get('C06')
+      .acceptance.replace(
+        'Dark controls use dark on-action text; the existing Daylight Ember requires dark text, not assumed white. Test astronomy text on its action fill.',
+        'A label on the action fill takes the profile’s on-action role, never an assumed dark or white, and is tested on that fill in every profile. A chosen profile starts its circle at the control’s centre and covers the window; Reduced cross-resolves with nothing growing, and Static applies it at once.',
+      ),
+  },
+  // C13 named the native controls and drew neither select, so each product drew
+  // its own and none was a form control.
+  C13: {
+    kind: 'normative',
+    requirement: `${before.get('C13').requirement} To choose one, offer a segmented control for two to four short options and a select past that: a native select drawn as a field that reads its choice, over a list that closes on a choice. To choose several, offer chips when every option fits in view; past that use a multi-select: a native multiple select drawn as a field that names what is chosen, over a list that filters and stays open while the person chooses. Each option keeps one star, which lights in the list, on its chip and in the field’s sigil, where the chosen stars join. The sigil is the field’s open control: it turns half a circle as the list opens and back as it closes.`,
+    acceptance: `${before.get('C13').acceptance} A select, single or multiple, submits, resets and validates as its native select, which remains with JavaScript off. In a multi-select every choice can be removed from the field, by pointer and by key; the count and any limit are stated in text; a check marks each chosen option, so neither the star nor its colour carries meaning alone.`,
+  },
   // C22 said IDs are stable and not what retiring one means. 2.3.0 freed C28 and
   // 2.4.0 issued it again with another meaning; this closes that door.
   C22: {
@@ -316,12 +337,19 @@ const reviseRule = (rule) => {
 const changedDaylight = Object.entries(themeProfiles.daylight).filter(([role, value]) => publishedProfiles.daylight[role] !== value);
 if (Object.keys(themeProfiles.daylight).join() !== Object.keys(publishedProfiles.daylight).join())
   throw new Error('2.5.0 changes the Daylight role set; C06 adapters keep one role set across releases.');
-for (const name of Object.keys(themeProfiles))
-  if (name !== 'daylight' && JSON.stringify(themeProfiles[name]) !== JSON.stringify(publishedProfiles[name]))
-    throw new Error(`2.5.0 changes the ${name} profile, which review 0002 leaves as 2.4.0 published it.`);
+// Outside Daylight one role moves: the Deep Space action label. Any other
+// difference is a mistake, not a release.
+const { onAction: deepSpaceLabel } = themeProfiles.deepSpace;
+const { onAction: publishedLabel } = publishedProfiles.deepSpace;
+for (const name of Object.keys(themeProfiles)) {
+  const expected = name === 'deepSpace' ? { ...publishedProfiles.deepSpace, onAction: deepSpaceLabel } : publishedProfiles[name];
+  if (name !== 'daylight' && JSON.stringify(themeProfiles[name]) !== JSON.stringify(expected))
+    throw new Error(`2.5.0 changes the ${name} profile beyond the Deep Space action label, the one role it declares.`);
+}
 const daylightMigration = `Daylight migration (C24): ${changedDaylight
   .map(([role, value]) => `${role} ${publishedProfiles.daylight[role]} → ${value}`)
   .join(', ')}. A product that reads roles needs no change; one that pinned a Daylight value replaces it with the value on the right.`;
+const labelMigration = `Deep Space migration (C24): onAction ${publishedLabel} → ${deepSpaceLabel}. No other Deep Space role changes.`;
 
 // Rules this release adds. Each takes the next free ID in its part; a retired
 // ID is never one of them (C22).
@@ -423,7 +451,7 @@ const added = {
   C43: rule(
     'C43',
     'Answer in depth and light',
-    'Under a fine pointer that can hover, an enabled control or record answers a hover in light, and a control that stands alone answers in depth as well: it rises 2px on its own layer as its glow or lift layer resolves (surfaceLift), and the one primary action sweeps its sheen across once (glintSweep). A press sinks it in the frame contact lands and halves its glow (contactPress); release returns it. Keyboard focus lands (focusLand) and then holds still. A row in an aligned list answers in light alone, so the list stays aligned (C14). Nothing a hover shows is needed to finish the task, and a hover never moves the layout, a label or a neighbour.',
+    'Under a fine pointer that can hover, an enabled control or record answers a hover in light, and a control that stands alone answers in depth as well: it rises 2px on its own layer as its glow or lift layer resolves (surfaceLift), and the one primary action, in a profile that runs the sheen, sweeps it across once (glintSweep). A press sinks it in the frame contact lands and halves its glow (contactPress); release returns it. Keyboard focus lands (focusLand) and then holds still. A row in an aligned list answers in light alone, so the list stays aligned (C14). Nothing a hover shows is needed to finish the task, and a hover never moves the layout, a label or a neighbour.',
     'With a fine pointer, hover, pressed and focus are each distinct from rest and from one another on every component that declares them. A touch or keyboard user reaches every outcome without hover. Reduced keeps each state’s light within the feedback duration and drops the travel; Static applies each state at once. A press held for ten seconds animates nothing further, and the sheen never crosses while the pointer rests.',
   ),
   C44: rule(
@@ -632,8 +660,9 @@ export const release = {
   revisions,
   retired,
   notes: [
-    'Re-tunes Daylight (C34). The page is a near-white warm paper, reading and header surfaces are white, and raised takes the page’s own hue; 2.4.0 put a lilac header on a peach page. Text and accents are a step deeper, so the weakest accent pair rises from 4.55:1 to 5.66:1, and the action fill is a step lighter, so its dark label rises from 4.64:1 to 5.10:1. No role is added or removed.',
+    'Re-tunes Daylight (C34). The page is a near-white warm paper, reading and header surfaces are white, and raised takes the page’s own hue; 2.4.0 put a lilac header on a peach page. Text and accents are a step deeper, so the weakest accent pair rises from 4.55:1 to 5.66:1, and the action fill is deep enough for a white label, which rises from a dark one’s 4.64:1 to 5.10:1. No role is added or removed.',
     daylightMigration,
+    labelMigration,
     'Daylight runs the nebula (C27), at half its stop alpha, so the hero’s focal object and the specimens sit in a dawn haze rather than on a flat page; every text and accent role clears 5:1 over its core. A gradient may now publish a strength per profile beside its profiles.',
     'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
     'Adds A16, Undo before confirm: a reversible action completes at once and offers Undo for at least six seconds, and confirmation is kept for what cannot be undone. P10 cites C27 for the hero’s ambient motion instead of restating it, and C32 states its duties one at a time; both are editorial.',
@@ -641,6 +670,8 @@ export const release = {
     'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
     'Adds the contactPress motif: a press sinks its control in the frame it lands and the release returns over the feedback duration. The primary, secondary and destructive actions name it in place of targetAcquired, which stays with the target marker and the watch action capsule.',
     'Adds the profileShift motif: a profile a control chose reveals in a circle that grows from that control over the context duration, on a view-transition snapshot as C18 now allows; a system scheme change cross-resolves from the root in opacity over the state duration. Reduced cross-resolves within the feedback duration and Static applies at once.',
+    'Adds the select and the multi-select (C13). The select reads one choice from a list, with the choice’s own star. The multi-select holds several choices from a long list, on a native select, with a sigil that draws each selection as its own constellation and turns to open the list.',
+    'Makes profileShift the default for every surface with a profile control (C06), so a theme change looks the same across products. C06 also leaves the action label to the on-action role, which is now white in Daylight.',
     'Publishes the delivery budgets as numbers in metrics.delivery. P09 and A11 render their budget sentence from them, and its wording is unchanged.',
     'P13 maps a scroll-driven motif onto distance: on a view() timeline it settles by 40% of the element’s entry range, and on a scroll() timeline it spans the whole range.',
     'C02 asks a brief to name the specification version it targets, so its text no longer changes with every release.',
@@ -656,7 +687,7 @@ export const release = {
     'Adds seven components that carry the craft: the icon action, segmented control, switch, tab strip, disclosure, feature card and signal marquee. The feature card and the marquee open a seventh family, Light and surfaces.',
     'Adds the starlight anchor, a specular white never used as text, a fill or a boundary; the sheen and lantern light jobs (C27), the lantern at half strength in Daylight; and the glow and lift shadows that a light layer carries.',
     'Adds P15, Arrival on scroll: sections arrive once, staggered over at most eight steps, and the settled state is the static state.',
-    'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label, a radial bloom along its upper edge, and the Void label clearing every stop of every layer. A gradient may now carry overlays, published beside its geometry in the token document.',
+    'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label and a radial bloom along its upper edge. Its Deep Space label is a deep ember-brown in the fill’s own hue instead of Void, clearing 7:1 on every stop of every layer. Daylight carries a white label on a deeper flat ember, without the sheen. A gradient may now carry overlays, published beside its geometry in the token document.',
     'Adds the originBloom motif: a hero’s focal object comes into being once as its page arrives, core first, then its rings and disc, then each node landing along its own orbit with one flare. C27 admits that entrance beside the ambient budget, which it does not spend. Reduced and Static paint the art complete and at rest.',
   ],
   history: [

@@ -23,6 +23,8 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 - **Prepaint bootstrap** — an inline script snippet that applies saved or system preferences before first paint to avoid theme/motion flash.
 - **Static footer** — `renderFooter` builds semantic brand, navigation, company, credit and note markup from localized caller data.
 - **Scroll to top** — `renderScrollToTop` and `initScrollToTop` share accessible, motion-aware return navigation across static sites.
+- **Selects** — `initSelect` draws a single or multiple select over the native one, which keeps the value.
+- **SIMT Design components** — `initComponents` wires every web component the specification publishes.
 - **Stylesheets** — shared controls, site chrome and sections in `styles.css`; the standalone scroll-to-top control in `scroll-to-top.css`, all with reduced-motion, lite-mode, print and forced-colors behavior.
 
 ## Install
@@ -161,6 +163,22 @@ Options (all optional):
 
 Returns an unbind function.
 
+The change runs through `shiftProfile` by default, so the new theme grows in a circle from the button.
+
+#### `shiftProfile(commit, options)`
+
+The SIMT Design theme change (`profileShift`), for a page with its own theme control. `commit` applies the theme; `from` is the control that chose it. In full motion the new theme grows in a circle from that control over 500 ms. Without `from` it cross-resolves over 300 ms, and under reduced motion over 150 ms. Static motion, and browsers without same-document view transitions, apply it at once. The module adopts its own rules, so it needs no stylesheet.
+
+```js
+import { shiftProfile } from "@simt-dev/web-ui";
+
+select.addEventListener("change", () => {
+  shiftProfile(() => { document.documentElement.dataset.theme = select.value; }, { from: select });
+});
+```
+
+Options: `from`, `motion` (`"full"`, `"reduced"` or `"static"`; read from `data-motion` and the system by default), `root`, `document` and `view`.
+
 #### `initMotion(button, options)`
 
 Binds a motion toggle between `full` and `reduced`, writing `root.dataset.motion`. Same options shape as `initTheme` minus theme-specific fields; `media` defaults to `(prefers-reduced-motion: reduce)` and `messages` uses `motionPlay` / `motionPause`. Returns an unbind function.
@@ -200,6 +218,98 @@ Options: `area` (required; receives the pointer listeners), `root`, `bounds` (me
 
 Binds a `<select>` whose values are locale paths; navigating on `change`. Returns an unbind function.
 
+#### `initSelect(select, options)`
+
+Draws a select over a native `<select>`, or a multi-select over a native `<select multiple>`. Import `@simt-dev/web-ui/select.css` with it.
+
+```html
+<label for="style">Map style</label>
+<select id="style" name="style">
+  <option value="topo" data-description="Contours and trails">Topographic</option>
+  <option value="satellite">Satellite</option>
+</select>
+
+<label for="places">Places</label>
+<select id="places" name="places" multiple data-placeholder="Search places">
+  <optgroup label="Water">
+    <option value="lakes" data-description="Swimming allowed" selected>Lakes</option>
+    <option value="springs">Springs</option>
+  </optgroup>
+</select>
+```
+
+```js
+import { initSelect } from "@simt-dev/web-ui";
+import "@simt-dev/web-ui/select.css";
+
+document.querySelectorAll("select").forEach((select) => initSelect(select));
+```
+
+The select keeps the value: form data, `reset`, `required` and your `change` listeners work unchanged, and without JavaScript the native control remains. Options, `disabled`, `required`, `aria-invalid` and `aria-busy` are followed when they change on the select. After setting a value from code, call `syncSelect(select)`.
+
+| Attribute | Option | Effect |
+| --- | --- | --- |
+| `data-placeholder` | `messages.placeholder` | Text of an empty field; a first `<option value="" disabled hidden>` does the same for a single select |
+| `data-search` | `search` | `true` or `false`; by default a list of 8 or more filters |
+| `data-size="compact"` | `compact` | A smaller field for a toolbar or header, still a 44px target |
+| `data-display="inline"` | `inline` | Keeps the list open in the page |
+| `data-max` | `max` | Multiple: most options a person may choose |
+| `data-visible` | `visible` | Multiple: chips shown before the rest fold into `+n` (4) |
+| `data-description` on an option | | A second line under its label |
+
+`messages` replaces every string for another language; see `defaults` in `select.mjs`. It returns a cleanup that gives the native select back.
+
+A multi-select's constellation is also its open control: it turns half a circle as the list opens and back as it closes.
+
+Keys: arrows move, Enter or Space chooses, Escape closes. In a multi-select, Backspace removes the last choice, and the arrow toward the chips reaches each one, where Delete removes it.
+
+To match a brand, set `--select-surface`, `-raised`, `-text`, `-muted`, `-boundary`, `-line`, `-accent`, `-focus`, `-danger` or `-radius`. SIMT Design tokens are used when the page has them.
+
+#### `renderSelect(state)`
+
+Returns the same control as an HTML string, for a picture of one state. Pass `multiple: false` for a single select. Use a native select with `initSelect` for one that works.
+
+#### `initComponents(root, { announce, messages })`
+
+Wires every SIMT Design component inside `root` (the document by default) from its markup, and returns a cleanup. Listeners are delegated, so markup added later works too, apart from selects and bearing dials, which need another call. Import `components.css`, and `tokens.css` unless the page already loads the SIMT Design tokens.
+
+```js
+import { initComponents } from "@simt-dev/web-ui";
+import "@simt-dev/web-ui/tokens.css";
+import "@simt-dev/web-ui/select.css";
+import "@simt-dev/web-ui/components.css";
+
+initComponents();
+```
+
+| Markup | What it does |
+| --- | --- |
+| `.simt-action`, `.simt-icon-action` | Actions; `aria-pressed` makes a toggle |
+| `.simt-chip`, `.simt-segmented`, `.simt-switch`, `.simt-field` | Choices and a clearable field |
+| `.simt-list` with `.simt-row`, `.simt-row--reorder` | Records; a grip moves one by pointer or arrow keys and dispatches `simt:reorder` |
+| `.simt-tablist`, `.simt-disclosure`, `.simt-dock` | Tabs, native `<details>`, and a dock of sections |
+| `.simt-card`, `.simt-glass`, `.simt-capsule` | Surfaces that follow a fine pointer, and the live capsule |
+| `dialog.simt-dialog`, `.simt-sheet`, `.simt-palette` | Native dialogs, opened by `data-simt-open="id"` and closed by `data-simt-close` |
+| `.simt-banner`, `.simt-toast`, `.simt-empty`, `.simt-badge`, `.simt-ticker`, `.simt-complete` | Feedback and readings |
+| `.simt-spine`, `.simt-ribbon`, `input[data-simt-bearing]` | Context spine, horizon ribbon and bearing dial |
+| `select[data-simt-select]` | The select above |
+
+The [playground](https://design.simt.app/libraries/web-ui) shows the complete markup of each one.
+
+#### Component calls
+
+| Export | Use |
+| --- | --- |
+| `runAction(button, task, { confirmed, failed })` | Shows a promise's pending, confirmed or failed state on its button |
+| `confirmAction({ title, body, confirm, cancel })` | Asks in a dialog; resolves to `true` or `false` |
+| `showToast({ message, tone, action, duration })` | One toast; an error stays until it is dismissed |
+| `initCommandPalette(dialog)` | Filters and runs a palette's commands |
+| `initBearing(input)`, `renderBearing(state)` | A dial over a range input, or a picture of one |
+| `setProgress(element, value, words)` | Moves a ribbon or progress line, from 0 to 1 |
+| `renderTicker(state)`, `updateTicker(element, value, words)` | A number whose changed digits roll |
+| `pulseBadge(element)`, `completeMark(element, text, { done })` | A live reading arrived; a task finished |
+| `selectTab(tab)` | Selects a tab from code |
+
 ### `@simt-dev/web-ui/bootstrap`
 
 #### `preferenceBootstrap({ themeKey, motionKey })`
@@ -214,9 +324,9 @@ Returns a `{get, set, remove}` adapter over `localStorage` that fails closed: re
 
 ## Stylesheet
 
-Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `@simt-dev/web-ui/cards.css` for the standalone card variants and `@simt-dev/web-ui/scroll-to-top.css` when using the scroll-to-top control. They contain:
+Import `@simt-dev/web-ui/styles.css` once for the shared controls, chrome and sections. Import `select.css` for the selects, `components.css` for the SIMT Design components and `tokens.css` for their default values. Import `@simt-dev/web-ui/cards.css` for the standalone card variants and `@simt-dev/web-ui/scroll-to-top.css` when using the scroll-to-top control. They contain:
 
-- **Controls** — `.button` with `--primary`, `--ghost`, `--outline` variants, `--small` / `--large` / `--xl` sizes and an animated `.button--halo`; `.icon-button`.
+- **Controls** — `.button` with `--primary` (a dawn from `--action-primary-from` and `--action-primary-to`, or the page's own `--gradient-action`; set that to `none` for a flat fill, as under a light label), `--ghost`, `--outline` variants, `--small` / `--large` / `--xl` sizes and an animated `.button--halo`; `.icon-button`, with a selected look under `aria-pressed="true"`.
 - **Site chrome** — `.site-header` (fixed, `.is-scrolled` glass state), `.brand`, `.site-nav` with `aria-current` styling, `.locale-switch` (progressive enhancement: the `<select>` is hidden without JS and a link list is shown instead), and `.site-footer` with responsive link groups and an optional stacked-brand layout.
 - **Sections** — `.marquee` ambient track (loops only in full motion, pauses on hover), `.finale`, `.faq__grid` with animated native `<details>` where `interpolate-size` is supported.
 - **Motion utilities** — `[data-reveal]` entrance transitions, `.stagger` children indexed 1–20 via `--i`, `[data-ambient]` pausing, a global reduced-motion kill switch, and print overrides that force revealed content visible.
@@ -235,7 +345,7 @@ Degradation behavior:
 
 - No-JS fallbacks: toggle buttons and the locale `<select>` are hidden until the `js` class exists; locale links and native `<details>` disclosure work without JavaScript.
 - Toggle buttons maintain `aria-label`, `aria-pressed` and `data-state`; section tracking uses `aria-current`.
-- Primary targets are at least 44px; icon buttons expose accessible names in markup.
+- Every control, `.button--small` and `.icon-button` included, is at least 44px (`--target-min`); icon buttons expose accessible names in markup.
 - Pointer and ambient effects are decorative — they never gate content; Reduced and Lite modes keep all content available.
 
 ## Development

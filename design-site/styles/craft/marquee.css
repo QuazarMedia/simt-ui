@@ -1,0 +1,84 @@
+/* Signal marquee (marqueeDrift): drifts only in Full, within the ambient budget,
+   and pauses under a pointer, on focus and off screen; everywhere else it is
+   one static wrapped list, and the duplicate track is never shown or read. */
+.simt-marquee {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow: clip;
+  padding-block: 20px;
+  border-block: 1px solid var(--line);
+}
+.simt-marquee-track {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.simt-marquee-track + .simt-marquee-track {
+  display: none;
+}
+.simt-marquee-track li {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding-inline-end: 28px;
+  color: var(--ink);
+  font: 500 1.375rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  white-space: nowrap;
+}
+.simt-marquee-track li::before {
+  content: '';
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--hue, var(--ember));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--hue, var(--ember)) 22%, transparent);
+}
+.simt-marquee-track li:nth-child(6n + 2) {
+  --hue: var(--rose);
+}
+.simt-marquee-track li:nth-child(6n + 3) {
+  --hue: var(--violet);
+}
+.simt-marquee-track li:nth-child(6n + 4) {
+  --hue: var(--gold);
+}
+.simt-marquee-track li:nth-child(6n + 5) {
+  --hue: var(--cyan);
+}
+.simt-marquee-track li:nth-child(6n + 6) {
+  --hue: var(--moss);
+}
+.simt-marquee-track li:nth-child(even) {
+  color: var(--muted);
+}
+.simt-marquee {
+  /* A watch spends no ambient motion (C40), so the drift starts at a phone. */
+}
+@media (min-width: 240px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-marquee .simt-marquee-rail {
+    display: flex;
+    inline-size: max-content;
+    animation: simt-marquee var(--marquee-duration, 48s) linear infinite;
+  }
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-marquee .simt-marquee-track {
+    flex-wrap: nowrap;
+  }
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-marquee .simt-marquee-track + .simt-marquee-track {
+    display: flex;
+  }
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-marquee:is(:hover, :focus-within, [data-offscreen]) .simt-marquee-rail {
+    animation-play-state: paused;
+  }
+}
+@keyframes simt-marquee {
+  to {
+    translate: calc(-50% * var(--simt-flip, 1)) 0;
+  }
+}

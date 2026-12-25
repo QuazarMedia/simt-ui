@@ -1,0 +1,9 @@
+/* Every SIMT Design component for the web. Import this, or only the sheets a page
+   uses: layers.css comes first and preferences.css last. */
+@import './components/layers.css';
+@import './components/actions.css';
+@import './components/records.css';
+@import './components/surfaces.css';
+@import './components/feedback.css';
+@import './components/instruments.css';
+@import './components/preferences.css';

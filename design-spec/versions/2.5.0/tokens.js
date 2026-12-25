@@ -31,6 +31,8 @@
 //   publishes them beside the geometry, and the rules' registry row describes
 //   every layer. The action is a horizontal rose-and-ember band with a gold sun
 //   rising from under its label and an ember-soft bloom along its upper edge.
+// - onAction in Deep Space: a deep ember-brown in the fill's own hue, where
+//   2.4.0 set the page's violet-black on it.
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
 
@@ -177,7 +179,7 @@ export const gradients = [
     // leads (C20). Over it the rim of a gold sun rises from below the label,
     // its disc crisp and its halo soft, and an ember-soft bloom lifts the
     // band's upper edge like the sky above a sunrise. Every stop of every layer
-    // is a warm anchor the Void label clears at 7:1 or more, and a translucent
+    // is a warm anchor the on-action label clears at 7:1 or more, and a translucent
     // layer only mixes two of them, so every composited pixel passes too.
     geometry: { kind: 'linear', angle: 90 },
     stops: [
@@ -205,7 +207,7 @@ export const gradients = [
         ],
       },
     ],
-    job: 'Fill of the one primary action: a horizontal dawn band with a sun rising under the label. The Void label passes on every stop of every layer.',
+    job: 'Fill of the one primary action: a horizontal dawn band with a sun rising under the label. The on-action label passes on every stop of every layer.',
     profiles: ['deepSpace'],
   },
   {
@@ -216,8 +218,8 @@ export const gradients = [
       ['starlight', 0.38, 0.5],
       ['starlight', 0, 0.68],
     ],
-    job: 'The one specular sweep of the primary action under a fine pointer (glintSweep, C43), on its own layer between the fill and the label, moved by transform. Never on text, never at rest.',
-    profiles: ['deepSpace', 'daylight'],
+    job: 'The one specular sweep of the primary action under a fine pointer (glintSweep, C43), on its own layer between the fill and the label, moved by transform. Never on text, never at rest, and only under a dark label: light behind Daylight’s white one would dim it.',
+    profiles: ['deepSpace'],
   },
   {
     name: 'lantern',
@@ -271,7 +273,7 @@ export const shadows = [
     blur: 28,
     spread: -12,
     job: 'Underglow of the one primary action at rest. Removed when disabled.',
-    profiles: { daylight: { color: ['#E0560A', 0.24] }, astronomy: null, watchAmbient: null },
+    profiles: { daylight: { color: ['#C24400', 0.28] }, astronomy: null, watchAmbient: null },
   },
   {
     name: 'glow',
@@ -280,7 +282,7 @@ export const shadows = [
     blur: 36,
     spread: -6,
     job: 'The bloom of the primary action under a hovering pointer, on its own layer whose opacity rises (C43). Never at rest and never on a disabled action.',
-    profiles: { daylight: { color: ['#E0560A', 0.34] }, astronomy: null, watchAmbient: null },
+    profiles: { daylight: { color: ['#C24400', 0.38] }, astronomy: null, watchAmbient: null },
   },
   {
     name: 'lift',
@@ -665,9 +667,9 @@ export const adapters = {
   // Daylight is sunlit, not inverted (C34, L01): a near-white warm page, white
   // reading and header surfaces, and a raised tint in the page's own hue. Depth
   // comes from line and shadow. Text and accents are a step deeper than 2.4.0's,
-  // so the weakest accent pair rises from 4.55:1 to 5.66:1. The action fill is a
-  // step lighter, so its dark label rises from 4.64:1 to 5.10:1 while the fill
-  // still clears 3:1 against every surface.
+  // so the weakest accent pair rises from 4.55:1 to 5.66:1. The action fill is
+  // deep enough to carry a white label at 5.10:1, and stands off every surface by
+  // more than 4:1.
   daylight: {
     background: '#FBF8F4',
     surface: '#FFFFFF',
@@ -677,9 +679,9 @@ export const adapters = {
     muted: '#4A3E36',
     faint: '#655850',
     line: 'rgb(30 22 17 / 0.14)',
-    action: '#E0560A',
+    action: '#C24400',
     accentText: '#A33E00',
-    onAction: '#120A14',
+    onAction: '#FFFFFF',
     social: '#A82A5B',
     identity: '#6E40B0',
     precision: '#7D5400',
@@ -735,7 +737,8 @@ export const themeProfiles = {
     line: 'rgb(255 236 226 / 0.12)',
     action: anchor.ember,
     accentText: anchor['ember-soft'],
-    onAction: anchor.void,
+    // The fill's own hue at its darkest: 7:1 or more on every stop of the action.
+    onAction: '#2A0F06',
     social: anchor.rose,
     identity: anchor.violet,
     precision: anchor.gold,

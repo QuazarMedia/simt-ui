@@ -66,7 +66,8 @@ export async function buildAssets({ check = false } = {}) {
       paths: [resolve(root, 'styles')],
       javascriptEnabled: true,
     });
-    outputs.set(`styles/${name}.css`, rendered.css);
+    // web-ui's sheets are inlined with the comments its readers want; a page does not.
+    outputs.set(`styles/${name}.css`, rendered.css.replace(/\/\*[\s\S]*?\*\/\n?/g, ''));
   }
 
   // The site client is an entry plus feature modules it imports on demand, so

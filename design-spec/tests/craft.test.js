@@ -17,7 +17,7 @@ const changesOf = (component, state) => component.craft?.answers[state] ?? [];
 test('every hover, press and focus a component declares moves a layer (C42, C43)', () => {
   // These answer a hover in light alone: they sit in a row, a track or a glass
   // layer, where rising would break the alignment the person reads by (C14).
-  const LIGHT_ONLY = ['recordRow', 'reorderableRow', 'segmentedControl', 'switchControl', 'tabStrip', 'disclosure', 'glassPanel', 'commandDock', 'bearingScrubber'];
+  const LIGHT_ONLY = ['singleSelect', 'multiSelect', 'recordRow', 'reorderableRow', 'segmentedControl', 'switchControl', 'tabStrip', 'disclosure', 'glassPanel', 'commandDock', 'bearingScrubber'];
   for (const component of componentRegistry) {
     const { id, states } = component;
     if (states.includes('hover')) {
@@ -80,9 +80,11 @@ test('the sheen and the lantern keep every label and text role readable (C05, C4
       }
   }
   // The sheen brightens the action fill under a dark label, so the label only
-  // gains: check the brightest moment of the band on every action stop.
+  // gains: check the brightest moment of the band on every action stop. A
+  // profile with a light label must not run it.
   const sheen = gradients.find((g) => g.name === 'sheen');
   const peak = Math.max(...sheen.stops.map(([, alpha]) => alpha));
+  assert.deepEqual(sheen.profiles, ['deepSpace']);
   for (const profile of sheen.profiles) {
     const { action, onAction } = themeProfiles[profile];
     const fill = gradients.find((g) => g.name === 'action');
@@ -92,6 +94,7 @@ test('the sheen and the lantern keep every label and text role readable (C05, C4
       const lit = over(anchor.starlight, peak, fill);
       assert(contrastRatio(onAction, lit) >= contrastRatio(onAction, fill), `${profile} sheen dims the label`);
       assert(contrastRatio(onAction, lit) >= 4.5, `${profile} label under the sheen`);
+      assert(contrastRatio(onAction, fill) >= 7, `${profile} label on the action stop ${fill}`);
     }
   }
 });
@@ -114,7 +117,7 @@ test('the rules state the numbers components.json publishes (C43, C44, P15)', ()
 });
 
 test('the crafted components are complete registry entries (plan 0004)', () => {
-  const CRAFTED = ['iconAction', 'segmentedControl', 'switchControl', 'tabStrip', 'disclosure', 'featureCard', 'signalMarquee'];
+  const CRAFTED = ['iconAction', 'segmentedControl', 'singleSelect', 'multiSelect', 'switchControl', 'tabStrip', 'disclosure', 'featureCard', 'signalMarquee'];
   const states = Object.keys(COMPONENT_STATES);
   for (const id of CRAFTED) {
     const component = componentRegistry.find((entry) => entry.id === id);

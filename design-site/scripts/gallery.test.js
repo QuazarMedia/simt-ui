@@ -14,11 +14,18 @@ const familyPages = [...outputs].filter(([path]) => /(^|\/)gallery\/[a-z]+\/inde
 const cardsOf = (page) => page.split('<article class="gallery-card').slice(1);
 const idOf = (card) => card.match(/data-component="([^"]+)"/)[1];
 
-// The craft sheet as the asset build compiles it, and its selectors.
-const craftEntry = resolve(root, 'styles/sheets/craft.less');
+// The sheets that style crafted components, as the asset build compiles them, and
+// their selectors. web-ui's own sheet quotes with ", which is the same selector.
 const craftCss = (
-  await less.render(readFileSync(craftEntry, 'utf8'), { filename: craftEntry, paths: [resolve(root, 'styles')], javascriptEnabled: true })
-).css;
+  await Promise.all(
+    ['craft', 'components', 'instruments', 'select'].map(async (name) => {
+      const entry = resolve(root, `styles/sheets/${name}.less`);
+      return (await less.render(readFileSync(entry, 'utf8'), { filename: entry, paths: [resolve(root, 'styles')], javascriptEnabled: true })).css;
+    }),
+  )
+)
+  .join('\n')
+  .replaceAll('"', "'");
 const selectors = [...craftCss.matchAll(/([^{};]+)\{/g)].map(([, text]) => text.trim()).filter((text) => !text.startsWith('@'));
 const declared = new Set([...(outputs.get('tokens.css') ?? '').matchAll(/(--[a-z0-9-]+)\s*:/g)].map(([, name]) => name));
 
@@ -80,7 +87,7 @@ test('every state a gallery card shows is a different picture', () => {
 // An edition with component craft shows every crafted web component live, with
 // every state it declares frozen beside it; the instruments keep their drawings.
 test('every crafted web component is shown live in every state it declares', () => {
-  const instruments = ['compassDial', 'targetMarker', 'contextSpine', 'horizonRibbon', 'watchActionCapsule', 'bearingScrubber'];
+  const instruments = ['compassDial', 'targetMarker', 'watchActionCapsule'];
   const { components } = JSON.parse(outputs.get('components.json'));
   const crafts = new Set(components.filter((component) => component.craft).map((component) => component.id));
   const live = new Set();
@@ -96,7 +103,7 @@ test('every crafted web component is shown live in every state it declares', () 
       assert(!/<svg class="gallery-drawing"/.test(card), `${path}: ${id} still draws a schematic`);
       live.add(id);
     }
-  assert.equal(live.size, 27);
+  assert.equal(live.size, 32);
 });
 
 // The drawings that remain paint published roles: an unpublished name is a

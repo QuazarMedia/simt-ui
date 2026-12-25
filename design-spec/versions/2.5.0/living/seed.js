@@ -126,14 +126,15 @@ function darkProfile({ h, C, fieldHue, fieldChroma }) {
   const semantic = Object.fromEntries(
     Object.entries(SEMANTIC_HUES).map(([role, s]) => [role, up(harmonize(s.hue, h, C < 0.03 ? 0 : s.pull), s.chroma, 0.72, SEED_TARGETS.accent)]),
   );
-  // The action is a fill under a dark label: it rises until the background,
-  // used as its label, clears the onAction target on it.
-  const action = solveLightness({ h, C: C === 0 ? 0 : Math.min(Math.max(C, 0.02), 0.19), start: 0.62, direction: 'up', against: [background], target: SEED_TARGETS.onAction });
+  // The action is a fill under a dark label of its own hue: it rises until that
+  // label clears the onAction target on it.
+  const onAction = oklchHex(0.2, Math.min(C, 0.05), h);
+  const action = solveLightness({ h, C: C === 0 ? 0 : Math.min(Math.max(C, 0.02), 0.19), start: 0.62, direction: 'up', against: [onAction], target: SEED_TARGETS.onAction });
   const boundary = up(fieldHue, Math.min(0.028, fieldChroma), 0.5, SEED_TARGETS.boundary);
   return {
     background, surface, raised, highest, text, muted, faint,
     line: lineFrom(text, 0.12),
-    action, accentText, onAction: background,
+    action, accentText, onAction,
     ...semantic,
     focus: semantic.precision,
     boundary,
@@ -152,11 +153,11 @@ function lightProfile({ h, C, fieldHue, fieldChroma }) {
   const semantic = Object.fromEntries(
     Object.entries(SEMANTIC_HUES).map(([role, s]) => [role, down(harmonize(s.hue, h, C < 0.03 ? 0 : s.pull), s.chroma, 0.5, SEED_TARGETS.accent)]),
   );
-  const onAction = oklchHex(0.17, Math.min(0.03, fieldChroma), fieldHue);
-  // A light action is a fill that holds 3:1 against every surface and still
-  // carries the dark label at onAction's target. Step down from light until
-  // the fill separates from the page, then confirm the label.
-  const action = solveLightness({ h, C: C === 0 ? 0 : Math.min(Math.max(C, 0.02), 0.2), start: 0.8, direction: 'down', against: surfaces, target: SEED_TARGETS.actionFill });
+  // A light action carries a white label. White is also a surface here, so a
+  // fill that clears the label's target against every surface clears it under
+  // the label too, and passes actionFill on the way.
+  const onAction = '#FFFFFF';
+  const action = solveLightness({ h, C: C === 0 ? 0 : Math.min(Math.max(C, 0.02), 0.2), start: 0.8, direction: 'down', against: surfaces, target: SEED_TARGETS.onAction });
   const boundary = down(fieldHue, Math.min(0.02, fieldChroma), 0.62, SEED_TARGETS.boundary);
   return {
     background, surface, raised, highest, text, muted, faint,

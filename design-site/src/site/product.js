@@ -86,8 +86,14 @@ export const budgets = {
   // Every web package source file is published for inspection. The shared footer
   // and scroll-to-top control added 11 890 B to the 31 954 B baseline; this leaves
   // room for the next component rather than sizing the ceiling to today's total.
-  libraryRuntimeBytes: 48 * 1024,
-  libraryNativeAssetsBytes: 1024 * 1024,
+  // Raised on 2026-12-25 at the owner's direction, from 48 to 112 KiB and then to
+  // 256 KiB: the package now implements every web component the specification
+  // publishes, and the site's own copy of their styles is gone. No page loads it
+  // whole; a page's own download is held by the preview budgets above.
+  libraryRuntimeBytes: 256 * 1024,
+  // app-ui's published source, ABI and captures. Raised from 1 MiB on 2026-12-25 at
+  // the owner's direction, when they measured 1 160 124 B; no page loads them whole.
+  libraryNativeAssetsBytes: 1536 * 1024,
   initialFontsBytes: 122880,
   // The index is what an agent reads first; keep it small enough that it always is.
   // Raised twice, from 24 KiB and then 26 KiB, and the growth is content rather

@@ -13,8 +13,9 @@
   src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
 }
 
-:root {
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
+/* web-ui counts --space-* in steps of 4px, and the token sheet, which loads later,
+   names them in pixels. Inside the playground the package's scale wins. */
+html:root {
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -22,6 +23,9 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
+}
+:root {
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
   --fast: var(--motion-feedback, 150ms);
   --medium: var(--motion-state, 300ms);
   --text: var(--ink, #fff8f2);
@@ -31,8 +35,8 @@
   --outline: var(--line, rgb(255 236 226 / 12%));
   --outline-strong: color-mix(in srgb, var(--gold, #ffc766) 32%, var(--line, rgb(255 236 226 / 12%)));
   --state-hover: var(--hull-raised, #2a1830);
-  --action-primary-from: var(--ember-soft, #ffb27c);
-  --action-primary-to: var(--ember, #ff8c42);
+  --action-primary-from: var(--ember, #ff8c42);
+  --action-primary-to: var(--rose, #ff7e8a);
   --text-on-primary: var(--on-action, #120a14);
   --elevation-primary: var(--shadow-action, 0 10px 28px rgb(255 140 66 / 40%));
   --target-min: 44px;
@@ -167,10 +171,6 @@ code {
   align-items: center;
   gap: 8px;
 }
-.preview-controls .icon-button {
-  inline-size: var(--target-min);
-  block-size: var(--target-min);
-}
 .preview-controls .icon {
   inline-size: 19px;
   block-size: 19px;
@@ -285,6 +285,28 @@ code {
   min-block-size: 28px;
   margin-block-start: 20px;
   color: var(--text-faint);
+  font-size: 0.9rem;
+}
+.preview-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  align-items: start;
+  gap: 32px;
+}
+.preview-field {
+  display: grid;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.preview-field--wide {
+  grid-column: 1 / -1;
+  max-inline-size: 640px;
+}
+.preview-field label {
+  font-weight: 600;
+}
+.preview-field > p {
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 .preview-card-grid {
@@ -507,4 +529,29 @@ code {
   .preview-footer {
     inline-size: 100%;
   }
+}
+
+.preview-cell {
+  min-inline-size: 0;
+}
+.preview-cell--wide {
+  grid-column: 1 / -1;
+}
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.preview-stack {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.preview-scene {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  min-block-size: 200px;
+  padding: 24px 12px;
 }

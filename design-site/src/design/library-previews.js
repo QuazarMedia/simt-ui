@@ -7,7 +7,7 @@ import { loadNativeLibrary, nativeCoverage, nativeLibraryPage } from './native-l
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const registry = JSON.parse(readFileSync(resolve(siteRoot, 'libraries.json'), 'utf8'));
 const featureExports = {
-  theme: ['initTheme'],
+  theme: ['initTheme', 'shiftProfile'],
   motion: ['initMotion'],
   reveal: ['observeReveals'],
   ambient: ['pauseOffscreen'],
@@ -15,6 +15,8 @@ const featureExports = {
   sections: ['trackSections'],
   pointer: ['initPointerScene'],
   performance: ['detectPerformance'],
+  select: ['initSelect', 'renderSelect', 'syncSelect'],
+  components: ['initComponents', 'selectTab', 'initBearing', 'renderBearing', 'confirmAction', 'initCommandPalette', 'showToast', 'completeMark', 'pulseBadge', 'renderTicker', 'runAction', 'setProgress', 'updateTicker'],
 };
 const featureLabels = {
   theme: 'Theme preference',
@@ -25,6 +27,8 @@ const featureLabels = {
   sections: 'Active section',
   pointer: 'Pointer scene',
   performance: 'Performance tier',
+  select: 'Select and multi-select',
+  components: 'SIMT components',
 };
 const previewChrome = (library) => `<header class="preview-header" data-header>
   <a class="preview-brand" href="${library.url}" target="_top">${libraryMark(library, 24, 'preview-brand-mark')}${esc(library.metadata.name)} <span>v${esc(library.metadata.version)}</span></a>
@@ -129,6 +133,11 @@ async function loadLibrary(config) {
     stylesheet: metadata.exports?.['./styles.css']
       ? `/${route}/runtime/${packagePath(metadata.exports['./styles.css'])}`
       : null,
+    // The component sheets a manifest asks for, by their public export.
+    componentStylesheets: (manifest.stylesheets ?? []).map((name) => {
+      if (!metadata.exports?.[name]) throw new Error(`${config.id}: ${name} is not a public stylesheet export`);
+      return `/${route}/runtime/${packagePath(metadata.exports[name])}`;
+    }),
   };
 }
 
@@ -215,6 +224,6 @@ export function libraryPreviewDocument(library) {
     .join('');
   return `<!DOCTYPE html>
 <!-- Generated from ${esc(library.metadata.name)} package metadata and preview.manifest.js. -->
-<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>${library.bootstrap.replaceAll('<', '\\u003c')}</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark light"><title>${esc(library.metadata.name)} playground</title><meta name="description" content="${esc(library.manifest.description)}"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${library.stylesheet}"><link rel="stylesheet" href="/styles/library-preview.css">${library.tokenStylesheet ? `<link rel="stylesheet" href="${library.tokenStylesheet}">` : ''}</head>
+<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>${library.bootstrap.replaceAll('<', '\\u003c')}</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark light"><title>${esc(library.metadata.name)} playground</title><meta name="description" content="${esc(library.manifest.description)}"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${library.stylesheet}">${library.componentStylesheets.map((href) => `<link rel="stylesheet" href="${href}">`).join('')}<link rel="stylesheet" href="/styles/library-preview.css">${library.tokenStylesheet ? `<link rel="stylesheet" href="${library.tokenStylesheet}">` : ''}</head>
 <body class="preview-page" data-preview-library="${esc(library.id)}"><a class="preview-skip" href="#preview-main">Skip to playground</a>${previewChrome(library)}<nav class="preview-nav" aria-label="Playground components">${navigation}</nav><main class="preview-shell" id="preview-main"><section class="preview-hero"><p class="preview-kicker">LIVE PACKAGE SOURCE · v${esc(library.metadata.version)}</p><h1>Motion with a contract.</h1><p>Real ${esc(library.metadata.name)} modules and CSS, running locally. Toggle theme or motion, scroll the examples and move a fine pointer across the scene.</p><div class="preview-hero-actions"><a class="button button--primary" href="#actions">Explore controls <span aria-hidden="true">↓</span></a><a class="button button--ghost" href="${library.url}" target="_top">Read the catalog <span aria-hidden="true">↗</span></a></div></section>${library.manifest.components.map((component) => component.markup).join('\n')}</main><footer class="preview-footer"><span>${esc(library.metadata.name)} v${esc(library.metadata.version)}</span><a href="${library.url}" target="_top">Back to the Design catalog ↗</a></footer><script type="application/json" data-preview-config>${configJson}</script><script type="module" src="/assets/library-preview.js"></script></body></html>\n`;
 }

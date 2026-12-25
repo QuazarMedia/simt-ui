@@ -28,7 +28,7 @@ test('the registry publishes libraries only at the current authority root', () =
 
 test('package source and exports are discovered without a second component registry', () => {
   for (const library of webLibraries) {
-    const discovered = readdirSync(resolve(library.packageRoot, 'src'))
+    const discovered = readdirSync(resolve(library.packageRoot, 'src'), { recursive: true })
       .filter((file) => /\.(?:mjs|css)$/.test(file))
       .sort();
     assert.deepEqual(library.files, discovered);

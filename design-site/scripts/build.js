@@ -1,4 +1,5 @@
 import { esc, siteOutputs } from './site.js';
+import { libraryTokens } from '../src/design/library-tokens.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tablesOf } from '../src/site/render.js';
 import { changeTally, previousRelease, ruleChanges, tombstonesAfter, tombstonesOf } from '../src/site/rule-changes.js';
 import { SEARCH_INDEX, searchIndex } from '../src/site/search-index.js';
@@ -230,18 +231,18 @@ function generateProductOutputs(PRODUCT) {
   }
 
   function navigation(slug, versionSlug = slug) {
-    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /"><span class="palette-open-icon" aria-hidden="true"></span><span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><label class="version-picker"><select data-version-select aria-label="Specification version">${versions
+    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /"><span class="palette-open-icon" aria-hidden="true"></span><span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><div class="version-picker"><select data-version-select data-size="compact" aria-label="Specification version">${versions
       .map(
         (v) =>
           `<option value="${versionHref(v, versionSlug === 'lab' && !LIVING_VERSIONS.has(v) ? '' : versionSlug)}"${v === release.version ? ' selected' : ''}>${esc(versionName(v))} ${v}${v === latest ? ' (latest)' : ''}</option>`,
       )
-      .join('')}</select></label><label class="theme-picker"><select data-theme-select aria-label="Theme profile"><option value="">Follow system</option>${Object.keys(
+      .join('')}</select></div><div class="theme-picker"><select data-theme-select data-size="compact" aria-label="Theme profile"><option value="">Follow system</option>${Object.keys(
       themeProfiles,
     )
       .map((name) => `<option value="${name}" data-color="${chromeColor(name)}">${THEME_LABELS[name]}</option>`)
       .join(
         '',
-      )}</select></label><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
+      )}</select></div><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
   }
 
   function partPayloadNote() {
@@ -619,6 +620,8 @@ export function generatedOutputs() {
   return generated;
 }
 
+const WEB_UI = resolve(root, '../web-ui');
+const WEB_UI_TOKENS = resolve(WEB_UI, 'src/tokens.css');
 function writeGenerated(absolute, contents) {
   mkdirSync(dirname(absolute), { recursive: true });
   writeFileSync(absolute, contents);
@@ -640,12 +643,14 @@ export function build({ check = false } = {}) {
   // imports it and the Less compiler reads it from here.
   if (check) {
     assertGenerated(resolve(root, 'styles/tokens.less'), generatedCSS);
+    assertGenerated(WEB_UI_TOKENS, libraryTokens(generatedCSS, WEB_UI));
   } else {
     // dist/ is fully owned by this build. A file left by an earlier release
     // would otherwise be published forever, since the assets Worker serves
     // whatever is in the directory.
     rmSync(DIST, { recursive: true, force: true });
     writeGenerated(resolve(root, 'styles/tokens.less'), generatedCSS);
+    writeGenerated(WEB_UI_TOKENS, libraryTokens(generatedCSS, WEB_UI));
   }
   for (const [path, contents] of outputs) {
     const absolute = resolve(DIST, path);

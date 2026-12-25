@@ -1,5 +1,5 @@
 // Live specimens (SIMT Design 2.5.0, plan 0004): the crafted components as real
-// markup, styled by the reference craft stylesheet (styles/craft/).
+// markup, styled by web-ui's own component sheets (web-ui/src/components/).
 //
 // Each specimen is one function of a state. Called with no state it is the live
 // specimen a reader can hover, press, focus and select; called with a state it
@@ -7,6 +7,10 @@
 // state belongs to, so the frozen picture and the live answer share one rule in
 // the stylesheet and can never disagree. Content is invented and illustrative
 // (C21). Ids are scoped to the specimen, so every state on a page is unique.
+
+import { renderBearing } from '../../../web-ui/src/components/bearing.mjs';
+import { renderTicker } from '../../../web-ui/src/components/readings.mjs';
+import { renderSelect } from '../../../web-ui/src/select.mjs';
 
 const ICONS = {
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
@@ -70,7 +74,7 @@ function chips(state, uid) {
       const pressed = on.includes(index);
       const mine = index === 0 ? at(state, state !== 'selected') : '';
       const disabled = state === 'disabled' && index === 0 ? ' disabled' : '';
-      return `<button type="button" class="simt-chip" aria-pressed="${pressed}"${mine}${disabled} data-toggle-pressed><span class="simt-chip-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>${name}</button>`;
+      return `<button type="button" class="simt-chip" aria-pressed="${pressed}"${mine}${disabled}><span class="simt-chip-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>${name}</button>`;
     })
     .join('')}</div>`;
 }
@@ -78,13 +82,81 @@ function chips(state, uid) {
 function segmented(state, uid) {
   const options = ['Metric', 'Imperial', 'Nautical'];
   const checked = state === 'selected' ? 1 : 0;
-  return `<fieldset class="simt-segmented" style="--options:${options.length}"${at(state, state !== 'selected')}>
+  return `<fieldset class="simt-segmented"${at(state, state !== 'selected')}>
     <legend class="visually-hidden">Units</legend><span class="simt-thumb" aria-hidden="true"></span>${options
       .map(
         (name, index) =>
           `<label><input type="radio" name="${uid}" value="${name.toLowerCase()}"${index === checked ? ' checked' : ''}${state === 'disabled' ? ' disabled' : ''}>${name}</label>`,
       )
       .join('')}</fieldset>`;
+}
+
+// The selects are web-ui's own, markup, styles and behaviour: a frozen state
+// is its render function's picture, and the live one is a native select it draws
+// over. A name, a line about it and the group it belongs to.
+const PLACES = [
+  ['Trails', 'Marked and maintained', 'On foot'],
+  ['Peaks', 'Above 1 500 m', 'On foot'],
+  ['Ridges', '', 'On foot'],
+  ['Lakes', 'Swimming allowed', 'Water'],
+  ['Springs', 'Drinkable', 'Water'],
+  ['Waterfalls', '', 'Water'],
+  ['Huts', 'Open tonight', 'Shelter'],
+  ['Campsites', '', 'Shelter'],
+  ['Bivouacs', 'Closed for the season', 'Shelter'],
+].map(([label, description, group]) => ({ label, description, group, disabled: label === 'Bivouacs' }));
+function multiSelect(state, uid) {
+  const groups = [...new Set(PLACES.map(({ group }) => group))];
+  if (!state)
+    return `<div class="gallery-column"><label for="${uid}-places">Show on the map</label><select id="${uid}-places" name="places" multiple data-simt-select data-placeholder="Search places">${groups
+      .map(
+        (group) =>
+          `<optgroup label="${group}">${PLACES.filter((place) => place.group === group)
+            .map(({ label, description, disabled }) => `<option${description ? ` data-description="${description}"` : ''}${['Trails', 'Lakes'].includes(label) ? ' selected' : ''}${disabled ? ' disabled' : ''}>${label}</option>`)
+            .join('')}</optgroup>`,
+      )
+      .join('')}</select></div>`;
+  const chosen = { default: [], pending: [], selected: [0, 1, 3], disabled: [0] }[state] ?? [0, 3];
+  const open = state === 'selected';
+  const drawn = renderSelect({
+    id: `${uid}-places`,
+    options: open ? PLACES.slice(0, 4) : PLACES,
+    chosen,
+    inline: open,
+    search: true,
+    labelledby: `${uid}-label`,
+    state: ['hover', 'pressed', 'focus'].includes(state) ? state : undefined,
+    disabled: state === 'disabled',
+    invalid: state === 'error',
+    pending: state === 'pending',
+    messages: { placeholder: state === 'pending' ? 'Finding places…' : 'Search places' },
+  });
+  return `<div class="gallery-column${state === 'error' ? ' simt-field' : ''}"><span id="${uid}-label">Show on the map</span>${drawn}${state === 'error' ? `<p class="simt-hint">${icon('alert', 'simt-status')}Lakes are not on this map. Remove them to continue.</p>` : ''}</div>`;
+}
+
+const MAPS = [
+  ['Topographic', 'Contours and trails'],
+  ['Satellite', 'Photographs from above'],
+  ['Nautical', 'Depths and buoys'],
+  ['Night', 'Not available offline'],
+].map(([label, description]) => ({ label, description, disabled: label === 'Night' }));
+function singleSelect(state, uid) {
+  if (!state)
+    return `<div class="gallery-column"><label for="${uid}-map">Map style</label><select id="${uid}-map" name="map" data-simt-select data-placeholder="Choose a style">${MAPS.map(({ label, description, disabled }, index) => `<option data-description="${description}"${index === 0 ? ' selected' : ''}${disabled ? ' disabled' : ''}>${label}</option>`).join('')}</select></div>`;
+  const drawn = renderSelect({
+    id: `${uid}-map`,
+    multiple: false,
+    options: MAPS,
+    chosen: { default: [], pending: [], selected: [1] }[state] ?? [0],
+    inline: state === 'selected',
+    labelledby: `${uid}-label`,
+    state: ['hover', 'pressed', 'focus'].includes(state) ? state : undefined,
+    disabled: state === 'disabled',
+    invalid: state === 'error',
+    pending: state === 'pending',
+    messages: { placeholder: state === 'pending' ? 'Finding styles…' : 'Choose a style' },
+  });
+  return `<div class="gallery-column${state === 'error' ? ' simt-field' : ''}"><span id="${uid}-label">Map style</span>${drawn}${state === 'error' ? `<p class="simt-hint">${icon('alert', 'simt-status')}This style is not saved on this device.</p>` : ''}</div>`;
 }
 
 function toggle(state, uid, label = 'Offline maps') {
@@ -106,7 +178,7 @@ function field(state, uid) {
   const value = state === 'error' ? 'Ridgeway Lake' : state === 'default' || !state ? '' : 'Ridge hut';
   return `<div class="simt-field"${at(state)}><label for="${uid}-input">Destination</label>
     <div class="simt-field-box">${icon('search', 'simt-glyph simt-field-glyph')}<input class="simt-input" id="${uid}-input" type="search" placeholder="Search places" value="${value}" aria-describedby="${uid}-hint"${state === 'error' ? ' aria-invalid="true"' : ''}${state === 'disabled' ? ' disabled' : ''}>${orbit}
-    <button type="button" class="simt-clear" aria-label="Clear destination" data-clear>${icon('close')}</button></div>
+    <button type="button" class="simt-clear" aria-label="Clear destination">${icon('close')}</button></div>
     <p class="simt-hint" id="${uid}-hint">${state === 'error' ? icon('alert', 'simt-status') : ''}${hint}</p></div>`;
 }
 
@@ -121,19 +193,19 @@ function rows(state, uid, count = 2) {
       const mine = index === 0 ? state : null;
       const current = mine === 'selected' ? ' aria-current="true"' : '';
       const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
-      return `<li><a class="simt-row" href="#recordRow"${at(mine, mine !== 'selected')}${current} data-lantern>${lantern}<span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${meta}</span></span><span class="simt-row-reading">${reading}${age}</span>${icon('chevron')}</a></li>`;
+      return `<li><a class="simt-row" href="#recordRow"${at(mine, mine !== 'selected')}${current}>${lantern}<span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${meta}</span></span><span class="simt-row-reading">${reading}${age}</span>${icon('chevron')}</a></li>`;
     })
     .join('')}</ul>`;
 }
 
 const REORDER_NOTES = { pending: 'Saving the new order…', error: 'Order not saved · Retry' };
 function reorder(state, uid) {
-  return `<ul class="simt-list" aria-label="Stops, in order" data-reorder>${ROUTES.map(([initials, title, meta, reading], index) => {
+  return `<ul class="simt-list" aria-label="Stops, in order">${ROUTES.map(([initials, title, meta, reading], index) => {
     const mine = index === 0 ? state : null;
     const note = REORDER_NOTES[mine];
     const current = mine === 'selected' ? ' aria-current="true"' : '';
     const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
-    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current} data-lantern>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${icon('grip')}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
+    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current}>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${icon('grip')}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
   }).join('')}</ul>`;
 }
 
@@ -144,11 +216,11 @@ const TABS = [
 ];
 function tabs(state, uid) {
   const chosen = state === 'selected' ? 1 : 0;
-  return `<div class="simt-tabs" data-tabs><div class="simt-tablist" role="tablist" aria-label="Route details" style="--options:${TABS.length}"${at(state, state !== 'selected')}>${TABS.map(
+  return `<div class="simt-tabs"><div class="simt-tablist" role="tablist" aria-label="Route details"${at(state, state !== 'selected')}>${TABS.map(
     ([name], index) =>
-      `<button type="button" role="tab" id="${uid}-tab-${index}" aria-controls="${uid}-panel" aria-selected="${index === chosen}"${index === chosen ? '' : ' tabindex="-1"'}${state ? '' : ` data-panel="${TABS[index][1]}"`}>${name}</button>`,
+      `<button type="button" role="tab" id="${uid}-tab-${index}" aria-controls="${uid}-panel-${index}" aria-selected="${index === chosen}"${index === chosen ? '' : ' tabindex="-1"'}>${name}</button>`,
   ).join('')}<span class="simt-thumb" aria-hidden="true"></span></div>
-    <div class="simt-tabpanel" role="tabpanel" id="${uid}-panel" aria-labelledby="${uid}-tab-${chosen}" tabindex="0">${TABS[chosen][1]}</div></div>`;
+    ${TABS.map(([, text], index) => `<div class="simt-tabpanel" role="tabpanel" id="${uid}-panel-${index}" aria-labelledby="${uid}-tab-${index}" tabindex="0"${index === chosen ? '' : ' hidden'}>${text}</div>`).join('')}</div>`;
 }
 
 const QUESTIONS = [
@@ -223,17 +295,33 @@ function note(kind, state, extra = '') {
   return `<div class="simt-${kind}${kind === 'toast' ? ' simt-material--glass' : ''}" role="status"${at(state)}${extra}><span class="simt-note-icon" aria-hidden="true">${state === 'pending' ? orbit : icon(mark ?? (state === 'error' ? 'alert' : 'check'), '')}</span><span class="simt-note-text"><strong>${title}</strong>${kind === 'banner' ? `<span>${body}</span>` : ''}</span>${kind === 'toast' ? (body ? action(null, { variant: 'secondary', label: body }) : '') : action(null, { variant: 'secondary', label: state === 'error' ? 'Retry' : state === 'stale' ? 'Refresh' : 'View' })}</div>`;
 }
 
-function digits(value) {
-  return [...value]
-    .map((digit) =>
-      /\d/.test(digit)
-        ? `<span class="simt-digit" style="--d:${digit}">${'0123456789'
-            .split('')
-            .map((n) => `<span>${n}</span>`)
-            .join('')}</span>`
-        : `<span>${digit}</span>`,
-    )
-    .join('');
+// The steps of one task: the ones before the current one are done.
+const STEPS = ['Idea', 'Moment', 'Place', 'Review'];
+function spine(state, uid) {
+  const current = 2;
+  const note = { pending: `${orbit}Checking the place…`, offline: `${icon('offline', 'simt-status')}Offline · your draft is saved here` }[state];
+  const own = ['pressed', 'selected'].includes(state);
+  return `<nav class="simt-spine" aria-label="Plan a trip"${at(state, !own)}><ol>${STEPS.map(
+    (name, index) =>
+      `<li${index === current ? ' aria-current="step"' : ''}><button type="button" class="simt-spine-step"${index === 1 && own ? at(state) : ''}><span class="simt-spine-mark" aria-hidden="true"></span><span class="simt-spine-label">${name}</span></button></li>`,
+  ).join('')}</ol>${note ? `<p class="simt-spine-note">${note}</p>` : ''}</nav>`;
+}
+
+const RIBBON = {
+  default: ['1.8 of 2.9 km · 24 min left', 62],
+  pending: ['Finding your place…', null],
+  stale: ['1.8 of 2.9 km · 2 h ago', 62],
+  offline: ['1.8 of 2.9 km · offline, last known', 62],
+};
+function ribbon(state, uid) {
+  const [words, value] = RIBBON[state] ?? RIBBON.default;
+  return `<div class="simt-ribbon"${at(state)}${value === null ? '' : ` style="--progress:${value / 100}"`}><p class="simt-ribbon-title" id="${uid}-title">To Ridge hut</p><p class="simt-ribbon-elapsed">${words}</p><div class="simt-ribbon-track" role="progressbar" aria-labelledby="${uid}-title" aria-valuemin="0" aria-valuemax="100"${value === null ? '' : ` aria-valuenow="${value}"`} aria-valuetext="${words}"><span class="simt-ribbon-line"></span><span class="simt-ribbon-stop" style="--at:.35"></span><span class="simt-ribbon-stop" style="--at:.8"></span><span class="simt-ribbon-sun"></span></div></div>`;
+}
+
+function bearing(state, uid) {
+  if (!state) return `<div class="gallery-column"><label for="${uid}-heading">Heading to Ridge hut</label><input id="${uid}-heading" type="range" min="0" max="359" value="42" data-target="78" data-simt-bearing></div>`;
+  const messages = { stale: { delta: () => 'Heading from 2 min ago' }, offline: { delta: () => 'Offline, last known' } }[state];
+  return renderBearing({ heading: state === 'selected' ? 78 : 42, target: 78, state: state === 'default' ? undefined : state, messages });
 }
 
 const SIGNALS = ['Deep Space', 'Daylight', 'Glass', 'Frost', 'Springs', 'Lantern', 'Sheen', 'Horizon', 'Aurora', 'Instruments'];
@@ -245,9 +333,11 @@ export const LIVE_SPECIMENS = {
   secondaryAction: (state) => action(state, { variant: 'secondary', label: 'View route', glyph: 'arrow' }),
   destructiveAction: (state) => action(state, DELETE),
   iconAction: (state) =>
-    `<div class="gallery-row"><button type="button" class="simt-icon-action" aria-label="Save to favourites" aria-pressed="${state === 'selected'}"${at(state, state !== 'selected')}${state === 'disabled' ? ' disabled' : ''} data-toggle-pressed>${icon('star')}</button>${state ? '' : `<button type="button" class="simt-icon-action" aria-label="Share route">${icon('share')}</button><button type="button" class="simt-icon-action" aria-label="Locate me">${icon('compass')}</button>`}</div>`,
+    `<div class="gallery-row"><button type="button" class="simt-icon-action" aria-label="Save to favourites" aria-pressed="${state === 'selected'}"${at(state, state !== 'selected')}${state === 'disabled' ? ' disabled' : ''}>${icon('star')}</button>${state ? '' : `<button type="button" class="simt-icon-action" aria-label="Share route">${icon('share')}</button><button type="button" class="simt-icon-action" aria-label="Locate me">${icon('compass')}</button>`}</div>`,
   chipSelection: chips,
   segmentedControl: segmented,
+  singleSelect,
+  multiSelect,
   switchControl: (state, uid) =>
     state ? toggle(state, uid) : `<div class="gallery-column">${toggle(null, uid)}${toggle(null, uid, 'Share my location')}</div>`,
   clearableField: field,
@@ -266,9 +356,9 @@ export const LIVE_SPECIMENS = {
   readingStat: (state) =>
     `<div class="simt-reading"${at(state)}><b>2 418<small>m</small></b><span>${{ stale: 'Elevation · 2 h ago', offline: 'Elevation · offline, last known' }[state] ?? 'Elevation · above sea level'}</span></div>`,
   glassPanel: (state) =>
-    `<div class="simt-scene gallery-scene"><div class="simt-glass simt-material--glass"${at(state)} data-lantern>${lantern}${sheen}<p class="simt-eyebrow">Next waypoint</p><p class="simt-glass-reading">1.8<small>km</small></p><p class="simt-card-body">Ridge hut · 24 min at this pace</p></div></div>`,
+    `<div class="simt-scene gallery-scene"><div class="simt-glass simt-material--glass"${at(state)}>${lantern}${sheen}<p class="simt-eyebrow">Next waypoint</p><p class="simt-glass-reading">1.8<small>km</small></p><p class="simt-card-body">Ridge hut · 24 min at this pace</p></div></div>`,
   liveCapsule: (state) =>
-    `<div class="simt-scene gallery-scene"><button type="button" class="simt-capsule simt-material--glass" aria-expanded="${state === 'selected'}"${at(state, state !== 'selected' && state !== 'stale')}${state ? '' : ' data-toggle-expanded'}><span class="simt-live-dot" aria-hidden="true"></span><span><strong>Navigating to Ridge hut</strong>${state === 'stale' ? 'Last fix 2 min ago' : '1.8 km · 24 min'}</span><span class="simt-capsule-progress" style="--progress:.62" aria-hidden="true"></span></button></div>`,
+    `<div class="simt-scene gallery-scene"><button type="button" class="simt-capsule simt-material--glass" aria-expanded="${state === 'selected'}"${at(state, state !== 'selected' && state !== 'stale')}><span class="simt-live-dot" aria-hidden="true"></span><span><strong>Navigating to Ridge hut</strong>${state === 'stale' ? 'Last fix 2 min ago' : '1.8 km · 24 min'}</span><span class="simt-capsule-progress" style="--progress:.62" aria-hidden="true"></span></button></div>`,
   commandDock: (state) => {
     const items = [
       ['home', 'Home'],
@@ -277,10 +367,10 @@ export const LIVE_SPECIMENS = {
       ['user', 'You'],
     ];
     const current = state === 'selected' ? 1 : 0;
-    return `<div class="simt-scene gallery-scene"><nav class="simt-dock simt-material--glass" aria-label="Sections" style="--options:${items.length}"${at(state, state !== 'selected')}><span class="simt-thumb" aria-hidden="true"></span>${items
+    return `<div class="simt-scene gallery-scene"><nav class="simt-dock simt-material--glass" aria-label="Sections"${at(state, state !== 'selected')}><span class="simt-thumb" aria-hidden="true"></span>${items
       .map(
         ([glyph, name], index) =>
-          `<button type="button"${index === current ? ' aria-current="page"' : ''}${state === 'disabled' && index === items.length - 1 ? ' disabled' : ''} data-dock-item>${icon(glyph)}${name}</button>`,
+          `<button type="button"${index === current ? ' aria-current="page"' : ''}${state === 'disabled' && index === items.length - 1 ? ' disabled' : ''}>${icon(glyph)}${name}</button>`,
       )
       .join('')}</nav></div>`;
   },
@@ -293,7 +383,7 @@ export const LIVE_SPECIMENS = {
     return `<div class="gallery-cards">${(state ? cards.slice(0, 1) : cards)
       .map(
         ([eyebrow, title, body, rule], index) =>
-          `<article class="simt-card"${index === 0 ? at(state) : ''} data-lantern data-tilt>${lantern}<p class="simt-eyebrow">${eyebrow}</p><h4 class="simt-card-title"><a class="simt-card-link" href="#featureCard">${title}</a></h4><p class="simt-card-body">${body}</p><span class="simt-card-more">Read ${rule}${icon('arrow')}</span></article>`,
+          `<article class="simt-card"${index === 0 ? at(state) : ''}>${lantern}<p class="simt-eyebrow">${eyebrow}</p><h4 class="simt-card-title"><a class="simt-card-link" href="#featureCard">${title}</a></h4><p class="simt-card-body">${body}</p><span class="simt-card-more">Read ${rule}${icon('arrow')}</span></article>`,
       )
       .join('')}</div>`;
   },
@@ -307,5 +397,8 @@ export const LIVE_SPECIMENS = {
   liveBadge: (state) =>
     `<span class="simt-badge"${at(state)}${state ? '' : ' data-live-badge'}><span class="simt-live-dot" aria-hidden="true"></span>${{ stale: 'Stale', offline: 'Offline' }[state] ?? 'Live'}<time>${{ stale: '2 min ago', offline: 'since 09:12' }[state] ?? 'updated now'}</time></span>`,
   readoutTicker: (state) =>
-    `<div class="gallery-row"><p class="simt-ticker"${at(state)}><span class="visually-hidden"${state ? '' : ' aria-live="polite"'} data-ticker-text>2418 metres</span><span class="simt-digits" aria-hidden="true" data-ticker>${digits('2418')}</span><small>m${{ stale: ' · 2 h ago', offline: ' · offline' }[state] ?? ''}</small></p>${state ? '' : action(null, { variant: 'secondary', label: 'New reading' }).replace('<button', '<button data-ticker-next')}</div>`,
+    `<div class="gallery-row">${renderTicker({ value: 2418, unit: `m${{ stale: ' · 2 h ago', offline: ' · offline' }[state] ?? ''}`, text: '2418 metres', state: state === 'default' ? undefined : (state ?? undefined) })}${state ? '' : action(null, { variant: 'secondary', label: 'New reading' }).replace('<button', '<button data-ticker-next')}</div>`,
+  contextSpine: spine,
+  horizonRibbon: ribbon,
+  bearingScrubber: bearing,
 };

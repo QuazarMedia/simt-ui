@@ -158,8 +158,16 @@
 .js .version-picker {
   display: inline-flex;
 }
-.version-picker select,
-.theme-picker select {
+// The same box before and after web-ui's select is drawn over it, so nothing moves.
+.version-picker {
+  inline-size: 200px;
+}
+.theme-picker {
+  inline-size: 164px;
+}
+.version-picker select:not(.simt-select__native),
+.theme-picker select:not(.simt-select__native) {
+  inline-size: 100%;
   min-block-size: 44px;
   padding: 6px 12px;
   border: 1px solid var(--boundary);
@@ -169,8 +177,8 @@
   font-size: 0.8125rem;
   cursor: pointer;
 }
-.version-picker select:hover,
-.theme-picker select:hover {
+.version-picker select:not(.simt-select__native):hover,
+.theme-picker select:not(.simt-select__native):hover {
   border-color: var(--gold);
   background: var(--hull-raised);
 }
