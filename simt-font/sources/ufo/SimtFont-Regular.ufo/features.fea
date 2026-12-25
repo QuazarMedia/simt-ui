@@ -96,9 +96,9 @@ feature kern {
   pos dcroat exclam 55;
   pos dcroat question 75;
   pos dcroat quoteright 60;
-  pos dcroat quoteleft 40;
+  pos dcroat quoteleft 45;
   pos dcroat quotedblright 60;
-  pos dcroat quotedblleft 40;
+  pos dcroat quotedblleft 45;
   pos dcroat apostrophemod 60;
   pos dcroat quotesingle 60;
   pos dcroat quotedbl 60;
@@ -554,7 +554,7 @@ feature mark {
   pos base Gdotaccent <anchor 380 950> mark @MC_top;
   pos base gdotaccent <anchor 230 768> mark @MC_top;
   pos base Gcedilla <anchor 380 770> mark @MC_top;
-  pos base gcedilla <anchor 230 920> mark @MC_top;
+  pos base gcedilla <anchor 230 902> mark @MC_top;
   pos base Imacron <anchor 118 862> mark @MC_top;
   pos base imacron <anchor 103 688> mark @MC_top;
   pos base Iogonek <anchor 112 756> mark @MC_top;

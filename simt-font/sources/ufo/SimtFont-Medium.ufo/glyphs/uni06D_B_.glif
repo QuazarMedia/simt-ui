@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni06DB" format="2">
+  <unicode hex="06DB"/>
+  <outline>
+    <contour>
+      <point x="-10" y="0" type="line"/>
+      <point x="-10" y="65" type="line"/>
+      <point x="-74" y="91" type="line"/>
+      <point x="-74" y="26" type="line"/>
+    </contour>
+    <contour>
+      <point x="49" y="94" type="line"/>
+      <point x="49" y="159" type="line"/>
+      <point x="-16" y="185" type="line"/>
+      <point x="-16" y="120" type="line"/>
+    </contour>
+    <contour>
+      <point x="74" y="0" type="line"/>
+      <point x="74" y="65" type="line"/>
+      <point x="10" y="91" type="line"/>
+      <point x="10" y="26" type="line"/>
+    </contour>
+  </outline>
+</glyph>

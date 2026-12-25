@@ -250,7 +250,9 @@ def g_A(P):
     # the vee turned upside down is the A; the bar sits low, near a third
     b.c += [c for c in scaled(t.c, 1, -1, 0, CAP)]
     yb = CAP * 0.27
-    b.bar(span * 0.2, span * 0.8, yb, b.H * 0.95)
+    # its ends are buried in the legs, further out under a thinner nib
+    end = 0.2 + 0.15 * min(0.0, b.heft)
+    b.bar(span * end, span * (1 - end), yb, b.H * 0.95)
     return _fit(b, "A", 0x41, "V", "V")
 
 

@@ -1,6 +1,6 @@
 # Simt Font
 
-Project release **0.7.0** · Font software version **2.200**
+Project release **0.8.0** · Font software version **2.300**
 
 A Latin and Arabic typeface by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
@@ -30,13 +30,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## What's included
 
-- `fonts/ttf/` — SimtFont-Regular.ttf and SimtFont-Bold.ttf (install these on desktop)
-- `fonts/webfonts/` — SimtFont-Regular.woff and SimtFont-Bold.woff (for websites)
+- `fonts/ttf/` — SimtFont-Light.ttf, SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf (install these on desktop)
+- `fonts/webfonts/` — SimtFont-Light.woff, SimtFont-Regular.woff, SimtFont-Medium.woff and SimtFont-Bold.woff (for websites)
 - `simt-specimen.html` — open it in a browser to type and test the font
 - `documentation/previews/` — character-set overviews for each weight, the matched Latin and Arabic
   hero and the Arabic joining forms, all drawn from the built fonts by `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files
-- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular and Bold
+- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Light, Regular, Medium and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
 - `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
@@ -51,6 +51,25 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## What's new in 0.8.0
+
+Font software version `2.300` adds two weights, Light and Medium, and sets the dots of
+punctuation level. No character of Regular or Bold changes width.
+
+- **Light.** A weight of 300, lighter than Regular, for large and quiet lines. It has every
+  character, joining form, mark and kerning pair of the family, a thinner nib and a little more
+  space around each letter.
+- **Medium.** A weight of 500, between Regular and Bold, with every character, joining form,
+  mark and kerning pair of the family. Its nib, counters and spacing stand a third of the way
+  from Regular to Bold. Applications that group fonts only as Regular and Bold list it as
+  "Simt Font Medium", and Light as "Simt Font Light".
+- **Calmer punctuation.** Every dot of punctuation, in both scripts and every weight, stands on a
+  level foot, with only its top cut at the bearing: the period, colon, ellipsis, ! and ?, the
+  commas and quotes, ·, • and ÷, and ٪ ؉ ﴿ ﴾. Their slanted feet met the line at one corner and
+  looked unsettled in Bold headings. The turned marks ¡ ¿ ‘ “ ، ؛ keep their dots upright. No
+  advance changes. The dots of letters keep the full slant; the comma accents, as in ţ and ď,
+  follow the comma.
 
 ## What's new in 0.7.0
 
@@ -272,7 +291,8 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
    It rises to the right in Latin and to the left in Arabic, the reading direction of each script.
 2. **One nib.** An oval nib draws every stroke in both scripts, so horizontals run thinner
    than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
-   weight and the square, slanted dot.
+   weight and the square, slanted dot. The dots of punctuation keep its cut top on a
+   level foot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
 4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the teeth stand at
    580, a little over the x-height: every short letter rises near them, as in El Messiri, so
@@ -310,7 +330,9 @@ current release, with cross-origin headers:
 Or self-host the WOFF files:
 
 ```css
+@font-face { font-family: "Simt Font"; src: url("SimtFont-Light.woff") format("woff"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Simt Font"; src: url("SimtFont-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
 body { font-family: "Simt Font", system-ui, sans-serif; line-height: 1.6; }
 :lang(ar) { line-height: 1.8; }  /* Arabic marks and descenders need a little more room */
@@ -357,7 +379,7 @@ After a build, verify the editable sources with:
 .venv/bin/python scripts/check_ufo_sources.py
 ```
 
-This checks both UFO 3 masters and the designspace, including every glyph's cubic
+This checks every UFO 3 master and the designspace, including every glyph's cubic
 outline, components, advance, Unicode mapping, font metadata and OpenType feature
 source. The Google Fonts workflow runs the same check against freshly built TTFs.
 
@@ -370,12 +392,13 @@ Run the focused punctuation, numeral, and spacing regression checks with:
 ## Google Fonts contribution CI
 
 The `google-fonts` GitHub Actions workflow builds the sources, verifies the released binaries,
-packages `ofl/simtfont`, and runs Fontspector's stock `googlefonts` profile. A normal manual
-run uploads the package and JSON/Markdown/HTML QA reports without credentials. The gate rejects
-every FAIL/FATAL/ERROR except the five known U+0331 `missing-subsetted` results caused by the
+packages `ofl/simtfont`, and runs Fontspector's stock `googlefonts` profile. It runs on every
+pull request that touches `simt-font/`, and by hand, so Fontspector need not be installed
+locally. Each run uploads the package and JSON/Markdown/HTML QA reports without credentials.
+The gate rejects every FAIL/FATAL/ERROR except the five known U+0331 `missing-subsetted` results caused by the
 [upstream subset-data issue](https://github.com/fonttools/fontspector/issues/946); those remain
 visible as warnings in the run and are disclosed in the submitted PR. Setting `submit=true`
-opens or updates a pull request in `google/fonts` only after that gate passes.
+on a manual run opens or updates a pull request in `google/fonts` only after that gate passes.
 
 Before the first submission:
 
@@ -404,7 +427,7 @@ the family. See the [official contribution guide](https://googlefonts.github.io/
 
 ## Status and next steps
 
-Version 2.200 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
+Version 2.300 builds on the 2.000 redraw: merged, extreme-pointed outlines, generated
 parametrically from the design rules. These steps remain recommended:
 
 - **Optical review by hand** in the included UFO sources: curve tension and spacing proofs at

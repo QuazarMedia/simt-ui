@@ -10,7 +10,7 @@ import unicodedata as _ud
 from collections.abc import Sequence
 
 from geom import Contour, bbox, flatten, shift
-from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, ZONES, X, B, Glyph
+from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, ZONES, X, B, Glyph, point_h
 from outline import finalize
 from latin_extended import EXTENDED
 from latin_figures import FIGURES
@@ -63,7 +63,7 @@ def _caron(b):
 def _caron_alt(b):
     """The vertical caron of ď ľ ť Ľ: a raised comma, its top at y=0."""
     d = b.P["dot"]
-    comma_at(b, 0, -2 * dot_y(d))
+    comma_at(b, 0, -point_h(d))
 
 
 def _dier(b):
@@ -137,7 +137,7 @@ def _comma(b):
     Q["dot"] = d
     c = B(Q)
     # clear of the round letters' overshoot below the baseline
-    comma_at(c, 0, -2 * dot_y(d) - 44)
+    comma_at(c, 0, -point_h(d) - 44)
     b.c += c.c
 
 

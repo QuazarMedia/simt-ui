@@ -26,6 +26,7 @@ change to the design, not a detail:
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 import unicodedata
 from pathlib import Path
@@ -34,6 +35,7 @@ import uharfbuzz as hb
 
 from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.ttGlyphSet import _TTGlyphSet as GlyphSet
 
@@ -42,12 +44,12 @@ sys.path.insert(0, str(MODULE / "sources"))
 
 import build as font_build  # noqa: E402
 from clearance import spaced  # noqa: E402
-from latin_base import CAP, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
+from latin_base import CAP, CUT, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
 from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
 
 Point = tuple[float, float]
-STYLES = ("Regular", "Bold")
+STYLES = tuple(font_build.WEIGHTS)
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
 HAMZA_OPENING = 10     # least opening of a small hamza's head
@@ -285,6 +287,41 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           f"comma {comma}, quote {right}")
     check(f"{style} the left quote is the right quote turned", left[:2] == right[:2] and left[2] == CAP,
           f"left {left}, right {right}")
+
+
+def check_points(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+    """Every dot of punctuation stands on a level foot, its top cut at the
+    bearing: rising to the right, and to the left in an Arabic mark. A mark
+    that is turned keeps its dot upright, and the dot of a comma, which its
+    tail runs into, shows its foot beside or under the tail."""
+    d = font_build.WEIGHTS[style]["dot"]
+    slope = math.tan(math.radians(CUT))
+    count = {".": 1, ":": 2, "…": 3, ";": 1, "!": 1, "?": 1, "¡": 1, "¿": 1, "·": 1, "•": 1, "÷": 2,
+             "؛": 1, "؟": 1, "٪": 2, "؉": 3}
+    feet = {",": 1, ";": 1, "’": 1, "‘": 1, "”": 2, "“": 2, "‚": 1, "„": 2, "،": 1, "؛": 1, "٫": 1, "٬": 1}
+    turned = "‘“،؛"
+    off = []
+    for ch in sorted(set(count) | set(feet)):
+        pen = RecordingPen()
+        glyphset[name_of(font, ch)].draw(pen)
+        points, soles, corners = 0, 0, []
+        for op, args in pen.value:
+            if op in ("moveTo", "lineTo"):
+                corners.append(args[0])
+            elif op == "closePath":
+                x0, x1 = min(x for x, _ in corners), max(x for x, _ in corners)
+                (l0, l1), (r0, r1) = [(min(ys), max(ys)) for ys in
+                                      ([y for x, y in corners if x == at] for at in (x0, x1))]
+                rise = (x1 - x0) * slope * (-1 if ch in "؛؟٪؉" else 1)
+                points += len(corners) == 4 and l0 == r0 and abs(r1 - l1 - rise) <= 2
+                level = [abs(b[0] - a[0]) for a, b in zip(corners, corners[1:] + corners[:1]) if a[1] == b[1]]
+                soles += len(corners) > 4 and any(w >= d * (0.95 if ch in turned else 0.3) for w in level)
+                corners = []
+            else:
+                corners.append(args[-1])
+        if points != count.get(ch, 0) or soles < feet.get(ch, 0):
+            off.append(f"{ch} {points} points, {soles} feet")
+    check(f"{style} the dots of punctuation stand on a level foot under a cut top", not off, ", ".join(off))
 
 
 # ---------------------------------------------------------------- marks
@@ -625,7 +662,7 @@ def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
-                        help="directory containing SimtFont-Regular.ttf and SimtFont-Bold.ttf")
+                        help="directory containing a SimtFont-<style>.ttf for every weight")
     args = parser.parse_args()
     print("Simt Font design check")
     for style in STYLES:
@@ -641,6 +678,7 @@ def main() -> None:
         check_tabular(font, glyphset, style)
         check_distinct(font, glyphset, style)
         check_quotes(font, glyphset, style)
+        check_points(font, glyphset, style)
         check_attached_anchors(font, glyphset, style)
         check_advance_box(font, glyphset, style)
         check_hanging(font, glyphset, style, path)

@@ -226,6 +226,10 @@ class A(B):
         """The nuqta, leaning the Arabic way."""
         super().dot(*self.pt((xc, yc)), size or self.d, lean)
 
+    def point(self, xc: float, foot: float, size: Optional[float] = None, lean: int = -1) -> None:
+        """The full point, its top cut the Arabic way."""
+        super().point(*self.pt((xc, foot)), size or self.d, lean)
+
     def dots(self, n: int, xc: float, y: float, below: bool = False,
              size: Optional[float] = None, gap: float = 0) -> None:
         """n nuqtas (1-3) centred on xc. y: the edge they keep off, gap font

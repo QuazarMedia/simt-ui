@@ -3,7 +3,7 @@ import { copyText } from './shared.js';
 // The Simt Font page. Everything on it reads without script: the tester is a
 // plain text field and the character set is a list. This module adds the
 // tester's weight, size and sample controls, the loupe that shows one
-// character in both weights, and the copy buttons beside each snippet.
+// character in every weight, and the copy buttons beside each snippet.
 
 function tester() {
   const field = document.querySelector('[data-tester]');
@@ -43,11 +43,13 @@ function glyphs() {
   const browser = document.querySelector('[data-glyph-browser]');
   const loupe = browser?.querySelector('[data-glyph-loupe]');
   if (!browser || !loupe) return;
+  const light = loupe.querySelector('[data-loupe-light]');
   const regular = loupe.querySelector('[data-loupe-regular]');
+  const medium = loupe.querySelector('[data-loupe-medium]');
   const bold = loupe.querySelector('[data-loupe-bold]');
   const code = loupe.querySelector('[data-loupe-code]');
   const show = (cell) => {
-    regular.textContent = bold.textContent = cell.textContent;
+    light.textContent = regular.textContent = medium.textContent = bold.textContent = cell.textContent;
     code.textContent = `U+${cell.dataset.cp}`;
   };
   for (const [g, grid] of [...browser.querySelectorAll('.glyph-grid')].entries()) {

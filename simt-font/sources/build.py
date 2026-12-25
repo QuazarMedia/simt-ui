@@ -21,7 +21,7 @@ from latin import GAP, STEM_CENTRED, stem_half
 from latin_base import Glyph, X, CAP, ZONES
 from outline import draw_truetype, finalize
 
-VERSION = "2.200"
+VERSION = "2.300"
 FAMILY = "Simt Font"
 PS_FAMILY = "SimtFont"
 AUTHOR = "Said Elimam"
@@ -39,11 +39,20 @@ SOURCE_DATE_EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1795737600"))
 BUILD_TIMESTAMP = timestampSinceEpoch(SOURCE_DATE_EPOCH)
 
 # One nib per weight: W is a vertical stem, H a horizontal stroke. sx widens
-# Bold's design so its counters keep their room. sp is the spacing table:
-# the sidebearing of a straight, round, diagonal or terminal side.
+# a bolder design so its counters keep their room. sp is the spacing table:
+# the sidebearing of a straight, round, diagonal or terminal side. Medium
+# stands on the line from Regular to Bold, a third of the way as 500 is
+# between 400 and 700, rounded so that shared advances are whole units and the
+# dot is an even number wider than the stem it is centred on: half a unit there
+# rounds two ways and leaves a nick in the j. Light goes the other way from
+# Regular: a thinner nib in a slightly narrower design with more air around it.
 WEIGHTS = {
+    "Light": dict(W=62, H=52, dot=78, sx=0.98, wght=300, g=20, k=50,
+                  sp=dict(S=64, O=43, V=14, T=33)),
     "Regular": dict(W=86, H=72, dot=100, sx=1.0, wght=400, g=22, k=62,
                     sp=dict(S=60, O=40, V=12, T=30)),
+    "Medium": dict(W=104, H=86, dot=116, sx=1.024, wght=500, g=23, k=71,
+                   sp=dict(S=57, O=38, V=11, T=28)),
     "Bold": dict(W=140, H=114, dot=150, sx=1.07, wght=700, g=26, k=88,
                  sp=dict(S=52, O=34, V=8, T=24)),
 }
@@ -146,12 +155,20 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     )  # hhea = typo: same line height on every platform
 
     is_bold = style == "Bold"
+    # Name IDs 1 and 2 hold only Regular and Bold. Any other weight is the
+    # Regular of a family of its own there, and names its place in this family
+    # in IDs 16 and 17.
+    style_linked = style in ("Regular", "Bold")
     psname = f"{PS_FAMILY}-{style}"
+    typographic = {} if style_linked else {
+        "typographicFamily": FAMILY,
+        "typographicSubfamily": style,
+    }
     fb.setupNameTable(
         {
             "copyright": COPYRIGHT,
-            "familyName": FAMILY,
-            "styleName": style,
+            "familyName": FAMILY if style_linked else f"{FAMILY} {style}",
+            "styleName": style if style_linked else "Regular",
             "uniqueFontIdentifier": f"{VERSION};NONE;{psname}",
             "fullName": f"{FAMILY} {style}",
             "version": f"Version {VERSION}",
@@ -164,6 +181,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
             "sampleText": "Simt \u0633\u0645\u062a",
             "licenseDescription": LICENSE_DESCRIPTION,
             "licenseInfoURL": LICENSE_URL,
+            **typographic,
         }
     )
     fs_sel = 1 << 7  # USE_TYPO_METRICS
@@ -218,8 +236,9 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     fix_mark_mark_anchors(fb.font)
     # STAT: this font's own place on the family's weight axis (a static
     # font names only its own, or Windows lists the weights twice), and upright
-    weight = (dict(value=700, name="Bold") if style == "Bold"
-              else dict(value=400, name="Regular", flags=0x2, linkedValue=700))
+    weight = dict(value=P["wght"], name=style)
+    if style == "Regular":
+        weight.update(flags=0x2, linkedValue=WEIGHTS["Bold"]["wght"])
     buildStatTable(fb.font, [
         dict(tag="wght", name="Weight", values=[weight]),
         dict(tag="ital", name="Italic", values=[dict(value=0, name="Roman", flags=0x2)]),

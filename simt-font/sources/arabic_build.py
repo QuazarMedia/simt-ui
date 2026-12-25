@@ -103,7 +103,7 @@ def build_arabic(P: Params) -> tuple[list[Glyph], str]:
     marks = mark_glyphs(P) + extra_marks(P)
     digits = arabic_digits(P)
     latin_by = {g.name: g for g in latin.build_latin(P)}
-    others = (digits + persian_digits(P, {g.name: g for g in digits}) + arabic_punct(latin_by)
+    others = (digits + persian_digits(P, {g.name: g for g in digits}) + arabic_punct(P, latin_by)
               + arabic_signs(P, latin_by))
     return (letters + marks + others + [circle],
             arabic_features(letters + [circle], fam, ligs, marks))

@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Oslash" format="2">
+  <advance width="862"/>
+  <unicode hex="00D8"/>
+  <outline>
+    <contour>
+      <point x="38" y="-40" type="line"/>
+      <point x="155" y="-40" type="line"/>
+      <point x="227" y="44" type="line"/>
+      <point x="282" y="7"/>
+      <point x="352" y="-14"/>
+      <point x="431" y="-14" type="curve" smooth="yes"/>
+      <point x="646" y="-14"/>
+      <point x="785" y="138"/>
+      <point x="785" y="350" type="curve" smooth="yes"/>
+      <point x="785" y="448"/>
+      <point x="756" y="534"/>
+      <point x="702" y="597" type="curve"/>
+      <point x="824" y="740" type="line"/>
+      <point x="707" y="740" type="line"/>
+      <point x="635" y="656" type="line"/>
+      <point x="580" y="693"/>
+      <point x="510" y="714"/>
+      <point x="431" y="714" type="curve" smooth="yes"/>
+      <point x="216" y="714"/>
+      <point x="77" y="562"/>
+      <point x="77" y="350" type="curve" smooth="yes"/>
+      <point x="77" y="252"/>
+      <point x="106" y="166"/>
+      <point x="160" y="103" type="curve"/>
+    </contour>
+    <contour>
+      <point x="230" y="184" type="line"/>
+      <point x="202" y="230"/>
+      <point x="187" y="287"/>
+      <point x="187" y="350" type="curve" smooth="yes"/>
+      <point x="187" y="501"/>
+      <point x="271" y="624"/>
+      <point x="431" y="624" type="curve" smooth="yes"/>
+      <point x="487" y="624"/>
+      <point x="534" y="608"/>
+      <point x="571" y="582" type="curve"/>
+    </contour>
+    <contour>
+      <point x="431" y="76" type="curve" smooth="yes"/>
+      <point x="375" y="76"/>
+      <point x="328" y="92"/>
+      <point x="291" y="118" type="curve"/>
+      <point x="632" y="516" type="line"/>
+      <point x="660" y="470"/>
+      <point x="675" y="413"/>
+      <point x="675" y="350" type="curve" smooth="yes"/>
+      <point x="675" y="199"/>
+      <point x="591" y="76"/>
+    </contour>
+  </outline>
+</glyph>

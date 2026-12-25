@@ -117,7 +117,9 @@ def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10, w=None):
     sgn = -1 if x_tip < x else 1
     p.C((x, yb + r * 0.45), (x + sgn * r * 0.45, yb), (x + sgn * r, yb))
     p.C((x + sgn * (r + (abs(x_tip - x) - r) * 0.5), yb), (x_tip - sgn * 20, yb + rise * 0.4), (x_tip, yb + rise))
-    b.stroke(p, w, profile=[(0.0, 1.0), (0.6, 1.0), (1.0, 0.42)])
+    # a light pen thins only past the straight, whose edge would bow a unit
+    thins = max(0.6, (y_from - yb - r) / p.length()) if b.heft < 0 else 0.6
+    b.stroke(p, w, profile=[(0.0, 1.0), (thins, 1.0), (1.0, 0.42)])
 
 
 def g_j(P, dotted=True, name="j", uni=0x6A):

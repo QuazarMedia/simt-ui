@@ -15,7 +15,7 @@ from arabic import FORMS, Forms, Params, form_name, form_uni, split_loop
 from arabic_base import BOWL, TOOTH, A
 from arabic_marks import DIGIT, DIGITW
 from geom import bbox, mirror_x, poly, shift
-from latin_base import CUT, B, Glyph, centre_ink
+from latin_base import CUT, B, Glyph, centre_ink, point_h
 from latin_signs import FOOT, TOP
 
 DOTTED_CIRCLE = "uni25CC"
@@ -181,14 +181,14 @@ def arabic_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
         gl.append(a.fit(name, uni, left, right))
 
     def fraction(name: str, uni: int, below: int) -> None:
-        # a slash between nuqtas, one over it and one or two under
+        # a slash between full points, one over it and one or two under
         a = A(P, letters=False)
         d = a.d * 0.92
         a.line((0, 0), (300 + a.e, DIGIT), w=a.v * 0.9, start=("cut", 0), end=("cut", 0))
-        a.dot(20, DIGIT - d * 0.62, d)
+        a.point(20, DIGIT - point_h(d), d)
         x = 284 + a.e
         for i in range(below):
-            a.dot(x + i * d * 1.3, d * 0.62, d)
+            a.point(x + i * d * 1.3, 0, d)
         put(name, uni, a, sp["O"], sp["O"])
     fraction("uni066A", 0x66A, 1)                     # percent
     fraction("uni0609", 0x609, 2)                     # per mille
@@ -217,7 +217,7 @@ def arabic_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
     put("uni06D4", 0x6D4, a, sp["S"], sp["S"])
 
     for name, uni, flip in (("uniFD3E", 0xFD3E, False), ("uniFD3F", 0xFD3F, True)):
-        # two arcs from one pair of points, and a nuqta at the back of the bow
+        # two arcs from one pair of points, and a full point at the back of the bow
         a = A(P, letters=False)
         mid, e = (TOP + FOOT) / 2, a.e
         tip = 210 + e
@@ -225,7 +225,7 @@ def arabic_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
             turn = 24 if x == 0 else 12
             a.nodes([(tip, TOP, -90 - turn), (x, mid, -90), (tip, FOOT, -90 + turn)], w=a.small_pen(w),
                     start=("cut", 0), end=("cut", 0))
-        a.dot(-a.d * 0.5 - 44 - e * 0.4, mid, a.d * 0.7)
+        a.point(-a.d * 0.5 - 44 - e * 0.4, mid - point_h(a.d * 0.7) / 2, a.d * 0.7)
         if flip:
             a.c = mirror_x(a.c, 0)
         put(name, uni, a, sp["O"], sp["O"])

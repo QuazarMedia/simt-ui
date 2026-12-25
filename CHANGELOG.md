@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The `google-fonts` workflow runs Fontspector on every pull request that touches `simt-font`, not only by hand. It downloads the pinned release without a token; the earlier step called `gh` with none, which GitHub Actions refuses.
 - `web-ui`: every control keeps the 44px target (`--target-min`). `.icon-button`, `.button--small`, the header links and the locale control were 40px. `.icon-button` is redrawn with light from above, an ember warmth on hover, a focus ring, and selected (`aria-pressed`) and disabled looks. `.button--primary` is the SIMT Design dawn with a deep-brown label by default, takes `--gradient-action` where a page defines it, and takes its sheen from `--gradient-sheen` where a page defines it.
 - `web-ui`: a select and a multi-select, `initSelect` with `select.css`, drawn over a native `<select>` or `<select multiple>`. A single select leads with its choice's own star and closes on a choice. A multi-select has chips, limits, an always-open form, and a sigil that joins the chosen options into a constellation and turns to open the list. Both filter, group and describe their options. `syncSelect` redraws one after its value is set from code.
 - `web-ui`: hovering the `.marquee` pauses it again, and the ring of a full-width `.button--halo` no longer widens a phone page.
@@ -57,6 +58,17 @@
   a separately importable responsive RTL-safe stylesheet.
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
+
+## simt-font 0.8.0 — 2026-12-25
+
+### Added
+
+- Font software version `2.300` (project release `0.8.0`). Light (300) and Medium (500), so the family has four weights, each as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include them.
+- A check that every dot of punctuation stands on a level foot under a cut top, which fails on 2.200.
+
+### Changed
+
+- Every dot of punctuation, Latin and Arabic, stands on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. The comma accents, as in ţ and ď, follow the comma. No advance changes.
 
 ## simt-font 0.7.0 — 2026-12-22
 
