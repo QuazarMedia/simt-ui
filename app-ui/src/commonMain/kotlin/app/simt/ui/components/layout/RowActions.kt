@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import app.simt.ui.effects.LongPressTooltip
 
 /** One thing a person can do with a row. One list of these feeds the swipe, the menu and the screen reader. */
 @Immutable
@@ -52,8 +53,10 @@ public fun MoreActionsMenu(
     if (actions.isEmpty()) return
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription)
+        LongPressTooltip(contentDescription, enabled = !expanded) {
+            IconButton(onClick = { expanded = true }) {
+                Icon(Icons.Default.MoreVert, contentDescription)
+            }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             actions.forEach { action ->

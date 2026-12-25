@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_action_lock
 import app.simt.ui.resources.simt_ui_action_unlock
@@ -83,33 +84,36 @@ public fun LockButton(
             )
         }
 
-        IconButton(
-            onClick = onClick,
-            modifier =
-                Modifier
-                    .size(48.dp)
-                    .scale(scale)
-                    .background(
-                        color = backgroundColor,
-                        shape = CircleShape,
-                    )
-                    .border(
-                        width = if (isLocked) 2.dp else 1.dp,
-                        color =
-                            if (isLocked) {
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                            } else {
-                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
-                            },
-                        shape = CircleShape,
-                    ),
-        ) {
-            Icon(
-                imageVector = if (isLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
-                contentDescription = stringResource(if (isLocked) Res.string.simt_ui_action_unlock else Res.string.simt_ui_action_lock),
-                tint = iconColor,
-                modifier = Modifier.size(24.dp),
-            )
+        val description = stringResource(if (isLocked) Res.string.simt_ui_action_unlock else Res.string.simt_ui_action_lock)
+        LongPressTooltip(description) {
+            IconButton(
+                onClick = onClick,
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .scale(scale)
+                        .background(
+                            color = backgroundColor,
+                            shape = CircleShape,
+                        )
+                        .border(
+                            width = if (isLocked) 2.dp else 1.dp,
+                            color =
+                                if (isLocked) {
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                },
+                            shape = CircleShape,
+                        ),
+            ) {
+                Icon(
+                    imageVector = if (isLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                    contentDescription = description,
+                    tint = iconColor,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
         }
     }
 }

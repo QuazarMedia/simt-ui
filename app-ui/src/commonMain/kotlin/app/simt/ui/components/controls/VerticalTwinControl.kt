@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 
 private val TwinControlWidth = 56.dp
@@ -119,30 +120,32 @@ private fun TwinControlHalf(
         } else {
             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.34f)
         }
-    Box(
-        modifier =
-            Modifier
-                .height(TwinControlButtonHeight)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .semantics(mergeDescendants = true) {
-                    this.contentDescription = contentDescription
-                    this.role = Role.Button
-                }
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = ripple(bounded = true),
-                    enabled = enabled,
-                    role = Role.Button,
-                    onClick = onClick,
-                ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(24.dp),
-        )
+    LongPressTooltip(contentDescription) {
+        Box(
+            modifier =
+                Modifier
+                    .height(TwinControlButtonHeight)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .semantics(mergeDescendants = true) {
+                        this.contentDescription = contentDescription
+                        this.role = Role.Button
+                    }
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = ripple(bounded = true),
+                        enabled = enabled,
+                        role = Role.Button,
+                        onClick = onClick,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
 }

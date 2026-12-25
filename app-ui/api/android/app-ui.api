@@ -1164,6 +1164,12 @@ public final class app/simt/ui/effects/ComposableSingletons$GlobalBlockingLoader
 	public final fun getLambda$708186685$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
+public final class app/simt/ui/effects/ComposableSingletons$LongPressTooltipKt {
+	public static final field INSTANCE Lapp/simt/ui/effects/ComposableSingletons$LongPressTooltipKt;
+	public fun <init> ()V
+	public final fun getLambda$-645511813$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+}
+
 public final class app/simt/ui/effects/CosmosTier : java/lang/Enum {
 	public static final field FULL Lapp/simt/ui/effects/CosmosTier;
 	public static final field REDUCED Lapp/simt/ui/effects/CosmosTier;
@@ -1230,6 +1236,10 @@ public final class app/simt/ui/effects/LockCurrentOrientationEffectKt {
 
 public final class app/simt/ui/effects/LongPressTooltipEffectKt {
 	public static final fun LongPressTooltipEffect-wVcLqfE (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;ZLandroidx/compose/ui/Alignment;IZLandroidx/compose/ui/semantics/Role;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class app/simt/ui/effects/LongPressTooltipKt {
+	public static final fun LongPressTooltip (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/effects/MotionKt {
