@@ -1,0 +1,104 @@
+/* Horizon ribbon (horizonSweep): real time or distance on one line, from --progress
+   0 to 1. The fill and its sun travel by translate; the words carry the reading. */
+.simt-ribbon {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--ink);
+  font: 400 0.875rem / 1.4 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-ribbon-title {
+  margin: 0;
+  overflow: hidden;
+  font: 600 0.9375rem / 1.3 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  text-overflow: ellipsis;
+}
+.simt-ribbon-elapsed {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.simt-ribbon-track {
+  /* The sun rides a full-width carrier, which must not widen the page. */
+  overflow: clip;
+  overflow-clip-margin: 16px;
+  position: relative;
+  grid-column: 1 / -1;
+  block-size: 20px;
+}
+.simt-ribbon-line,
+.simt-ribbon-sun {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline: 0;
+}
+.simt-ribbon-line {
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.simt-ribbon-line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cyan);
+}
+.simt-ribbon-line::before,
+.simt-ribbon-sun {
+  translate: calc((var(--progress, 0) - 1) * 100% * var(--simt-flip, 1)) 0;
+  transition: translate var(--spring-smooth-duration) var(--spring-smooth);
+}
+.simt-ribbon-sun::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -2px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cyan) 22%, transparent);
+}
+/* A milestone at --at, 0 to 1. */
+.simt-ribbon-stop {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: calc(var(--at, 0) * 100%);
+  inline-size: 2px;
+  block-size: 12px;
+  border-radius: 1px;
+  background: var(--boundary);
+}
+.simt-ribbon[data-state='pending'] .simt-ribbon-sun {
+  opacity: 0;
+}
+.simt-ribbon[data-state='pending'] .simt-ribbon-line::before {
+  translate: 0 0;
+  opacity: 0.35;
+  animation: simt-ribbon-sweep var(--motion-context) var(--ease-standard) 1;
+}
+@keyframes simt-ribbon-sweep {
+  from {
+    translate: calc(-100% * var(--simt-flip, 1)) 0;
+  }
+}
+.simt-ribbon:is([data-state='stale'], [data-state='offline']) .simt-ribbon-line::before,
+.simt-ribbon:is([data-state='stale'], [data-state='offline']) .simt-ribbon-sun::after {
+  background: var(--faint);
+  box-shadow: none;
+}
+.simt-ribbon[data-state='offline'] .simt-ribbon-sun::after {
+  border: 2px solid var(--faint);
+  background: var(--hull);
+}
+
+@media (forced-colors: active) {
+  .simt-ribbon-line::before,
+  .simt-ribbon-sun::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

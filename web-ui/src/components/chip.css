@@ -1,0 +1,92 @@
+/* Chip: a leading dot that becomes a check, so selection is a shape (C12). */
+.simt-chip {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background-color: var(--hull);
+  color: var(--muted);
+  font: 500 0.875rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  cursor: pointer;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-chip:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-chip:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-chip[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-chip[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-chip:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-chip[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-chip:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-chip[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-chip .simt-chip-mark {
+  position: relative;
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+}
+.simt-chip .simt-chip-mark::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-chip .simt-chip-mark svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  scale: 0;
+  transition: scale var(--spring-snap-duration) var(--spring-snap);
+}
+.simt-chip[aria-pressed='true'],
+.simt-chip[data-state='selected'] {
+  border-color: var(--ember);
+  background-color: color-mix(in srgb, var(--ember) 14%, var(--hull));
+  color: var(--ink);
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark,
+.simt-chip[data-state='selected'] .simt-chip-mark {
+  color: var(--accent-text);
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark::before,
+.simt-chip[data-state='selected'] .simt-chip-mark::before {
+  scale: 0;
+}
+.simt-chip[aria-pressed='true'] .simt-chip-mark svg,
+.simt-chip[data-state='selected'] .simt-chip-mark svg {
+  scale: 1;
+}
+.simt-chip:is(:disabled, [data-state='disabled']) {
+  color: var(--faint);
+  cursor: not-allowed;
+}

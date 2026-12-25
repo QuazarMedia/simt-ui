@@ -22,6 +22,7 @@
     "./scroll-to-top.css": "./src/scroll-to-top.css",
     "./select.css": "./src/select.css",
     "./components.css": "./src/components.css",
+    "./components/*.css": "./src/components/*.css",
     "./tokens.css": "./src/tokens.css",
     "./bootstrap": "./src/bootstrap.mjs",
     "./storage": "./src/storage.mjs",

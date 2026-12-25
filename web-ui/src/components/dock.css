@@ -1,0 +1,112 @@
+/* Command dock (P14): a glass track whose current mark glides between items
+   (thumbGlide) and whose items lean toward a fine pointer (magneticPull). */
+.simt-dock {
+  --index: 0;
+  --options: 4;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-columns: 64px;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 14%, transparent);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-float);
+}
+.simt-dock > .simt-thumb {
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 6px;
+  z-index: -1;
+  inline-size: 64px;
+  border-radius: calc(var(--radius-overlay) - 6px);
+  background: var(--hull-raised);
+  box-shadow: inset 0 -2px 0 var(--ember);
+  translate: calc(var(--index) * (64px + 4px) * var(--simt-flip, 1)) 0;
+  transition: translate var(--spring-snap-duration) var(--spring-snap);
+}
+.simt-dock:has(> button:nth-of-type(2)[aria-current='page']) {
+  --index: 1;
+}
+.simt-dock:has(> button:nth-of-type(3)[aria-current='page']) {
+  --index: 2;
+}
+.simt-dock:has(> button:nth-of-type(4)[aria-current='page']) {
+  --index: 3;
+}
+.simt-dock > button {
+  --simt-radius: calc(var(--radius-overlay) - 6px);
+  --simt-glow: none;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-block-size: 56px;
+  padding: 8px 0 6px;
+  border: 0;
+  border-radius: var(--simt-radius);
+  background: none;
+  color: var(--muted);
+  font: 600 0.6875rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  cursor: pointer;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-dock > button::before {
+  background: color-mix(in srgb, var(--hull-raised) 55%, transparent);
+}
+.simt-dock > button[aria-current='page'] {
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-dock > button:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-dock > button:hover:not(:disabled, [aria-disabled='true'], [data-state]) {
+    translate: var(--lean-x, 0px) var(--lean-y, -3px);
+  }
+}
+.simt-dock > button[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-dock > button[data-state='hover'] {
+    translate: var(--lean-x, 0px) var(--lean-y, -3px);
+  }
+}
+.simt-dock > button:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-dock > button[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-dock > button:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-dock > button[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-dock > button .simt-glyph {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.simt-dock[data-state='hover'] > button:last-of-type {
+  translate: 0 calc(-1 * var(--craft-lean));
+}
+.simt-dock[data-state='hover'] > button:last-of-type::before {
+  opacity: 1;
+}
+.simt-dock[data-state='pressed'] > button[aria-current='page'] {
+  scale: var(--craft-press-scale);
+}
+.simt-dock[data-state='focus'] > button[aria-current='page']::after {
+  opacity: 1;
+}
+.simt-dock[data-state='disabled'] > button:last-of-type {
+  color: var(--faint);
+}
+.simt-dock:has(> button:nth-of-type(5)[aria-current='page']) {
+  --index: 4;
+}
+.simt-dock:has(> button:nth-of-type(6)[aria-current='page']) {
+  --index: 5;
+}

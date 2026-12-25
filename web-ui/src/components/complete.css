@@ -1,0 +1,51 @@
+/* Completion mark (successBloom): the mark lands and one ring leaves it, once. */
+.simt-complete {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font: 600 1rem / 1.2 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+}
+.simt-complete-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--success) 18%, var(--hull));
+  color: var(--success);
+}
+.simt-complete-mark svg {
+  inline-size: 22px;
+  block-size: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.simt-complete-mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--success);
+  border-radius: 50%;
+  opacity: 0;
+}
+[data-state='confirmed'] > .simt-complete-mark,
+.is-blooming > .simt-complete-mark {
+  border: 1px solid var(--success);
+}
+.is-blooming > .simt-complete-mark {
+  animation: simt-bloom-mark var(--spring-bouncy-duration) var(--spring-bouncy) 1;
+}
+.is-blooming > .simt-complete-mark::after {
+  animation: simt-ripple var(--motion-context) var(--ease-exit) 1;
+}
+@keyframes simt-bloom-mark {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}

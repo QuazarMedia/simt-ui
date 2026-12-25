@@ -30,6 +30,12 @@
 - Kept source/history auditing fail-closed while narrowly exempting one reviewed historical generated hook blob from only the personal-path category by its exact SHA-256 digest. No credential, private-key or forbidden-file category is exempt.
 - Documented the remaining release blockers: protect the existing `release` environment, move repository-scoped Central/signing secrets into it, and enable the missing GitHub repository security controls.
 
+## web-ui Unreleased
+
+### Added
+
+- One stylesheet per component, under `@simt-dev/web-ui/components/`, so a page can import only the ones it draws: `layers.css` first, `preferences.css` last. `components.css` still brings every component with the same rules.
+
 ## web-ui 0.2.0 — 2026-12-25
 
 ### Added

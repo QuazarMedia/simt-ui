@@ -1,0 +1,47 @@
+/* Glass panel (C37): the glass material with its specular rim, a glint that
+   crosses once as a pointer arrives, and the lantern. */
+.simt-glass {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--starlight) 16%, transparent);
+  border-radius: var(--radius-overlay);
+  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 14%, transparent), transparent 40%);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+}
+.simt-glass .simt-sheen::before {
+  background: var(--gradient-glint);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-glass:hover:not([data-state]) .simt-lantern::before,
+  .simt-glass:hover:not([data-state]) .simt-lantern::after {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-glass:hover:not([data-state]) .simt-sheen::before {
+    translate: 100% 0;
+    opacity: 1;
+    transition: translate var(--motion-context) var(--ease-standard), opacity var(--motion-feedback) var(--ease-standard);
+  }
+}
+.simt-glass[data-state='hover'] {
+  --lantern-dx: -18%;
+  --lantern-dy: -24%;
+}
+.simt-glass[data-state='hover'] .simt-lantern::before,
+.simt-glass[data-state='hover'] .simt-lantern::after {
+  opacity: 1;
+}
+.simt-glass-reading {
+  font: 600 2.25rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.simt-glass-reading small {
+  margin-inline-start: 4px;
+  color: var(--muted);
+  font-size: 1rem;
+}

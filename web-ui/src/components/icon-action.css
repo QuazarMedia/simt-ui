@@ -1,0 +1,74 @@
+/* Icon action: a round control whose name is its aria-label (C19). A lens under
+   light from above: the dome and the edge are brightest at the top, and a
+   hovering pointer resolves an ember warmth inside it with its lift. Selected is
+   an ember lens around a filled glyph, so it reads by shape as well (C12). */
+.simt-icon-action {
+  --simt-radius: 999px;
+  --simt-glow: var(--shadow-lift);
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--starlight) 16%, var(--hull-raised)), var(--hull-raised)) padding-box, linear-gradient(color-mix(in srgb, var(--starlight) 34%, var(--hull-raised)), color-mix(in srgb, var(--ink) 12%, var(--hull-raised)) 62%) border-box;
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, #120a14 45%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--motion-feedback) var(--ease-standard), scale var(--motion-feedback) var(--ease-standard);
+  /* The warmth shares the glow's layer, so one opacity moves both (C18). */
+}
+.simt-icon-action .simt-glyph {
+  inline-size: 20px;
+  block-size: 20px;
+  stroke-width: 1.8;
+}
+.simt-icon-action::before {
+  background: radial-gradient(75% 65% at 50% 100%, color-mix(in srgb, var(--ember) 30%, transparent), transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .simt-icon-action:hover:not(:disabled, [aria-disabled='true'], [data-state])::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-icon-action:hover:not(:disabled, [aria-disabled='true'], [data-state]):not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-icon-action[data-state='hover']::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced'], [data-motion='static'], [data-perf='lite']) .simt-icon-action[data-state='hover']:not(:active) {
+    translate: 0 calc(-1 * var(--craft-lift));
+  }
+}
+.simt-icon-action:active:not(:disabled, [aria-disabled='true'], [data-state]),
+.simt-icon-action[data-state='pressed'] {
+  translate: 0 var(--craft-press-depth);
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-icon-action:active:not(:disabled, [aria-disabled='true'], [data-state])::before,
+.simt-icon-action[data-state='pressed']::before {
+  opacity: 0.5;
+}
+.simt-icon-action[aria-pressed='true'],
+.simt-icon-action[data-state='selected'] {
+  background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ember) 34%, var(--hull-raised)), color-mix(in srgb, var(--ember) 14%, var(--hull-raised))) padding-box, linear-gradient(var(--ember), var(--ember)) border-box;
+  color: var(--accent-text);
+}
+.simt-icon-action[aria-pressed='true'] .simt-glyph,
+.simt-icon-action[data-state='selected'] .simt-glyph {
+  fill: currentColor;
+}
+.simt-icon-action:is(:disabled, [data-state='disabled']) {
+  border-color: var(--line);
+  background: var(--hull);
+  box-shadow: none;
+  color: var(--faint);
+  cursor: not-allowed;
+}

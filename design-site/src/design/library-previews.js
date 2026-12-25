@@ -186,10 +186,22 @@ export function librariesOverviewBody() {
     .join('')}</section><section class="library-section library-note"><p class="eyebrow">AUTOMATIC BY DEFAULT</p><h2>One registry. Package-owned previews.</h2><p>The registry supplies the package location and preview kind. Package metadata or the native manifest supplies the name, version and platforms. Authored examples carry their usage contracts; source publication, ABI discovery and coverage are read from the package itself.</p></section></main>`;
 }
 
+/** Every public entry point: a `*` export is listed once per file it reaches. */
+export function publicExports({ metadata, files }) {
+  return Object.entries(metadata.exports ?? {}).flatMap(([name, target]) => {
+    if (!name.includes('*')) return [[name, target]];
+    const [head, tail] = target.split('*');
+    return files
+      .map((file) => `./src/${file}`)
+      .filter((file) => file.startsWith(head) && file.endsWith(tail))
+      .map((file) => [name.replace('*', file.slice(head.length, file.length - tail.length)), file]);
+  });
+}
+
 export function libraryPageBody(library) {
   if (library.kind === 'native') return nativeLibraryPage(library);
   const coverage = libraryCoverage(library);
-  const exports = Object.entries(library.metadata.exports ?? {});
+  const exports = publicExports(library);
   return `<main id="main-content"><div class="breadcrumb"><a href="/">Design</a><span aria-hidden="true">/</span><a href="/libraries/">Libraries</a><span aria-hidden="true">/</span><span>${esc(library.id)}</span></div><section class="library-hero"><div><div class="library-identity">${libraryMark(library, 56, 'library-hero-mark')}<p class="eyebrow">${esc(library.metadata.name.toUpperCase())}</p></div><h1>${esc(library.manifest.title)}</h1><p class="hero-lede">${esc(library.manifest.description)}</p><div class="hero-actions simt-craft"><a class="simt-action simt-action--primary simt-action--large" href="#live-preview"><span class="simt-sheen" aria-hidden="true"></span><span class="simt-label">Open live preview</span><svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="simt-action simt-action--secondary simt-action--large" href="${library.packageUrl}"><span class="simt-label">Package metadata</span><svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></div><aside class="library-package" aria-label="Package facts"><span class="library-status"><span class="status-indicator" aria-hidden="true"></span>LIVE SOURCE</span><strong>v${esc(library.metadata.version)}</strong><p>${esc(library.metadata.description)}</p><dl class="library-facts"><div><dt>Components</dt><dd>${library.manifest.components.length}</dd></div><div><dt>Source files</dt><dd>${library.files.length}</dd></div><div><dt>Dependencies</dt><dd>${Object.keys(library.metadata.dependencies ?? {}).length}</dd></div></dl></aside></section>
   <figure class="library-preview" id="live-preview"><figcaption class="library-preview-bar"><span><span class="status-indicator" aria-hidden="true"></span>Actual package source · isolated same-origin iframe</span><a href="${library.previewUrl}" target="_blank" rel="noopener">Open standalone <span aria-hidden="true">↗</span></a></figcaption><div class="library-frame"><iframe src="${library.previewUrl}" title="${esc(`${library.metadata.name} interactive playground`)}" loading="lazy"></iframe></div></figure>
   <section class="library-section" id="components" aria-labelledby="components-title"><p class="eyebrow">COMPONENT CATALOG</p><h2 id="components-title">Every authored example, generated.</h2><p>The cards below come from the package preview manifest. Their source references and contracts are rendered beside the example, so adding a component never requires editing the Design page template.</p><div class="library-component-list">${library.manifest.components

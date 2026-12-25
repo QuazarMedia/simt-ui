@@ -1,0 +1,96 @@
+/* Field with Clear (C13): the ring lands on the box, Clear is a real 44px button
+   that appears only while there is something to clear. */
+.simt-field {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  color: var(--ink);
+  font: 400 0.9375rem / 1.4 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
+}
+.simt-field > label {
+  font-weight: 600;
+}
+.simt-field-box {
+  --simt-radius: var(--radius-control);
+  --simt-glow: none;
+  display: flex;
+  align-items: center;
+  min-block-size: 48px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-control);
+  background: var(--hull);
+}
+.simt-field-box:focus-within::after,
+.simt-field[data-state='focus'] .simt-field-box::after,
+.simt-palette[data-state='focus'] .simt-field-box::after {
+  opacity: 1;
+  animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
+}
+.simt-field-glyph {
+  margin-inline-start: 14px;
+  color: var(--muted);
+}
+.simt-input {
+  /* A text input keeps an intrinsic width of its own; this one takes the room left. */
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  align-self: stretch;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.simt-input::placeholder {
+  color: var(--faint);
+}
+.simt-clear {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: scale var(--motion-feedback) var(--ease-standard);
+}
+.simt-clear:active {
+  scale: var(--craft-press-scale);
+  transition-duration: 0s;
+}
+.simt-input:placeholder-shown + .simt-clear {
+  display: none;
+}
+.simt-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.simt-field[data-state='pending'] .simt-orbit {
+  display: block;
+  margin-inline-end: 14px;
+  color: var(--muted);
+}
+.simt-field[data-state='disabled'] {
+  color: var(--faint);
+}
+.simt-field[data-state='disabled'] .simt-field-box {
+  border-color: var(--line);
+  background: var(--void);
+}
+.simt-field:has([aria-invalid='true']) .simt-field-box {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+.simt-field:has([aria-invalid='true']) .simt-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+}

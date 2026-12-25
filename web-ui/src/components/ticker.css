@@ -1,0 +1,61 @@
+/* Readout ticker (numberRoll): each digit is a column of 0-9 moved by
+   translate, so a changed reading rolls only the digits that changed. The
+   value itself is in a live region and in the text, never only in the motion. */
+.simt-ticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font: 600 2.5rem / 1 var(--font-display, 'Space Grotesk', system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.simt-ticker small {
+  color: var(--muted);
+  font-size: 1rem;
+}
+.simt-digits {
+  display: inline-flex;
+  /* A number reads left to right in every script. */
+  direction: ltr;
+  block-size: 1em;
+  overflow: hidden;
+}
+.simt-digit {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--d, 0) * -1em);
+  transition: translate var(--spring-smooth-duration) var(--spring-smooth);
+}
+.simt-digit span {
+  block-size: 1em;
+}
+.simt-digit[data-digit='1'] {
+  --d: 1;
+}
+.simt-digit[data-digit='2'] {
+  --d: 2;
+}
+.simt-digit[data-digit='3'] {
+  --d: 3;
+}
+.simt-digit[data-digit='4'] {
+  --d: 4;
+}
+.simt-digit[data-digit='5'] {
+  --d: 5;
+}
+.simt-digit[data-digit='6'] {
+  --d: 6;
+}
+.simt-digit[data-digit='7'] {
+  --d: 7;
+}
+.simt-digit[data-digit='8'] {
+  --d: 8;
+}
+.simt-digit[data-digit='9'] {
+  --d: 9;
+}
+.simt-ticker[data-state='stale'] .simt-digits {
+  color: var(--muted);
+}

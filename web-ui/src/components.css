@@ -1,9 +1,29 @@
-/* Every SIMT Design component for the web. Import this, or only the sheets a page
-   uses: layers.css comes first and preferences.css last. */
+/* Every SIMT Design component for the web. A page that uses a few imports their
+   sheets from components/ instead: layers.css first, preferences.css last. */
 @import './components/layers.css';
-@import './components/actions.css';
-@import './components/records.css';
-@import './components/surfaces.css';
-@import './components/feedback.css';
-@import './components/instruments.css';
+@import './components/action.css';
+@import './components/icon-action.css';
+@import './components/chip.css';
+@import './components/segmented.css';
+@import './components/switch.css';
+@import './components/field.css';
+@import './components/row.css';
+@import './components/tabs.css';
+@import './components/disclosure.css';
+@import './components/palette.css';
+@import './components/material.css';
+@import './components/card.css';
+@import './components/glass.css';
+@import './components/capsule.css';
+@import './components/dock.css';
+@import './components/notice.css';
+@import './components/dialog.css';
+@import './components/empty.css';
+@import './components/badge.css';
+@import './components/ticker.css';
+@import './components/complete.css';
+@import './components/reading.css';
+@import './components/spine.css';
+@import './components/ribbon.css';
+@import './components/bearing.css';
 @import './components/preferences.css';
