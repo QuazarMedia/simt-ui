@@ -66,6 +66,19 @@ class SourceTests(unittest.TestCase):
         self.assertIn(('history/local.properties', 'forbidden-file'), result.findings)
         self.assertNotIn(secret(), json.dumps(result.payload()))
 
+    def test_long_history_is_scanned_whole_within_the_object_limit(self):
+        self.put('safe.txt', secret())
+        self.commit('oldest leak')
+        for index in range(6):
+            self.put('safe.txt', f'revision {index}')
+            self.commit(f'revision {index}')
+        with patch.object(audit, 'MAX_ENTRIES', 3):
+            findings = audit.check_source(self.root).findings
+        self.assertIn(('history/safe.txt', 'credential'), findings)
+        self.assertNotIn('scan-limit', {category for _, category in findings})
+        with patch.object(audit, 'MAX_OBJECTS', 8), patch.object(audit, 'source_files', return_value=[]):
+            self.assertIn(('history', 'object-limit'), audit.check_source(self.root).findings)
+
     def test_renaming_identical_blob_does_not_hide_manifest_permissions(self):
         content = '<manifest><uses-permission name="permission"/></manifest>'
         self.put('AndroidManifest.xml', content)
