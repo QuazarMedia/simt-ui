@@ -257,6 +257,11 @@ public final class app/simt/ui/components/buttons/RoundMultiButtonKt {
 	public static final fun RoundMultiButton-Jjrt6t4 (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/util/List;Landroidx/compose/ui/Modifier;ZLjava/lang/String;JJJLapp/simt/ui/components/buttons/RoundMultiButtonExpandAxis;Lapp/simt/ui/components/buttons/RoundMultiButtonExpandDirection;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/buttons/SimtIconButtonKt {
+	public static final fun SimtIconButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;ZLandroidx/compose/material3/IconButtonColors;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SimtIconButton-QhEVYeo (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/Modifier;ZJFLandroidx/compose/material3/IconButtonColors;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/buttons/VisibilityToggleButtonKt {
 	public static final fun VisibilityToggleButton (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
@@ -337,16 +342,10 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$ActionLis
 	public final fun getLambda$-565618248$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
-public final class app/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt {
-	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt;
-	public fun <init> ()V
-	public final fun getLambda$-2087229313$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-}
-
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-2087407472$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-1692324909$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt {
@@ -359,8 +358,8 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$RateAppDi
 public final class app/simt/ui/components/dialogs/ComposableSingletons$SimtDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$SimtDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-133321799$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 	public final fun getLambda$51859614$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$830064828$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ConfirmDialogAction {
@@ -572,8 +571,6 @@ public final class app/simt/ui/components/forms/ComposableSingletons$TLEFieldKt 
 	public fun <init> ()V
 	public final fun getLambda$-1356598105$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 	public final fun getLambda$-1662232634$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$-2024634174$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1113482603$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/forms/DataFieldKt {
@@ -1156,12 +1153,6 @@ public final class app/simt/ui/effects/AngleFollower {
 
 public final class app/simt/ui/effects/AngleFollowerKt {
 	public static final fun rememberAngleFollower (FILandroidx/compose/runtime/Composer;II)Lapp/simt/ui/effects/AngleFollower;
-}
-
-public final class app/simt/ui/effects/ComposableSingletons$GlobalBlockingLoaderKt {
-	public static final field INSTANCE Lapp/simt/ui/effects/ComposableSingletons$GlobalBlockingLoaderKt;
-	public fun <init> ()V
-	public final fun getLambda$708186685$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/effects/ComposableSingletons$LongPressTooltipKt {

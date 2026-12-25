@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtMotion
 import app.simt.ui.resources.Res
@@ -194,14 +195,14 @@ public fun TopOverlayHeader(
         ) {
             HeaderBar(
                 navigation = {
-                    IconButton(onClick = onClose, modifier = Modifier.size(TargetSize)) {
-                        Icon(
-                            imageVector = if (navigation == TopOverlayNavigation.Back) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
-                            contentDescription = closeContentDescription,
-                            tint = colors.content,
-                            modifier = Modifier.size(GlyphSize),
-                        )
-                    }
+                    SimtIconButton(
+                        icon = if (navigation == TopOverlayNavigation.Back) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
+                        label = closeContentDescription,
+                        onClick = onClose,
+                        modifier = Modifier.size(TargetSize),
+                        tint = colors.content,
+                        iconSize = GlyphSize,
+                    )
                 },
                 title = {
                     HeaderTitle(

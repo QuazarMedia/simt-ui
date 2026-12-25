@@ -22,8 +22,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +45,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simt.ui.components.banners.InformationBanner
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.components.dialogs.ModalDefaults
 import app.simt.ui.components.loader.BlockingLoaderController
 import app.simt.ui.internal.platform.findActivity
@@ -139,7 +138,9 @@ public fun GlobalBlockingLoaderHost(
                             .windowInsetsPadding(WindowInsets.statusBars)
                             .padding(top = SimtSpacing.x16),
                 ) {
-                    IconButton(
+                    SimtIconButton(
+                        icon = Icons.Default.Close,
+                        label = stringResource(Res.string.simt_ui_cancel),
                         onClick = {
                             if (!isInterrupting) {
                                 isInterrupting = true
@@ -155,20 +156,11 @@ public fun GlobalBlockingLoaderHost(
                                 }
                             }
                         },
-                        modifier =
-                            Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(Color.Red.copy(alpha = 0.9f)),
+                        modifier = Modifier.size(48.dp),
+                        buttonModifier = Modifier.clip(CircleShape).background(Color.Red.copy(alpha = 0.9f)),
                         enabled = !isInterrupting,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = stringResource(Res.string.simt_ui_cancel),
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
+                        tint = Color.White,
+                    )
                 }
             }
 

@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -43,6 +42,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import app.simt.ui.components.GradientDivider
 import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.SurfaceTransition
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.components.leavingSemantics
 import app.simt.ui.components.rememberSurfaceMotion
@@ -353,7 +353,8 @@ private fun GlassPanel(
             }
         }
         if (onClose != null) {
-            IconButton(
+            SimtIconButton(
+                label = stringResource(Res.string.simt_ui_cancel),
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
             ) {
@@ -369,7 +370,7 @@ private fun GlassPanel(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(Res.string.simt_ui_cancel),
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
                     )

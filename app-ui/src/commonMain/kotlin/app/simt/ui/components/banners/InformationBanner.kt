@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_close
 import app.simt.ui.theme.SimtSpacing
@@ -89,21 +89,14 @@ public fun InformationBanner(
                 }
             }
             if (onClose != null) {
-                IconButton(
+                SimtIconButton(
+                    icon = Icons.Default.Close,
+                    label = stringResource(Res.string.simt_ui_close),
                     onClick = onClose,
-                    modifier =
-                        Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = SimtSpacing.x4, end = SimtSpacing.x4)
-                            .size(28.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(Res.string.simt_ui_close),
-                        tint = tintColor.copy(alpha = 0.7f),
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
+                    modifier = Modifier.align(Alignment.TopEnd).padding(top = SimtSpacing.x4, end = SimtSpacing.x4).size(28.dp),
+                    tint = tintColor.copy(alpha = 0.7f),
+                    iconSize = 16.dp,
+                )
             }
         }
     }
