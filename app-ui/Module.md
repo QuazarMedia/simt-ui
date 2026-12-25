@@ -138,6 +138,8 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `SweepArc` draws a solid arc between a start and a signed sweep, both read in the draw phase; NaN draws nothing. `DirectionArrow` is a needle turned in its layer by a lambda; it is decoration for a screen reader unless given words.
 
+`rememberLightBeam` makes the look of a beam of light and `drawLightBeam` draws it between two points of a canvas, which may change on every frame. It gets wider or narrower and brighter or weaker on its way. `flow` moves small lights along it; NaN shows none. `isSoft = false` leaves one solid shape, for astronomy red. Light is never the only sign of anything.
+
 `SimtReadoutTicker` shows a value as one line of tabular digits that shrinks to its width, with a height set by `maxFontSize` alone. With `rolls`, changed digits roll (`numberRoll`); leave it off for a value that changes many times a second. A screen reader gets the final value from the first frame. To centre it, give it a width.
 
 ### Segmented control (`app.simt.ui.components.controls`)
