@@ -7,12 +7,12 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | Module | Artifact | Current public version | Boundary |
 | --- | --- | --- | --- |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.3.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `web-ui` | `@simt-dev/web-ui` on npm | `0.1.0` | Dependency-free ESM and CSS for static sites |
+| `web-ui` | `@simt-dev/web-ui` on npm | `0.2.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.8.0` (font software `2.300`) | Latin and Arabic, Light, Regular, Medium and Bold; Google Fonts submission stays a separate workflow |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
-`app-ui 0.3.0` was published to Maven Central and released on GitHub on 2026-12-25. `@simt-dev/web-ui 0.1.0` was published to npm on 2026-11-27. Changes under an `app-ui Unreleased` changelog heading are not in a published artifact yet.
+`app-ui 0.3.0` was published to Maven Central and released on GitHub on 2026-12-25. `@simt-dev/web-ui 0.2.0` was published to npm on 2026-12-25. Changes under an `app-ui Unreleased` changelog heading are not in a published artifact yet.
 
 Said Elimam confirmed the UI and Design redistribution rights. Code is licensed under Apache-2.0; Design specifications and documentation are licensed under CC BY 4.0. Retain [LICENSE](LICENSE), [LICENSE-DOCS](LICENSE-DOCS) and [NOTICE](NOTICE), including the frozen Cosmos attribution. See [the extraction plan](docs/plans/0001-shared-ui-extraction.md), [app-ui provenance](app-ui/source-provenance.json) and [Design provenance](design-spec/provenance.json).
 
@@ -27,7 +27,7 @@ implementation("app.simt:app-ui:0.3.0")
 For web projects using Node 22.20+:
 
 ```sh
-npm install @simt-dev/web-ui@0.1.0
+npm install @simt-dev/web-ui@0.2.0
 ```
 
 ```js
