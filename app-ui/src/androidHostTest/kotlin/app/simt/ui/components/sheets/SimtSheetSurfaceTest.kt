@@ -1,0 +1,221 @@
+package app.simt.ui.components.sheets
+
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipeWithVelocity
+import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.CosmosTier
+import app.simt.ui.effects.LocalCosmosTier
+import app.simt.ui.effects.LocalSurfaceLeaving
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w400dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class SimtSheetSurfaceTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private var shown by mutableStateOf(true)
+    private var dismissals = 0
+    private var leaving = false
+
+    private fun setSheet(
+        edge: SheetEdge = SheetEdge.Bottom,
+        tier: CosmosTier = CosmosTier.FULL,
+        rows: Int = 3,
+        isBlocking: Boolean = false,
+        confirm: () -> Boolean = { true },
+        onSave: (() -> Unit)? = null,
+    ) {
+        compose.setContent {
+            CompositionLocalProvider(LocalCosmosTier provides tier) {
+                MaterialTheme {
+                    if (shown) {
+                        SimtSheetSurface(
+                            title = "Sheet",
+                            edge = edge,
+                            isBlocking = isBlocking,
+                            confirmDismiss = confirm,
+                            onSave = onSave,
+                            onDismissRequest = {
+                                dismissals++
+                                shown = false
+                            },
+                        ) {
+                            leaving = LocalSurfaceLeaving.current
+                            repeat(rows) { Text("Row $it", Modifier.height(100.dp)) }
+                        }
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    /** A slow pull, so that only the distance decides. */
+    private fun TouchInjectionScope.pull(distance: Float) {
+        down(center)
+        repeat(20) {
+            moveBy(androidx.compose.ui.geometry.Offset(0f, distance / 20), delayMillis = 100)
+        }
+        up()
+    }
+
+    private fun pullOn(
+        text: String,
+        dp: Int,
+    ) {
+        compose.onNodeWithText(text).performTouchInput { pull(dp.dp.toPx()) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun `the exit plays, then the caller is told once`() {
+        setSheet()
+        compose.mainClock.autoAdvance = false
+
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.mainClock.advanceTimeBy(64)
+        compose.waitForIdle()
+
+        assertEquals(0, dismissals)
+        assertTrue(leaving)
+
+        compose.mainClock.advanceTimeBy(160)
+        compose.waitForIdle()
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `a short pull brings the sheet back`() {
+        setSheet()
+
+        pullOn("Sheet", 60)
+
+        assertEquals(0, dismissals)
+        compose.onNodeWithText("Sheet").assertExists()
+    }
+
+    @Test
+    fun `a pull past a third by the header closes it`() {
+        setSheet()
+
+        pullOn("Sheet", 300)
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `a pull past a third by content at its start closes it`() {
+        setSheet()
+
+        pullOn("Row 0", 300)
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `a short fling closes it`() {
+        setSheet()
+
+        compose.onNodeWithText("Sheet").performTouchInput {
+            swipeWithVelocity(center, center.copy(y = center.y + 80.dp.toPx()), 3000.dp.toPx())
+        }
+        compose.waitForIdle()
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `scrolled content scrolls back before it pulls the sheet`() {
+        setSheet(rows = 20)
+        compose.onNodeWithText("Row 3").performTouchInput { swipeUp() }
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Sheet").assertExists()
+        compose.onNodeWithText("Row 5").performTouchInput { pull(200.dp.toPx()) }
+        compose.waitForIdle()
+
+        assertEquals(0, dismissals)
+    }
+
+    @Test
+    fun `a top sheet closes when pulled up`() {
+        setSheet(edge = SheetEdge.Top)
+
+        pullOn("Sheet", -300)
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `a blocked sheet does not follow a pull`() {
+        setSheet(isBlocking = true)
+
+        pullOn("Sheet", 300)
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.waitForIdle()
+
+        assertEquals(0, dismissals)
+    }
+
+    @Test
+    fun `a question keeps the sheet for a pull and for the close button`() {
+        var asked = 0
+        setSheet(confirm = { asked++ < 0 })
+
+        pullOn("Sheet", 300)
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.waitForIdle()
+
+        assertEquals(2, asked)
+        assertEquals(0, dismissals)
+        compose.onNodeWithText("Row 0").assertExists()
+    }
+
+    @Test
+    fun `saving closes without the question`() {
+        var saved = 0
+        setSheet(confirm = { false }, onSave = { saved++ })
+
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+
+        assertEquals(1, saved)
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    fun `a static sheet closes at once`() {
+        setSheet(tier = CosmosTier.STATIC)
+        compose.mainClock.autoAdvance = false
+
+        compose.onNodeWithContentDescription("Close").performClick()
+        compose.mainClock.advanceTimeBy(48)
+        compose.waitForIdle()
+
+        assertEquals(1, dismissals)
+    }
+}

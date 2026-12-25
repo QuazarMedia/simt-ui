@@ -570,6 +570,8 @@ final val app.simt.ui.components.layout/app_simt_ui_components_layout_SwipeActio
 final val app.simt.ui.components/app_simt_ui_components_TopOverlayToolToggle$stableprop // app.simt.ui.components/app_simt_ui_components_TopOverlayToolToggle$stableprop|#static{}app_simt_ui_components_TopOverlayToolToggle$stableprop[0]
 final val app.simt.ui.effects/LocalCosmosTier // app.simt.ui.effects/LocalCosmosTier|{}LocalCosmosTier[0]
     final fun <get-LocalCosmosTier>(): androidx.compose.runtime/ProvidableCompositionLocal<app.simt.ui.effects/CosmosTier> // app.simt.ui.effects/LocalCosmosTier.<get-LocalCosmosTier>|<get-LocalCosmosTier>(){}[0]
+final val app.simt.ui.effects/LocalSurfaceLeaving // app.simt.ui.effects/LocalSurfaceLeaving|{}LocalSurfaceLeaving[0]
+    final fun <get-LocalSurfaceLeaving>(): androidx.compose.runtime/ProvidableCompositionLocal<kotlin/Boolean> // app.simt.ui.effects/LocalSurfaceLeaving.<get-LocalSurfaceLeaving>|<get-LocalSurfaceLeaving>(){}[0]
 final val app.simt.ui.effects/LocalUiHapticsEnabled // app.simt.ui.effects/LocalUiHapticsEnabled|{}LocalUiHapticsEnabled[0]
     final fun <get-LocalUiHapticsEnabled>(): androidx.compose.runtime/ProvidableCompositionLocal<kotlin/Boolean> // app.simt.ui.effects/LocalUiHapticsEnabled.<get-LocalUiHapticsEnabled>|<get-LocalUiHapticsEnabled>(){}[0]
 final val app.simt.ui.effects/LocalUiMotionEnabled // app.simt.ui.effects/LocalUiMotionEnabled|{}LocalUiMotionEnabled[0]

@@ -1,10 +1,6 @@
 package app.simt.ui.components.dialogs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,21 +24,31 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import app.simt.ui.components.GradientDivider
+import app.simt.ui.components.SurfaceMotion
+import app.simt.ui.components.SurfaceTransition
 import app.simt.ui.components.canopyGlass
-import app.simt.ui.effects.LocalCosmosTier
-import app.simt.ui.effects.SimtMotion
+import app.simt.ui.components.leavingSemantics
+import app.simt.ui.components.rememberSurfaceMotion
+import app.simt.ui.components.rememberSurfaceTransition
+import app.simt.ui.components.swallowTouches
+import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +70,9 @@ public enum class SimtDialogVariant {
  * Canonical centered glass dialog surface (Layer 1) — the single source of truth for the app's
  * centered panel dialogs. It owns the modal mechanics once (platform/nav window hosting, window
  * animation suppression, tier-aware entrance/exit) and renders one of the [SimtDialogVariant]
- * panels on top.
+ * panels on top. Back, a tap outside and the close button play the exit before their callback;
+ * [LocalSurfaceLeaving] is `true` for the content meanwhile. The action buttons are the caller's,
+ * so a caller that removes the dialog from them gets no exit.
  *
  * Prefer the Layer-2 presets ([ConfirmDialog], [PromptDialog], [ActionListDialog], …) over calling
  * this directly; reach for `SimtDialog` when you need a bespoke panel.
@@ -76,6 +84,8 @@ public enum class SimtDialogVariant {
  *   false when already hosted by a Navigation Compose `dialog<>` destination to avoid a double scrim.
  * @param usePlatformDefaultWidth When false, callers can size the panel relative to the full window
  *   through [modifier].
+ * @param confirmDismiss Asked before Back, a tap outside and the close button. `false` keeps the
+ *   dialog, for example to ask the person first.
  */
 @Composable
 public fun SimtDialog(
@@ -93,10 +103,22 @@ public fun SimtDialog(
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     usePlatformDefaultWidth: Boolean = true,
+    confirmDismiss: () -> Boolean = { true },
 ) {
+    val motion = rememberSurfaceMotion()
+    val transition = rememberSurfaceTransition(motion, returnsIfKept = true)
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    val currentOnClose by rememberUpdatedState(onClose)
+
+    fun requestClose(then: () -> Unit) {
+        if (!transition.isLeaving && confirmDismiss()) transition.close(then = then)
+    }
+
     CosmosDialogWindow(
         wrapInDialog = wrapInDialog,
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { requestClose { currentOnDismissRequest() } },
+        transition = transition,
+        motion = motion,
         dismissOnBackPress = dismissOnBackPress,
         dismissOnClickOutside = dismissOnClickOutside,
         usePlatformDefaultWidth = usePlatformDefaultWidth,
@@ -117,7 +139,7 @@ public fun SimtDialog(
                 GlassPanel(
                     modifier = modifier,
                     accent = accentColor,
-                    onClose = onClose,
+                    onClose = onClose?.let { { requestClose { currentOnClose?.invoke() } } },
                     content = text ?: {},
                 )
         }
@@ -126,12 +148,14 @@ public fun SimtDialog(
 
 /**
  * Shared modal mechanics for every [SimtDialog] variant: optional platform [Dialog] hosting, a
- * suppressed platform/nav window animation, and the tier-aware Cosmos scale+fade entrance.
+ * suppressed platform/nav window animation, and the tier-aware entrance and exit.
  */
 @Composable
 private fun CosmosDialogWindow(
     wrapInDialog: Boolean,
     onDismissRequest: () -> Unit,
+    transition: SurfaceTransition,
+    motion: SurfaceMotion,
     dismissOnBackPress: Boolean,
     dismissOnClickOutside: Boolean,
     usePlatformDefaultWidth: Boolean,
@@ -147,37 +171,51 @@ private fun CosmosDialogWindow(
                     usePlatformDefaultWidth = usePlatformDefaultWidth,
                 ),
         ) {
-            CosmosDialogEntrance(content)
+            CosmosDialogSurface(transition, motion, content)
         }
     } else {
-        CosmosDialogEntrance(content)
+        CosmosDialogSurface(transition, motion, content)
     }
 }
 
 @Composable
-private fun CosmosDialogEntrance(content: @Composable () -> Unit) {
-    // The Cosmos entrance below replaces the platform window animation (also suppresses the host
-    // nav dialog's default window animation when wrapInDialog is false).
-    val view = LocalView.current
-    SideEffect {
-        (view.parent as? DialogWindowProvider)?.window?.setWindowAnimations(0)
+private fun CosmosDialogSurface(
+    transition: SurfaceTransition,
+    motion: SurfaceMotion,
+    content: @Composable () -> Unit,
+) {
+    // This entrance replaces the platform window animation (also suppresses the host nav dialog's
+    // default window animation when wrapInDialog is false).
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect { window?.setWindowAnimations(0) }
+
+    // The panel does not fill the window, so the window keeps its dark layer and fades it.
+    LaunchedEffect(window) {
+        val attributes = window?.attributes ?: return@LaunchedEffect
+        if (attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND == 0) return@LaunchedEffect
+        val full = attributes.dimAmount
+        snapshotFlow { transition.progress.value }.collect { window.setDimAmount(full * it) }
     }
 
-    val tier = LocalCosmosTier.current
-    val transitionState =
-        remember {
-            // STATIC tier starts visible: zero animation cost on low-end devices.
-            MutableTransitionState(!tier.allowsEntranceAnimations).apply { targetState = true }
-        }
-
-    AnimatedVisibility(
-        visibleState = transitionState,
-        enter =
-            fadeIn(SimtMotion.enterSpec()) +
-                scaleIn(initialScale = 0.92f, animationSpec = SimtMotion.enterSpec()),
-        exit = fadeOut(SimtMotion.exitSpec()),
+    val isLeaving = transition.isLeaving
+    Box(
+        modifier =
+            Modifier
+                .leavingSemantics(isLeaving)
+                .graphicsLayer {
+                    val shown = transition.progress.value
+                    alpha = shown
+                    if (motion == SurfaceMotion.TRAVEL) {
+                        scaleX = CENTRED_START_SCALE + (1f - CENTRED_START_SCALE) * shown
+                        scaleY = scaleX
+                    }
+                },
+        propagateMinConstraints = true,
     ) {
-        content()
+        CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving, content = content)
+        if (isLeaving) {
+            Box(Modifier.matchParentSize().swallowTouches())
+        }
     }
 }
 

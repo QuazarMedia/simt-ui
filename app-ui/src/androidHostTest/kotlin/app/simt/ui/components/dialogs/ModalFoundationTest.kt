@@ -68,6 +68,8 @@ class ModalFoundationTest {
 
         // The default dismiss button carries the "Cancel" content description.
         compose.onNodeWithContentDescription("Cancel").performTouchInput { click() }
+        // The panel leaves first.
+        compose.waitForIdle()
         assertEquals(1, closed)
     }
 

@@ -35,10 +35,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.CosmosTier
+import app.simt.ui.effects.HAPTIC_COOLDOWN_MS
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -109,6 +111,10 @@ class SwipeActionsTest {
     }
 
     private fun left(row: Int): Dp = compose.onNodeWithText("Row $row", useUnmergedTree = true).getUnclippedBoundsInRoot().left
+
+    /** The same haptic plays once in this time in the whole process, so an earlier test can take it. */
+    @Before
+    fun waitForHaptics() = Thread.sleep(HAPTIC_COOLDOWN_MS)
 
     @Test
     fun aSwipeFromTheEndOpensAndRunsNothing() {
