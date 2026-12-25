@@ -22,7 +22,7 @@ internal class AngleFollowerCore(
     var isAsleep: Boolean = true
         private set
 
-    /** Every new target lands at once. */
+    /** Every new target lands at once, except one so near that nobody could see the step. */
     var snaps: Boolean = false
 
     /** A single target step larger than this lands at once. */
@@ -30,6 +30,8 @@ internal class AngleFollowerCore(
 
     private var omega = 0.0
     private var targetDirection = 0.0
+    private var quietPosition = position
+    private var quietSeconds = 0.0
 
     var maxLagMillis: Int = 0
         set(value) {
@@ -48,10 +50,13 @@ internal class AngleFollowerCore(
         val step = shortestTurn(degrees - target)
         target += step
         if (step != 0.0) targetDirection = step.sign
+        if (isAsleep && abs(target - position) <= WAKE_DEGREES) return
         if (snaps || abs(step) > landsAboveStep) {
             land()
-        } else if (isAsleep && abs(target - position) > WAKE_DEGREES) {
+        } else if (isAsleep) {
             isAsleep = false
+            quietPosition = position
+            quietSeconds = 0.0
         }
     }
 
@@ -90,6 +95,19 @@ internal class AngleFollowerCore(
         } else {
             position = target + nextError
             velocity = nextVelocity
+            restIfQuiet(seconds)
+        }
+    }
+
+    /** Samples that only shake around one angle never let the follower arrive, so it rests where it is. */
+    private fun restIfQuiet(seconds: Double) {
+        quietSeconds += seconds
+        if (abs(position - quietPosition) > QUIET_DEGREES) {
+            quietPosition = position
+            quietSeconds = 0.0
+        } else if (quietSeconds >= QUIET_SECONDS && abs(target - position) <= WAKE_DEGREES) {
+            velocity = 0.0
+            isAsleep = true
         }
     }
 
@@ -102,6 +120,8 @@ internal class AngleFollowerCore(
     private companion object {
         // Less than one pixel at the edge of a dial on a phone, so sensor noise draws no frames.
         const val WAKE_DEGREES = 0.1
+        const val QUIET_DEGREES = 0.05
+        const val QUIET_SECONDS = 0.25
         const val ARRIVED_DEGREES = 0.02
         const val ARRIVED_DEGREES_PER_SECOND = 0.5
         const val MAX_FRAME_GAP_SECONDS = 0.25

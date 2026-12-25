@@ -167,6 +167,41 @@ class AngleFollowerCoreTest {
     }
 
     @Test
+    fun aShakingSampleComesToRestAndASlowTurnDoesNot() {
+        val shaking = core()
+        shaking.follow(20f)
+        repeat(240) { frame ->
+            shaking.follow(if (frame % 2 == 0) 20.06f else 19.94f)
+            shaking.advance(1.0 / 120)
+        }
+        assertTrue(shaking.isAsleep)
+        assertEquals(20.0, shaking.position, 0.1)
+        assertEquals(0.0, shaking.velocity, 0.0)
+
+        val turning = core()
+        repeat(480) { frame ->
+            turning.follow(frame / 120f)
+            turning.advance(1.0 / 120)
+            if (frame > 60) assertFalse("rests at frame $frame", turning.isAsleep)
+        }
+    }
+
+    @Test
+    fun withoutMotionNoiseDoesNotMoveItAndARealTurnLandsAtOnce() {
+        val core = core(10f)
+        core.snaps = true
+        listOf(10.03f, 9.95f, 10.09f).forEach { sample ->
+            core.follow(sample)
+            assertEquals(10.0, core.position, 0.0)
+            assertEquals(sample.toDouble(), core.target, 1e-5)
+        }
+
+        core.follow(10.4f)
+        assertEquals(10.4, core.position, 1e-5)
+        assertTrue(core.isAsleep)
+    }
+
+    @Test
     fun aThousandTurnsStayExact() {
         val core = core()
         for (step in 1..36_000) {
