@@ -168,6 +168,7 @@
 
 ### Added
 
+- `LongPressTooltip`: names a button on a long press, without clicking it or adding a node for a screen reader. `VerticalTwinControl`, `LockButton` and `MoreActionsMenu` use it.
 - `LocalSurfaceLeaving`: `true` for the content of a dialog or a sheet that is on its way out.
 - `ContentDialog`, `SimtDialog` and `SimtSheetSurface` take `confirmDismiss`, asked before the surface closes.
 - `SimtSheetSurface` can be pulled back to its edge to close it.
