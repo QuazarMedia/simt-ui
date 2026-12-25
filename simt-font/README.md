@@ -58,10 +58,12 @@ derivation, ship the license, do not sell the fonts by themselves).
   mark and kerning pair of the other two. Its nib, counters and spacing stand a third of the way
   from Regular to Bold. Applications that group fonts only as Regular and Bold list it as
   "Simt Font Medium".
-- **A calmer period and colon.** The period, the colon, the ellipsis and the dot of both
-  semicolons stand on a level foot, with only their tops cut at the bearing, in every weight. Their slanted
-  feet met the line at one corner and looked unsettled in Bold headings. No advance changes, and
-  the dots of letters, the comma, ! and ? keep the slant.
+- **Calmer punctuation.** Every dot of punctuation, in both scripts and every weight, stands on a
+  level foot, with only its top cut at the bearing: the period, colon, ellipsis, ! and ?, the
+  commas and quotes, ·, • and ÷, and ٪ ؉ ﴿ ﴾. Their slanted feet met the line at one corner and
+  looked unsettled in Bold headings. The turned marks ¡ ¿ ‘ “ ، ؛ keep their dots upright. No
+  advance changes. The dots of letters keep the full slant; the comma accents, as in ţ and ď,
+  follow the comma.
 
 ## What's new in 0.7.0
 
@@ -283,7 +285,7 @@ outlines and the consistency of the proportions. Every glyph is redrawn.
    It rises to the right in Latin and to the left in Arabic, the reading direction of each script.
 2. **One nib.** An oval nib draws every stroke in both scripts, so horizontals run thinner
    than verticals and arches and bowls thin as they leave a stem. Latin and Arabic share its
-   weight and the square, slanted dot. The period and the colon keep its cut top on a
+   weight and the square, slanted dot. The dots of punctuation keep its cut top on a
    level foot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
 4. **Matched heights.** Alef, lam and kaf reach the Latin cap height and the teeth stand at

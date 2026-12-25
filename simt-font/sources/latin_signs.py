@@ -1,10 +1,10 @@
 """Simt Latin: punctuation and symbols.
 
-The period, the colon, the ellipsis and the semicolon's dot are full points,
-flat-footed with a cut top. The rest is built on the nuqta,
-the parallelogram dot the two scripts share: the comma is one with a falling
+Every dot of punctuation is the full point, the nuqta set on a level foot with
+its top cut at the bearing: the period is one, the comma is one with a falling
 tail, the quotes are commas raised to the cap height, the divide and the
-bullet are nuqtas at the math axis. Operators share one advance so they tabulate.
+bullet have theirs at the math axis. A turned mark turns its stroke or its
+tail and keeps its point upright. Operators share one advance so they tabulate.
 """
 import math
 
@@ -17,6 +17,7 @@ from latin_upper import g_C, g_M, g_R, g_T
 MATH = 300            # centre of the operators
 DASH = 280            # centre of the hyphen and the dashes
 TOP, FOOT = ASC, -150  # brackets, parentheses and braces
+TAIL = 150            # how far a comma's tail falls below its dot
 
 
 def _wd(b):
@@ -26,10 +27,6 @@ def _wd(b):
 def dot_y(d):
     """Centre height at which a nuqta of size d stands on the baseline."""
     return d * 0.5 + d * math.tan(math.radians(CUT)) / 2
-
-
-def _dot_h(d):
-    return 2 * dot_y(d)
 
 
 def small(P, fn, scale, weight=0.82):
@@ -59,21 +56,24 @@ def g_period(P, name="period", uni=0x2E):
     return b.fit(name, uni, "S", "S")
 
 
-def comma_at(b, x, y_base):
-    """A nuqta standing on y_base with a tail that falls to the left."""
+def comma_at(b, x, y_base, turned=False):
+    """A full point standing on y_base with a tail that falls to the left;
+    turned, the tail rises to the right instead, and the point's top falls
+    away from it: rising, it would stand up beside the tail as a spike."""
     d = b.P["dot"]
-    yc = y_base + dot_y(d)
-    b.dot(x, yc)
+    h = point_h(d)
+    b.point(x, y_base, lean=-1 if turned else 1)
     xr = b.x(x) + d / 2
-    s = d * math.tan(math.radians(CUT)) / 2
+    yc = y_base + h / 2
     # the tail: the dot's right edge carried down into a falling point
-    b.c.append(Contour([
+    tail = [Contour([
         (xr, yc, True),
         (xr - d * 0.6, yc - d * 0.15, True),
-        (xr - d * 0.66, y_base - 150, True),
-        (xr - d * 0.44, y_base - 150, True),
-        (xr, yc - d / 2 + s, True),
-    ]))
+        (xr - d * 0.66, y_base - TAIL, True),
+        (xr - d * 0.44, y_base - TAIL, True),
+        (xr, y_base, True),
+    ])]
+    b.c += rotated180(tail, b.x(x), yc) if turned else tail
 
 
 def g_comma(P, name="comma", uni=0x2C, y=0):
@@ -107,42 +107,44 @@ def g_ellipsis(P):
 
 def g_periodcentered(P):
     b = B(P)
-    b.dot(0, X / 2 + 20)
+    b.point(0, X / 2 + 20 - point_h(P["dot"]) / 2)
     return b.fit("periodcentered", 0xB7, "S", "S")
 
 
 def g_bullet(P):
     b = B(P)
-    b.dot(0, MATH, P["dot"] * 1.55)
+    d = P["dot"] * 1.55
+    b.point(0, MATH - point_h(d) / 2, d)
     return b.fit("bullet", 0x2022, "S", "S")
 
 
 def g_exclam(P):
     b = B(P)
-    d = P["dot"]
     p = b.path((0, CAP)).L((0, 230))
     b.stroke(p, b.W * 1.04, profile=[(0.0, 1.0), (1.0, 0.7)])
-    b.dot(0, dot_y(d))
+    b.point(0, 0)
     return b.fit("exclam", 0x21, "S", "S")
 
 
 def g_question(P):
     b = B(P)
-    d = P["dot"]
     W = _wd(b)
     yt = CAP + OVC - b.H / 2
     p = b.spline([(W / 2, CAP - 150, 78), (190, yt, 0), (360, CAP - 175, -90),
                   (230, 365, -150, 0.95), (200, 250, -90)], 1.04)
     b.stroke(p, start=("tilt", 10), end="butt")
-    b.dot(200, dot_y(d))
+    b.point(200, 0)
     return b.fit("question", 0x3F, "T", "O")
 
 
 def _turned(g, name, uni):
     """¡ and ¿: turned, so the dot stands at the x-height and the stroke falls
-    below the baseline."""
+    below the baseline. The dot, drawn last, takes its place there upright."""
     x0, _, x1, _ = bbox(g.contours)
+    point = g.contours[-1:]
     g.contours = shift(rotated180(g.contours, (x0 + x1) / 2, CAP / 2), 0, -(CAP - X))
+    there, here = bbox(g.contours[-1:]), bbox(point)
+    g.contours[-1:] = shift(point, there[0] - here[0], there[1] - here[1])
     g.name, g.uni = name, [uni]
     return refit(g, g.adv - x1, x0)
 
@@ -157,20 +159,13 @@ def g_questiondown(P):
 
 # ---------------------------------------------------------------- quotes
 
-def _quote_shape(b, x):
-    """A comma whose dot tops out at the cap height."""
-    d = b.P["dot"]
-    comma_at(b, x, CAP - _dot_h(d))
-
-
 def _quotes(P, name, uni, n=1, turned=False, base=False):
     b = B(P)
     gap = P["dot"] / b.sx + 60
+    # a comma whose dot, or whose rising tail, tops out at the cap height
+    foot = CAP - point_h(P["dot"]) - (TAIL if turned else 0)
     for i in range(n):
-        _quote_shape(b, i * gap)
-    if turned:
-        x0, y0, x1, y1 = bbox(b.c)
-        b.c = rotated180(b.c, (x0 + x1) / 2, (y0 + y1) / 2)
+        comma_at(b, i * gap, foot, turned)
     if base:
         y0 = bbox(b.c)[1]
         b.c = shift(b.c, 0, -150 - y0)
@@ -398,9 +393,9 @@ def g_divide(P):
     b = B(P)
     d = P["dot"]
     _hbar(b, MATH)
-    gap = b.H / 2 + 46 + dot_y(d)
-    b.dot(290, MATH + gap)
-    b.dot(290, MATH - gap)
+    gap = b.H / 2 + 50
+    b.point(290, MATH + gap)
+    b.point(290, MATH - gap - point_h(d))
     return _ops(b, "divide", 0xF7)
 
 

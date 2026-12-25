@@ -13,7 +13,7 @@
 
 ### Changed
 
-- `simt-font`: the period, the colon, the ellipsis and the dot of the Latin and Arabic semicolons stand on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. No advance changes.
+- `simt-font`: every dot of punctuation, Latin and Arabic, stands on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. The comma accents, as in ţ and ď, follow the comma. No advance changes.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
 - The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.

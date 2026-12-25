@@ -290,33 +290,38 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 
 def check_points(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    """The period, the colon, the ellipsis and the semicolon's dot, in both
-    scripts, stand on a level foot, their tops cut at the bearing: rising to
-    the right, and to the left in the Arabic semicolon."""
+    """Every dot of punctuation stands on a level foot, its top cut at the
+    bearing: rising to the right, and to the left in an Arabic mark. A mark
+    that is turned keeps its dot upright, and the dot of a comma, which its
+    tail runs into, shows its foot beside or under the tail."""
     d = font_build.WEIGHTS[style]["dot"]
-    rise = d * math.tan(math.radians(CUT))
-    low, high = d - rise / 2, d + rise / 2
-    want = {".": [0], ":": [0, X - high], "…": [0, 0, 0], ";": [X - high], "؛": [0]}
+    slope = math.tan(math.radians(CUT))
+    count = {".": 1, ":": 2, "…": 3, ";": 1, "!": 1, "?": 1, "¡": 1, "¿": 1, "·": 1, "•": 1, "÷": 2,
+             "؛": 1, "؟": 1, "٪": 2, "؉": 3}
+    feet = {",": 1, ";": 1, "’": 1, "‘": 1, "”": 2, "“": 2, "‚": 1, "„": 2, "،": 1, "؛": 1, "٫": 1, "٬": 1}
+    turned = "‘“،؛"
     off = []
-    for ch, feet in want.items():
-        left, right = (high, low) if ch == "؛" else (low, high)
+    for ch in sorted(set(count) | set(feet)):
         pen = RecordingPen()
         glyphset[name_of(font, ch)].draw(pen)
-        found, corners = [], []
+        points, soles, corners = 0, 0, []
         for op, args in pen.value:
             if op in ("moveTo", "lineTo"):
                 corners.append(args[0])
             elif op == "closePath":
                 x0, x1 = min(x for x, _ in corners), max(x for x, _ in corners)
-                sides = [sorted(y for x, y in corners if x == at) for at in (x0, x1)]
-                if (len(corners) == 4 and [len(s) for s in sides] == [2, 2] and sides[0][0] == sides[1][0]
-                        and abs(x1 - x0 - d) <= 1
-                        and all(abs(s[1] - s[0] - h) <= 1 for s, h in zip(sides, (left, right)))):
-                    found.append(sides[0][0])
+                (l0, l1), (r0, r1) = [(min(ys), max(ys)) for ys in
+                                      ([y for x, y in corners if x == at] for at in (x0, x1))]
+                rise = (x1 - x0) * slope * (-1 if ch in "؛؟٪؉" else 1)
+                points += len(corners) == 4 and l0 == r0 and abs(r1 - l1 - rise) <= 2
+                level = [abs(b[0] - a[0]) for a, b in zip(corners, corners[1:] + corners[:1]) if a[1] == b[1]]
+                soles += len(corners) > 4 and any(w >= d * (0.95 if ch in turned else 0.3) for w in level)
                 corners = []
-        if len(found) != len(feet) or any(abs(a - b) > 1 for a, b in zip(sorted(found), feet)):
-            off.append(f"{ch} {sorted(found)} not {[round(f) for f in feet]}")
-    check(f"{style} full points stand on a level foot under a cut top", not off, ", ".join(off))
+            else:
+                corners.append(args[-1])
+        if points != count.get(ch, 0) or soles < feet.get(ch, 0):
+            off.append(f"{ch} {points} points, {soles} feet")
+    check(f"{style} the dots of punctuation stand on a level foot under a cut top", not off, ", ".join(off))
 
 
 # ---------------------------------------------------------------- marks
