@@ -25,8 +25,14 @@ import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
 import app.simt.ui.theme.SimtSpacing
+import app.simt.ui.utils.fullScreenTopInsets
 
-/** A full-screen layout with caller-owned title, background, actions and content. */
+/**
+ * A full-screen layout with caller-owned title, background, actions and content.
+ *
+ * @param showsBars false puts the title and the actions away, for example to leave the room above the
+ *   keyboard to results. [content] keeps its place in the composition, and with it the focus.
+ */
 @Composable
 public fun AppScreen(
     title: String,
@@ -45,6 +51,7 @@ public fun AppScreen(
     isScrollable: Boolean = true,
     headerContentCard: (@Composable () -> Unit)? = null,
     background: (@Composable (Modifier) -> Unit)? = null,
+    showsBars: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val contentScrollState = rememberScrollState()
@@ -59,18 +66,22 @@ public fun AppScreen(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
         ) {
-            TopOverlayHeader(
-                title = title,
-                subtitle = subtitle,
-                onClose = onDismissRequest,
-                icon = headerIcon,
-                tools = headerTools,
-                contentCard = headerContentCard,
-            )
+            if (showsBars) {
+                TopOverlayHeader(
+                    title = title,
+                    subtitle = subtitle,
+                    onClose = onDismissRequest,
+                    icon = headerIcon,
+                    tools = headerTools,
+                    contentCard = headerContentCard,
+                )
 
-            HorizontalDivider(
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-            )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                )
+            } else {
+                Box(Modifier.fullScreenTopInsets())
+            }
 
             Box(
                 modifier =
@@ -90,7 +101,7 @@ public fun AppScreen(
                                     .fillMaxWidth()
                                     .steadyVerticalScroll(contentScrollState)
                                     .padding(horizontal = SimtSpacing.x16)
-                                    .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
+                                    .padding(top = if (showsBars) SimtSpacing.x16 else SimtSpacing.x4, bottom = SimtSpacing.x8),
                         ) {
                             content()
                         }
@@ -101,14 +112,14 @@ public fun AppScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = SimtSpacing.x16)
-                                .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
+                                .padding(top = if (showsBars) SimtSpacing.x16 else SimtSpacing.x4, bottom = SimtSpacing.x8),
                     ) {
                         content()
                     }
                 }
             }
 
-            if (onSave != null || onClose != null || customActions != null) {
+            if (showsBars && (onSave != null || onClose != null || customActions != null)) {
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
                 )
