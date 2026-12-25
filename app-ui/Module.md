@@ -146,6 +146,8 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `AppTabs` is a full-width row of `AppTabItem`s (label, optional badge and tooltip detail) with a line that glides to the selected tab. `AppTabPages` puts it over a pager: a tap on a tab and a swipe over the page do the same, a far tab is shown at once, and `header` stays between the tabs and the pages. It fills the height it is given, so its parent must not scroll. Use them for the parts of a screen, and `SimtSegmentedButton` for a choice inside one.
 
+`SimtReorderableColumn` is a short list whose items are held and dragged to another place (`dragLift`). `canLift` keeps headings where they are, `canMove` refuses places, and `onDrop` is the time to save. Always offer the same move as buttons or a menu too.
+
 ### Live capsule (`app.simt.ui.components.feedback`)
 
 `SimtLiveCapsule` is a small glass pill with a title and a value for an ongoing task, which opens in place into its detail with up to three `LiveCapsuleAction`s (`capsuleMorph`). A tap on its head, a tap outside or Back closes it; it never opens by itself. The detail is a focusable popup, so nothing behind it moves and a tap outside is not passed on. The state is the caller's (`expanded`) or remembered. `onSizeChange` gives the closed size, and zero when it leaves. It uses no blur.
