@@ -196,6 +196,7 @@
 - `AppTabs` and `AppTabPages` (with `AppTabItem`): a full-width row of tabs with badges and tooltips, alone or over pages that slide by tap and by swipe.
 - `MapToolbox`: the column of buttons over a map, in the colours of the theme. `MapControlButton` also takes its own content, such as a needle that turns.
 - `MapScale`: the scale of a map, a length over a line, without a surface or a border.
+- `SimtReorderableColumn`, the published `reorderableRow` with `dragLift`: hold an item and drag it to another place, also past headings, while what is around it scrolls along.
 
 ### Changed
 

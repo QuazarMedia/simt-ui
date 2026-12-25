@@ -884,6 +884,10 @@ public final class app/simt/ui/components/layout/RowActionsKt {
 	public static final fun getLocalRowActions ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
+public final class app/simt/ui/components/layout/SimtReorderableColumnKt {
+	public static final fun SimtReorderableColumn (Ljava/util/List;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/layout/SwipeActionsKt {
 	public static final fun SwipeActions (Ljava/util/List;Lapp/simt/ui/components/layout/SwipeActionsState;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 	public static final fun closesSwipeActions (Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/layout/SwipeActionsState;)Landroidx/compose/ui/Modifier;
