@@ -7,13 +7,11 @@
 - Root [security policy](SECURITY.md) and [contribution guide](CONTRIBUTING.md), linked from the README with private reporting, release ownership and repository-hardening requirements.
 - Static publishing-workflow tests for immutable Action pins, exact package/version guards, pre-publication changelog validation, OIDC-only npm publication, step-scoped Maven credentials, retry behavior and npm Dependabot coverage.
 - npm Dependabot entries for `web-ui`, `design-spec` and `design-site`.
-- `simt-font`: Light (300) and Medium (500), so the family has four weights, each as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include them.
 
 - Font CDN on the design site: every package in `design-site/fonts.json` is published under `/font/<id>/` with a `font.css`, a `font.json` manifest, content-hashed immutable files, release-name aliases and its license, plus `/font/index.json`; family, weights, styles, variable axes and version are read from the font files themselves. `/font/*` answers with `Access-Control-Allow-Origin: *` so any origin can load the fonts. Simt Font is the first entry.
 
 ### Changed
 
-- `simt-font`: every dot of punctuation, Latin and Arabic, stands on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. The comma accents, as in ţ and ď, follow the comma. No advance changes.
 - The publication audit accepts five owner-approved Android dependencies by exact name (Play app-update, coroutines Play Services, Credential Manager Play Services, Google ID and qrose); every other dependency outside the public Kotlin, Compose and AndroidX groups is still rejected.
 - The `app-ui` release job installs the pinned font tooling, which the script tests behind `releaseCheck` import.
 - Extended the namespaced tag workflow to publish both `app.simt:app-ui` and `@simt-dev/web-ui`, with exact registry/version checks and retry-safe GitHub Release creation or updates.
@@ -49,6 +47,17 @@
   a separately importable responsive RTL-safe stylesheet.
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
+
+## simt-font 0.8.0 — 2026-12-25
+
+### Added
+
+- Font software version `2.300` (project release `0.8.0`). Light (300) and Medium (500), so the family has four weights, each as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include them.
+- A check that every dot of punctuation stands on a level foot under a cut top, which fails on 2.200.
+
+### Changed
+
+- Every dot of punctuation, Latin and Arabic, stands on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. The comma accents, as in ţ and ď, follow the comma. No advance changes.
 
 ## simt-font 0.7.0 — 2026-12-22
 
