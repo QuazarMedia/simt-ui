@@ -66,12 +66,71 @@ val publicationAudit =
         )
     }
 
+tasks.register("checkSpacing") {
+    group = "verification"
+    description = "Fails on a padding or gap written as a number instead of a step of `SimtSpacing`."
+
+    val root = project.rootDir
+
+    doLast {
+        val call = Regex("""(?<!\w)(padding|spacedBy|PaddingValues|Spacer)\(""")
+        val named = Regex("""\b\w*([pP]adding|[sS]pacing)(: Dp)? = [1-9]\d*\.dp\b(?!\.toPx)""")
+        val number = Regex("""(?<![\w.])(?!0\.dp)\d+(\.\d+)?\.dp\b""")
+
+        fun arguments(
+            text: String,
+            from: Int,
+        ): String {
+            var depth = 1
+            var at = from
+            while (at < text.length && depth > 0) {
+                if (text[at] == '(') {
+                    depth++
+                } else if (text[at] == ')') {
+                    depth--
+                }
+                at++
+            }
+            return text.substring(from, at)
+        }
+
+        val violations =
+            listOf("app-ui/src")
+                .map(root::resolve)
+                .asSequence()
+                .flatMap { it.walkTopDown() }
+                .filter { it.isFile && it.extension == "kt" }
+                .map { it.relativeTo(root).invariantSeparatorsPath to it }
+                .filter { (path, _) -> "/commonMain/" in path || "/androidMain/" in path || "/iosMain/" in path }
+                .flatMap { (path, file) ->
+                    val text = file.readText()
+                    val inCalls =
+                        call.findAll(text).filter { match ->
+                            val arguments = arguments(text, match.range.last + 1)
+                            // A spacer that is painted is a line, a dot or a drawing, and its number a size.
+                            val isPainted = match.groupValues[1] == "Spacer" && ("background(" in arguments || "draw" in arguments)
+                            number.containsMatchIn(arguments) && !isPainted
+                        }
+                    (inCalls + named.findAll(text)).map { match -> "$path:${text.substring(0, match.range.first).count { it == '\n' } + 1}" }
+                }.toSortedSet()
+
+        if (violations.isNotEmpty()) {
+            error(
+                buildString {
+                    appendLine("Use a step of `SimtSpacing` (app.simt.ui.theme) for every padding and gap, not a number of its own.")
+                    violations.forEach { appendLine(" - $it") }
+                },
+            )
+        }
+    }
+}
+
 tasks.named("assemble") {
     dependsOn(":design-site:assemble")
 }
 
 tasks.named("check") {
-    dependsOn(":app-ui:check", ":design-spec:check", ":design-site:check", ":web-ui:check", auditTests, sourceAudit)
+    dependsOn(":app-ui:check", ":design-spec:check", ":design-site:check", ":web-ui:check", "checkSpacing", auditTests, sourceAudit)
 }
 
 tasks.named("clean") {

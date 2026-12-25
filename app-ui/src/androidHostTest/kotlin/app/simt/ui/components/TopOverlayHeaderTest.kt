@@ -1,28 +1,35 @@
 package app.simt.ui.components
 
-import android.content.res.Configuration
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -31,9 +38,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
-import app.simt.ui.internal.platform.headerWidthFraction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -90,7 +97,6 @@ class TopOverlayHeaderTest {
                             isOn = true,
                             onClick = { replacement.add(it) },
                             iconTint = Color.Magenta,
-                            containerBrush = Brush.linearGradient(listOf(Color.Red, Color.Blue)),
                         )
                 }
         }
@@ -319,29 +325,125 @@ class TopOverlayHeaderTest {
     }
 
     @Test
-    fun widthPolicyTracksConfigurationWithoutChangingTheBoundedRoot() {
-        val orientation = mutableStateOf(Configuration.ORIENTATION_PORTRAIT)
-        var fraction = -1f
+    fun closeLeadsTitleIsCentredAndToolsEndTheBar() {
+        show(width = 440, tools = 1)
+
+        val bar = bounds("bar")
+        val close = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        val tool = compose.onNodeWithContentDescription("Tool 0").fetchSemanticsNode().boundsInRoot
+        assertTrue(close.left - bar.left < px(8.dp))
+        assertTrue(bar.right - tool.right < px(8.dp))
+        assertEquals(bar.center.x, bounds("title").center.x, 1f)
+    }
+
+    @Test
+    fun titleGivesWayToToolsWithoutOverlapAndDropsItsIconFirst() {
+        show(width = 328, tools = 3, title = "A rather long title for a narrow bar", subtitle = "And an equally long subtitle under it")
+
+        val title = bounds("title")
+        val firstTool = compose.onNodeWithContentDescription("Tool 0").fetchSemanticsNode().boundsInRoot
+        val close = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        assertTrue("$title starts after $close", title.left >= close.right)
+        assertTrue("$title ends before $firstTool", title.right <= firstTool.left)
+        compose.onNodeWithTag("icon").assertIsNotDisplayed()
+    }
+
+    @Test
+    fun barKeepsItsHeightWhateverItHolds() {
+        val subtitle = mutableStateOf<String?>(null)
+        val title = mutableStateOf("Short")
+        val tools = mutableStateOf(emptyList<TopOverlayToolToggle>())
         compose.setContent {
-            val configuration = Configuration(LocalConfiguration.current).apply { this.orientation = orientation.value }
-            CompositionLocalProvider(LocalConfiguration provides configuration) {
-                val current = headerWidthFraction()
-                SideEffect { fraction = current }
-                MaterialTheme {
-                    TopOverlayHeader("Title", {}, Modifier.size(320.dp, 100.dp).testTag("root"), applyTopInsets = false)
+            MaterialTheme {
+                Box(Modifier.width(360.dp)) {
+                    TopOverlayHeader(title.value, {}, Modifier.testTag("bar"), applyTopInsets = false, subtitle = subtitle.value, tools = tools.value)
                 }
             }
         }
-        compose.waitForIdle()
-        assertEquals(1f, fraction)
-        val root = compose.onNodeWithTag("root").fetchSemanticsNode().boundsInRoot
-        val portraitClose = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
-        compose.runOnIdle { orientation.value = Configuration.ORIENTATION_LANDSCAPE }
-        compose.waitForIdle()
-        assertEquals(0.5f, fraction)
-        val landscapeClose = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
-        assertEquals(root, compose.onNodeWithTag("root").fetchSemanticsNode().boundsInRoot)
-        assertEquals(root.width / 4, portraitClose.right - landscapeClose.right, 1f)
-        assertTrue(landscapeClose.right < root.right)
+        val height = bounds("bar").height
+        val long = "A title that is far too long to be written on a single line of a phone"
+        for (case in listOf("Short" to "Subtitle", long to null, long to long)) {
+            title.value = case.first
+            subtitle.value = case.second
+            tools.value = List(3) { TopOverlayToolToggle(it == 1, Icons.Default.Star, onClick = {}, contentDescription = "Tool $it") }
+            compose.waitForIdle()
+            assertEquals("$case", height, bounds("bar").height, 0.5f)
+        }
     }
+
+    @Test
+    fun wideScreensCapTheBarInTheMiddle() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.requiredWidth(900.dp).testTag("root")) {
+                    TopOverlayHeader("Title", {}, applyTopInsets = false, tools = listOf(TopOverlayToolToggle(false, Icons.Default.Star, onClick = {}, contentDescription = "Tool")))
+                }
+            }
+        }
+        val root = bounds("root")
+        val close = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        val tool = compose.onNodeWithContentDescription("Tool").fetchSemanticsNode().boundsInRoot
+        assertTrue(tool.right - close.left <= px(TopOverlayHeaderDefaults.MaxWidth))
+        assertEquals(close.left - root.left, root.right - tool.right, 1f)
+    }
+
+    @Test
+    fun titleIsOneLabelledButtonAndBackHasItsOwnName() {
+        var taps = 0
+        var backs = 0
+        compose.setContent {
+            MaterialTheme {
+                TopOverlayHeader(
+                    title = "Old Lighthouse",
+                    onClose = { backs++ },
+                    applyTopInsets = false,
+                    navigation = TopOverlayNavigation.Back,
+                    onTitleAreaClick = { taps++ },
+                    titleClickLabel = "Change target",
+                    titleTrailingIcon = Icons.Default.ArrowDropDown,
+                    titleModifier = Modifier.testTag("title"),
+                )
+            }
+        }
+        compose
+            .onNodeWithTag("title")
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(48.dp)
+            .assertTextContains("Old Lighthouse")
+            .assertContentDescriptionContains("Change target")
+            .performTouchInput { click() }
+        compose.onNodeWithContentDescription("Close").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Back").performTouchInput { click() }
+        assertEquals(1, taps)
+        assertEquals(1, backs)
+    }
+
+    private fun show(
+        width: Int,
+        tools: Int,
+        title: String = "Title",
+        subtitle: String? = "Subtitle",
+    ) {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.requiredWidth(width.dp)) {
+                    TopOverlayHeader(
+                        title = title,
+                        onClose = {},
+                        modifier = Modifier.testTag("bar"),
+                        applyTopInsets = false,
+                        subtitle = subtitle,
+                        icon = { Icon(Icons.Default.Info, null, Modifier.testTag("icon")) },
+                        tools = List(tools) { TopOverlayToolToggle(false, Icons.Default.Star, onClick = {}, contentDescription = "Tool $it") },
+                        titleModifier = Modifier.testTag("title"),
+                        outerPadding = PaddingValues(0.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+
+    private fun px(size: Dp) = with(compose.density) { size.toPx() }
 }

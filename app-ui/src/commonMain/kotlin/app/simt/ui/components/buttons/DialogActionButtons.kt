@@ -26,6 +26,7 @@ import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_close
 import app.simt.ui.resources.simt_ui_save
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -41,21 +42,23 @@ public fun CancelLinkButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    icon: ImageVector = Icons.Default.Close,
+    icon: ImageVector? = Icons.Default.Close,
     enabled: Boolean = true,
 ) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(SimtSpacing.x8))
+        }
         Text(label ?: stringResource(Res.string.simt_ui_cancel))
     }
 }
@@ -77,14 +80,14 @@ public fun CloseLinkButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = 48.dp),
         enabled = enabled,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
         Icon(
             imageVector = Icons.Default.Close,
             contentDescription = null,
             modifier = Modifier.size(18.dp),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(SimtSpacing.x8))
         Text(stringResource(Res.string.simt_ui_close))
     }
 }
@@ -103,7 +106,7 @@ public fun SaveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    icon: ImageVector = Icons.Default.Check,
+    icon: ImageVector? = Icons.Default.Check,
     enabled: Boolean = true,
     colors: ButtonColors? = null,
 ) {
@@ -115,14 +118,16 @@ public fun SaveButton(
                 .heightIn(min = 48.dp),
         enabled = enabled,
         colors = colors ?: ButtonDefaults.buttonColors(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
+        if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(modifier = Modifier.width(SimtSpacing.x8))
+        }
         Text(label ?: stringResource(Res.string.simt_ui_save))
     }
 }
@@ -166,7 +171,7 @@ public fun DialogActionButtons(
                     label = cancelLabel,
                     modifier = Modifier.testTag("modal_button_cancel"),
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(SimtSpacing.x8))
             }
             SaveButton(
                 onClick = onSave,

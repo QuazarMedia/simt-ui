@@ -15,9 +15,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.components.dialogs.ContentDialog
+import app.simt.ui.theme.SimtSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,9 +66,9 @@ public fun TimePickerField(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(top = 24.dp, bottom = 16.dp),
+                        .padding(top = SimtSpacing.x24, bottom = SimtSpacing.x16),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x16),
             ) {
                 TimePicker(state = timePickerState)
 

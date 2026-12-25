@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_city_name
 import app.simt.ui.resources.simt_ui_country_code_label
 import app.simt.ui.resources.simt_ui_country_code_placeholder
 import app.simt.ui.resources.simt_ui_enter_city_name
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -33,7 +33,7 @@ public fun CityCountryFields(
             maxLength = CITY_NAME_MAX_LENGTH,
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(SimtSpacing.x12))
 
         ClearableTextField(
             value = countryCode,

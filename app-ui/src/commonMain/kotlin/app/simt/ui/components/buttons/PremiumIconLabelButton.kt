@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun PremiumIconLabelButton(
@@ -30,7 +31,7 @@ public fun PremiumIconLabelButton(
     label: String,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
-    horizontalPadding: Dp = 12.dp,
+    horizontalPadding: Dp = SimtSpacing.x12,
     minWidth: Dp = 64.dp,
     isRedMode: Boolean = false,
     compact: Boolean = false,
@@ -83,7 +84,7 @@ public fun PremiumIconLabelButton(
                     .then(if (enabled) Modifier.background(premiumGradient) else Modifier)
                     .labelPadding(effectiveHorizontalPadding, verticalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 4.dp),
+            verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
         ) {
             Icon(
                 imageVector = icon,

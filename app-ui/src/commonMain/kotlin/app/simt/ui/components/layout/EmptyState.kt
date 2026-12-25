@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 /**
  * The action of an [EmptyState]. With a [label] it is a button with icon and text; without one it is
@@ -57,7 +58,7 @@ public fun EmptyState(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(vertical = 24.dp, horizontal = 16.dp),
+                .padding(vertical = SimtSpacing.x24, horizontal = SimtSpacing.x16),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -76,7 +77,7 @@ public fun EmptyState(
                 modifier = Modifier.size(iconSize),
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(SimtSpacing.x12))
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
@@ -84,7 +85,7 @@ public fun EmptyState(
             textAlign = TextAlign.Center,
         )
         if (hint != null) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(SimtSpacing.x4))
             Text(
                 text = hint,
                 style = MaterialTheme.typography.bodySmall,
@@ -93,7 +94,7 @@ public fun EmptyState(
             )
         }
         if (action != null) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(SimtSpacing.x16))
             if (action.label == null) {
                 FilledTonalIconButton(
                     onClick = action.onClick,
@@ -105,7 +106,7 @@ public fun EmptyState(
             } else {
                 FilledTonalButton(onClick = action.onClick, enabled = action.enabled) {
                     Icon(action.icon, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(SimtSpacing.x8))
                     Text(action.label)
                 }
             }

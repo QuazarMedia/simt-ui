@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,6 +44,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simt.ui.components.SurfaceMotion
@@ -62,6 +65,7 @@ import app.simt.ui.components.takeOverWindowDim
 import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.theme.SimtSpacing
 
 private const val SCRIM_ALPHA = 0.32f
 
@@ -178,6 +182,7 @@ public fun SimtSheetSurface(
     // Per-edge geometry: anchor alignment, slide offset sign, safe-inset side, and corner rounding.
     val alignment = if (edge == SheetEdge.Bottom) Alignment.BottomCenter else Alignment.TopCenter
     val insetSide = if (edge == SheetEdge.Bottom) WindowInsetsSides.Bottom else WindowInsetsSides.Top
+    val farSide = if (edge == SheetEdge.Bottom) WindowInsetsSides.Top else WindowInsetsSides.Bottom
     val sheetShape =
         if (edge == SheetEdge.Bottom) {
             RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 0.dp, bottomEnd = 0.dp)
@@ -212,6 +217,8 @@ public fun SimtSheetSurface(
                 modifier =
                     Modifier
                         .align(alignment)
+                        // The keyboard pushes a tall sheet to the far edge: it stops at the bars there.
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(farSide))
                         .nestedScroll(pull.nestedScroll)
                         .draggable(
                             state = rememberDraggableState { pull.dragBy(it) },
@@ -259,10 +266,8 @@ public fun SimtSheetSurface(
                                     icon = headerIcon,
                                     tools = headerTools,
                                     toolsModifier = headerToolsModifier,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
+                                    outerPadding = PaddingValues(SimtSpacing.x16),
+                                    maxWidth = Dp.Unspecified,
                                 )
 
                                 HorizontalDivider(
@@ -294,8 +299,8 @@ public fun SimtSheetSurface(
                                                     modifier
                                                         .fillMaxWidth()
                                                         .steadyVerticalScroll(contentScrollState)
-                                                        .padding(horizontal = 16.dp)
-                                                        .padding(top = 16.dp, bottom = 8.dp),
+                                                        .padding(horizontal = SimtSpacing.x16)
+                                                        .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                                             ) {
                                                 content()
                                             }
@@ -305,8 +310,8 @@ public fun SimtSheetSurface(
                                             modifier =
                                                 modifier
                                                     .fillMaxWidth()
-                                                    .padding(horizontal = 16.dp)
-                                                    .padding(top = 16.dp, bottom = 8.dp),
+                                                    .padding(horizontal = SimtSpacing.x16)
+                                                    .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                                         ) {
                                             content()
                                         }
@@ -343,7 +348,7 @@ public fun SimtSheetSurface(
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .padding(16.dp),
+                                                .padding(SimtSpacing.x16),
                                         customActions = customActions,
                                     )
                                 }

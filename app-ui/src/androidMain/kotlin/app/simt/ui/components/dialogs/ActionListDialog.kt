@@ -28,6 +28,7 @@ import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_confirm
 import app.simt.ui.resources.simt_ui_delete
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -164,9 +165,9 @@ private fun BulkActionList(
                     Modifier
                         .fillMaxWidth()
                         .let { if (action.enabled) it.clickable { onActionSelected(action) } else it }
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = SimtSpacing.x12),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x16),
             ) {
                 Icon(
                     imageVector = action.icon,

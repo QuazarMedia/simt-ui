@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_qr_scanner_prompt
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 private val AccentCyan = Color(0xFF00E5FF)
@@ -220,7 +221,7 @@ public fun QRScannerOverlay(isScanned: Boolean) {
             modifier =
                 Modifier
                     .offset { IntOffset(0, promptOffsetY) }
-                    .padding(horizontal = 40.dp),
+                    .padding(horizontal = SimtSpacing.x40),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = Color.White.copy(alpha = 0.85f),

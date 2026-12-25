@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.theme.SimtSpacing
 import kotlin.math.roundToInt
 
 internal fun shouldPlaceOnboardingTextAtTop(
@@ -317,7 +318,7 @@ public fun OnboardingOverlay(
             modifier =
                 Modifier
                     .align(if (placeTextAtTop) Alignment.TopCenter else Alignment.BottomCenter)
-                    .padding(horizontal = 40.dp)
+                    .padding(horizontal = SimtSpacing.x40)
                     .offset(y = if (placeTextAtTop) 96.dp else (-200).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -330,7 +331,7 @@ public fun OnboardingOverlay(
                             fontWeight = FontWeight.Companion.Bold,
                             letterSpacing = 2.sp,
                         ),
-                    modifier = Modifier.padding(top = 16.dp),
+                    modifier = Modifier.padding(top = SimtSpacing.x16),
                 )
             }
 

@@ -38,9 +38,17 @@ Use the caller's Material3 theme. Labels, callbacks, state, window policy, reduc
 
 `LongPressTooltipEffect` owns one combined click/long-click handler. A tap invokes the click callback; a long press displays the tooltip instead. Do not add a competing click handler to the child for the same action. The outer modifier positions the tooltip host; `contentModifier` customizes the anchor. `fillMaxHeight` defaults true, so pass false for an anchor inside a horizontally scrolling row or another unbounded-height context. `enabled` suppresses tap, long-press and tooltip input while preserving disabled semantics; `role` lets action anchors declare their accessibility role. The public tooltip-position type comes from Material3 and requires the matching Compose dependencies.
 
-`TopOverlayHeader` hosts title/subtitle/icon, caller-owned tools and an optional content card. The default close description is localized. `TopOverlayToolToggle` keeps enabled/selected state caller-owned; its callback receives the current `isOn` value, so the caller decides how to update state. Disabled tools do not activate a second wrapper click path. Tools and close use nonoverlapping 48 dp targets with 20 dp glyphs. Content cards enter/exit over 300 ms when motion is enabled, retain their last content during exit, and allow replacement/reentry; with motion disabled, visibility/removal is immediate.
+`TopOverlayHeader` is the one bar at the top of a screen or sheet: close or back at the start, the title with an optional icon and subtitle in the middle, caller-owned tools at the end, and an optional content card hanging from it. The title stays in the middle until the tools need the room, and its icon is left out before the text gets too narrow. With `onTitleAreaClick` the whole title is one button; give it a `titleClickLabel`, and a `titleTrailingIcon` where a tap opens a choice.
 
-The header fills its bounded parent, except Android landscape retains the original half-width policy. iOS uses the full bounded width, not physical screen size. Top insets are applied by default; pass `applyTopInsets = false` when the host already owns them to avoid duplicate padding. The header is not a global safe-area or keyboard policy.
+`navigation` chooses between close and back, each with a localized description. `TopOverlayToolToggle` keeps enabled/selected state caller-owned; its callback receives the current `isOn` value, so the caller decides how to update state. Tools and the first button use nonoverlapping 48 dp targets with 24 dp glyphs. Content cards enter/exit over 300 ms when motion is enabled, retain their last content during exit, and allow replacement/reentry; with motion disabled, visibility/removal is immediate.
+
+`colors` adapts the bar to a screen: `TopOverlayHeaderDefaults.colors` follows the theme or a container and content color, and `darkColors` is for a screen that is dark in every theme, such as a camera's. Keep a container over a picture at least 88% opaque.
+
+The header owns its outer padding (`TopOverlayHeaderDefaults.OuterPadding`) and stops at `MaxWidth` in the middle of a wide screen, so callers add neither. Top insets are applied by default; pass `applyTopInsets = false` when the host already owns them to avoid duplicate padding. The header is not a global safe-area or keyboard policy.
+
+## Spacing
+
+`SimtSpacing` in `app.simt.ui.theme` is the spacing scale of SIMT Design: `x4`, `x8`, `x12`, `x16`, `x20`, `x24`, `x32`, `x40`, `x48`, `x64`, `x80`, `x96` and `x128`. Every padding and every gap between components takes one of them. Sizes of icons, touch targets, borders and pictures are not spacing.
 
 ## Update feature
 
@@ -92,7 +100,7 @@ The modal foundation extracted from simt-app `core:ui`: the canonical centered g
 
 `SimtDialog` is the Layer-1 canonical centered glass dialog: it owns the modal mechanics once (optional platform `Dialog` window hosting via `wrapInDialog`, suppressed window animations, tier-aware scale+fade entrance and exit) and renders an `Alert` panel (icon/title/text/action slots) or a `Glass` panel (free-form content plus an optional top-end close button). `onClose` renders only for the Glass variant, which does not display a `title`. `ContentDialog` and `ModalDefaults` expose the edge-to-edge `DialogProperties` for callers hosting their own dialogs.
 
-Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destructive styling, height-capped scrollable content), `PromptDialog`, `InfoDialog`, `ActionListDialog`, `DateTimePickerDialog`, and `RateAppDialog`. Presets keep callbacks and state caller-owned; dismissal never removes the dialog by itself.
+Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destructive styling, height-capped scrollable content, and `moreActions` for a question with more than one answer, stacked with cancel last), `PromptDialog`, `InfoDialog`, `ActionListDialog`, `DateTimePickerDialog`, and `RateAppDialog`. Presets keep callbacks and state caller-owned; dismissal never removes the dialog by itself.
 
 ### Sheets (`app.simt.ui.components.sheets`)
 

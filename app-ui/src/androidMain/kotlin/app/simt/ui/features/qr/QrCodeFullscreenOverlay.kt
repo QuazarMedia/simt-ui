@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.theme.SimtSpacing
 import io.github.alexzhirkevich.qrose.options.QrBallShape
 import io.github.alexzhirkevich.qrose.options.QrFrameShape
 import io.github.alexzhirkevich.qrose.options.QrPixelShape
@@ -126,10 +127,10 @@ public fun QrCodeFullscreenOverlay(
                         Modifier
                             .widthIn(max = maxOverlayWidth)
                             .fillMaxWidth()
-                            .padding(horizontal = 40.dp)
+                            .padding(horizontal = SimtSpacing.x40)
                             .clip(RoundedCornerShape(24.dp))
                             .background(Color.White)
-                            .padding(24.dp),
+                            .padding(SimtSpacing.x24),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Image(
@@ -141,7 +142,7 @@ public fun QrCodeFullscreenOverlay(
                                 .aspectRatio(1f),
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(SimtSpacing.x16))
 
                     Text(
                         text = label,
@@ -161,10 +162,10 @@ public fun QrCodeFullscreenOverlay(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .padding(bottom = 32.dp)
+                            .padding(bottom = SimtSpacing.x32)
                             .navigationBarsPadding(),
                     verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x24, Alignment.CenterHorizontally),
                 ) {
                     if (onDownload != null && downloadLabel != null) {
                         QrActionButton(

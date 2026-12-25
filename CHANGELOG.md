@@ -189,16 +189,24 @@
 - `SimtSegmentedButton` (with `SimtSegment`), the published `segmentedControl` with `thumbGlide`: two to seven options, a thumb that can follow a pager.
 - `SimtLiveCapsule` (with `LiveCapsuleAction`), the published `liveCapsule` with `capsuleMorph`: a glass pill that opens in place into its detail.
 - `FocalHandoffHost`, `FocalHandoffState`, `FocalHandoffTarget`, `Modifier.focalHandoffTarget` and `Modifier.focalHandoffSource` in `app.simt.ui.effects`: one element carried from one place to another (`apertureMorph`).
+- `SimtSpacing` in `app.simt.ui.theme`: the published spacing scale, 4 to 128 dp, for every gap and padding.
+- `SlideUp` in `app.simt.ui.effects`: a bottom panel that slides in and out, keeps its content while it leaves, and tells once of the height it ends at.
+- `TopOverlayHeader` takes `colors` (`TopOverlayHeaderColors`, with `TopOverlayHeaderDefaults.colors` and `darkColors`), `navigation` (close or back), a title that can be tapped (`onTitleAreaClick`, `titleClickLabel`, `titleTrailingIcon`, `titleModifier`), `outerPadding` and `maxWidth`.
+- `ConfirmDialog` takes `moreActions` (`ConfirmDialogAction`) for a question with more than one answer.
 
 ### Changed
 
+- **Breaking:** `TopOverlayHeader` has close or back at the start, the title with its icon and subtitle in the middle, and the tools at the end. It brings its own outer padding and stops at 480 dp on a wide screen, so callers add neither. `containerColor` and `contentColor` are now part of `colors`, and `TopOverlayToolToggle` has no `containerBrush`.
+- `ConfirmDialog` with `moreActions` stacks its answers: the main one filled, the others tinted, and cancel as plain text at the end. `confirmIcon`, `cancelIcon` and `onConfirm` may be null.
 - `ContentDialog` and `SimtDialog` play their exit before the dismiss callback, and the dark layer of the three surfaces fades with them. Entrances and exits follow `sheetRise` and the motion tiers.
 - `IconLabelActionsToolbar`: `height` is now the least height. The bar grows with its labels at large text sizes, and scrolls as a whole when its fixed ends leave no room for an action.
 - `IconLabelButton` and `PremiumIconLabelButton`: a label that does not fit wraps instead of being cut.
+- Every component takes its paddings and gaps from `SimtSpacing`. Values between two steps moved to a step, so some components are 1 to 6 dp larger or smaller. `checkSpacing`, a part of `check`, stops new ones.
 - `SimtSheetSurface`, `SettingsBottomSheet`, `ContentDialog` and `AppScreen` scroll with `steadyVerticalScroll`. Single-line `ClearableTextField`, `NumberStepperField` and `SettingLine` make room for their messages gradually.
 
 ### Fixed
 
+- `SimtSheetSurface` stops at the status bar while the keyboard is open. The header of a tall sheet went under it.
 - `NumberStepperField` buttons say what they do to which value, such as "Interval: increase", instead of "Add" and "Delete" (English, French, Spanish, Arabic).
 
 ## app-ui 0.2.0 — 2026-12-24

@@ -17,9 +17,6 @@ import platform.UIKit.UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium
 internal actual val countdownStartDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
 @Composable
-internal actual fun headerWidthFraction(): Float = 1f
-
-@Composable
 internal actual fun fullScreenTopWindowInsets(): WindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
 
 @Composable

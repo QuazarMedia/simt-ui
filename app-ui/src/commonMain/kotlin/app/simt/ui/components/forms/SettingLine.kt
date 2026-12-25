@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.gradualSize
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun SettingLine(
@@ -41,7 +42,7 @@ public fun SettingLine(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
                 modifier = Modifier.weight(1f),
             ) {
                 Text(
@@ -49,13 +50,13 @@ public fun SettingLine(
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 if (labelBadge != null) {
-                    Row(modifier = Modifier.padding(top = 1.dp)) { labelBadge() }
+                    Row(modifier = Modifier.padding(top = SimtSpacing.x4)) { labelBadge() }
                 }
             }
             if (enabled && !permissionGranted && grantClick != null && grantPermissionLabel != null) {
                 FilledTonalButton(
                     onClick = grantClick,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = SimtSpacing.x12, vertical = SimtSpacing.x4),
                     modifier = Modifier.widthIn(min = 48.dp).heightIn(min = 48.dp),
                 ) {
                     Text(

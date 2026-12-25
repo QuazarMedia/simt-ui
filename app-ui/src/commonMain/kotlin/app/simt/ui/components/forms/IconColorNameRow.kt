@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LongPressTooltipEffect
+import app.simt.ui.theme.SimtSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +101,7 @@ public fun <T> IconColorNameRow(
                 iconContent(selectedIcon, 26.dp)
             }
 
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(SimtSpacing.x8))
 
             LongPressTooltipEffect(
                 tooltipText = colorSelectorContentDescription,
@@ -145,7 +146,7 @@ public fun <T> IconColorNameRow(
                 }
             }
 
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(SimtSpacing.x12))
 
             ClearableTextField(
                 value = name,

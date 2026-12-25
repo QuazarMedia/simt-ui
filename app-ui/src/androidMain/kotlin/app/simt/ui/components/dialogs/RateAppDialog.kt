@@ -43,6 +43,7 @@ import app.simt.ui.resources.simt_ui_rate_app_submit
 import app.simt.ui.resources.simt_ui_rate_app_thank_you
 import app.simt.ui.resources.simt_ui_rate_app_thank_you_in_love
 import app.simt.ui.resources.simt_ui_rate_app_title
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,7 +84,7 @@ public fun RateAppDialog(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 20.dp),
+                    .padding(horizontal = SimtSpacing.x12, vertical = SimtSpacing.x20),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (!showThankYou) {
@@ -95,7 +96,7 @@ public fun RateAppDialog(
                     textAlign = TextAlign.Center,
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x16))
 
                 Text(
                     text = stringResource(Res.string.simt_ui_rate_app_message),
@@ -105,11 +106,11 @@ public fun RateAppDialog(
                     lineHeight = 24.sp,
                 )
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x32))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8, Alignment.CenterHorizontally),
                 ) {
                     ratingOptions.forEach { option ->
                         val isSelected = selectedScore == option.score
@@ -133,7 +134,7 @@ public fun RateAppDialog(
                                         },
                                     )
                                     .clickable { selectedScore = option.score }
-                                    .padding(horizontal = 8.dp, vertical = 12.dp)
+                                    .padding(horizontal = SimtSpacing.x8, vertical = SimtSpacing.x12)
                                     .graphicsLayer {
                                         scaleX = scale
                                         scaleY = scale
@@ -149,7 +150,7 @@ public fun RateAppDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x32))
 
                 Button(
                     onClick = {
@@ -180,7 +181,7 @@ public fun RateAppDialog(
 
                 TextButton(
                     onClick = onDismiss,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = SimtSpacing.x8),
                 ) {
                     Text(
                         text = stringResource(Res.string.simt_ui_rate_app_not_now),
@@ -196,7 +197,7 @@ public fun RateAppDialog(
                     style = MaterialTheme.typography.displaySmall,
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x16))
 
                 Text(
                     text =
@@ -211,7 +212,7 @@ public fun RateAppDialog(
                     textAlign = TextAlign.Center,
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x12))
 
                 Text(
                     text =

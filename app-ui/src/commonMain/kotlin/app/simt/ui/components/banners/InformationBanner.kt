@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_close
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -60,9 +61,9 @@ public fun InformationBanner(
     ) {
         Box {
             Row(
-                modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = if (onClose != null) 40.dp else 12.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = SimtSpacing.x12, top = SimtSpacing.x12, end = if (onClose != null) SimtSpacing.x40 else SimtSpacing.x12, bottom = SimtSpacing.x12),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
             ) {
                 Icon(
                     imageVector = icon,
@@ -77,7 +78,7 @@ public fun InformationBanner(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(SimtSpacing.x4))
                     }
                     Text(
                         text = text,
@@ -93,7 +94,7 @@ public fun InformationBanner(
                     modifier =
                         Modifier
                             .align(Alignment.TopEnd)
-                            .padding(top = 4.dp, end = 4.dp)
+                            .padding(top = SimtSpacing.x4, end = SimtSpacing.x4)
                             .size(28.dp),
                 ) {
                     Icon(

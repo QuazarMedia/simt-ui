@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun RadioOptionLine(
@@ -22,7 +22,7 @@ public fun RadioOptionLine(
     onSelect: () -> Unit,
     modifier: Modifier = Modifier,
     testTag: String? = null,
-    contentPadding: PaddingValues = PaddingValues(start = 12.dp, end = 12.dp, bottom = 8.dp),
+    contentPadding: PaddingValues = PaddingValues(start = SimtSpacing.x12, end = SimtSpacing.x12, bottom = SimtSpacing.x8),
     content: @Composable () -> Unit,
 ) {
     Column(

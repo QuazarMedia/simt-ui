@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtMotion
+import app.simt.ui.theme.SimtSpacing
 
 /** A caller-controlled expandable group with an optional count and tri-state action. */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -88,7 +89,7 @@ public fun AccordionGroup(
     ) {
         Column {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x16),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -105,7 +106,7 @@ public fun AccordionGroup(
                 Row(
                     modifier = Modifier.weight(1f).then(headerClickModifier),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
                 ) {
                     if (triState != null && onToggleAll != null) {
                         TriStateCheckbox(
@@ -117,7 +118,7 @@ public fun AccordionGroup(
                     Column {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
                         ) {
                             Text(
                                 text = title,
@@ -146,7 +147,7 @@ public fun AccordionGroup(
                                 text = it,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                modifier = Modifier.padding(top = 2.dp),
+                                modifier = Modifier.padding(top = SimtSpacing.x4),
                             )
                         }
                     }
@@ -198,7 +199,7 @@ public fun AccordionGroup(
 private fun AccordionContent(content: @Composable () -> Unit) {
     Column {
         HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = SimtSpacing.x16),
             thickness = 0.5.dp,
         )
         content()

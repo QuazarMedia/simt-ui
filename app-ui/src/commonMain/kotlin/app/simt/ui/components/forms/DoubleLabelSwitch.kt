@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun DoubleLabelSwitch(
@@ -115,7 +116,7 @@ public fun DoubleLabelSwitch(
                             Modifier
                         },
                     )
-                    .padding(4.dp),
+                    .padding(SimtSpacing.x4),
         ) {
             Box(
                 modifier =
@@ -139,14 +140,14 @@ public fun DoubleLabelSwitch(
                 text = state2Label,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = state2InactiveOpacity),
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp),
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = SimtSpacing.x16),
             )
 
             Text(
                 text = state1Label,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = state1InactiveOpacity),
-                modifier = Modifier.align(Alignment.CenterEnd).padding(end = 16.dp),
+                modifier = Modifier.align(Alignment.CenterEnd).padding(end = SimtSpacing.x16),
             )
 
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
@@ -215,7 +216,7 @@ public fun DoubleLabelSwitch(
                 text = activeSupportingText.orEmpty(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = SimtSpacing.x4),
             )
         }
     }

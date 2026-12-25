@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 /** The shortest time an [UndoSnackbar] may stay (A16). */
 public const val UNDO_MINIMUM_MILLIS: Long = 6_000L
@@ -29,7 +29,7 @@ public fun UndoSnackbar(
     modifier: Modifier = Modifier,
 ) {
     Snackbar(
-        modifier = modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.padding(SimtSpacing.x16).semantics { liveRegion = LiveRegionMode.Polite },
         action = {
             TextButton(onClick = onUndo) {
                 Text(actionLabel, color = SnackbarDefaults.actionColor)

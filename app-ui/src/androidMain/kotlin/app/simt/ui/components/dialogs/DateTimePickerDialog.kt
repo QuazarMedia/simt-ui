@@ -20,12 +20,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_back
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_next
 import app.simt.ui.resources.simt_ui_ok
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 import java.time.Instant
 import java.time.LocalTime
@@ -122,7 +122,7 @@ public fun DateTimePickerDialog(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(top = 16.dp, bottom = 8.dp),
+                            .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     TimePicker(state = timeState)

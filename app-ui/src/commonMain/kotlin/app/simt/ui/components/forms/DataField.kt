@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
+import app.simt.ui.theme.SimtSpacing
 
 /**
  * A text field with autocompletion support that extends ClearableTextField.
@@ -146,7 +147,7 @@ public fun DataField(
                                             onSuggestionSelected?.invoke(suggestion)
                                             expanded = false
                                         }
-                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        .padding(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )

@@ -58,6 +58,7 @@ import app.simt.ui.internal.platform.currentViewParent
 import app.simt.ui.internal.platform.suppressDialogWindowAnimations
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_close
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -183,7 +184,7 @@ public fun ContentDialog(
                             .widthIn(max = maxContentWidth)
                             .fillMaxWidth()
                             .heightIn(max = maxCardHeight)
-                            .padding(8.dp)
+                            .padding(SimtSpacing.x8)
                             .canopyGlass(shape = MaterialTheme.shapes.large, surfaceAlpha = 0.96f)
                             .clickable(
                                 indication = null,
@@ -217,7 +218,7 @@ public fun ContentDialog(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .padding(start = 12.dp, end = 12.dp, top = 0.dp, bottom = 0.dp)
+                                            .padding(start = SimtSpacing.x12, end = SimtSpacing.x12, top = 0.dp, bottom = 0.dp)
                                             .steadyVerticalScroll(contentScrollState),
                                 ) {
                                     content()
@@ -230,7 +231,7 @@ public fun ContentDialog(
                             modifier =
                                 Modifier
                                     .align(Alignment.TopEnd)
-                                    .padding(8.dp)
+                                    .padding(SimtSpacing.x8)
                                     .clickable(enabled = !isLeaving) { requestDismiss() },
                         ) {
                             IconButton(

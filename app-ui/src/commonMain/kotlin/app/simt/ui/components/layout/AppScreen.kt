@@ -19,12 +19,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenTopInsets
 
 /**
@@ -74,10 +74,6 @@ public fun AppScreen(
                     icon = headerIcon,
                     tools = headerTools,
                     contentCard = headerContentCard,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
                 )
 
                 HorizontalDivider(
@@ -104,8 +100,8 @@ public fun AppScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .steadyVerticalScroll(contentScrollState)
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = if (showsBars) 16.dp else 4.dp, bottom = 8.dp),
+                                    .padding(horizontal = SimtSpacing.x16)
+                                    .padding(top = if (showsBars) SimtSpacing.x16 else SimtSpacing.x4, bottom = SimtSpacing.x8),
                         ) {
                             content()
                         }
@@ -115,8 +111,8 @@ public fun AppScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .padding(top = if (showsBars) 16.dp else 4.dp, bottom = 8.dp),
+                                .padding(horizontal = SimtSpacing.x16)
+                                .padding(top = if (showsBars) SimtSpacing.x16 else SimtSpacing.x4, bottom = SimtSpacing.x8),
                     ) {
                         content()
                     }
@@ -135,7 +131,7 @@ public fun AppScreen(
                     isSaveEnabled = isSaveEnabled,
                     cancelLabel = cancelLabel,
                     saveLabel = saveLabel,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x16),
                     customActions = customActions,
                 )
             }

@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 /** Displays a caller-owned label/value pair with a leading icon and optional trailing slot. */
 @Composable
@@ -42,7 +43,7 @@ public fun InfoRow(
             tint = tintColor,
             modifier = Modifier.size(20.dp),
         )
-        Spacer(modifier = Modifier.padding(8.dp))
+        Spacer(modifier = Modifier.padding(SimtSpacing.x8))
         if (value != null) {
             Column(modifier = Modifier.weight(1f, fill = false)) {
                 Text(

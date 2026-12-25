@@ -42,6 +42,7 @@ import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationExceptio
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.theme.SimtSpacing
 
 /** How the choices are arranged when they don't fit on a single line. */
 public enum class AppMultiChoiceLayout {
@@ -204,8 +205,8 @@ internal fun <T> ChoiceChipGroup(
         AppMultiChoiceLayout.Wrap ->
             FlowRow(
                 modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
             ) {
                 options.forEach { option ->
                     ChoiceChip(
@@ -229,7 +230,7 @@ internal fun <T> ChoiceChipGroup(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
                 ) {
                     options.forEach { option ->
                         ChoiceChip(

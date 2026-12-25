@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun QuickActionButton(
@@ -43,7 +44,7 @@ public fun QuickActionButton(
                 }
             },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
     ) {
         Box(
             modifier =
