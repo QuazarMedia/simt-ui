@@ -183,6 +183,9 @@
 - `RecordRow` (with `RecordSign`): an aligned list row whose value moves below the title when it would take more than half of the row.
 - `SwipeActions`, `SwipeActionsState`, `Modifier.closesSwipeActions`, `RowAction`, `LocalRowActions` and `MoreActionsMenu`: one list of actions behind a swipe, a "more" button and the screen reader.
 - `EmptyState` (with `EmptyStateAction`) and `UndoSnackbar` (with `UNDO_MINIMUM_MILLIS`).
+- `SimtSegmentedButton` (with `SimtSegment`), the published `segmentedControl` with `thumbGlide`: two to seven options, a thumb that can follow a pager.
+- `SimtLiveCapsule` (with `LiveCapsuleAction`), the published `liveCapsule` with `capsuleMorph`: a glass pill that opens in place into its detail.
+- `FocalHandoffHost`, `FocalHandoffState`, `FocalHandoffTarget`, `Modifier.focalHandoffTarget` and `Modifier.focalHandoffSource` in `app.simt.ui.effects`: one element carried from one place to another (`apertureMorph`).
 
 ### Changed
 
