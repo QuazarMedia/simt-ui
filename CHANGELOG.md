@@ -168,6 +168,10 @@
 
 ### Added
 
+- `SimtReadoutTicker`, the published `readoutTicker`: a large one-line number with tabular digits, an optional unit and label, that shrinks to its width and keeps its height. `rolls` turns on the `numberRoll` motif for the digits that changed.
+- `SweepArc`: a solid arc between two angles of an instrument, read in the draw phase.
+- `DirectionArrow`: a small needle turned in its layer by a lambda.
+- `SimtCompletionMark`, the published `completionMark` with `successBloom`, with sparks within the form factor's particle budget.
 - `SimtMotion.SLOW` (500 ms), `StandardEasing` and `standardSpec`.
 - `SimtSprings`: the six published springs of SIMT Design.
 - `rememberSimtHaptics`: the seven published haptics, at most once in 50 ms each, following `LocalUiHapticsEnabled` and the system setting.
