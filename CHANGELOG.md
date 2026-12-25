@@ -194,11 +194,14 @@
 - `TopOverlayHeader` takes `colors` (`TopOverlayHeaderColors`, with `TopOverlayHeaderDefaults.colors` and `darkColors`), `navigation` (close or back), a title that can be tapped (`onTitleAreaClick`, `titleClickLabel`, `titleTrailingIcon`, `titleModifier`), `outerPadding` and `maxWidth`.
 - `ConfirmDialog` takes `moreActions` (`ConfirmDialogAction`) for a question with more than one answer.
 - `AppTabs` and `AppTabPages` (with `AppTabItem`): a full-width row of tabs with badges and tooltips, alone or over pages that slide by tap and by swipe.
+- `MapToolbox`: the column of buttons over a map, in the colours of the theme. `MapControlButton` also takes its own content, such as a needle that turns.
+- `MapScale`: the scale of a map, a length over a line, without a surface or a border.
 
 ### Changed
 
 - **Breaking:** `TopOverlayHeader` has close or back at the start, the title with its icon and subtitle in the middle, and the tools at the end. It brings its own outer padding and stops at 480 dp on a wide screen, so callers add neither. `containerColor` and `contentColor` are now part of `colors`, and `TopOverlayToolToggle` has no `containerBrush`.
 - `ConfirmDialog` with `moreActions` stacks its answers: the main one filled, the others tinted, and cancel as plain text at the end. `confirmIcon`, `cancelIcon` and `onConfirm` may be null.
+- `MapControlPanel` is a `MapToolbox` and takes its corners. `MapControlButton` takes the content colour around it, no longer always white.
 - `ContentDialog` and `SimtDialog` play their exit before the dismiss callback, and the dark layer of the three surfaces fades with them. Entrances and exits follow `sheetRise` and the motion tiers.
 - `IconLabelActionsToolbar`: `height` is now the least height. The bar grows with its labels at large text sizes, and scrolls as a whole when its fixed ends leave no room for an action.
 - `IconLabelButton` and `PremiumIconLabelButton`: a label that does not fit wraps instead of being cut.

@@ -32,7 +32,7 @@ Use the caller's Material3 theme. Labels, callbacks, state, window policy, reduc
 
 ## Map controls
 
-`VerticalTwinControl` stacks two independently enabled icon actions in a themed gradient container. `MapControlPanel` provides an intentionally dark overlay surface for recenter, zoom-in and zoom-out actions, an optional value slot between the zoom actions, and a caller-owned additional-content slot. `MapControlButton` and `MapControlLabel` keep extra actions and readouts visually consistent with the built-ins. Labels, icons, tints, enabled state and callbacks remain caller-owned; every action exposes button semantics and a 48 dp minimum touch target.
+`VerticalTwinControl` stacks two independently enabled icon actions in a themed gradient container. `MapToolbox` is the column of buttons at the bottom end of a map, in the colours of the theme; `MapScale` is the scale beside it, with no surface or border, so that it does not look like a button. `MapControlPanel` is a toolbox that is dark in every theme, for recenter, zoom-in and zoom-out actions, an optional value slot between the zoom actions, and a caller-owned additional-content slot. `MapControlButton` and `MapControlLabel` keep extra actions and readouts visually consistent with the built-ins. Labels, icons, tints, enabled state and callbacks remain caller-owned; every action exposes button semantics and a 48 dp minimum touch target.
 
 ## Tooltip and header
 
