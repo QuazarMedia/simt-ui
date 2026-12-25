@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 
 /**
@@ -96,12 +97,14 @@ public fun EmptyState(
         if (action != null) {
             Spacer(Modifier.height(SimtSpacing.x16))
             if (action.label == null) {
-                FilledTonalIconButton(
-                    onClick = action.onClick,
-                    enabled = action.enabled,
-                    modifier = Modifier.size(56.dp),
-                ) {
-                    Icon(action.icon, action.contentDescription, Modifier.size(28.dp))
+                LongPressTooltip(action.contentDescription) {
+                    FilledTonalIconButton(
+                        onClick = action.onClick,
+                        enabled = action.enabled,
+                        modifier = Modifier.size(56.dp),
+                    ) {
+                        Icon(action.icon, action.contentDescription, Modifier.size(28.dp))
+                    }
                 }
             } else {
                 FilledTonalButton(onClick = action.onClick, enabled = action.enabled) {

@@ -10,8 +10,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.ContentPaste
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -31,6 +29,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_clear
 import app.simt.ui.resources.simt_ui_cd_paste
@@ -199,7 +198,9 @@ public fun TLEField(
                 horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
                 modifier = Modifier.padding(end = SimtSpacing.x4),
             ) {
-                IconButton(
+                SimtIconButton(
+                    icon = Icons.Default.ContentPaste,
+                    label = stringResource(Res.string.simt_ui_cd_paste),
                     onClick = {
                         val clip = clipboardManager.primaryClip
                         val text = clip?.getItemAt(0)?.coerceToText(context)?.toString()
@@ -214,28 +215,20 @@ public fun TLEField(
                         }
                     },
                     enabled = enabled,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ContentPaste,
-                        contentDescription = stringResource(Res.string.simt_ui_cd_paste),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
 
-                IconButton(
+                SimtIconButton(
+                    icon = Icons.Default.Clear,
+                    label = stringResource(Res.string.simt_ui_cd_clear),
                     onClick = {
                         lastValidation = null
                         onValueChange("")
                         draftValue = ""
                     },
                     enabled = enabled && draftValue.isNotEmpty(),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = stringResource(Res.string.simt_ui_cd_clear),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         supportingText = supporting,

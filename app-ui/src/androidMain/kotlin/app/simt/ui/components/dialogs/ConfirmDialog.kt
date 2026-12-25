@@ -22,7 +22,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.CancelLinkButton
 import app.simt.ui.components.buttons.SaveButton
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.internal.Overhang
 import app.simt.ui.resources.Res
@@ -156,14 +156,14 @@ public fun ConfirmDialog(
                     )
                     if (onClose != null) {
                         Overhang(width = 32.dp, height = 32.dp) {
-                            IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(Res.string.simt_ui_close),
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
+                            SimtIconButton(
+                                icon = Icons.Default.Close,
+                                label = stringResource(Res.string.simt_ui_close),
+                                onClick = onClose,
+                                modifier = Modifier.size(48.dp),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                iconSize = 20.dp,
+                            )
                         }
                     }
                 }

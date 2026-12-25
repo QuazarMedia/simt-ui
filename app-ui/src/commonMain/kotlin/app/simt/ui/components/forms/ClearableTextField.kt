@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.VisualTransformation
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.gradualSize
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_clear
@@ -97,13 +97,12 @@ public fun ClearableTextField(
             },
         trailingIcon = {
             if (value.isNotEmpty()) {
-                IconButton(onClick = { onValueChange("") }) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = clearContentDescription,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                SimtIconButton(
+                    icon = Icons.Default.Clear,
+                    label = clearContentDescription,
+                    onClick = { onValueChange("") },
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         },
         supportingText = supportingText,

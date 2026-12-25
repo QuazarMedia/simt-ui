@@ -210,10 +210,19 @@
 
 ## app-ui Unreleased
 
+### Added
+
+- `SimtIconButton`: an icon button with one `label`, read by a screen reader and shown on a long press.
+
 ### Changed
 
+- The icon buttons of dialogs, headers, banners, fields and cards show their name on a long press.
 - `UpdateCheckResult` has a third result, `NoUpdate`, for a store that answered with nothing to install, including a newer version that is not allowed as an immediate update. `Unavailable` now means only that the check could not establish an answer. An exhaustive `when` over the results needs the new branch.
 - `TopOverlayHeader` shows at most two buttons at its end. With three tools or more, the first one stays and a "More tools" menu lists the others with their icon, name and state.
+
+### Fixed
+
+- `EditableItemCard`: a long press on Edit, Delete or the view button shows its name. The button inside took the press before.
 
 ## app-ui 0.3.0 — 2026-12-25
 

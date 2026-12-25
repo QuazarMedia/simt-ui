@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.simt.ui.components.SurfaceMotion
+import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.components.leavingSemantics
 import app.simt.ui.components.rememberSurfaceMotion
@@ -226,10 +226,11 @@ public fun ContentDialog(
                         }
 
                         // Close button: 48 dp to touch around a circle of 32 dp.
-                        IconButton(
+                        SimtIconButton(
+                            label = stringResource(Res.string.simt_ui_close),
                             onClick = { requestDismiss() },
-                            enabled = !isLeaving,
                             modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
+                            enabled = !isLeaving,
                         ) {
                             Box(
                                 modifier =
@@ -243,7 +244,7 @@ public fun ContentDialog(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(Res.string.simt_ui_close),
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.size(20.dp),
                                 )

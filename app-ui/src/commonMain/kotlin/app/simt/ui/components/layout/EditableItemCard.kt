@@ -16,7 +16,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import app.simt.ui.effects.LongPressTooltipEffect
+import app.simt.ui.components.buttons.SimtIconButton
+import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 
 /** Optional leading action shown on [EditableItemCard] before the edit control. */
@@ -139,12 +139,7 @@ public fun EditableItemCard(
                 }
 
                 onView?.let { action ->
-                    LongPressTooltipEffect(
-                        tooltipText = action.contentDescription,
-                        onClick = { if (action.enabled) action.onClick() },
-                        fillMaxHeight = false,
-                        contentAlignment = Alignment.Center,
-                    ) {
+                    LongPressTooltip(action.contentDescription) {
                         FilledTonalIconButton(
                             onClick = action.onClick,
                             enabled = action.enabled,
@@ -165,55 +160,35 @@ public fun EditableItemCard(
                 }
 
                 if (onStartEdit != null) {
-                    LongPressTooltipEffect(
-                        tooltipText = editLabel,
-                        onClick = { if (isEditEnabled) onStartEdit() },
-                        fillMaxHeight = false,
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        IconButton(
-                            onClick = onStartEdit,
-                            modifier = Modifier.size(48.dp),
-                            enabled = isEditEnabled,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Edit,
-                                contentDescription = editLabel,
-                                tint =
-                                    if (isEditEnabled) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                    },
-                            )
-                        }
-                    }
+                    SimtIconButton(
+                        icon = Icons.Default.Edit,
+                        label = editLabel,
+                        onClick = onStartEdit,
+                        modifier = Modifier.size(48.dp),
+                        enabled = isEditEnabled,
+                        tint =
+                            if (isEditEnabled) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                            },
+                    )
                 }
 
                 if (onDelete != null) {
-                    LongPressTooltipEffect(
-                        tooltipText = deleteLabel,
-                        onClick = { if (isDeleteEnabled) onDelete() },
-                        fillMaxHeight = false,
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        IconButton(
-                            onClick = onDelete,
-                            modifier = Modifier.size(48.dp),
-                            enabled = isDeleteEnabled,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = deleteLabel,
-                                tint =
-                                    if (isDeleteEnabled) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
-                                    },
-                            )
-                        }
-                    }
+                    SimtIconButton(
+                        icon = Icons.Default.Delete,
+                        label = deleteLabel,
+                        onClick = onDelete,
+                        modifier = Modifier.size(48.dp),
+                        enabled = isDeleteEnabled,
+                        tint =
+                            if (isDeleteEnabled) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
+                            },
+                    )
                 }
             }
 
