@@ -32,10 +32,10 @@
       <point x="43" y="-131"/>
     </contour>
     <contour>
-      <point x="410" y="234" type="line"/>
-      <point x="505" y="272" type="line"/>
-      <point x="505" y="366" type="line"/>
-      <point x="410" y="328" type="line"/>
+      <point x="410" y="243" type="line"/>
+      <point x="505" y="243" type="line"/>
+      <point x="505" y="357" type="line"/>
+      <point x="410" y="319" type="line"/>
     </contour>
     <contour>
       <point x="150" y="28" type="curve"/>

@@ -97,11 +97,29 @@ class LatinCoreSourceTests(unittest.TestCase):
 
 
 class GoogleFontsWorkflowTests(unittest.TestCase):
-    def test_workflow_is_manual_and_read_only_by_default(self):
-        self.assertIn("workflow_dispatch:", WORKFLOW)
+    def test_workflow_checks_font_pull_requests_and_is_read_only(self):
+        triggers = WORKFLOW.split("\non:\n", 1)[1].split("\npermissions:\n", 1)[0]
+        self.assertIn("  workflow_dispatch:\n", triggers)
+        self.assertIn(
+            "  pull_request:\n    paths:\n      - 'simt-font/**'\n"
+            "      - '.github/workflows/google-fonts.yml'\n",
+            triggers,
+        )
         self.assertNotIn("\n  push:\n", WORKFLOW)
-        self.assertNotIn("\n  pull_request:\n", WORKFLOW)
+        # that trigger would hand secrets to the code of a fork's pull request
+        self.assertNotIn("pull_request_target", WORKFLOW)
         self.assertIn("permissions:\n  contents: read", WORKFLOW)
+
+    def test_a_newer_push_cancels_only_a_pull_request_run(self):
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", WORKFLOW)
+
+    def test_fontspector_install_needs_no_token(self):
+        # gh refuses to run in Actions without GH_TOKEN, and this job has none
+        package_job = WORKFLOW.split("\n  submit:\n", 1)[0]
+        self.assertNotRegex(package_job, r"(?m)^\s*gh ")
+        self.assertIn("https://github.com/fonttools/fontspector/releases/download/", package_job)
+        self.assertLess(package_job.index("curl -fsSL"), package_job.index("shasum -a 256 --check"))
+        self.assertLess(package_job.index("shasum -a 256 --check"), package_job.index("tar -xzf"))
 
     def test_every_action_is_pinned_to_an_immutable_commit(self):
         actions = re.findall(r"^\s*- uses:\s*(\S+)", WORKFLOW, re.MULTILINE)
@@ -147,7 +165,10 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
         package_job, submit_job = WORKFLOW.split("\n  submit:\n", 1)
         self.assertNotIn("secrets.", package_job)
         self.assertIn("needs: package", submit_job)
-        self.assertIn("if: ${{ inputs.submit && github.ref == 'refs/heads/main' }}", submit_job)
+        self.assertIn(
+            "if: ${{ github.event_name == 'workflow_dispatch' && inputs.submit && github.ref == 'refs/heads/main' }}",
+            submit_job,
+        )
         self.assertIn("environment: google-fonts", submit_job)
         self.assertIn("secrets.GOOGLE_FONTS_TOKEN", submit_job)
         self.assertIn("KNOWN_TOFU_FAILURES: ${{ needs.package.outputs.known_tofu_failures }}", submit_job)
@@ -202,7 +223,9 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             self.assertEqual(
                 actual,
                 {
+                    "ofl/simtfont/SimtFont-Light.ttf",
                     "ofl/simtfont/SimtFont-Regular.ttf",
+                    "ofl/simtfont/SimtFont-Medium.ttf",
                     "ofl/simtfont/SimtFont-Bold.ttf",
                     "ofl/simtfont/OFL.txt",
                     "ofl/simtfont/METADATA.pb",
@@ -210,7 +233,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
                     "ofl/simtfont/article/latin-arabic-matched.png",
                 },
             )
-            for name in ("SimtFont-Regular.ttf", "SimtFont-Bold.ttf"):
+            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
                 self.assertEqual(
                     (family / name).read_bytes(),
                     (ROOT / "simt-font/fonts/ttf" / name).read_bytes(),
@@ -267,7 +290,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             fonts = root / "fonts"
             fonts.mkdir()
             expected = {}
-            for name in ("SimtFont-Regular.ttf", "SimtFont-Bold.ttf"):
+            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
                 expected[name] = name.encode()
                 (fonts / name).write_bytes(expected[name])
             destination = root / "package"

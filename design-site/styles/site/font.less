@@ -349,6 +349,12 @@
   line-height: 1.35;
   white-space: nowrap;
 }
+.waterfall-rows[data-weight='300'] p {
+  font-weight: 300;
+}
+.waterfall-rows[data-weight='500'] p {
+  font-weight: 500;
+}
 .waterfall-rows[data-weight='700'] p {
   font-weight: 700;
 }
@@ -415,11 +421,18 @@
   text-align: center;
 }
 .glyph-loupe-pair {
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
   font-family: var(--simt);
-  font-size: 6rem;
+  font-size: 4.5rem;
   line-height: 1.25;
+}
+.glyph-loupe-pair [data-loupe-light] {
+  font-weight: 300;
+}
+.glyph-loupe-pair [data-loupe-medium] {
+  font-weight: 500;
 }
 .glyph-loupe-pair span:last-child {
   color: var(--accent-text);

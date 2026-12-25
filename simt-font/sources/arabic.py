@@ -60,7 +60,8 @@ def tooth_forms(P: Params, name: str, n: int = 0, below: bool = False, top: floa
         if hamza:
             a.hamza(xc - 12 if form == "init" else xc + 4, top, s=0.78, gap=100)  # init: off a madda
         if tah:
-            a.small_tah(xc + 6, top, gap=70)
+            # a thinner tooth is cut higher under the mark, which stands off with it
+            a.small_tah(xc + 6, top, gap=70 - 14 * min(0.0, a.heavier))
         a.ax = xc
         out[form] = a.finish(form_name(name, form), None, "join", right)
     return out

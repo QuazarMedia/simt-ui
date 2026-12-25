@@ -12,6 +12,7 @@
 
 ### Changed
 
+- The `google-fonts` workflow runs Fontspector on every pull request that touches `simt-font`, not only by hand. It downloads the pinned release without a token; the earlier step called `gh` with none, which GitHub Actions refuses.
 - Design site: the gallery and the package share one set of component styles, and the theme and version pickers in the header use the package's select. The runtime budget for the published package source rises from 48 to 256 KiB. The budget for `app-ui`'s published source, ABI and captures rises from 1 to 1.5 MiB.
 - SIMT Design 2.5.0: the select and multi-select components, and when to use them rather than a segmented control or chips (C13).
 - SIMT Design 2.5.0: `profileShift` is the default theme change on every surface with a profile control (C06).
@@ -68,6 +69,17 @@
   a separately importable responsive RTL-safe stylesheet.
 - **Standalone card variants:** semantic-neutral `.card--rim`, `.card--accent-top`, and `.card--outline`
   styles with configurable colors, geometry, surfaces and accessible forced-color/lite-mode degradation.
+
+## simt-font 0.8.0 — 2026-12-25
+
+### Added
+
+- Font software version `2.300` (project release `0.8.0`). Light (300) and Medium (500), so the family has four weights, each as TTF, WOFF and a UFO source, for Latin and Arabic. The font CDN, the font page, the release workflow and the Google Fonts package include them.
+- A check that every dot of punctuation stands on a level foot under a cut top, which fails on 2.200.
+
+### Changed
+
+- Every dot of punctuation, Latin and Arabic, stands on a level foot under a slanted top in every weight, in place of fully slanted dots that looked unsettled in Bold headings. The comma accents, as in ţ and ď, follow the comma. No advance changes.
 
 ## simt-font 0.7.0 — 2026-12-22
 

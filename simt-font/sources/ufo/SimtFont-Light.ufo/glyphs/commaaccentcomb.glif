@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="commaaccentcomb" format="2">
+  <unicode hex="0326"/>
+  <outline>
+    <contour>
+      <point x="-11" y="-278" type="line"/>
+      <point x="4" y="-278" type="line"/>
+      <point x="35" y="-128" type="line"/>
+      <point x="35" y="-44" type="line"/>
+      <point x="-35" y="-72" type="line"/>
+      <point x="-35" y="-128" type="line"/>
+      <point x="-8" y="-128" type="line"/>
+    </contour>
+  </outline>
+</glyph>
