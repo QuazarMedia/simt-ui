@@ -168,11 +168,19 @@
 
 ### Added
 
+- `SimtMotion.SLOW` (500 ms), `StandardEasing` and `standardSpec`.
+- `SimtSprings`: the six published springs of SIMT Design.
+- `rememberSimtHaptics`: the seven published haptics, at most once in 50 ms each, following `LocalUiHapticsEnabled` and the system setting.
+- `rememberAngleFollower`: follows an angle that arrives in samples, the short way round and on the display's clock, with a stated largest delay. It asks for no frames at rest.
+- `rememberDetentScale`: the single pulse of the `instrumentDetent` motif for a reticle, badge or thumb.
+- `RadialScaffold` in `app.simt.ui.components.instruments`: a round instrument whose ticks and labels are drawn once and only turned, with `radialPosition` to place marks by angle and distance.
 - `Modifier.steadyVerticalScroll`: a vertical scroll that keeps a stepped `NumberStepperField` under the finger when something above it grows, shrinks or goes.
 - `Reveal` and `Modifier.gradualSize` in `app.simt.ui.effects`: parts of a form open, close and change size gradually, or at once with reduced motion.
 
 ### Changed
 
+- `IconLabelActionsToolbar`: `height` is now the least height. The bar grows with its labels at large text sizes, and scrolls as a whole when its fixed ends leave no room for an action.
+- `IconLabelButton` and `PremiumIconLabelButton`: a label that does not fit wraps instead of being cut.
 - `SimtSheetSurface`, `SettingsBottomSheet`, `ContentDialog` and `AppScreen` scroll with `steadyVerticalScroll`. Single-line `ClearableTextField`, `NumberStepperField` and `SettingLine` make room for their messages gradually.
 
 ### Fixed

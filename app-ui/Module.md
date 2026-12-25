@@ -110,7 +110,7 @@ Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destruct
 
 `OverlayIconButton`, `QuickActionButton`, `LockButton`, `FavoriteToggleButton`, `VisibilityToggleButton` and `BetaChip` retain caller-owned state, callbacks and Material3 styling. Toggle and lock descriptions are localized; favorite and visibility controls combine tap and long-press tooltip behavior without changing the caller's value directly.
 
-`IconLabelButton` and `PremiumIconLabelButton` render uppercase captions with caller-provided glyphs, colors and callbacks; disabled controls do not publish actions. Both honor compact sizing, including the premium red-mode fallback. `IconLabelButtonRow` uses a centered row while its caller-supplied `IconLabelAction` list fits and switches to a lazy horizontal scroller with edge effects on overflow. It publishes caller-owned selection semantics, keeps measurement-only items out of accessibility and positioning callbacks, defaults null tooltip text to the label, and suppresses the tooltip for explicit blank text. A tooltip long press never invokes the action. `IconLabelActionsToolbar` adds caller-owned prefix/suffix slots, theme-derived edge/divider colors, a caller-selected shape and configurable overflow behavior; red-mode presentation remains an explicit caller choice.
+`IconLabelButton` and `PremiumIconLabelButton` render uppercase captions with caller-provided glyphs, colors and callbacks; disabled controls do not publish actions. Both honor compact sizing, including the premium red-mode fallback. `IconLabelButtonRow` uses a centered row while its caller-supplied `IconLabelAction` list fits and switches to a lazy horizontal scroller with edge effects on overflow. It publishes caller-owned selection semantics, keeps measurement-only items out of accessibility and positioning callbacks, defaults null tooltip text to the label, and suppresses the tooltip for explicit blank text. A tooltip long press never invokes the action. `IconLabelActionsToolbar` adds caller-owned prefix/suffix slots, theme-derived edge/divider colors, a caller-selected shape and configurable overflow behavior; red-mode presentation remains an explicit caller choice. Its `height` is the least height: the bar grows with its labels, and scrolls as a whole when the fixed ends leave no room for one whole action.
 
 `RoundMultiButton` expands caller-provided icon actions around a main button and owns only transient disclosure state. Disabling the control or removing every item collapses it; activating an item collapses before invoking its callback. Caller-supplied descriptions label the main and item actions. Expansion follows layout direction and `LocalUiMotionEnabled`; reduced motion adds or removes actions immediately without transition frames.
 
@@ -120,9 +120,21 @@ Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destruct
 
 `AnimatedDialogBackground` (androidMain) applies `CosmosVariant.Gate` and resolves the caller's accent from `AnimatedDialogBackgroundStyle`: `NetworkGrid` uses the secondary color and every other style uses the primary color. `gateHeaderBackground` is the full-size gate renderer for permission and feature header slots. Both forward `frozen`; neither owns host state or visibility.
 
+### Instruments (`app.simt.ui.components.instruments`)
+
+`RadialScaffold` is a round instrument with cached `RadialTicks` and `RadialLabel`s. Give it a size and a `rotationDegrees` lambda: turning it recomposes and measures nothing, and a slow turn glides between pixels. `radialPosition` places a mark by angle and by a fraction of the radius. Ticks and labels are silent to screen readers, so the caller describes the instrument. Directions are never mirrored in right-to-left layouts.
+
 ### Motion and tier (`app.simt.ui.effects`)
 
 `SimtMotion` is the central Cosmos motion spec (FAST 150 ms / MEDIUM 300 ms, enter/exit/transform easings, `enterSpec`/`exitSpec`). `CosmosTier` (`FULL` / `REDUCED` / `STATIC`) with `LocalCosmosTier` (default `FULL`) lets shared UI degrade ambient animation on lower-performance devices; app roots should provide the tier from their device performance level.
+
+`SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the six published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`); a spring with overshoot never moves text or a value being read.
+
+`rememberSimtHaptics()` plays a `SimtHaptic` while `LocalUiHapticsEnabled` is true, at most once in 50 ms per haptic, and follows the system setting. A threshold that a sensor can cross back and forth still needs the caller's dead band or a longer pause.
+
+`rememberAngleFollower` follows an angle that arrives in samples, the short way round and on the display's clock. In a steady turn it is at most `maxLagMillis` (50) behind the samples, and at rest it asks for no frames. Read `degrees` in draw or `graphicsLayer`; show and speak `targetDegrees` or the sample itself. It goes to each sample at once with UI motion off or on the STATIC tier; on REDUCED a step of more than 30 degrees lands at once.
+
+`rememberDetentScale(key)` pulses 1 to 1.06 to 1 over 150 ms when `key` changes to a new value that is not null. It stays 1 with UI motion off and on the REDUCED and STATIC tiers, where the caller shows the change with opacity.
 
 `app.simt.ui.transitions` provides the shared screen fade/scale transitions and `Modifier.staggeredEntrance`. The entrance runs once per composition, keeps its delay and offset caller-controlled, and renders immediately at the final position when `LocalUiMotionEnabled` is false or the cosmos tier is `STATIC`.
 
