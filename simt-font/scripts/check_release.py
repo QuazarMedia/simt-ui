@@ -23,7 +23,7 @@ RELEASE_STATEMENT = re.compile(
     re.MULTILINE,
 )
 VERSION_STATEMENT = re.compile(r'^VERSION = "([0-9]+\.[0-9]+)"[ \t]*$', re.MULTILINE)
-STYLES = ("Regular", "Medium", "Bold")
+STYLES = ("Light", "Regular", "Medium", "Bold")
 OS2_FIELDS = (
     "sTypoAscender",
     "sTypoDescender",

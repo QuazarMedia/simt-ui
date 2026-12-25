@@ -6,6 +6,15 @@ date_added: "{{DATE_ADDED}}"
 fonts {
   name: "Simt Font"
   style: "normal"
+  weight: 300
+  filename: "SimtFont-Light.ttf"
+  post_script_name: "SimtFont-Light"
+  full_name: "Simt Font Light"
+  copyright: "Copyright 2026 The Simt Font Project Authors (https://github.com/QuazarMedia/simt-ui)"
+}
+fonts {
+  name: "Simt Font"
+  style: "normal"
   weight: 400
   filename: "SimtFont-Regular.ttf"
   post_script_name: "SimtFont-Regular"
@@ -49,6 +58,10 @@ source {
   files {
     source_file: "simt-font/documentation/previews/latin-arabic-matched.png"
     dest_file: "article/latin-arabic-matched.png"
+  }
+  files {
+    source_file: "simt-font/fonts/ttf/SimtFont-Light.ttf"
+    dest_file: "SimtFont-Light.ttf"
   }
   files {
     source_file: "simt-font/fonts/ttf/SimtFont-Regular.ttf"

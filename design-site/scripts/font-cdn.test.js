@@ -101,10 +101,12 @@ test('a released WOFF names its family, weight, style and version', () => {
 });
 
 test('a weight outside Regular and Bold is named by its typographic family and style', () => {
-  const font = describeFont(readFileSync(resolve(root, '../simt-font/fonts/webfonts/SimtFont-Medium.woff')));
-  assert.equal(font.family, 'Simt Font');
-  assert.equal(font.subfamily, 'Medium');
-  assert.deepEqual(font.weight, [500]);
+  for (const [style, weight] of [['Light', 300], ['Medium', 500]]) {
+    const font = describeFont(readFileSync(resolve(root, `../simt-font/fonts/webfonts/SimtFont-${style}.woff`)));
+    assert.equal(font.family, 'Simt Font');
+    assert.equal(font.subfamily, style);
+    assert.deepEqual(font.weight, [weight]);
+  }
 });
 
 test('variable axes, italics and the typographic family come from the font', () => {
@@ -241,6 +243,6 @@ test('the site registry publishes Simt Font at its released version', () => {
   const notice = readFileSync(resolve(root, '../simt-font/NOTICE'), 'utf8');
   assert.equal(simt.version, /font software version (\d+\.\d+)/.exec(notice)[1]);
   assert.equal(simt.stylesheet, 'https://design.simt.app/font/simt-font/font.css');
-  for (const file of ['SimtFont-Regular.woff', 'SimtFont-Medium.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json', 'desktop/SimtFont-Regular.ttf', 'desktop/SimtFont-Medium.ttf', 'desktop/SimtFont-Bold.ttf', 'simt-font.zip'])
+  for (const file of ['SimtFont-Light.woff', 'SimtFont-Regular.woff', 'SimtFont-Medium.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json', 'desktop/SimtFont-Light.ttf', 'desktop/SimtFont-Regular.ttf', 'desktop/SimtFont-Medium.ttf', 'desktop/SimtFont-Bold.ttf', 'simt-font.zip'])
     assert(outputs.has(`font/simt-font/${file}`), file);
 });

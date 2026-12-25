@@ -44,8 +44,11 @@ BUILD_TIMESTAMP = timestampSinceEpoch(SOURCE_DATE_EPOCH)
 # stands on the line from Regular to Bold, a third of the way as 500 is
 # between 400 and 700, rounded so that shared advances are whole units and the
 # dot is an even number wider than the stem it is centred on: half a unit there
-# rounds two ways and leaves a nick in the j.
+# rounds two ways and leaves a nick in the j. Light goes the other way from
+# Regular: a thinner nib in a slightly narrower design with more air around it.
 WEIGHTS = {
+    "Light": dict(W=62, H=52, dot=78, sx=0.98, wght=300, g=20, k=50,
+                  sp=dict(S=64, O=43, V=14, T=33)),
     "Regular": dict(W=86, H=72, dot=100, sx=1.0, wght=400, g=22, k=62,
                     sp=dict(S=60, O=40, V=12, T=30)),
     "Medium": dict(W=104, H=86, dot=116, sx=1.024, wght=500, g=23, k=71,

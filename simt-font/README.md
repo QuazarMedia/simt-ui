@@ -30,13 +30,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## What's included
 
-- `fonts/ttf/` — SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf (install these on desktop)
-- `fonts/webfonts/` — SimtFont-Regular.woff, SimtFont-Medium.woff and SimtFont-Bold.woff (for websites)
+- `fonts/ttf/` — SimtFont-Light.ttf, SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf (install these on desktop)
+- `fonts/webfonts/` — SimtFont-Light.woff, SimtFont-Regular.woff, SimtFont-Medium.woff and SimtFont-Bold.woff (for websites)
 - `simt-specimen.html` — open it in a browser to type and test the font
 - `documentation/previews/` — character-set overviews for each weight, the matched Latin and Arabic
   hero and the Arabic joining forms, all drawn from the built fonts by `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files
-- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular, Medium and Bold
+- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Light, Regular, Medium and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
 - `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
@@ -54,10 +54,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## Unreleased
 
-- **Medium.** A third weight, 500, between Regular and Bold, with every character, joining form,
-  mark and kerning pair of the other two. Its nib, counters and spacing stand a third of the way
+- **Light.** A weight of 300, lighter than Regular, for large and quiet lines. It has every
+  character, joining form, mark and kerning pair of the family, a thinner nib and a little more
+  space around each letter.
+- **Medium.** A weight of 500, between Regular and Bold, with every character, joining form,
+  mark and kerning pair of the family. Its nib, counters and spacing stand a third of the way
   from Regular to Bold. Applications that group fonts only as Regular and Bold list it as
-  "Simt Font Medium".
+  "Simt Font Medium", and Light as "Simt Font Light".
 - **Calmer punctuation.** Every dot of punctuation, in both scripts and every weight, stands on a
   level foot, with only its top cut at the bearing: the period, colon, ellipsis, ! and ?, the
   commas and quotes, ·, • and ÷, and ٪ ؉ ﴿ ﴾. Their slanted feet met the line at one corner and
@@ -324,6 +327,7 @@ current release, with cross-origin headers:
 Or self-host the WOFF files:
 
 ```css
+@font-face { font-family: "Simt Font"; src: url("SimtFont-Light.woff") format("woff"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }

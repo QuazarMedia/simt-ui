@@ -1,9 +1,14 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <designspace format="5.0">
   <axes>
-    <axis tag="wght" name="Weight" minimum="400" maximum="700" default="400"/>
+    <axis tag="wght" name="Weight" minimum="300" maximum="700" default="400"/>
   </axes>
   <sources>
+    <source filename="SimtFont-Light.ufo" familyname="Simt Font" stylename="Light">
+      <location>
+        <dimension name="Weight" xvalue="300"/>
+      </location>
+    </source>
     <source filename="SimtFont-Regular.ufo" familyname="Simt Font" stylename="Regular">
       <lib copy="1"/>
       <features copy="1"/>

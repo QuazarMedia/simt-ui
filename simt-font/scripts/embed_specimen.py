@@ -15,6 +15,7 @@ from pathlib import Path
 MODULE = Path(__file__).resolve().parents[1]
 PAGE = MODULE / "simt-specimen.html"
 FONTS = {
+    300: MODULE / "fonts" / "webfonts" / "SimtFont-Light.woff",
     400: MODULE / "fonts" / "webfonts" / "SimtFont-Regular.woff",
     500: MODULE / "fonts" / "webfonts" / "SimtFont-Medium.woff",
     700: MODULE / "fonts" / "webfonts" / "SimtFont-Bold.woff",

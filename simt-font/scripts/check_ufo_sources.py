@@ -62,7 +62,7 @@ def check_designspace(source_dir):
         check(
             "designspace Weight axis range",
             (axis.name, axis.tag, axis.minimum, axis.default, axis.maximum)
-            == ("Weight", "wght", 400, 400, 700),
+            == ("Weight", "wght", 300, 400, 700),
         )
     check("designspace has one master per weight", len(document.sources) == len(font_build.WEIGHTS))
     for style, P in font_build.WEIGHTS.items():

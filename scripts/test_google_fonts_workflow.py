@@ -202,6 +202,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             self.assertEqual(
                 actual,
                 {
+                    "ofl/simtfont/SimtFont-Light.ttf",
                     "ofl/simtfont/SimtFont-Regular.ttf",
                     "ofl/simtfont/SimtFont-Medium.ttf",
                     "ofl/simtfont/SimtFont-Bold.ttf",
@@ -211,7 +212,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
                     "ofl/simtfont/article/latin-arabic-matched.png",
                 },
             )
-            for name in ("SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
+            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
                 self.assertEqual(
                     (family / name).read_bytes(),
                     (ROOT / "simt-font/fonts/ttf" / name).read_bytes(),
@@ -268,7 +269,7 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             fonts = root / "fonts"
             fonts.mkdir()
             expected = {}
-            for name in ("SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
+            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
                 expected[name] = name.encode()
                 (fonts / name).write_bytes(expected[name])
             destination = root / "package"

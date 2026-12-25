@@ -43,12 +43,13 @@ function glyphs() {
   const browser = document.querySelector('[data-glyph-browser]');
   const loupe = browser?.querySelector('[data-glyph-loupe]');
   if (!browser || !loupe) return;
+  const light = loupe.querySelector('[data-loupe-light]');
   const regular = loupe.querySelector('[data-loupe-regular]');
   const medium = loupe.querySelector('[data-loupe-medium]');
   const bold = loupe.querySelector('[data-loupe-bold]');
   const code = loupe.querySelector('[data-loupe-code]');
   const show = (cell) => {
-    regular.textContent = medium.textContent = bold.textContent = cell.textContent;
+    light.textContent = regular.textContent = medium.textContent = bold.textContent = cell.textContent;
     code.textContent = `U+${cell.dataset.cp}`;
   };
   for (const [g, grid] of [...browser.querySelectorAll('.glyph-grid')].entries()) {

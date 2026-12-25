@@ -183,9 +183,9 @@ def write_designspace(source_dir):
     axis = AxisDescriptor()
     axis.name = "Weight"
     axis.tag = "wght"
-    axis.minimum = 400
+    axis.minimum = min(P["wght"] for P in font_build.WEIGHTS.values())
     axis.default = 400
-    axis.maximum = 700
+    axis.maximum = max(P["wght"] for P in font_build.WEIGHTS.values())
     document.addAxis(axis)
 
     for style, P in font_build.WEIGHTS.items():

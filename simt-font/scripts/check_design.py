@@ -662,7 +662,7 @@ def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
-                        help="directory containing SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf")
+                        help="directory containing a SimtFont-<style>.ttf for every weight")
     args = parser.parse_args()
     print("Simt Font design check")
     for style in STYLES:

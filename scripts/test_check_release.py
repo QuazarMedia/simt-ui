@@ -103,7 +103,7 @@ class FontComparisonTests(unittest.TestCase):
             root = Path(temporary)
             (root / "ttf").mkdir()
             bold = (RELEASED / "ttf/SimtFont-Bold.ttf").read_bytes()
-            for name in ("SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
+            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-Bold.ttf"):
                 (root / "ttf" / name).write_bytes(bold)
             quiet(check_release.compare_fonts, RELEASED, root)
         self.assertTrue(
