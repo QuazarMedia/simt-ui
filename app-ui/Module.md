@@ -144,6 +144,8 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `SimtSegmentedButton` shows two to seven `SimtSegment`s (label, optional icon and badge) with a thumb that glides under labels that never move (`thumbGlide`). The control looks about 36 dp high and each option takes touches on at least 48 dp; options that do not fit scroll sideways and the selected one is brought into view. Give `position` to let the thumb follow a pager: it is read while drawing only. Each option is a tab for a screen reader, a tap on another option ticks once, and reduced, static or no motion put the thumb at the new option at once (with a 150 ms fade when reduced).
 
+`AppTabs` is a full-width row of `AppTabItem`s (label, optional badge and tooltip detail) with a line that glides to the selected tab. `AppTabPages` puts it over a pager: a tap on a tab and a swipe over the page do the same, a far tab is shown at once, and `header` stays between the tabs and the pages. It fills the height it is given, so its parent must not scroll. Use them for the parts of a screen, and `SimtSegmentedButton` for a choice inside one.
+
 ### Live capsule (`app.simt.ui.components.feedback`)
 
 `SimtLiveCapsule` is a small glass pill with a title and a value for an ongoing task, which opens in place into its detail with up to three `LiveCapsuleAction`s (`capsuleMorph`). A tap on its head, a tap outside or Back closes it; it never opens by itself. The detail is a focusable popup, so nothing behind it moves and a tap outside is not passed on. The state is the caller's (`expanded`) or remembered. `onSizeChange` gives the closed size, and zero when it leaves. It uses no blur.
