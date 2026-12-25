@@ -20,8 +20,10 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertContentDescriptionContains
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -410,8 +413,10 @@ class TopOverlayHeaderTest {
             .assertHasClickAction()
             .assertHeightIsAtLeast(48.dp)
             .assertTextContains("Old Lighthouse")
-            .assertContentDescriptionContains("Change target")
             .performTouchInput { click() }
+        val spoken = compose.onNodeWithTag("title").fetchSemanticsNode().config
+        assertEquals("Change target", spoken[SemanticsActions.OnClick].label)
+        assertNull("the arrow says again what a tap does", spoken.getOrNull(SemanticsProperties.ContentDescription))
         compose.onNodeWithContentDescription("Close").assertDoesNotExist()
         compose.onNodeWithContentDescription("Back").performTouchInput { click() }
         assertEquals(1, taps)

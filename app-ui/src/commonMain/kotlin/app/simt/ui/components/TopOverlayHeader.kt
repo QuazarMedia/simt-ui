@@ -69,6 +69,10 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * A tool of a [TopOverlayHeader]. A screen reader says whether it [isOn], so [contentDescription]
+ * names the tool and stays the same in both states: "Markers", not "Hide markers".
+ */
 @Immutable
 public data class TopOverlayToolToggle(
     val isOn: Boolean,
@@ -287,7 +291,8 @@ private fun HeaderTitle(
                 }
             }
         },
-        trailing = trailingIcon?.let { { Icon(it, contentDescription = clickLabel, tint = colors.content, modifier = Modifier.size(GlyphSize)) } },
+        // Without words: the button already says what a tap does.
+        trailing = trailingIcon?.let { { Icon(it, contentDescription = null, tint = colors.content, modifier = Modifier.size(GlyphSize)) } },
     )
 }
 
