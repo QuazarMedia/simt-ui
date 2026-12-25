@@ -193,6 +193,7 @@
 - `SlideUp` in `app.simt.ui.effects`: a bottom panel that slides in and out, keeps its content while it leaves, and tells once of the height it ends at.
 - `TopOverlayHeader` takes `colors` (`TopOverlayHeaderColors`, with `TopOverlayHeaderDefaults.colors` and `darkColors`), `navigation` (close or back), a title that can be tapped (`onTitleAreaClick`, `titleClickLabel`, `titleTrailingIcon`, `titleModifier`), `outerPadding` and `maxWidth`.
 - `ConfirmDialog` takes `moreActions` (`ConfirmDialogAction`) for a question with more than one answer.
+- `AppTabs` and `AppTabPages` (with `AppTabItem`): a full-width row of tabs with badges and tooltips, alone or over pages that slide by tap and by swipe.
 
 ### Changed
 
