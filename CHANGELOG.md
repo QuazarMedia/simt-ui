@@ -207,6 +207,7 @@
 
 ### Fixed
 
+- `TopOverlayHeader`: a screen reader says `titleClickLabel` once. `titleTrailingIcon` said it again.
 - `SimtSheetSurface` stops at the status bar while the keyboard is open. The header of a tall sheet went under it.
 - `NumberStepperField` buttons say what they do to which value, such as "Interval: increase", instead of "Add" and "Delete" (English, French, Spanish, Arabic).
 
