@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -22,6 +23,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -31,6 +34,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
@@ -63,6 +70,7 @@ class SimtLiveCapsuleTest {
         expanded: Boolean? = null,
         tier: CosmosTier = CosmosTier.FULL,
         motion: Boolean = true,
+        anchor: Alignment = Alignment.TopStart,
     ) {
         compose.setContent {
             CompositionLocalProvider(LocalCosmosTier provides tier, LocalUiMotionEnabled provides motion) {
@@ -80,6 +88,7 @@ class SimtLiveCapsuleTest {
                                 onExpandedChange = { changes.add(it) },
                                 actions = listOf(LiveCapsuleAction("Open") { ran.add("open") }, LiveCapsuleAction("Stop") { ran.add("stop") }),
                                 onSizeChange = { size = it },
+                                anchor = anchor,
                                 detail = { Text("Bearing north") },
                             )
                         }
@@ -273,5 +282,52 @@ class SimtLiveCapsuleTest {
         assertTrue(detailIsShown())
         compose.mainClock.advanceTimeBy(200)
         assertFalse(detailIsShown())
+    }
+
+    @Test
+    fun lowOnAScreenItOpensUpwardsToBothSides() {
+        val window = IntSize(1000, 2000)
+        val capsule = IntRect(300, 1800, 700, 1920)
+
+        val places = CapsulePlaces(Alignment.BottomCenter)
+        val place = places.calculatePosition(capsule, window, LayoutDirection.Ltr, IntSize(800, 400))
+
+        assertEquals(IntOffset(100, 1520), place)
+        assertEquals(200, places.capsuleLeft)
+        assertEquals(280, places.capsuleTop)
+        assertEquals(place, places.calculatePosition(capsule, window, LayoutDirection.Rtl, IntSize(800, 400)))
+        // No room above: it opens the other way and stays on the screen.
+        assertEquals(IntOffset(100, 40), places.calculatePosition(IntRect(300, 40, 700, 160), window, LayoutDirection.Ltr, IntSize(800, 400)))
+    }
+
+    @Test
+    fun fromItsStartItOpensDownAndToTheEnd() {
+        val window = IntSize(1000, 2000)
+        val capsule = IntRect(300, 100, 700, 220)
+        val places = CapsulePlaces(Alignment.TopStart)
+
+        assertEquals(IntOffset(300, 100), places.calculatePosition(capsule, window, LayoutDirection.Ltr, IntSize(600, 400)))
+        assertEquals(IntOffset(100, 100), places.calculatePosition(capsule, window, LayoutDirection.Rtl, IntSize(600, 400)))
+        assertEquals(IntOffset(300, 1520), places.calculatePosition(IntRect(300, 1800, 700, 1920), window, LayoutDirection.Ltr, IntSize(600, 400)))
+    }
+
+    @Test
+    fun openedUpwardsItsHeadStaysBelowTheDetailAndInItsMiddle() {
+        show(title = "Fog", anchor = Alignment.BottomCenter)
+        compose.onNodeWithContentDescription("Fog, 3.7 kilometres").performClick()
+        compose.waitForIdle()
+
+        val head = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)).fetchSemanticsNode().boundsInRoot
+        val action = compose.onNodeWithText("Open").fetchSemanticsNode().boundsInRoot
+        assertTrue("$action over $head", action.bottom <= head.top)
+        val words =
+            compose
+                .onNode(
+                    hasContentDescription("Fog, 3.7 kilometres").and(hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse))),
+                    useUnmergedTree = true,
+                ).fetchSemanticsNode()
+                .boundsInRoot
+        assertTrue("$words fills $head", words.width < head.width)
+        assertEquals(head.center.x, words.center.x, 1f)
     }
 }
