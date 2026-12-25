@@ -176,6 +176,9 @@
 - `RadialScaffold` in `app.simt.ui.components.instruments`: a round instrument whose ticks and labels are drawn once and only turned, with `radialPosition` to place marks by angle and distance.
 - `Modifier.steadyVerticalScroll`: a vertical scroll that keeps a stepped `NumberStepperField` under the finger when something above it grows, shrinks or goes.
 - `Reveal` and `Modifier.gradualSize` in `app.simt.ui.effects`: parts of a form open, close and change size gradually, or at once with reduced motion.
+- `RecordRow` (with `RecordSign`): an aligned list row whose value moves below the title when it would take more than half of the row.
+- `SwipeActions`, `SwipeActionsState`, `Modifier.closesSwipeActions`, `RowAction`, `LocalRowActions` and `MoreActionsMenu`: one list of actions behind a swipe, a "more" button and the screen reader.
+- `EmptyState` (with `EmptyStateAction`) and `UndoSnackbar` (with `UNDO_MINIMUM_MILLIS`).
 
 ### Changed
 
