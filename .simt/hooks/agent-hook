@@ -16,7 +16,27 @@
 
 set -eu
 
-ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+ROOT=""
+PREV=""
+for ARG in "$@"; do
+  if [ "$PREV" = "--root" ]; then
+    ROOT="$ARG"
+    break
+  fi
+  case "$ARG" in
+    --root=*) ROOT="${ARG#--root=}"; break ;;
+  esac
+  PREV="$ARG"
+done
+if [ -n "$ROOT" ] && [ -d "$ROOT/.simt/hooks" ]; then
+  :
+elif [ -n "${CLAUDE_PROJECT_DIR:-}" ] && [ -d "$CLAUDE_PROJECT_DIR/.simt/hooks" ]; then
+  ROOT="$CLAUDE_PROJECT_DIR"
+elif [ -n "${CURSOR_PROJECT_DIR:-}" ] && [ -d "$CURSOR_PROJECT_DIR/.simt/hooks" ]; then
+  ROOT="$CURSOR_PROJECT_DIR"
+else
+  ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+fi
 
 # $SIMT_DEV_BIN must name ONE program: an executable on PATH, or a .mjs entry
 # point to hand to node. It cannot be a command line, because there is no safe way
@@ -30,7 +50,7 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 run_node() {
   if ! command -v node >/dev/null 2>&1; then
     echo "simt: cannot find node to run $1." >&2
-    echo "  the hook runs a .mjs entry point through node; install Node >= 22.20.0," >&2
+    echo "  the hook runs a .mjs entry point through node; install Node >= 24.0.0," >&2
     echo "  or set SIMT_DEV_BIN to an executable simt" >&2
     exit 1
   fi
@@ -98,6 +118,6 @@ echo "  looked for: ${SIMT_DEV_BIN:-<unset>}, $ROOT/node_modules/simt-dev, $ROOT
 # The remedy is assigned single-quoted and echoed, so a command in it - the binary
 # download derives its platform with $(uname) - stays text here and runs only when
 # the reader runs it. A remedy in double quotes would be half-executed by this echo.
-remedy='REMEDY run: npm i -D simt-dev@0.13.0, or set SIMT_DEV_BIN to the simt binary, or remove the hook entry to opt out'
-echo "REMEDY run: npm i -D simt-dev@0.13.0, or set SIMT_DEV_BIN to the simt binary, or remove the hook entry to opt out" >&2
+remedy='REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.18.0/simt-dev-0.18.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 24.0.0" >&2; false ;; esac, or set SIMT_DEV_BIN to the simt binary, or remove the hook entry to opt out'
+echo "REMEDY run: os=$(uname -s | tr A-Z a-z) && arch=$(uname -m | sed "s/x86_64/x64/") && arch=$(printf %s "$arch" | sed "s/aarch64/arm64/") && case "$os-$arch" in darwin-arm64|darwin-x64|linux-x64) mkdir -p .simt/bin && curl -fsSL "https://github.com/QuazarMedia/simt-dev/releases/download/v0.18.0/simt-dev-0.18.0-$os-$arch" -o .simt/bin/simt && chmod +x .simt/bin/simt ;; *) echo "no release binary for this platform (published: darwin-arm64, darwin-x64, linux-x64); install with npm or pip and Node >= 24.0.0" >&2; false ;; esac, or set SIMT_DEV_BIN to the simt binary, or remove the hook entry to opt out" >&2
 exit 1
