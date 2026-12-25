@@ -14,10 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import app.simt.ui.components.banners.InformationBanner
 import app.simt.ui.components.forms.ClearableTextField
 import app.simt.ui.components.forms.DataField
+import app.simt.ui.theme.SimtSpacing
 
 /**
  * Generic single-field prompt. Wraps [ConfirmDialog] and hosts an optional hint banner, a text
@@ -99,7 +99,7 @@ public fun PromptDialog(
         content = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
             ) {
                 if (!hint.isNullOrBlank() && showHint) {
                     InformationBanner(

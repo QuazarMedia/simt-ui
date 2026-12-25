@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 import kotlin.math.max
 
 /** A quiet sign on a [RecordRow], such as "hidden". [label] is read by screen readers. */
@@ -127,16 +128,16 @@ public fun RecordRow(
                     Modifier
                         .weight(1f)
                         .then(if (contentDescription != null) Modifier.clearAndSetSemantics {} else Modifier)
-                        .padding(start = 16.dp, end = if (end == null) 16.dp else 0.dp, top = 8.dp, bottom = 8.dp),
+                        .padding(start = SimtSpacing.x16, end = if (end == null) SimtSpacing.x16 else 0.dp, top = SimtSpacing.x8, bottom = SimtSpacing.x8),
             ) {
                 if (leading != null) {
-                    Box(Modifier.padding(end = 12.dp)) { leading() }
+                    Box(Modifier.padding(end = SimtSpacing.x12)) { leading() }
                 }
                 RecordText(title, supportingText, value, sign, rowWidth, Modifier.weight(1f))
             }
         }
         if (end != null) {
-            Box(Modifier.padding(end = 4.dp)) { end() }
+            Box(Modifier.padding(end = SimtSpacing.x4)) { end() }
         }
     }
 }
@@ -170,7 +171,7 @@ private fun RecordText(
                                 imageVector = sign.icon,
                                 contentDescription = sign.label,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(end = 4.dp).size(16.dp),
+                                modifier = Modifier.padding(end = SimtSpacing.x4).size(16.dp),
                             )
                         }
                         if (supportingText != null) {

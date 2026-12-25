@@ -31,11 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -90,12 +90,12 @@ public fun GlobalToastHost(
                 modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(top = 24.dp, start = 16.dp, end = 16.dp),
+                    .padding(top = SimtSpacing.x24, start = SimtSpacing.x16, end = SimtSpacing.x16),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             ) {
                 toasts.forEach { toast ->
                     key(toast.id) {

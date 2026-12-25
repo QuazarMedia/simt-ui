@@ -145,7 +145,7 @@ public fun ConfirmDialog(
                                 modifier = Modifier.size(18.dp),
                             )
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(SimtSpacing.x8))
                     }
                     Text(
                         text = title,
@@ -164,7 +164,7 @@ public fun ConfirmDialog(
                     }
                 }
                 if (!subtitle.isNullOrBlank()) {
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(SimtSpacing.x8))
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,

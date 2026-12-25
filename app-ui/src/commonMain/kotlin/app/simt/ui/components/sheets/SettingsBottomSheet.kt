@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.theme.SimtSpacing
 
 /** Theme-owned modal sheet for live settings with caller-owned header, accent and content. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,7 +91,7 @@ public fun SettingsBottomSheet(
         contentWindowInsets = { WindowInsets(0) },
         dragHandle = {
             Box(
-                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+                modifier = Modifier.padding(top = SimtSpacing.x8, bottom = SimtSpacing.x8),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -160,10 +161,10 @@ private fun SettingsSheetPanel(
                         Modifier
                             .fillMaxWidth()
                             .steadyVerticalScroll(bodyScrollState)
-                            .padding(horizontal = 24.dp)
-                            .padding(top = 18.dp, bottom = 32.dp)
+                            .padding(horizontal = SimtSpacing.x24)
+                            .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x32)
                             .navigationBarsPadding(),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(SimtSpacing.x20),
                 ) {
                     Header(
                         title = title,
@@ -174,7 +175,7 @@ private fun SettingsSheetPanel(
                         onSurfaceVariant = onSurfaceVariant,
                     )
                     content()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(SimtSpacing.x8))
                 }
             }
         }
@@ -190,7 +191,7 @@ private fun Header(
     onSurface: Color,
     onSurfaceVariant: Color,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4)) {
         if (overline != null) {
             Text(
                 text = overline,
@@ -200,7 +201,7 @@ private fun Header(
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
         ) {
             if (titleIcon != null) {
                 Box(
@@ -223,7 +224,7 @@ private fun Header(
                         modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(modifier = Modifier.width(2.dp))
+                Spacer(modifier = Modifier.width(SimtSpacing.x4))
             }
             Text(
                 text = title,
@@ -232,7 +233,7 @@ private fun Header(
                 color = onSurface,
             )
         }
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(SimtSpacing.x8))
         Box(
             modifier = Modifier.fillMaxWidth().height(1.dp).background(onSurfaceVariant.copy(alpha = 0.12f)),
         )

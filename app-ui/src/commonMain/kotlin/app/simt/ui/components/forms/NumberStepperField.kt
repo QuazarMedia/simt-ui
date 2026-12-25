@@ -40,6 +40,7 @@ import app.simt.ui.effects.steadied
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
 import app.simt.ui.resources.simt_ui_stepper_increment_fmt
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
@@ -47,7 +48,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val DEBOUNCE_MS = 500L
 
 /** Breathing room between the centered value and the min/max edge hints. */
-private val StepperHintInnerSpacing = 8.dp
+private val StepperHintInnerSpacing = SimtSpacing.x8
 
 /**
  * An integer value with long-press-repeating +/- stepper buttons and, when [min]/[max]
@@ -215,7 +216,7 @@ public fun NumberStepperField(
                 },
         supportingText = supportingText,
         trailingIcon = {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x4)) {
                 Column {
                     StepperIconButton(
                         enabled = enabled && canIncrement,

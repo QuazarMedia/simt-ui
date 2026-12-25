@@ -15,8 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import app.simt.ui.components.canopyGlass
+import app.simt.ui.theme.SimtSpacing
 
 /** How long a toast stays on screen before it auto-dismisses. */
 internal const val TOAST_DURATION_MILLIS = 3000L
@@ -50,7 +50,7 @@ public fun ToastSurface(
                     borderAlpha = 0.55f,
                     accentColor = accentColor,
                 )
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -58,7 +58,7 @@ public fun ToastSurface(
                 contentDescription = null,
                 tint = accentColor,
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(SimtSpacing.x8))
             Text(
                 text = message,
                 color = MaterialTheme.colorScheme.onSurface,

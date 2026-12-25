@@ -88,6 +88,14 @@ class SlideUpTest {
     }
 
     @Test
+    fun theFirstFramesOnlyStartTheWay() {
+        show()
+        set("first")
+
+        assertTrue("${above()}", above() < 800.dp && above() > 700.dp)
+    }
+
+    @Test
     fun thePanelLeavesWithItsLastContentAndTakesNoMoreTaps() {
         show()
         set("first")

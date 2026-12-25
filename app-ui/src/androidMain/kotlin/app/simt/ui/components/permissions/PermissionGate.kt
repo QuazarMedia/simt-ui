@@ -48,6 +48,7 @@ import app.simt.ui.resources.simt_ui_device_compatibility
 import app.simt.ui.resources.simt_ui_get_started
 import app.simt.ui.resources.simt_ui_open_app_settings
 import app.simt.ui.resources.simt_ui_permission_request_blocked_hint
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -161,7 +162,7 @@ public fun PermissionGate(
                             contentDescription = null,
                             modifier =
                                 Modifier
-                                    .padding(16.dp)
+                                    .padding(SimtSpacing.x16)
                                     .fillMaxSize(),
                             tint = iconTint,
                         )
@@ -174,13 +175,13 @@ public fun PermissionGate(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
+                    .padding(SimtSpacing.x16),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(SimtSpacing.x20),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             ) {
                 Text(
                     text = title,
@@ -219,7 +220,7 @@ public fun PermissionGate(
             if (requirements.isNotEmpty()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
                 ) {
                     Text(
                         text = stringResource(Res.string.simt_ui_device_compatibility),
@@ -234,7 +235,7 @@ public fun PermissionGate(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
                     ) {
                         requirements.forEach { requirement ->
                             FeatureRequirementCard(
@@ -336,7 +337,7 @@ private fun GateActionButton(
                 disabledContentColor = Color.White.copy(alpha = 0.5f),
             ),
         enabled = enabled,
-        contentPadding = PaddingValues(vertical = 16.dp),
+        contentPadding = PaddingValues(vertical = SimtSpacing.x16),
     ) {
         Text(
             text = text.uppercase(),

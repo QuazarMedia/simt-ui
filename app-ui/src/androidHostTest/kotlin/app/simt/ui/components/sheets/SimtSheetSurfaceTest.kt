@@ -1,14 +1,18 @@
 package app.simt.ui.components.sheets
 
+import android.view.View
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -17,9 +21,13 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipeWithVelocity
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalSurfaceLeaving
+import app.simt.ui.theme.SimtSpacing
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -39,6 +47,7 @@ class SimtSheetSurfaceTest {
     private var shown by mutableStateOf(true)
     private var dismissals = 0
     private var leaving = false
+    private lateinit var sheetView: View
 
     private fun setSheet(
         edge: SheetEdge = SheetEdge.Bottom,
@@ -64,6 +73,8 @@ class SimtSheetSurfaceTest {
                             },
                         ) {
                             leaving = LocalSurfaceLeaving.current
+                            val view = LocalView.current
+                            SideEffect { sheetView = view }
                             repeat(rows) { Text("Row $it", Modifier.height(100.dp)) }
                         }
                     }
@@ -193,6 +204,23 @@ class SimtSheetSurfaceTest {
         assertEquals(2, asked)
         assertEquals(0, dismissals)
         compose.onNodeWithText("Row 0").assertExists()
+    }
+
+    @Test
+    fun `a tall sheet stays under the status bar while the keyboard is open`() {
+        setSheet(rows = 20)
+        val insets =
+            WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, 24, 0, 0))
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, 300))
+                .setVisible(WindowInsetsCompat.Type.ime(), true)
+                .build()
+
+        compose.runOnIdle { ViewCompat.dispatchApplyWindowInsets(sheetView, insets) }
+        compose.waitForIdle()
+
+        val close = compose.onNodeWithContentDescription("Close").getUnclippedBoundsInRoot()
+        assertTrue("${close.top}", close.top >= 24.dp + SimtSpacing.x16)
     }
 
     @Test

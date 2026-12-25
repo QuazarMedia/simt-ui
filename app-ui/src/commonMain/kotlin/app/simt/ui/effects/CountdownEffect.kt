@@ -21,10 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.internal.platform.countdownStartDispatcher
 import app.simt.ui.internal.platform.rememberCountdownHaptics
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -89,7 +89,7 @@ public fun CountdownEffect(
             color = color,
         )
         if (subtitle != null) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(SimtSpacing.x16))
             Text(text = subtitle, style = MaterialTheme.typography.titleLarge, color = subtitleColor)
         }
     }

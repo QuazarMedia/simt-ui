@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LongPressTooltipEffect
+import app.simt.ui.theme.SimtSpacing
 
 /** Optional leading action shown on [EditableItemCard] before the edit control. */
 public data class EditableItemViewAction(
@@ -84,13 +85,13 @@ public fun EditableItemCard(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = SimtSpacing.x12, vertical = SimtSpacing.x8),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -224,7 +225,7 @@ public fun EditableItemCard(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+                            .padding(start = SimtSpacing.x12, end = SimtSpacing.x12, bottom = SimtSpacing.x8),
                 )
             }
         }

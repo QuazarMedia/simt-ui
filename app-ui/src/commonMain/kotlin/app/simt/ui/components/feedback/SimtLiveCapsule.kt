@@ -71,6 +71,7 @@ import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtMotion
 import app.simt.ui.effects.SimtSprings
+import app.simt.ui.theme.SimtSpacing
 
 /** One action inside an open [SimtLiveCapsule]. A tap runs it and closes the capsule. */
 @Immutable
@@ -255,8 +256,8 @@ private fun Head(
     modifier: Modifier,
 ) {
     Row(
-        modifier = modifier.padding(horizontal = SIDE, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.padding(horizontal = SIDE, vertical = SimtSpacing.x8),
+        horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading?.invoke()
@@ -282,7 +283,7 @@ private fun Actions(
     actions: List<LiveCapsuleAction>,
     close: () -> Unit,
 ) {
-    FlowRow(modifier = Modifier.padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    FlowRow(modifier = Modifier.padding(horizontal = SimtSpacing.x4), horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x4)) {
         actions.forEach { action ->
             TextButton(
                 onClick = {
@@ -291,7 +292,7 @@ private fun Actions(
                 },
                 modifier = Modifier.heightIn(min = TOUCH),
             ) {
-                action.icon?.let { Icon(it, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(18.dp)) }
+                action.icon?.let { Icon(it, contentDescription = null, modifier = Modifier.padding(end = SimtSpacing.x8).size(18.dp)) }
                 Text(action.label)
             }
         }

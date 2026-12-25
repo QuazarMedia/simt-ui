@@ -51,6 +51,7 @@ import app.simt.ui.components.swallowTouches
 import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -253,7 +254,7 @@ private fun AlertPanel(
                     surfaceAlpha = 0.96f,
                     accentColor = accent,
                 )
-                .padding(horizontal = 24.dp, vertical = 22.dp),
+                .padding(SimtSpacing.x24),
     ) {
         // Anchor content color explicitly: the glass panel is painted by canopyGlass,
         // so nothing here should fall back to contentColorFor(Transparent).
@@ -271,7 +272,7 @@ private fun AlertPanel(
                         icon()
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x12))
             }
             if (title != null) {
                 Box(
@@ -286,7 +287,7 @@ private fun AlertPanel(
                         title()
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x12))
             }
             if (text != null) {
                 // Weighted (non-filling) so tall bodies compress instead of pushing
@@ -303,13 +304,13 @@ private fun AlertPanel(
             }
 
             GradientDivider(
-                modifier = Modifier.padding(top = 16.dp, bottom = 10.dp),
+                modifier = Modifier.padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                 alpha = 0.35f,
             )
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 dismissButton?.invoke()
@@ -344,7 +345,7 @@ private fun GlassPanel(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                    .padding(horizontal = SimtSpacing.x24, vertical = SimtSpacing.x24),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
@@ -357,7 +358,7 @@ private fun GlassPanel(
                 modifier =
                     Modifier
                         .align(Alignment.TopEnd)
-                        .padding(8.dp)
+                        .padding(SimtSpacing.x8)
                         .size(32.dp)
                         .background(
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),

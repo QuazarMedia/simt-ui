@@ -201,10 +201,12 @@
 - `ContentDialog` and `SimtDialog` play their exit before the dismiss callback, and the dark layer of the three surfaces fades with them. Entrances and exits follow `sheetRise` and the motion tiers.
 - `IconLabelActionsToolbar`: `height` is now the least height. The bar grows with its labels at large text sizes, and scrolls as a whole when its fixed ends leave no room for an action.
 - `IconLabelButton` and `PremiumIconLabelButton`: a label that does not fit wraps instead of being cut.
+- Every component takes its paddings and gaps from `SimtSpacing`. Values between two steps moved to a step, so some components are 1 to 6 dp larger or smaller. `checkSpacing`, a part of `check`, stops new ones.
 - `SimtSheetSurface`, `SettingsBottomSheet`, `ContentDialog` and `AppScreen` scroll with `steadyVerticalScroll`. Single-line `ClearableTextField`, `NumberStepperField` and `SettingLine` make room for their messages gradually.
 
 ### Fixed
 
+- `SimtSheetSurface` stops at the status bar while the keyboard is open. The header of a tall sheet went under it.
 - `NumberStepperField` buttons say what they do to which value, such as "Interval: increase", instead of "Add" and "Delete" (English, French, Spanish, Arabic).
 
 ## app-ui 0.2.0 — 2026-12-24

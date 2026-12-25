@@ -50,9 +50,11 @@ public fun <T : Any> SlideUp(
     AnimatedVisibility(
         visible = isOpen,
         modifier = modifier,
-        // The top edge rises and takes the panel with it; what is not in yet is cut off below.
-        enter = if (moves) expandVertically(SimtMotion.enterSpec(), expandFrom = Alignment.Top) else EnterTransition.None,
-        exit = if (moves) shrinkVertically(SimtMotion.exitSpec(), shrinkTowards = Alignment.Top) else ExitTransition.None,
+        // The top edge rises and takes the panel with it; what is not in yet is cut off below. The
+        // standard curve starts gently: the entrance curve is half way after one frame, which reads as
+        // a jump on a panel that pushes others along.
+        enter = if (moves) expandVertically(SimtMotion.standardSpec(SimtMotion.MEDIUM), expandFrom = Alignment.Top) else EnterTransition.None,
+        exit = if (moves) shrinkVertically(SimtMotion.standardSpec(), shrinkTowards = Alignment.Top) else ExitTransition.None,
     ) {
         Box(
             Modifier

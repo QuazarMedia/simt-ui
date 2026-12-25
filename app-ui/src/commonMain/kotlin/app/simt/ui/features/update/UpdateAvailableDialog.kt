@@ -55,6 +55,7 @@ import app.simt.ui.resources.simt_ui_update_available_description_fmt
 import app.simt.ui.resources.simt_ui_update_available_title_fmt
 import app.simt.ui.resources.simt_ui_update_available_update
 import app.simt.ui.resources.simt_ui_update_available_version_fmt
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
@@ -128,7 +129,7 @@ public fun UpdateAvailableDialog(
             ) {
                 UpdateDialogBanner(icon = Icons.Default.SystemUpdateAlt)
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x20))
 
                 Text(
                     text = stringResource(Res.string.simt_ui_update_available_title_fmt, appName),
@@ -138,69 +139,69 @@ public fun UpdateAvailableDialog(
                         ),
                     color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = SimtSpacing.x24),
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x8))
 
                 Text(
                     text = stringResource(Res.string.simt_ui_update_available_version_fmt, currentVersion),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 24.dp),
+                    modifier = Modifier.padding(horizontal = SimtSpacing.x24),
                 )
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x8))
 
                 Text(
                     text = stringResource(Res.string.simt_ui_update_available_description_fmt, appName),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 32.dp),
+                    modifier = Modifier.padding(horizontal = SimtSpacing.x32),
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x24))
 
                 Row(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 24.dp),
+                            .padding(horizontal = SimtSpacing.x24),
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier.testTag("update_dialog_cancel").heightIn(min = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(SimtSpacing.x8))
                         Text(stringResource(Res.string.simt_ui_update_available_cancel))
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(SimtSpacing.x8))
                     Button(
                         onClick = onUpdate,
                         modifier = Modifier.testTag("update_dialog_update").heightIn(min = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
                     ) {
                         Icon(
                             imageVector = Icons.Default.SystemUpdateAlt,
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(SimtSpacing.x8))
                         Text(stringResource(Res.string.simt_ui_update_available_update))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(SimtSpacing.x20))
             }
         }
     }

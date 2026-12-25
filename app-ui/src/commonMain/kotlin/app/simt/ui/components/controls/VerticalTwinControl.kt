@@ -30,8 +30,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
-private val TwinControlWidth = 54.dp
+private val TwinControlWidth = 56.dp
 private val TwinControlButtonHeight = 48.dp
 
 /** A compact vertical control with two independently enabled icon actions. */
@@ -77,7 +78,7 @@ public fun VerticalTwinControl(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(3.dp),
+                        .padding(SimtSpacing.x4),
             ) {
                 TwinControlHalf(
                     enabled = topEnabled,
@@ -87,7 +88,7 @@ public fun VerticalTwinControl(
                     tintActive = accent,
                 )
                 HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 10.dp),
+                    modifier = Modifier.padding(horizontal = SimtSpacing.x8),
                     thickness = 1.dp,
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
                 )

@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.theme.SimtSpacing
 
 /** Displays a caller-owned metric value and label with a leading accent icon. */
 @Composable
@@ -28,7 +29,7 @@ public fun MetricBadge(
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
     ) {
         Icon(
             imageVector = icon,

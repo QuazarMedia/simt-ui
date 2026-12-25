@@ -19,12 +19,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.theme.SimtSpacing
 
 /** A full-screen layout with caller-owned title, background, actions and content. */
 @Composable
@@ -89,8 +89,8 @@ public fun AppScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .steadyVerticalScroll(contentScrollState)
-                                    .padding(horizontal = 16.dp)
-                                    .padding(top = 16.dp, bottom = 8.dp),
+                                    .padding(horizontal = SimtSpacing.x16)
+                                    .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                         ) {
                             content()
                         }
@@ -100,8 +100,8 @@ public fun AppScreen(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                                .padding(top = 16.dp, bottom = 8.dp),
+                                .padding(horizontal = SimtSpacing.x16)
+                                .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x8),
                     ) {
                         content()
                     }
@@ -120,7 +120,7 @@ public fun AppScreen(
                     isSaveEnabled = isSaveEnabled,
                     cancelLabel = cancelLabel,
                     saveLabel = saveLabel,
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x16),
                     customActions = customActions,
                 )
             }

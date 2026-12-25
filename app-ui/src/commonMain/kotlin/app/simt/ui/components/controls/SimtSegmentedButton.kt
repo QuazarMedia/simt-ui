@@ -50,6 +50,7 @@ import app.simt.ui.effects.SimtHaptic
 import app.simt.ui.effects.SimtMotion
 import app.simt.ui.effects.SimtSprings
 import app.simt.ui.effects.rememberSimtHaptics
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.roundToInt
 
@@ -220,8 +221,8 @@ private fun Segment(
                     .padding(vertical = TRACK_INSET + THUMB_INSET)
                     .clip(RoundedCornerShape(percent = 50))
                     .indication(interactions, ripple())
-                    .padding(horizontal = 14.dp, vertical = 1.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .padding(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x4),
+            horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             option.icon?.let { Icon(it, contentDescription = null, tint = color, modifier = Modifier.size(18.dp)) }
@@ -236,5 +237,5 @@ private const val MAX_SEGMENTS = 7
 private const val THUMB_THRESHOLD = 0.001f
 private const val OVERSHOOT = 0.2f
 private val TOUCH = 48.dp
-private val TRACK_INSET = 6.dp
-private val THUMB_INSET = 3.dp
+private val TRACK_INSET = SimtSpacing.x4
+private val THUMB_INSET = SimtSpacing.x4

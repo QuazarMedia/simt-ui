@@ -55,6 +55,7 @@ import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtHaptic
 import app.simt.ui.effects.SimtSprings
 import app.simt.ui.effects.rememberSimtHaptics
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.max
@@ -328,7 +329,7 @@ private fun SwipeActionButton(
                 Modifier
                     .widthIn(min = MIN_TARGET)
                     .heightIn(min = MIN_TARGET)
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                    .padding(horizontal = SimtSpacing.x4, vertical = SimtSpacing.x8),
         ) {
             Icon(action.icon, contentDescription = null, modifier = Modifier.size(24.dp))
             Text(action.label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)

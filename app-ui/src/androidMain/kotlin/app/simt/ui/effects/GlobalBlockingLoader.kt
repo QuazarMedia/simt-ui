@@ -53,6 +53,7 @@ import app.simt.ui.internal.platform.findActivity
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_blocking_loader_background_processing_warning
 import app.simt.ui.resources.simt_ui_cancel
+import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -136,7 +137,7 @@ public fun GlobalBlockingLoaderHost(
                         Modifier
                             .align(Alignment.TopCenter)
                             .windowInsetsPadding(WindowInsets.statusBars)
-                            .padding(top = 16.dp),
+                            .padding(top = SimtSpacing.x16),
                 ) {
                     IconButton(
                         onClick = {
@@ -173,7 +174,7 @@ public fun GlobalBlockingLoaderHost(
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 32.dp),
+                modifier = Modifier.padding(horizontal = SimtSpacing.x32),
             ) {
                 val progress = state.progress
                 if (progress != null) {
@@ -197,10 +198,10 @@ public fun GlobalBlockingLoaderHost(
                     Box(
                         modifier =
                             Modifier
-                                .padding(top = 16.dp)
+                                .padding(top = SimtSpacing.x16)
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color.Black.copy(alpha = 0.9f))
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                .padding(horizontal = SimtSpacing.x12, vertical = SimtSpacing.x8),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -221,7 +222,7 @@ public fun GlobalBlockingLoaderHost(
                         Modifier
                             .align(Alignment.BottomCenter)
                             .navigationBarsPadding()
-                            .padding(bottom = 32.dp, start = 32.dp, end = 32.dp),
+                            .padding(bottom = SimtSpacing.x32, start = SimtSpacing.x32, end = SimtSpacing.x32),
                     contentAlignment = Alignment.Center,
                 ) {
                     InformationBanner(

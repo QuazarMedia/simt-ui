@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 @Immutable
 public data class IconLabelActionsToolbarColors(
@@ -68,11 +69,11 @@ public fun IconLabelActionsToolbar(
     height: Dp = 56.dp,
     tonalElevation: Dp = 6.dp,
     shape: Shape? = null,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp),
-    itemSpacing: Dp = 8.dp,
+    contentPadding: PaddingValues = PaddingValues(horizontal = SimtSpacing.x8),
+    itemSpacing: Dp = SimtSpacing.x8,
     showOverflowIndicators: Boolean = true,
     isRedMode: Boolean = false,
-    fixedEdgePadding: PaddingValues = PaddingValues(horizontal = 4.dp),
+    fixedEdgePadding: PaddingValues = PaddingValues(horizontal = SimtSpacing.x4),
     showDividers: Boolean = true,
 ) {
     val layoutDirection = LocalLayoutDirection.current

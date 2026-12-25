@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.theme.SimtSpacing
 
 @Composable
 public fun BetaChip(
@@ -37,7 +38,7 @@ public fun BetaChip(
             fontSize = 9.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.2.sp,
-            modifier = Modifier.padding(PaddingValues(horizontal = 6.dp, vertical = 2.dp)),
+            modifier = Modifier.padding(PaddingValues(horizontal = SimtSpacing.x8, vertical = SimtSpacing.x4)),
         )
     }
 }

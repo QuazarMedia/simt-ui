@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.simt.ui.theme.SimtSpacing
 
 /**
  * Generic informational dialog (Layer-2 preset): a title (with optional icon orb), an optional
@@ -51,7 +52,7 @@ public fun InfoDialog(
         dismissOnBackPress = dismissOnBackPress,
         dismissOnClickOutside = dismissOnClickOutside,
     ) {
-        Column(modifier = Modifier.padding(vertical = 16.dp)) {
+        Column(modifier = Modifier.padding(vertical = SimtSpacing.x16)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (titleIcon != null) {
                     Box(
@@ -71,7 +72,7 @@ public fun InfoDialog(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    Spacer(modifier = Modifier.width(10.dp))
+                    Spacer(modifier = Modifier.width(SimtSpacing.x8))
                 }
                 Text(
                     text = title,
@@ -81,7 +82,7 @@ public fun InfoDialog(
             }
 
             if (!message.isNullOrBlank()) {
-                Spacer(modifier = Modifier.size(12.dp))
+                Spacer(modifier = Modifier.size(SimtSpacing.x12))
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodyMedium,
@@ -90,7 +91,7 @@ public fun InfoDialog(
             }
 
             if (content != null) {
-                Spacer(modifier = Modifier.size(12.dp))
+                Spacer(modifier = Modifier.size(SimtSpacing.x12))
                 content()
             }
         }

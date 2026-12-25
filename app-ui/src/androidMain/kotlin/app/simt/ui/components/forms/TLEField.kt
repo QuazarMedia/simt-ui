@@ -30,7 +30,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_clear
@@ -46,6 +45,7 @@ import app.simt.ui.resources.simt_ui_tle_hint_typing
 import app.simt.ui.resources.simt_ui_tle_label
 import app.simt.ui.resources.simt_ui_tle_ok
 import app.simt.ui.resources.simt_ui_tle_placeholder
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 import java.time.DateTimeException
 import java.time.Duration
@@ -196,8 +196,8 @@ public fun TLEField(
             ),
         trailingIcon = {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                modifier = Modifier.padding(end = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
+                modifier = Modifier.padding(end = SimtSpacing.x4),
             ) {
                 IconButton(
                     onClick = {

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.simt.ui.effects.LongPressTooltipEffect
+import app.simt.ui.theme.SimtSpacing
 
 private val MapControlButtonSize = 48.dp
 private val MapPanelColor = Color(0xCC1A1F3A)
@@ -51,7 +52,7 @@ public fun MapControlPanel(
                     color = MapPanelColor,
                     shape = RoundedCornerShape(12.dp),
                 )
-                .padding(3.dp),
+                .padding(SimtSpacing.x4),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         MapControlButton(
@@ -60,7 +61,7 @@ public fun MapControlPanel(
             contentDescription = recenterContentDescription,
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(SimtSpacing.x8))
 
         MapControlButton(
             icon = Icons.Default.Add,

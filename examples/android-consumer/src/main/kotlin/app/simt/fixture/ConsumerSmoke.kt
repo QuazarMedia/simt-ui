@@ -32,6 +32,7 @@ import app.simt.ui.effects.LocalUiHapticsEnabled
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.LongPressTooltipEffect
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenBottomInsets
 import app.simt.ui.utils.fullScreenTopInsets
 
@@ -51,7 +52,7 @@ fun ConsumerSmoke(testMode: Boolean = false) {
             var selected by remember { mutableStateOf(-1) }
             var clicks by remember { mutableStateOf(0) }
             var finished by remember { mutableStateOf(false) }
-            Column(Modifier.fullScreenTopInsets().fullScreenBottomInsets().verticalScroll(rememberScrollState()).padding(8.dp)) {
+            Column(Modifier.fullScreenTopInsets().fullScreenBottomInsets().verticalScroll(rememberScrollState()).padding(SimtSpacing.x8)) {
                 if (!closed) {
                     TopOverlayHeader("Synthetic header", onClose = { closed = true }, applyTopInsets = false)
                 } else {
@@ -65,7 +66,7 @@ fun ConsumerSmoke(testMode: Boolean = false) {
                     key = { it },
                     modifier = Modifier.fillMaxWidth().height(100.dp).testTag("list"),
                 ) { _, item ->
-                    Text("Row $item", Modifier.fillMaxWidth().clickable { selected = item }.padding(12.dp))
+                    Text("Row $item", Modifier.fillMaxWidth().clickable { selected = item }.padding(SimtSpacing.x12))
                 }
                 Text("Selected $selected", Modifier.testTag("selected"))
                 val horizontalState = rememberScrollState()
@@ -75,7 +76,7 @@ fun ConsumerSmoke(testMode: Boolean = false) {
                             tooltipText = "Synthetic tooltip",
                             onClick = { clicks++ },
                             fillMaxHeight = false,
-                            contentModifier = Modifier.testTag("tooltip").padding(12.dp),
+                            contentModifier = Modifier.testTag("tooltip").padding(SimtSpacing.x12),
                         ) { Text("Tooltip anchor") }
                         Text("Horizontal end", Modifier.width(600.dp).testTag("horizontalEnd"))
                     }

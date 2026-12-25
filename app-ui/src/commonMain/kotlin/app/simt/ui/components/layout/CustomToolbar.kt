@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.theme.SimtSpacing
 
 /** Displays caller-owned toolbar items in a horizontally scrolling Material3 card. */
 @Composable
@@ -44,7 +45,7 @@ public fun CustomToolbar(
                     Modifier
                         .fillMaxWidth()
                         .horizontalScroll(scrollState)
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .padding(horizontal = SimtSpacing.x12, vertical = SimtSpacing.x8),
                 horizontalArrangement = Arrangement.SpaceAround,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

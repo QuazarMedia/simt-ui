@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LongPressTooltipEffect
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.theme.SimtSpacing
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +96,7 @@ public fun IconPickerChip(
 }
 
 private val PaletteItemSize = 36.dp
-private val PaletteItemSpacing = 10.dp
+private val PaletteItemSpacing = SimtSpacing.x8
 
 @Composable
 public fun <T> IconPickerPalette(
@@ -118,7 +119,7 @@ public fun <T> IconPickerPalette(
     val activeBorder = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
     val chipShape = MaterialTheme.shapes.large
 
-    Column(modifier = modifier.fillMaxWidth().padding(top = 12.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(top = SimtSpacing.x12)) {
         val listState = rememberLazyListState()
         val density = LocalDensity.current
         // The reveal starts at zero size, so retry until the selected item is measurable.

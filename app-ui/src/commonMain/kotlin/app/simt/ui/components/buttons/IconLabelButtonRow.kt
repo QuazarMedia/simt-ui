@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.theme.SimtSpacing
 
 public data class IconLabelAction(
     val key: String,
@@ -53,7 +54,7 @@ public fun IconLabelButtonRow(
     actions: List<IconLabelAction>,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 0.dp),
-    itemSpacing: Dp = 12.dp,
+    itemSpacing: Dp = SimtSpacing.x12,
     defaultColor: Color = MaterialTheme.colorScheme.primary,
     showOverflowIndicators: Boolean = true,
     isRedMode: Boolean = false,

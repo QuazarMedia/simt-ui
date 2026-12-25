@@ -34,6 +34,7 @@ import app.simt.ui.resources.simt_ui_requirement_limited
 import app.simt.ui.resources.simt_ui_requirement_missing
 import app.simt.ui.resources.simt_ui_requirement_ready
 import app.simt.ui.resources.simt_ui_requirement_unknown
+import app.simt.ui.theme.SimtSpacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -162,8 +163,8 @@ public fun FeatureRequirementCard(
         border = BorderStroke(1.dp, statusColor.copy(alpha = 0.3f)),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(SimtSpacing.x12),
+            verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
         ) {
             Text(
                 text = requirement.label,
@@ -174,7 +175,7 @@ public fun FeatureRequirementCard(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             ) {
                 Box(
                     modifier =
