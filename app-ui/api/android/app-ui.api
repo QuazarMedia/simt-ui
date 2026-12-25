@@ -290,21 +290,21 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$ConfirmDi
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-1118536154$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$1671875402$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$1344306642$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$1910792165$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-1349494607$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-783009084$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$SimtDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$SimtDialogKt;
 	public fun <init> ()V
 	public final fun getLambda$-133321799$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
-	public final fun getLambda$1557277036$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$51859614$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class app/simt/ui/components/dialogs/ConfirmDialogKt {
@@ -312,7 +312,7 @@ public final class app/simt/ui/components/dialogs/ConfirmDialogKt {
 }
 
 public final class app/simt/ui/components/dialogs/ContentDialogKt {
-	public static final fun ContentDialog (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ContentDialog (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZZLkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/dialogs/DateTimePickerDialogKt {
@@ -340,7 +340,7 @@ public final class app/simt/ui/components/dialogs/RateAppDialogKt {
 }
 
 public final class app/simt/ui/components/dialogs/SimtDialogKt {
-	public static final fun SimtDialog-8G42Y7Y (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/dialogs/SimtDialogVariant;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function0;ZZZZLandroidx/compose/runtime/Composer;III)V
+	public static final fun SimtDialog-LXg7pnE (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/dialogs/SimtDialogVariant;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function0;ZZZZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
 }
 
 public final class app/simt/ui/components/dialogs/SimtDialogVariant : java/lang/Enum {
@@ -849,7 +849,7 @@ public final class app/simt/ui/components/sheets/SheetEdge : java/lang/Enum {
 }
 
 public final class app/simt/ui/components/sheets/SimtSheetSurfaceKt {
-	public static final fun SimtSheetSurface (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/sheets/SheetEdge;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/util/List;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function3;ZLandroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;III)V
+	public static final fun SimtSheetSurface (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/sheets/SheetEdge;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/util/List;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;ZLjava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function3;ZLandroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class app/simt/ui/components/toasts/GlobalToastHostKt {
@@ -1043,6 +1043,10 @@ public final class app/simt/ui/effects/SimtSprings {
 public final class app/simt/ui/effects/SteadyScrollKt {
 	public static final fun steadyVerticalScroll (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;Z)Landroidx/compose/ui/Modifier;
 	public static synthetic fun steadyVerticalScroll$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class app/simt/ui/effects/SurfaceLeavingKt {
+	public static final fun getLocalSurfaceLeaving ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class app/simt/ui/effects/UiHapticsKt {

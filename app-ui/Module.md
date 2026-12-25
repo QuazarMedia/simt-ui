@@ -90,13 +90,17 @@ The modal foundation extracted from simt-app `core:ui`: the canonical centered g
 
 ### Dialogs (`app.simt.ui.components.dialogs`, androidMain)
 
-`SimtDialog` is the Layer-1 canonical centered glass dialog: it owns the modal mechanics once (optional platform `Dialog` window hosting via `wrapInDialog`, suppressed window animations, tier-aware scale+fade entrance) and renders an `Alert` panel (icon/title/text/action slots) or a `Glass` panel (free-form content plus an optional top-end close button). `onClose` renders only for the Glass variant, which does not display a `title`. `ContentDialog` and `ModalDefaults` expose the edge-to-edge `DialogProperties` for callers hosting their own dialogs.
+`SimtDialog` is the Layer-1 canonical centered glass dialog: it owns the modal mechanics once (optional platform `Dialog` window hosting via `wrapInDialog`, suppressed window animations, tier-aware scale+fade entrance and exit) and renders an `Alert` panel (icon/title/text/action slots) or a `Glass` panel (free-form content plus an optional top-end close button). `onClose` renders only for the Glass variant, which does not display a `title`. `ContentDialog` and `ModalDefaults` expose the edge-to-edge `DialogProperties` for callers hosting their own dialogs.
 
 Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destructive styling, height-capped scrollable content), `PromptDialog`, `InfoDialog`, `ActionListDialog`, `DateTimePickerDialog`, and `RateAppDialog`. Presets keep callbacks and state caller-owned; dismissal never removes the dialog by itself.
 
 ### Sheets (`app.simt.ui.components.sheets`)
 
 `SimtSheetSurface` (androidMain) is the full-screen sheet with `TopOverlayHeader`, a `GradientBackground`, an optional blocking loader bound to `isBlocking`, and a `DialogActionButtons` row. Save/cancel labels are plain `String` values; callers resolve their own resources.
+
+`ContentDialog`, `SimtDialog` and `SimtSheetSurface` arrive as `sheetRise` says for their tier and leave the same way backwards: travel and dark layer in `FULL`, opacity only in `REDUCED`, at once in `STATIC` or with `LocalUiMotionEnabled` off. The exit takes 150 ms after one frame in which `LocalSurfaceLeaving` turns `true`, so that content can swap a live native view for a picture. Touches and screen readers do not reach leaving content. The dismiss callback runs once, after the exit; a caller that removes the surface itself gets none. A dialog that its caller keeps after that callback comes back, while a sheet stays gone. `confirmDismiss` returning `false` keeps the surface, for a question first; a sheet's Save does not ask. `SimtDialog`'s action buttons belong to the caller and start no exit.
+
+A sheet can be pulled back to its edge by its header, and by its content once that cannot scroll further that way. It follows the finger, plays one `SimtHaptic.DETENT` past a third of its height, and closes from there or on a clear fling, unless `isBlocking` or `confirmDismiss` says no.
 
 `SettingsBottomSheet` (commonMain) is a Material3 modal sheet for live settings. It paints a theme-derived gradient panel with an optional overline/icon, caller-selected accent, custom drag handle, top-only border and shared scroll edges. The caller owns the title, content, state and dismissal callback; there is no save/cancel transaction. Source previews were not carried over because simt-ui has no preview-tooling dependency.
 

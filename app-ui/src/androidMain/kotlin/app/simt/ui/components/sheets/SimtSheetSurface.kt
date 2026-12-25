@@ -1,15 +1,9 @@
 package app.simt.ui.components.sheets
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.MutableTransitionState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -31,30 +25,45 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.backgrounds.GradientBackground
 import app.simt.ui.components.buttons.DialogActionButtons
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.components.leavingSemantics
 import app.simt.ui.components.loader.BlockingLoaderHandle
 import app.simt.ui.components.loader.LocalBlockingLoaderState
 import app.simt.ui.components.loader.showHandle
+import app.simt.ui.components.rememberSurfaceMotion
+import app.simt.ui.components.rememberSurfaceTransition
+import app.simt.ui.components.swallowTouches
+import app.simt.ui.components.takeOverWindowDim
+import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+
+private const val SCRIM_ALPHA = 0.32f
 
 /** Which screen edge a [SimtSheetSurface] anchors to and slides in from. */
 public enum class SheetEdge {
@@ -67,8 +76,14 @@ public enum class SheetEdge {
  * edge with a [TopOverlayHeader], a scrollable body, and an optional action row — the single
  * source of truth for both bottom and top sheets.
  *
- * The sheet slides in from [edge]; dismiss is animated and [onDismissRequest] is called after the
- * exit transition completes.
+ * The sheet rises from [edge] with its dark layer, as `sheetRise` says for its tier, and leaves the
+ * same way backwards before [onDismissRequest] is called once. [LocalSurfaceLeaving] is `true` for
+ * the content meanwhile.
+ *
+ * It can be pulled back to its edge by its header, and by its content once that cannot scroll
+ * further that way. Letting go past a third of its height, or with a clear fling, closes it. It
+ * cannot be closed while [isBlocking]. [confirmDismiss] is asked before every way of closing but
+ * Save: `false` keeps the sheet, for example to ask the person first.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,11 +112,13 @@ public fun SimtSheetSurface(
     isScrollable: Boolean = true,
     headerToolsModifier: Modifier = Modifier,
     overlayContent: (@Composable () -> Unit)? = null,
+    confirmDismiss: () -> Boolean = { true },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val configuration = LocalConfiguration.current
-    val transitionState = remember { MutableTransitionState(false) }
-    var pendingDismiss by remember { mutableStateOf(false) }
+    val motion = rememberSurfaceMotion()
+    val transition = rememberSurfaceTransition(motion, returnsIfKept = false)
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     val contentScrollState = rememberScrollState()
 
     val blockingLoaderController = LocalBlockingLoaderState.current
@@ -129,26 +146,34 @@ public fun SimtSheetSurface(
         }
     }
 
-    fun requestDismiss() {
+    fun close() {
         // Prevent accidental dismissal (tap outside / close) while a blocking
         // operation is running.
         if (isBlocking) return
-        if (!pendingDismiss) {
-            pendingDismiss = true
-            transitionState.targetState = false
-        }
+        transition.close { currentOnDismissRequest() }
     }
 
-    LaunchedEffect(Unit) {
-        transitionState.targetState = true
+    fun mayClose(): Boolean = !isBlocking && !transition.isLeaving && confirmDismiss()
+
+    fun requestDismiss() {
+        if (mayClose()) close()
     }
 
-    if (pendingDismiss && transitionState.isIdle && !transitionState.currentState) {
-        LaunchedEffect(Unit) {
-            onDismissRequest()
-        }
-        return
-    }
+    val pull =
+        rememberSheetPull(
+            edge = edge,
+            motion = motion,
+            enabled = !isBlocking && !transition.isLeaving,
+            onPulledAway = { exit ->
+                val closes = mayClose()
+                if (closes) transition.close(exit = exit) { currentOnDismissRequest() }
+                closes
+            },
+        )
+
+    val currentTap by rememberUpdatedState<() -> Unit>({ requestDismiss() })
+
+    if (transition.isGone) return
 
     // Per-edge geometry: anchor alignment, slide offset sign, safe-inset side, and corner rounding.
     val alignment = if (edge == SheetEdge.Bottom) Alignment.BottomCenter else Alignment.TopCenter
@@ -164,143 +189,169 @@ public fun SimtSheetSurface(
         onDismissRequest = { requestDismiss() },
         properties = ModalDefaults.FullScreenDialogProperties,
     ) {
+        val dim = takeOverWindowDim()
+        val scrimAlpha = 1f - (1f - dim) * (1f - SCRIM_ALPHA)
+        val isLeaving = transition.isLeaving
         Box(modifier = Modifier.fillMaxSize()) {
             // Scrim
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.32f))
+                        .drawBehind {
+                            drawRect(Color.Black, alpha = scrimAlpha * transition.progress.value * (1f - pull.fraction))
+                        }
                         .pointerInput(Unit) {
-                            detectTapGestures(onTap = { requestDismiss() })
+                            detectTapGestures(onTap = { currentTap() })
                         },
             )
 
-            AnimatedVisibility(
-                visibleState = transitionState,
-                enter =
-                    fadeIn(animationSpec = tween(durationMillis = 140)) +
-                        slideInVertically(animationSpec = tween(durationMillis = 180)) { fullHeight ->
-                            if (edge == SheetEdge.Bottom) fullHeight else -fullHeight
-                        },
-                exit =
-                    fadeOut(animationSpec = tween(durationMillis = 110)) +
-                        slideOutVertically(animationSpec = tween(durationMillis = 140)) { fullHeight ->
-                            if (edge == SheetEdge.Bottom) fullHeight else -fullHeight
-                        },
-                modifier = Modifier.align(alignment),
+            // The drag is read by a box that stays where it is and only what is inside moves: a
+            // node that moved under the finger would follow it at half the speed.
+            Box(
+                modifier =
+                    Modifier
+                        .align(alignment)
+                        .nestedScroll(pull.nestedScroll)
+                        .draggable(
+                            state = rememberDraggableState { pull.dragBy(it) },
+                            orientation = Orientation.Vertical,
+                            enabled = pull.enabled,
+                            onDragStarted = { pull.start() },
+                            onDragStopped = { pull.release(it) },
+                        ),
             ) {
-                val safeSheetPadding =
-                    WindowInsets.safeDrawing
-                        .only(insetSide + WindowInsetsSides.Horizontal)
-                        .asPaddingValues()
-                Surface(
-                    contentColor = MaterialTheme.colorScheme.onSurface,
+                Box(
                     modifier =
                         Modifier
-                            .widthIn(max = 640.dp)
-                            .fillMaxWidth()
-                            .padding(safeSheetPadding)
-                            .heightIn(max = configuration.screenHeightDp.dp * 0.9f)
-                            .canopyGlass(shape = sheetShape, surfaceAlpha = 0.97f),
-                    color = Color.Transparent,
-                    shape = sheetShape,
+                            .leavingSemantics(isLeaving)
+                            .onSizeChanged { pull.height = it.height.toFloat() }
+                            .graphicsLayer {
+                                val shown = transition.progress.value
+                                val hidden = if (motion == SurfaceMotion.TRAVEL) (1f - shown) * size.height else 0f
+                                if (motion == SurfaceMotion.FADE) alpha = shown
+                                translationY = pull.direction * (pull.offset + hidden)
+                            },
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        TopOverlayHeader(
-                            applyTopInsets = false,
-                            title = title,
-                            subtitle = subtitle,
-                            onClose = { requestDismiss() },
-                            icon = headerIcon,
-                            tools = headerTools,
-                            toolsModifier = headerToolsModifier,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                        )
+                    val safeSheetPadding =
+                        WindowInsets.safeDrawing
+                            .only(insetSide + WindowInsetsSides.Horizontal)
+                            .asPaddingValues()
+                    Surface(
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                        modifier =
+                            Modifier
+                                .widthIn(max = 640.dp)
+                                .fillMaxWidth()
+                                .padding(safeSheetPadding)
+                                .heightIn(max = configuration.screenHeightDp.dp * 0.9f)
+                                .canopyGlass(shape = sheetShape, surfaceAlpha = 0.97f),
+                        color = Color.Transparent,
+                        shape = sheetShape,
+                    ) {
+                        CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                TopOverlayHeader(
+                                    applyTopInsets = false,
+                                    title = title,
+                                    subtitle = subtitle,
+                                    onClose = { requestDismiss() },
+                                    icon = headerIcon,
+                                    tools = headerTools,
+                                    toolsModifier = headerToolsModifier,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                )
 
-                        HorizontalDivider(
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                        )
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                                )
 
-                        // Content area (scrollable)
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    // When scrollable, the content must be height-constrained for
-                                    // verticalScroll() to engage. For non-scrollable sheets we keep
-                                    // the previous "wrap content" behavior.
-                                    .weight(1f, fill = isScrollable),
-                        ) {
-                            GradientBackground(
-                                modifier = Modifier.fillMaxSize(),
-                            )
-
-                            if (isScrollable) {
-                                ScrollEdgeEffect(
-                                    state = contentScrollState,
-                                    orientation = Orientation.Vertical,
-                                    modifier = Modifier.fillMaxSize(),
+                                // Content area (scrollable)
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            // When scrollable, the content must be height-constrained for
+                                            // verticalScroll() to engage. For non-scrollable sheets we keep
+                                            // the previous "wrap content" behavior.
+                                            .weight(1f, fill = isScrollable),
                                 ) {
-                                    Column(
-                                        modifier =
-                                            modifier
-                                                .fillMaxWidth()
-                                                .steadyVerticalScroll(contentScrollState)
-                                                .padding(horizontal = 16.dp)
-                                                .padding(top = 16.dp, bottom = 8.dp),
-                                    ) {
-                                        content()
+                                    GradientBackground(
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+
+                                    if (isScrollable) {
+                                        ScrollEdgeEffect(
+                                            state = contentScrollState,
+                                            orientation = Orientation.Vertical,
+                                            modifier = Modifier.fillMaxSize(),
+                                        ) {
+                                            Column(
+                                                modifier =
+                                                    modifier
+                                                        .fillMaxWidth()
+                                                        .steadyVerticalScroll(contentScrollState)
+                                                        .padding(horizontal = 16.dp)
+                                                        .padding(top = 16.dp, bottom = 8.dp),
+                                            ) {
+                                                content()
+                                            }
+                                        }
+                                    } else {
+                                        Column(
+                                            modifier =
+                                                modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 16.dp)
+                                                    .padding(top = 16.dp, bottom = 8.dp),
+                                        ) {
+                                            content()
+                                        }
                                     }
                                 }
-                            } else {
-                                Column(
-                                    modifier =
-                                        modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 16.dp)
-                                            .padding(top = 16.dp, bottom = 8.dp),
-                                ) {
-                                    content()
+
+                                // Divider and Actions
+                                if (onSave != null || onClose != null || customActions != null) {
+                                    HorizontalDivider(
+                                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                    )
+
+                                    DialogActionButtons(
+                                        onCancel = onCancel?.let { { requestDismiss() } },
+                                        onSave =
+                                            onSave?.let {
+                                                {
+                                                    it()
+                                                    close()
+                                                }
+                                            },
+                                        onClose =
+                                            onClose?.let {
+                                                {
+                                                    if (mayClose()) {
+                                                        it()
+                                                        close()
+                                                    }
+                                                }
+                                            },
+                                        isSaveEnabled = isSaveEnabled,
+                                        cancelLabel = cancelLabel,
+                                        saveLabel = saveLabel,
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                        customActions = customActions,
+                                    )
                                 }
                             }
                         }
-
-                        // Divider and Actions
-                        if (onSave != null || onClose != null || customActions != null) {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                            )
-
-                            DialogActionButtons(
-                                onCancel = onCancel?.let { { requestDismiss() } },
-                                onSave =
-                                    onSave?.let {
-                                        {
-                                            it()
-                                            requestDismiss()
-                                        }
-                                    },
-                                onClose =
-                                    onClose?.let {
-                                        {
-                                            it()
-                                            requestDismiss()
-                                        }
-                                    },
-                                isSaveEnabled = isSaveEnabled,
-                                cancelLabel = cancelLabel,
-                                saveLabel = saveLabel,
-                                modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                customActions = customActions,
-                            )
-                        }
+                    }
+                    if (isLeaving) {
+                        Box(Modifier.matchParentSize().swallowTouches())
                     }
                 }
             }

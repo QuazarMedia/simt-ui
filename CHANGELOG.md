@@ -168,6 +168,9 @@
 
 ### Added
 
+- `LocalSurfaceLeaving`: `true` for the content of a dialog or a sheet that is on its way out.
+- `ContentDialog`, `SimtDialog` and `SimtSheetSurface` take `confirmDismiss`, asked before the surface closes.
+- `SimtSheetSurface` can be pulled back to its edge to close it.
 - `SimtMotion.SLOW` (500 ms), `StandardEasing` and `standardSpec`.
 - `SimtSprings`: the six published springs of SIMT Design.
 - `rememberSimtHaptics`: the seven published haptics, at most once in 50 ms each, following `LocalUiHapticsEnabled` and the system setting.
@@ -179,6 +182,7 @@
 
 ### Changed
 
+- `ContentDialog` and `SimtDialog` play their exit before the dismiss callback, and the dark layer of the three surfaces fades with them. Entrances and exits follow `sheetRise` and the motion tiers.
 - `IconLabelActionsToolbar`: `height` is now the least height. The bar grows with its labels at large text sizes, and scrolls as a whole when its fixed ends leave no room for an action.
 - `IconLabelButton` and `PremiumIconLabelButton`: a label that does not fit wraps instead of being cut.
 - `SimtSheetSurface`, `SettingsBottomSheet`, `ContentDialog` and `AppScreen` scroll with `steadyVerticalScroll`. Single-line `ClearableTextField`, `NumberStepperField` and `SettingLine` make room for their messages gradually.
