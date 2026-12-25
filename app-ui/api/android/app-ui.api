@@ -673,6 +673,16 @@ public final class app/simt/ui/components/instruments/DirectionArrowKt {
 	public static final fun DirectionArrow-_UE9MAk (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;FJLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/instruments/LightBeam {
+	public static final field $stable I
+}
+
+public final class app/simt/ui/components/instruments/LightBeamKt {
+	public static final fun drawLightBeam-pGV3PM0 (Landroidx/compose/ui/graphics/drawscope/DrawScope;Lapp/simt/ui/components/instruments/LightBeam;JJFF)V
+	public static synthetic fun drawLightBeam-pGV3PM0$default (Landroidx/compose/ui/graphics/drawscope/DrawScope;Lapp/simt/ui/components/instruments/LightBeam;JJFFILjava/lang/Object;)V
+	public static final fun rememberLightBeam-ag7Enq0 (JFFFFZIJLandroidx/compose/runtime/Composer;II)Lapp/simt/ui/components/instruments/LightBeam;
+}
+
 public final class app/simt/ui/components/instruments/RadialLabel {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;)V
