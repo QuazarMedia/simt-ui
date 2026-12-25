@@ -12,14 +12,53 @@ public final class app/simt/ui/components/GradientDividerKt {
 	public static final fun GradientDivider-uFdPcIQ (Landroidx/compose/ui/Modifier;FFLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/TopOverlayHeaderColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6-0d7_KjU ()J
+	public final fun copy-tNS2XkQ (JJJJJJ)Lapp/simt/ui/components/TopOverlayHeaderColors;
+	public static synthetic fun copy-tNS2XkQ$default (Lapp/simt/ui/components/TopOverlayHeaderColors;JJJJJJILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayHeaderColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBorder-0d7_KjU ()J
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
+	public final fun getSelectedTool-0d7_KjU ()J
+	public final fun getSelectedToolContent-0d7_KjU ()J
+	public final fun getTool-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/simt/ui/components/TopOverlayHeaderDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lapp/simt/ui/components/TopOverlayHeaderDefaults;
+	public final fun colors-5tl4gsc (JJJJJJLandroidx/compose/runtime/Composer;II)Lapp/simt/ui/components/TopOverlayHeaderColors;
+	public final fun darkColors-Iv8Zu3U (JLandroidx/compose/runtime/Composer;II)Lapp/simt/ui/components/TopOverlayHeaderColors;
+	public final fun getMaxWidth-D9Ej5fM ()F
+	public final fun getOuterPadding ()Landroidx/compose/foundation/layout/PaddingValues;
+}
+
 public final class app/simt/ui/components/TopOverlayHeaderKt {
-	public static final fun TopOverlayHeader-cZ2TEpA (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/util/List;Landroidx/compose/ui/Modifier;JJLjava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun TopOverlayHeader-aEEzYxU (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/util/List;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/TopOverlayHeaderColors;Lapp/simt/ui/components/TopOverlayNavigation;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;FLandroidx/compose/runtime/Composer;III)V
+}
+
+public final class app/simt/ui/components/TopOverlayNavigation : java/lang/Enum {
+	public static final field Back Lapp/simt/ui/components/TopOverlayNavigation;
+	public static final field Close Lapp/simt/ui/components/TopOverlayNavigation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lapp/simt/ui/components/TopOverlayNavigation;
+	public static fun values ()[Lapp/simt/ui/components/TopOverlayNavigation;
 }
 
 public final class app/simt/ui/components/TopOverlayToolToggle {
 	public static final field $stable I
-	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLandroidx/compose/ui/graphics/Brush;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLandroidx/compose/ui/graphics/Brush;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component2 ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun component3 ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -27,11 +66,9 @@ public final class app/simt/ui/components/TopOverlayToolToggle {
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component7 ()Z
-	public final fun component8 ()Landroidx/compose/ui/graphics/Brush;
-	public final fun copy-TGE0auE (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLandroidx/compose/ui/graphics/Brush;)Lapp/simt/ui/components/TopOverlayToolToggle;
-	public static synthetic fun copy-TGE0auE$default (Lapp/simt/ui/components/TopOverlayToolToggle;ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLandroidx/compose/ui/graphics/Brush;ILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayToolToggle;
+	public final fun copy-lMAxDYE (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;Z)Lapp/simt/ui/components/TopOverlayToolToggle;
+	public static synthetic fun copy-lMAxDYE$default (Lapp/simt/ui/components/TopOverlayToolToggle;ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayToolToggle;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getContainerBrush ()Landroidx/compose/ui/graphics/Brush;
 	public final fun getContentDescription ()Ljava/lang/String;
 	public final fun getDisabled ()Z
 	public final fun getIconOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -297,7 +334,7 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$ActionLis
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ConfirmDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-1982497713$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$-760081451$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt {
@@ -320,8 +357,27 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$SimtDialo
 	public final fun getLambda$51859614$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
+public final class app/simt/ui/components/dialogs/ConfirmDialogAction {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZZ)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lkotlin/jvm/functions/Function0;
+	public final fun component3 ()Z
+	public final fun component4 ()Z
+	public final fun copy (Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZZ)Lapp/simt/ui/components/dialogs/ConfirmDialogAction;
+	public static synthetic fun copy$default (Lapp/simt/ui/components/dialogs/ConfirmDialogAction;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZZILjava/lang/Object;)Lapp/simt/ui/components/dialogs/ConfirmDialogAction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEnabled ()Z
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
+	public fun hashCode ()I
+	public final fun isDestructive ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class app/simt/ui/components/dialogs/ConfirmDialogKt {
-	public static final fun ConfirmDialog-FM-5eZQ (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/Color;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;ZZLkotlin/jvm/functions/Function0;ZLjava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZZLkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;IIII)V
+	public static final fun ConfirmDialog-r9q7PXQ (Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/Color;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;ZZLkotlin/jvm/functions/Function0;ZLjava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;ZZLkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/Modifier;ZLjava/util/List;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class app/simt/ui/components/dialogs/ContentDialogKt {
@@ -1193,6 +1249,10 @@ public final class app/simt/ui/effects/SimtSprings {
 	public static synthetic fun snap$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
 }
 
+public final class app/simt/ui/effects/SlideUpKt {
+	public static final fun SlideUp (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/effects/SteadyScrollKt {
 	public static final fun steadyVerticalScroll (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;Z)Landroidx/compose/ui/Modifier;
 	public static synthetic fun steadyVerticalScroll$default (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;ZILjava/lang/Object;)Landroidx/compose/ui/Modifier;
@@ -1375,6 +1435,24 @@ public final class app/simt/ui/features/update/UpdateCheckResult$Unavailable : a
 public abstract interface class app/simt/ui/features/update/UpdateChecker {
 	public abstract fun checkForUpdate (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun startUpdateFlow (Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class app/simt/ui/theme/SimtSpacing {
+	public static final field $stable I
+	public static final field INSTANCE Lapp/simt/ui/theme/SimtSpacing;
+	public final fun getX12-D9Ej5fM ()F
+	public final fun getX128-D9Ej5fM ()F
+	public final fun getX16-D9Ej5fM ()F
+	public final fun getX20-D9Ej5fM ()F
+	public final fun getX24-D9Ej5fM ()F
+	public final fun getX32-D9Ej5fM ()F
+	public final fun getX4-D9Ej5fM ()F
+	public final fun getX40-D9Ej5fM ()F
+	public final fun getX48-D9Ej5fM ()F
+	public final fun getX64-D9Ej5fM ()F
+	public final fun getX8-D9Ej5fM ()F
+	public final fun getX80-D9Ej5fM ()F
+	public final fun getX96-D9Ej5fM ()F
 }
 
 public final class app/simt/ui/transitions/AppScreenTransitionKt {

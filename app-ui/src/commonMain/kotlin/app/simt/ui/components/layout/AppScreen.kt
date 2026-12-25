@@ -66,10 +66,6 @@ public fun AppScreen(
                 icon = headerIcon,
                 tools = headerTools,
                 contentCard = headerContentCard,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
             )
 
             HorizontalDivider(

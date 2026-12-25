@@ -7,18 +7,19 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,17 +45,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
-import app.simt.ui.internal.platform.headerWidthFraction
+import app.simt.ui.effects.SimtMotion
 import app.simt.ui.resources.Res
+import app.simt.ui.resources.simt_ui_back
 import app.simt.ui.resources.simt_ui_close
+import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenTopInsets
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -69,9 +78,71 @@ public data class TopOverlayToolToggle(
     val contentDescription: String? = null,
     val iconTint: Color? = null,
     val disabled: Boolean = false,
-    val containerBrush: Brush? = null,
 )
 
+/** What the first button of a [TopOverlayHeader] says: leave this screen, or go one step back in it. */
+public enum class TopOverlayNavigation {
+    Close,
+    Back,
+}
+
+/** Every color of a [TopOverlayHeader], so that a screen with a palette of its own can lend it. */
+@Immutable
+public data class TopOverlayHeaderColors(
+    /** The bar and the card under it. Over a picture it needs at least 88% opacity (C10). */
+    val container: Color,
+    /** Text and icons. */
+    val content: Color,
+    val border: Color,
+    /** Behind a tool that is off, or that is an action. */
+    val tool: Color,
+    /** Behind a tool that is on. It must differ from [tool] by more than its hue. */
+    val selectedTool: Color,
+    val selectedToolContent: Color,
+)
+
+public object TopOverlayHeaderDefaults {
+    /** Between the bar and the edges of its screen. The same everywhere, so the header owns it. */
+    public val OuterPadding: PaddingValues = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x8)
+
+    /** On a wide screen the bar stops here and stays in the middle. */
+    public val MaxWidth: Dp = 480.dp
+
+    /** The colors of the theme, or those that follow from [container] and [content]. */
+    @Composable
+    public fun colors(
+        container: Color = MaterialTheme.colorScheme.surface.copy(alpha = CONTAINER_ALPHA),
+        content: Color = MaterialTheme.colorScheme.onSurface,
+        border: Color = content.copy(alpha = 0.16f),
+        tool: Color = content.copy(alpha = 0.10f),
+        selectedTool: Color = MaterialTheme.colorScheme.primary,
+        selectedToolContent: Color = MaterialTheme.colorScheme.onPrimary,
+    ): TopOverlayHeaderColors = TopOverlayHeaderColors(container, content, border, tool, selectedTool, selectedToolContent)
+
+    /** One light color on a dark bar, for a screen that is dark in every theme, such as a camera's. */
+    @Composable
+    public fun darkColors(content: Color = Color.White): TopOverlayHeaderColors =
+        colors(
+            container = Color.Black.copy(alpha = CONTAINER_ALPHA),
+            content = content,
+            selectedTool = content,
+            selectedToolContent = Color.Black,
+        )
+}
+
+/**
+ * The top bar of every screen: close or back at the start, [icon], [title] and [subtitle] in the
+ * middle, [tools] at the end, and [contentCard] hanging under it.
+ *
+ * The title stays in the middle of the bar until the tools need the room, and the bar keeps its
+ * height whatever it holds: one line of title over one of subtitle, or two lines of title alone.
+ * Where little room is left, [icon] goes first.
+ *
+ * With [onTitleAreaClick], the middle is one button that [titleClickLabel] describes;
+ * [titleTrailingIcon] shows what a tap does, such as an arrow for a list that opens.
+ *
+ * The space around the bar is its own, [outerPadding]: do not add any through [modifier].
+ */
 @Composable
 public fun TopOverlayHeader(
     title: String,
@@ -82,175 +153,224 @@ public fun TopOverlayHeader(
     icon: (@Composable () -> Unit)? = null,
     tools: List<TopOverlayToolToggle> = emptyList(),
     toolsModifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-    contentColor: Color = MaterialTheme.colorScheme.onSurface,
-    closeContentDescription: String = stringResource(Res.string.simt_ui_close),
+    colors: TopOverlayHeaderColors = TopOverlayHeaderDefaults.colors(),
+    navigation: TopOverlayNavigation = TopOverlayNavigation.Close,
+    closeContentDescription: String = stringResource(if (navigation == TopOverlayNavigation.Back) Res.string.simt_ui_back else Res.string.simt_ui_close),
     contentCard: (@Composable () -> Unit)? = null,
     onTitleAreaClick: (() -> Unit)? = null,
+    titleClickLabel: String? = null,
+    titleTrailingIcon: ImageVector? = null,
+    titleModifier: Modifier = Modifier,
+    outerPadding: PaddingValues = TopOverlayHeaderDefaults.OuterPadding,
+    maxWidth: Dp = TopOverlayHeaderDefaults.MaxWidth,
 ) {
-    val widthFraction = headerWidthFraction()
-
     Column(
         modifier =
-            modifier.fillMaxWidth()
-                .then(if (applyTopInsets) Modifier.fullScreenTopInsets() else Modifier),
+            modifier
+                .fillMaxWidth()
+                .then(if (applyTopInsets) Modifier.fullScreenTopInsets() else Modifier)
+                .padding(outerPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxWidth()) {
-            Surface(
-                modifier = Modifier.align(Alignment.Center).fillMaxWidth(widthFraction),
-                color = containerColor,
-                contentColor = contentColor,
-                shape = MaterialTheme.shapes.large,
-            ) {
-                Row(
-                    modifier = Modifier.padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        if (icon != null) {
-                            icon()
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Column(
-                            modifier =
-                                if (onTitleAreaClick != null) Modifier.clickable(onClick = onTitleAreaClick) else Modifier,
-                        ) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = contentColor,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (!subtitle.isNullOrBlank()) {
-                                Text(
-                                    text = subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = contentColor.copy(alpha = 0.7f),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
-                    }
-                    if (tools.isNotEmpty()) {
-                        TopOverlayHeaderTools(tools, contentColor, toolsModifier)
-                    }
-                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+        Surface(
+            modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth(),
+            color = colors.container,
+            contentColor = colors.content,
+            shape = MaterialTheme.shapes.large,
+            border = BorderStroke(1.dp, colors.border),
+        ) {
+            HeaderBar(
+                navigation = {
+                    IconButton(onClick = onClose, modifier = Modifier.size(TargetSize)) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = if (navigation == TopOverlayNavigation.Back) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
                             contentDescription = closeContentDescription,
-                            tint = contentColor,
-                            modifier = Modifier.size(20.dp),
+                            tint = colors.content,
+                            modifier = Modifier.size(GlyphSize),
                         )
                     }
-                }
-            }
+                },
+                title = {
+                    HeaderTitle(
+                        title = title,
+                        subtitle = subtitle,
+                        icon = icon,
+                        colors = colors,
+                        onClick = onTitleAreaClick,
+                        clickLabel = titleClickLabel,
+                        trailingIcon = titleTrailingIcon,
+                        modifier = titleModifier,
+                    )
+                },
+                tools = {
+                    Row(toolsModifier, verticalAlignment = Alignment.CenterVertically) {
+                        tools.forEach { HeaderTool(it, colors) }
+                    }
+                },
+            )
         }
-        TopOverlayHeaderContentCard(
-            contentCard = contentCard,
-            widthFraction = widthFraction,
-            containerColor = containerColor,
-        )
+        TopOverlayHeaderContentCard(contentCard = contentCard, maxWidth = maxWidth, colors = colors)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The title is placed after both ends are known: in the middle, or as close to it as they allow. */
 @Composable
-private fun TopOverlayHeaderTools(
-    tools: List<TopOverlayToolToggle>,
-    contentColor: Color,
+private fun HeaderBar(
+    navigation: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    tools: @Composable () -> Unit,
+) {
+    Layout(
+        contents = listOf(navigation, title, tools),
+        modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x4),
+    ) { (navigationParts, titleParts, toolParts), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val width = constraints.maxWidth
+        val gap = SimtSpacing.x4.roundToPx()
+        val start = navigationParts.first().measure(loose)
+        val end = toolParts.first().measure(loose.copy(maxWidth = (width - start.width).coerceAtLeast(0)))
+        val from = start.width + gap
+        val until = width - end.width - if (end.width > 0) gap else 0
+        val middle = titleParts.first().measure(loose.copy(maxWidth = (until - from).coerceAtLeast(0)))
+        val height = maxOf(start.height, middle.height, end.height)
+        layout(width, height) {
+            start.placeRelative(0, (height - start.height) / 2)
+            val x = ((width - middle.width) / 2).coerceAtMost(until - middle.width).coerceAtLeast(from)
+            middle.placeRelative(x, (height - middle.height) / 2)
+            end.placeRelative(width - end.width, (height - end.height) / 2)
+        }
+    }
+}
+
+@Composable
+private fun HeaderTitle(
+    title: String,
+    subtitle: String?,
+    icon: (@Composable () -> Unit)?,
+    colors: TopOverlayHeaderColors,
+    onClick: (() -> Unit)?,
+    clickLabel: String?,
+    trailingIcon: ImageVector?,
     modifier: Modifier,
 ) {
-    Surface(
+    val hasSubtitle = !subtitle.isNullOrBlank()
+    val align = if (icon == null) TextAlign.Center else TextAlign.Start
+    val tap =
+        if (onClick == null) {
+            Modifier
+        } else {
+            Modifier.clip(MaterialTheme.shapes.small).clickable(onClickLabel = clickLabel, role = Role.Button, onClick = onClick)
+        }
+    TitleRow(
+        modifier = modifier.heightIn(min = TargetSize).then(tap).padding(horizontal = SimtSpacing.x4),
+        icon = icon,
+        text = {
+            Column(horizontalAlignment = if (icon == null) Alignment.CenterHorizontally else Alignment.Start) {
+                Text(
+                    text = title,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.content,
+                    textAlign = align,
+                    maxLines = if (hasSubtitle) 1 else 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (hasSubtitle) {
+                    Text(
+                        text = subtitle.orEmpty(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.content.copy(alpha = 0.7f),
+                        textAlign = align,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        },
+        trailing = trailingIcon?.let { { Icon(it, contentDescription = clickLabel, tint = colors.content, modifier = Modifier.size(GlyphSize)) } },
+    )
+}
+
+/** [icon] is left out where the text would keep less than [IconRoom] beside it. */
+@Composable
+private fun TitleRow(
+    icon: (@Composable () -> Unit)?,
+    text: @Composable () -> Unit,
+    trailing: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Layout(
+        contents = listOf({ if (icon != null) Box { icon() } }, text, { if (trailing != null) trailing() }),
         modifier = modifier,
-        color = contentColor.copy(alpha = 0.10f),
-        contentColor = contentColor,
-        shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.20f)),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) { (iconParts, textParts, trailingParts), constraints ->
+        val loose = Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)
+        val gap = SimtSpacing.x8.roundToPx()
+        val last = trailingParts.firstOrNull()?.measure(loose)
+        val room = constraints.maxWidth - (last?.width ?: 0)
+        val first = iconParts.firstOrNull()?.takeIf { room >= IconRoom.roundToPx() }?.measure(loose)
+        val before = if (first == null) 0 else first.width + gap
+        val words = textParts.first().measure(loose.copy(maxWidth = (room - before).coerceAtLeast(0)))
+        val height = maxOf(constraints.minHeight, words.height, first?.height ?: 0)
+        layout(before + words.width + (last?.width ?: 0), height) {
+            first?.placeRelative(0, (height - first.height) / 2)
+            words.placeRelative(before, (height - words.height) / 2)
+            last?.placeRelative(before + words.width, (height - last.height) / 2)
+        }
+    }
+}
+
+/** A disc on a full touch target: tinted for an action or a tool that is off, solid for one that is on. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HeaderTool(
+    tool: TopOverlayToolToggle,
+    colors: TopOverlayHeaderColors,
+) {
+    val isLit = tool.isOn && !tool.disabled
+    val content = if (isLit) colors.selectedToolContent else colors.content
+    val disc =
+        when {
+            tool.disabled -> Modifier
+            else -> Modifier.background(if (isLit) colors.selectedTool else colors.tool, CircleShape)
+        }
+    val button = @Composable {
+        IconButton(
+            onClick = { tool.onClick(tool.isOn) },
+            enabled = !tool.disabled,
+            modifier = Modifier.size(TargetSize).semantics { selected = tool.isOn },
+            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Transparent, contentColor = content),
         ) {
-            tools.forEach { tool ->
-                val iconVector = if (tool.isOn) tool.iconOn else tool.iconOff ?: tool.iconOn
-                val toolContainerColor =
-                    if (!tool.disabled && tool.isOn) MaterialTheme.colorScheme.primary else Color.Transparent
-                val toolContentColor = if (tool.isOn) MaterialTheme.colorScheme.onPrimary else contentColor
-                val toolBorder =
-                    if (tool.isOn && !tool.disabled) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.25f))
-                    } else {
-                        null
-                    }
-                val effectiveTint =
-                    when {
-                        tool.disabled -> contentColor.copy(alpha = 0.3f)
-                        tool.iconTint != null -> tool.iconTint
-                        else -> toolContentColor
-                    }
-                val iconButton = @Composable {
-                    IconButton(
-                        onClick = { tool.onClick(tool.isOn) },
-                        enabled = !tool.disabled,
-                        modifier = Modifier.size(48.dp).semantics { selected = tool.isOn },
-                        colors =
-                            IconButtonDefaults.iconButtonColors(
-                                containerColor = Color.Transparent,
-                                contentColor = toolContentColor,
-                            ),
-                    ) {
-                        Icon(
-                            imageVector = iconVector,
-                            contentDescription = tool.contentDescription,
-                            tint = effectiveTint,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-                val surfaceContent = @Composable {
-                    if (tool.contentDescription != null) {
-                        TooltipBox(
-                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below, 2.dp),
-                            tooltip = { PlainTooltip { Text(tool.contentDescription) } },
-                            state = rememberTooltipState(),
-                            enableUserInput = !tool.disabled,
-                        ) { iconButton() }
-                    } else {
-                        iconButton()
-                    }
-                }
-                if (tool.containerBrush != null && !tool.disabled) {
-                    Box(
-                        modifier = Modifier.size(48.dp).background(tool.containerBrush, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) { surfaceContent() }
-                } else {
-                    Surface(
-                        color = toolContainerColor,
-                        contentColor = toolContentColor,
-                        shape = CircleShape,
-                        border = toolBorder,
-                    ) { surfaceContent() }
-                }
+            Box(Modifier.size(DiscSize).then(disc), contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = if (tool.isOn) tool.iconOn else tool.iconOff ?: tool.iconOn,
+                    contentDescription = tool.contentDescription,
+                    tint = if (tool.disabled) colors.content.copy(alpha = 0.3f) else tool.iconTint ?: content,
+                    modifier = Modifier.size(GlyphSize),
+                )
             }
         }
     }
-    Spacer(Modifier.width(4.dp))
+    if (tool.contentDescription == null) {
+        button()
+    } else {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below, 2.dp),
+            tooltip = { PlainTooltip { Text(tool.contentDescription) } },
+            state = rememberTooltipState(),
+            enableUserInput = !tool.disabled,
+        ) { button() }
+    }
 }
 
 @Composable
 private fun TopOverlayHeaderContentCard(
     contentCard: (@Composable () -> Unit)?,
-    widthFraction: Float,
-    containerColor: Color,
+    maxWidth: Dp,
+    colors: TopOverlayHeaderColors,
 ) {
     var rememberedContentCard by remember { mutableStateOf(contentCard) }
     val motionEnabled = LocalUiMotionEnabled.current
-    val duration = if (motionEnabled) 300 else 0
+    val duration = if (motionEnabled) SimtMotion.MEDIUM else 0
     SideEffect {
         if (contentCard != null) rememberedContentCard = contentCard
     }
@@ -269,14 +389,23 @@ private fun TopOverlayHeaderContentCard(
         displayedContent?.let { cardContent ->
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                 Card(
-                    modifier = Modifier.fillMaxWidth(widthFraction).padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = 16.dp, bottomEnd = 16.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
+                    modifier = Modifier.widthIn(max = maxWidth).fillMaxWidth().padding(horizontal = SimtSpacing.x16),
+                    shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomStart = CardCorner, bottomEnd = CardCorner),
+                    colors = CardDefaults.cardColors(containerColor = colors.container, contentColor = colors.content),
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
-                    Box(Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp)) { cardContent() }
+                    Box(Modifier.padding(SimtSpacing.x8)) { cardContent() }
                 }
             }
         }
     }
 }
+
+private const val CONTAINER_ALPHA = 0.92f
+private val TargetSize = 48.dp
+private val DiscSize = 40.dp
+private val GlyphSize = 24.dp
+private val CardCorner = 20.dp
+
+/** Room for the title below which its icon is left out. */
+private val IconRoom = 144.dp

@@ -3,7 +3,6 @@ package app.simt.ui.internal.platform
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.res.Configuration
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +26,6 @@ internal tailrec fun Context.findActivity(): Activity? =
     }
 
 internal actual val countdownStartDispatcher: CoroutineDispatcher get() = Dispatchers.IO
-
-@Composable
-internal actual fun headerWidthFraction(): Float = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) 0.5f else 1f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

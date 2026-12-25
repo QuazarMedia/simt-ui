@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -42,6 +43,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simt.ui.components.SurfaceMotion
@@ -62,6 +64,7 @@ import app.simt.ui.components.takeOverWindowDim
 import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.theme.SimtSpacing
 
 private const val SCRIM_ALPHA = 0.32f
 
@@ -259,10 +262,8 @@ public fun SimtSheetSurface(
                                     icon = headerIcon,
                                     tools = headerTools,
                                     toolsModifier = headerToolsModifier,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
+                                    outerPadding = PaddingValues(SimtSpacing.x16),
+                                    maxWidth = Dp.Unspecified,
                                 )
 
                                 HorizontalDivider(

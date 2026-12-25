@@ -7,9 +7,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 internal expect val countdownStartDispatcher: CoroutineDispatcher
 
 @Composable
-internal expect fun headerWidthFraction(): Float
-
-@Composable
 internal expect fun fullScreenTopWindowInsets(): WindowInsets
 
 @Composable

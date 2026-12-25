@@ -2,10 +2,12 @@ package app.simt.ui.components.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,26 +20,48 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.CancelLinkButton
 import app.simt.ui.components.buttons.SaveButton
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.resources.Res
+import app.simt.ui.resources.simt_ui_cancel
+import app.simt.ui.theme.SimtSpacing
+import org.jetbrains.compose.resources.stringResource
+
+/** One more answer to the question of a [ConfirmDialog]. */
+@Immutable
+public data class ConfirmDialogAction(
+    val label: String,
+    val onClick: () -> Unit,
+    val isDestructive: Boolean = false,
+    val enabled: Boolean = true,
+)
 
 /**
  * Generic confirmation dialog, rendered on the Cosmos [SimtDialog] glass panel.
  *
  * - Optional cancel button.
  * - Optional confirm button (styled via [SaveButton]).
+ * - Optional [moreActions], for a question with more than one answer. The answers then stand one
+ *   above the other and get quieter on the way down: the main one is filled, the others are tinted,
+ *   and cancel, which changes nothing, is plain text at the end.
  * - Supports title + optional subtitle.
  * - Supports either a simple [text] body or custom [content].
  *
@@ -53,14 +77,14 @@ public fun ConfirmDialog(
     text: String? = null,
     content: (@Composable () -> Unit)? = null,
     confirmLabel: String? = null,
-    confirmIcon: ImageVector = Icons.Default.Check,
+    confirmIcon: ImageVector? = Icons.Default.Check,
     onConfirm: (() -> Unit)?,
     confirmEnabled: Boolean = true,
     isDestructive: Boolean = false,
     onCancel: (() -> Unit)? = onDismissRequest,
     cancelEnabled: Boolean = true,
     cancelLabel: String? = null,
-    cancelIcon: ImageVector = Icons.Default.Close,
+    cancelIcon: ImageVector? = Icons.Default.Close,
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     onClose: (() -> Unit)? = null,
@@ -74,6 +98,7 @@ public fun ConfirmDialog(
     scrollableContent: Boolean = true,
     modifier: Modifier = Modifier,
     usePlatformDefaultWidth: Boolean = true,
+    moreActions: List<ConfirmDialogAction> = emptyList(),
 ) {
     val confirmColors =
         if (isDestructive) {
@@ -125,7 +150,7 @@ public fun ConfirmDialog(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     if (onClose != null) {
                         IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
@@ -194,7 +219,27 @@ public fun ConfirmDialog(
             }
         },
         confirmButton = {
-            if (onConfirm != null) {
+            if (moreActions.isNotEmpty()) {
+                StackedActions(
+                    main =
+                        onConfirm?.let { confirm ->
+                            {
+                                SaveButton(
+                                    onClick = confirm,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = confirmLabel,
+                                    icon = confirmIcon,
+                                    enabled = confirmEnabled,
+                                    colors = confirmColors,
+                                )
+                            }
+                        },
+                    others = moreActions,
+                    onCancel = onCancel,
+                    cancelLabel = cancelLabel,
+                    cancelEnabled = cancelEnabled,
+                )
+            } else if (onConfirm != null) {
                 SaveButton(
                     onClick = onConfirm,
                     label = confirmLabel,
@@ -205,7 +250,7 @@ public fun ConfirmDialog(
             }
         },
         dismissButton =
-            onCancel?.let { cancel ->
+            onCancel?.takeIf { moreActions.isEmpty() }?.let { cancel ->
                 {
                     CancelLinkButton(
                         onClick = cancel,
@@ -219,4 +264,44 @@ public fun ConfirmDialog(
         dismissOnClickOutside = dismissOnClickOutside,
         usePlatformDefaultWidth = usePlatformDefaultWidth,
     )
+}
+
+@Composable
+private fun StackedActions(
+    main: (@Composable () -> Unit)?,
+    others: List<ConfirmDialogAction>,
+    onCancel: (() -> Unit)?,
+    cancelLabel: String?,
+    cancelEnabled: Boolean,
+) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(SimtSpacing.x8)) {
+        main?.invoke()
+        others.forEach { action ->
+            FilledTonalButton(
+                onClick = action.onClick,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                enabled = action.enabled,
+                colors =
+                    if (action.isDestructive) {
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    } else {
+                        ButtonDefaults.filledTonalButtonColors()
+                    },
+            ) {
+                Text(action.label, textAlign = TextAlign.Center)
+            }
+        }
+        if (onCancel != null) {
+            TextButton(
+                onClick = onCancel,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                enabled = cancelEnabled,
+            ) {
+                Text(cancelLabel ?: stringResource(Res.string.simt_ui_cancel), textAlign = TextAlign.Center)
+            }
+        }
+    }
 }

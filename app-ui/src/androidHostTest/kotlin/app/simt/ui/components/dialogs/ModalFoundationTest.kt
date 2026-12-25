@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import app.simt.ui.components.buttons.DialogActionButtons
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,6 +50,57 @@ class ModalFoundationTest {
 
         compose.onNodeWithText("Save").performTouchInput { click() }
         assertEquals(1, confirmations)
+    }
+
+    @Test
+    fun severalAnswersStandOneAboveTheOtherWithCancelLast() {
+        val calls = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme {
+                ConfirmDialog(
+                    onDismissRequest = {},
+                    title = "Leave the walk?",
+                    text = "It can go on without you.",
+                    confirmLabel = "Keep it running",
+                    onConfirm = { calls += "main" },
+                    moreActions =
+                        listOf(
+                            ConfirmDialogAction("Stop and leave", { calls += "other" }),
+                            ConfirmDialogAction("Not now", { calls += "disabled" }, enabled = false),
+                        ),
+                    cancelLabel = "Stay",
+                    onCancel = { calls += "cancel" },
+                )
+            }
+        }
+        val labels = listOf("Keep it running", "Stop and leave", "Not now", "Stay")
+        val bounds = labels.map { compose.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+        bounds.zipWithNext { above, below -> assertTrue("$above is above $below", above.bottom <= below.top) }
+        assertEquals(1, bounds.map { it.width }.distinct().size)
+
+        labels.forEach { compose.onNodeWithText(it).performTouchInput { click() } }
+        assertEquals(listOf("main", "other", "cancel"), calls)
+    }
+
+    @Test
+    fun oneAnswerKeepsTheUsualRowAndCanDoWithoutIcons() {
+        compose.setContent {
+            MaterialTheme {
+                ConfirmDialog(
+                    onDismissRequest = {},
+                    title = "Too short",
+                    confirmLabel = "Again",
+                    confirmIcon = null,
+                    onConfirm = {},
+                    cancelLabel = "OK",
+                    cancelIcon = null,
+                )
+            }
+        }
+        val cancel = compose.onNodeWithText("OK").fetchSemanticsNode().boundsInRoot
+        val confirm = compose.onNodeWithText("Again").fetchSemanticsNode().boundsInRoot
+        assertTrue(cancel.right <= confirm.left)
+        assertEquals(cancel.center.y, confirm.center.y, 1f)
     }
 
     @Test
