@@ -17,8 +17,11 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -119,5 +122,29 @@ class VerticalTwinControlTest {
             assertEquals(1, topClicks)
             assertEquals(1, bottomClicks)
         }
+    }
+
+    @Test
+    fun aLongPressNamesEachHalfAlsoWhenItIsOffAndClicksNeither() {
+        var clicks = 0
+        compose.setContent {
+            MaterialTheme {
+                VerticalTwinControl(
+                    topIcon = Icons.Default.Add,
+                    bottomIcon = Icons.Default.Remove,
+                    topContentDescription = "Zoom in",
+                    bottomContentDescription = "Zoom out",
+                    onTopClick = { clicks++ },
+                    onBottomClick = { clicks++ },
+                    bottomEnabled = false,
+                )
+            }
+        }
+
+        for (name in listOf("Zoom in", "Zoom out")) {
+            compose.onNodeWithContentDescription(name).performTouchInput { longClick() }
+            compose.onNodeWithText(name).assertExists()
+        }
+        compose.runOnIdle { assertEquals(0, clicks) }
     }
 }
