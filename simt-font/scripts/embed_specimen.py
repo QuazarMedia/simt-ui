@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refresh the WOFF copies embedded in simt-specimen.html.
 
-The specimen page inlines both web fonts as data URIs so it can be opened from
+The specimen page inlines the web fonts as data URIs so it can be opened from
 disk or dropped on a host with no other files. Nothing else regenerates those
 copies, so they drift after a rebuild and the page ends up proofing an older
 font; run this from the build and the page always shows what ships.
@@ -16,6 +16,7 @@ MODULE = Path(__file__).resolve().parents[1]
 PAGE = MODULE / "simt-specimen.html"
 FONTS = {
     400: MODULE / "fonts" / "webfonts" / "SimtFont-Regular.woff",
+    500: MODULE / "fonts" / "webfonts" / "SimtFont-Medium.woff",
     700: MODULE / "fonts" / "webfonts" / "SimtFont-Bold.woff",
 }
 BLOCK = re.compile(r"@font-face\{[^}]*\}")

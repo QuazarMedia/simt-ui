@@ -35,8 +35,10 @@ COPYRIGHT = (
 )
 EXPECTED_STYLE = {
     "fonts/ttf/SimtFont-Regular.ttf": ("Regular", "SimtFont-Regular"),
+    "fonts/ttf/SimtFont-Medium.ttf": ("Medium", "SimtFont-Medium"),
     "fonts/ttf/SimtFont-Bold.ttf": ("Bold", "SimtFont-Bold"),
     "fonts/webfonts/SimtFont-Regular.woff": ("Regular", "SimtFont-Regular"),
+    "fonts/webfonts/SimtFont-Medium.woff": ("Medium", "SimtFont-Medium"),
     "fonts/webfonts/SimtFont-Bold.woff": ("Bold", "SimtFont-Bold"),
 }
 LICENSE_TEXT = (
@@ -216,9 +218,9 @@ def main():
             ),
         )
         check(f"{rel} U+0331 combining macron below", 0x0331 in codepoints)
-        family = names.get(1) or names.get(16)
+        family = names.get(16) or names.get(1)
         check(f"{rel} family", family == FAMILY, f"got {family!r}")
-        got_style = names.get(2) or names.get(17)
+        got_style = names.get(17) or names.get(2)
         check(f"{rel} style", got_style == style, f"got {got_style!r}")
         check(f"{rel} PS name", names.get(6) == psname, f"got {names.get(6)!r}")
         check(f"{rel} version", names.get(5) == f"Version {VERSION}", f"got {names.get(5)!r}")

@@ -12,6 +12,11 @@
         <dimension name="Weight" xvalue="400"/>
       </location>
     </source>
+    <source filename="SimtFont-Medium.ufo" familyname="Simt Font" stylename="Medium">
+      <location>
+        <dimension name="Weight" xvalue="500"/>
+      </location>
+    </source>
     <source filename="SimtFont-Bold.ufo" familyname="Simt Font" stylename="Bold">
       <location>
         <dimension name="Weight" xvalue="700"/>

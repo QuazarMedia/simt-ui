@@ -47,7 +47,7 @@ from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
 
 Point = tuple[float, float]
-STYLES = ("Regular", "Bold")
+STYLES = tuple(font_build.WEIGHTS)
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
 HAMZA_OPENING = 10     # least opening of a small hamza's head
@@ -625,7 +625,7 @@ def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
-                        help="directory containing SimtFont-Regular.ttf and SimtFont-Bold.ttf")
+                        help="directory containing SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf")
     args = parser.parse_args()
     print("Simt Font design check")
     for style in STYLES:

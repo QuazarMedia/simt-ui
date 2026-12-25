@@ -30,13 +30,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 
 ## What's included
 
-- `fonts/ttf/` — SimtFont-Regular.ttf and SimtFont-Bold.ttf (install these on desktop)
-- `fonts/webfonts/` — SimtFont-Regular.woff and SimtFont-Bold.woff (for websites)
+- `fonts/ttf/` — SimtFont-Regular.ttf, SimtFont-Medium.ttf and SimtFont-Bold.ttf (install these on desktop)
+- `fonts/webfonts/` — SimtFont-Regular.woff, SimtFont-Medium.woff and SimtFont-Bold.woff (for websites)
 - `simt-specimen.html` — open it in a browser to type and test the font
 - `documentation/previews/` — character-set overviews for each weight, the matched Latin and Arabic
   hero and the Arabic joining forms, all drawn from the built fonts by `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files
-- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular and Bold
+- `sources/ufo/` — editable UFO 3 masters and `SimtFont.designspace` for Regular, Medium and Bold
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
 - `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
@@ -51,6 +51,13 @@ derivation, ship the license, do not sell the fonts by themselves).
 - `AUTHORS.txt`, `CONTRIBUTORS.txt` — author and contributor records
 - `checksums.sha256` — SHA-256 manifest of the font binaries
 - `OFL.txt`, `NOTICE` — license and provenance notices
+
+## Unreleased
+
+- **Medium.** A third weight, 500, between Regular and Bold, with every character, joining form,
+  mark and kerning pair of the other two. Its nib, counters and spacing stand a third of the way
+  from Regular to Bold. Regular and Bold are unchanged. Applications that group fonts only as
+  Regular and Bold list it as "Simt Font Medium".
 
 ## What's new in 0.7.0
 
@@ -311,6 +318,7 @@ Or self-host the WOFF files:
 
 ```css
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Simt Font"; src: url("SimtFont-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Simt Font"; src: url("SimtFont-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
 body { font-family: "Simt Font", system-ui, sans-serif; line-height: 1.6; }
 :lang(ar) { line-height: 1.8; }  /* Arabic marks and descenders need a little more room */
@@ -357,7 +365,7 @@ After a build, verify the editable sources with:
 .venv/bin/python scripts/check_ufo_sources.py
 ```
 
-This checks both UFO 3 masters and the designspace, including every glyph's cubic
+This checks every UFO 3 master and the designspace, including every glyph's cubic
 outline, components, advance, Unicode mapping, font metadata and OpenType feature
 source. The Google Fonts workflow runs the same check against freshly built TTFs.
 

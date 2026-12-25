@@ -349,6 +349,9 @@
   line-height: 1.35;
   white-space: nowrap;
 }
+.waterfall-rows[data-weight='500'] p {
+  font-weight: 500;
+}
 .waterfall-rows[data-weight='700'] p {
   font-weight: 700;
 }
@@ -417,9 +420,13 @@
 .glyph-loupe-pair {
   display: flex;
   justify-content: space-around;
+  gap: 12px;
   font-family: var(--simt);
-  font-size: 6rem;
+  font-size: 3rem;
   line-height: 1.25;
+}
+.glyph-loupe-pair [data-loupe-medium] {
+  font-weight: 500;
 }
 .glyph-loupe-pair span:last-child {
   color: var(--accent-text);

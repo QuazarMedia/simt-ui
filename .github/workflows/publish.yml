@@ -355,7 +355,9 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --clobber \
               simt-font/fonts/ttf/SimtFont-Regular.ttf \
+              simt-font/fonts/ttf/SimtFont-Medium.ttf \
               simt-font/fonts/ttf/SimtFont-Bold.ttf \
               simt-font/fonts/webfonts/SimtFont-Regular.woff \
+              simt-font/fonts/webfonts/SimtFont-Medium.woff \
               simt-font/fonts/webfonts/SimtFont-Bold.woff
           fi

@@ -73,7 +73,7 @@ def ufo_info(font, style):
     return SimpleNamespace(
         familyName=family,
         styleName=name(font, 17) or name(font, 2),
-        styleMapFamilyName=family,
+        styleMapFamilyName=name(font, 1),
         styleMapStyleName="bold" if style == "Bold" else "regular",
         unitsPerEm=head.unitsPerEm,
         ascender=hhea.ascent,
@@ -188,12 +188,12 @@ def write_designspace(source_dir):
     axis.maximum = 700
     document.addAxis(axis)
 
-    for style, weight in (("Regular", 400), ("Bold", 700)):
+    for style, P in font_build.WEIGHTS.items():
         source = SourceDescriptor()
         source.filename = f"SimtFont-{style}.ufo"
         source.familyName = font_build.FAMILY
         source.styleName = style
-        source.location = {"Weight": weight}
+        source.location = {"Weight": P["wght"]}
         source.copyInfo = style == "Regular"
         source.copyLib = style == "Regular"
         source.copyFeatures = style == "Regular"
