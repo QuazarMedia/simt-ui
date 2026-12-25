@@ -3,6 +3,7 @@ package app.simt.ui.components.layout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.requestFocus
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -186,5 +189,27 @@ class AppScreenTest {
 
         compose.onNodeWithText("Fixed content").assertIsDisplayed()
         compose.onNode(hasScrollAction()).assertDoesNotExist()
+    }
+
+    @Test
+    fun barsGoAwayAndTheContentKeepsItsFocus() {
+        var showsBars by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                AppScreen(title = "Targets", onDismissRequest = {}, onClose = {}, isScrollable = false, showsBars = showsBars) {
+                    BasicTextField("", {}, Modifier.testTag("field"))
+                }
+            }
+        }
+        compose.onNodeWithTag("field").requestFocus()
+
+        showsBars = false
+
+        compose.onNodeWithText("Targets").assertDoesNotExist()
+        compose.onNodeWithText("Close").assertDoesNotExist()
+        compose.onNodeWithTag("field").assertIsFocused()
+        showsBars = true
+        compose.onNodeWithText("Targets").assertIsDisplayed()
+        compose.onNodeWithTag("field").assertIsFocused()
     }
 }
