@@ -19,6 +19,7 @@
         "design-spec/snapshots",
         "design-spec/upstream",
         "design-spec/versions/2.4.0",
+        "design-spec/versions/2.5.0/tokens.js",
         "simt-font/sources/ufo"
       ]
     }
