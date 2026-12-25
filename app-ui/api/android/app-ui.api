@@ -351,6 +351,10 @@ public final class app/simt/ui/components/dialogs/SimtDialogVariant : java/lang/
 	public static fun values ()[Lapp/simt/ui/components/dialogs/SimtDialogVariant;
 }
 
+public final class app/simt/ui/components/feedback/SimtCompletionMarkKt {
+	public static final fun SimtCompletionMark-8QY48No (Landroidx/compose/ui/Modifier;Ljava/lang/Object;FJJLjava/util/List;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/forms/AppMultiChoiceColor : java/lang/Enum {
 	public static final field Primary Lapp/simt/ui/components/forms/AppMultiChoiceColor;
 	public static final field Secondary Lapp/simt/ui/components/forms/AppMultiChoiceColor;
@@ -577,6 +581,10 @@ public final class app/simt/ui/components/instruments/ComposableSingletons$Radia
 	public final fun getLambda$-834381053$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
+public final class app/simt/ui/components/instruments/DirectionArrowKt {
+	public static final fun DirectionArrow-_UE9MAk (Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;FJLjava/lang/String;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/instruments/RadialLabel {
 	public static final field $stable I
 	public fun <init> (Ljava/lang/String;FLandroidx/compose/ui/text/TextStyle;)V
@@ -626,6 +634,14 @@ public final class app/simt/ui/components/instruments/RadialTicks {
 	public final fun getStepDegrees ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/simt/ui/components/instruments/SimtReadoutTickerKt {
+	public static final fun SimtReadoutTicker-2E2YfAo (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/TextStyle;JJJJZLjava/lang/String;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class app/simt/ui/components/instruments/SweepArcKt {
+	public static final fun SweepArc-geL5tGQ (Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;FFJJLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/layout/AccordionGroupKt {

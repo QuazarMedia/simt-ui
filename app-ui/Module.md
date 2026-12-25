@@ -124,6 +124,14 @@ Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destruct
 
 `RadialScaffold` is a round instrument with cached `RadialTicks` and `RadialLabel`s. Give it a size and a `rotationDegrees` lambda: turning it recomposes and measures nothing, and a slow turn glides between pixels. `radialPosition` places a mark by angle and by a fraction of the radius. Ticks and labels are silent to screen readers, so the caller describes the instrument. Directions are never mirrored in right-to-left layouts.
 
+`SweepArc` draws a solid arc between a start and a signed sweep, both read in the draw phase; NaN draws nothing. `DirectionArrow` is a needle turned in its layer by a lambda; it is decoration for a screen reader unless given words.
+
+`SimtReadoutTicker` shows a value as one line of tabular digits that shrinks to its width, with a height set by `maxFontSize` alone. With `rolls`, changed digits roll (`numberRoll`); leave it off for a value that changes many times a second. A screen reader gets the final value from the first frame. To centre it, give it a width.
+
+### Feedback (`app.simt.ui.components.feedback`)
+
+`SimtCompletionMark` plays `successBloom` once when it appears and for each new `playKey`. It plays no haptic: the caller plays `SimtHaptic.CONFIRM`.
+
 ### Motion and tier (`app.simt.ui.effects`)
 
 `SimtMotion` is the central Cosmos motion spec (FAST 150 ms / MEDIUM 300 ms, enter/exit/transform easings, `enterSpec`/`exitSpec`). `CosmosTier` (`FULL` / `REDUCED` / `STATIC`) with `LocalCosmosTier` (default `FULL`) lets shared UI degrade ambient animation on lower-performance devices; app roots should provide the tier from their device performance level.
