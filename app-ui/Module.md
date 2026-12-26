@@ -88,7 +88,7 @@ Both surfaces share `rememberSimtQrCodePainter`, the SIMT QR shape (rounded fram
 
 `CountdownEffect` runs once per composition lifetime: changing configuration alone does not restart it. Use composition identity (for example `key`) to deliberately restart. It shows the positive start value down to one, waiting `tickMs` after each value; completion uses the latest `onFinished`. `onStart` is launched on the platform IO dispatcher as structured child work. It must not directly mutate platform UI and it is cancelled when the countdown leaves composition. Completion does not implicitly remove the composable; the caller controls the next screen or visibility.
 
-`LocalUiMotionEnabled` and `LocalUiHapticsEnabled` default true and are independent. Supply effective app accessibility/lifecycle/visibility policies through `CompositionLocalProvider`; this library does not observe the host's lifecycle or system reduced-motion setting automatically. Disabled motion renders the countdown opaque at unit scale without animation; disabled haptics suppress feedback without suppressing timing/completion.
+`LocalUiMotionEnabled` and `LocalUiHapticsEnabled` are the [`app-motion` policies](../app-motion/Module.md); this library does not observe the host's lifecycle or system reduced-motion setting automatically. Disabled motion renders the countdown opaque at unit scale without animation; disabled haptics suppress feedback without suppressing timing/completion.
 
 Android haptics preserve `CLOCK_TICK` for intermediate values and `LONG_PRESS` for the final value. iOS uses light and medium UIKit impact generators. These are real implementations, not no-op portability shims; compile/link and emulator checks do not establish physical feedback quality.
 
@@ -162,15 +162,7 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 ### Motion and tier (`app.simt.ui.effects`)
 
-`SimtMotion` is the central Cosmos motion spec (FAST 150 ms / MEDIUM 300 ms, enter/exit/transform easings, `enterSpec`/`exitSpec`). `CosmosTier` (`FULL` / `REDUCED` / `STATIC`) with `LocalCosmosTier` (default `FULL`) lets shared UI degrade ambient animation on lower-performance devices; app roots should provide the tier from their device performance level.
-
-`SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the six published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`); a spring with overshoot never moves text or a value being read.
-
-`rememberSimtHaptics()` plays a `SimtHaptic` while `LocalUiHapticsEnabled` is true, at most once in 50 ms per haptic, and follows the system setting. A threshold that a sensor can cross back and forth still needs the caller's dead band or a longer pause.
-
-`rememberAngleFollower` follows an angle that arrives in samples, the short way round and on the display's clock. In a steady turn it is at most `maxLagMillis` (50) behind the samples, and at rest it asks for no frames. Read `degrees` in draw or `graphicsLayer`; show and speak `targetDegrees` or the sample itself. It goes to each sample at once with UI motion off or on the STATIC tier; on REDUCED a step of more than 30 degrees lands at once.
-
-`rememberDetentScale(key)` pulses 1 to 1.06 to 1 over 150 ms when `key` changes to a new value that is not null. It stays 1 with UI motion off and on the REDUCED and STATIC tiers, where the caller shows the change with opacity.
+The motion tokens, tiers, springs, haptics, `rememberAngleFollower` and `rememberDetentScale` live in the `app-motion` module, which `app-ui` exposes as part of its own API under the same package. Their contracts are in [its module documentation](../app-motion/Module.md).
 
 `app.simt.ui.transitions` provides the shared screen fade/scale transitions and `Modifier.staggeredEntrance`. The entrance runs once per composition, keeps its delay and offset caller-controlled, and renders immediately at the final position when `LocalUiMotionEnabled` is false or the cosmos tier is `STATIC`.
 

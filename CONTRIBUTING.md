@@ -27,8 +27,8 @@ python3 -B scripts/check_publication.py source --root .
 
 ## Change boundaries
 
-- Keep `app-ui`, `web-ui`, `design-spec` and `design-site` independently understandable.
-- Do not add application frameworks, analytics, persistence, requested permissions, private host types or runtime network clients to `app-ui`.
+- Keep `app-motion`, `app-ui`, `web-ui`, `design-spec` and `design-site` independently understandable.
+- Do not add application frameworks, analytics, persistence, requested permissions, private host types or runtime network clients to `app-motion` or `app-ui`.
 - Keep `web-ui` dependency-free and framework-agnostic. Storage is opt-in.
 - Do not edit generated projection, specification export, site `dist` or ABI files as a shortcut. Change the authoritative source and run the documented generator or explicit ABI update task.
 - Preserve the frozen Cosmos bytes, license texts, notices and provenance ledgers.

@@ -58,12 +58,15 @@ class Fixture:
             for key in audit.required_keys(target):
                 self.paths[target, key] = 'app/simt/' + target + '/' + version + '/' + audit.logical_name(target, self.actual, key)
         for target in audit.TARGETS:
+            library, platform = audit.ARTIFACTS[target]
             attrs = {'org.jetbrains.kotlin.platform.type': 'common'}
-            if target == 'app-ui-android':
+            if platform == 'android':
                 attrs = {'org.jetbrains.kotlin.platform.type': 'androidJvm'}
-            elif target.startswith('app-ui-ios'):
+            elif platform:
                 attrs = {'org.jetbrains.kotlin.platform.type': 'native',
-                         'org.jetbrains.kotlin.native.target': 'ios_arm64' if target == 'app-ui-iosarm64' else 'ios_simulator_arm64'}
+                         'org.jetbrains.kotlin.native.target': 'ios_arm64' if platform == 'iosarm64' else 'ios_simulator_arm64'}
+            dependencies = [('org.jetbrains.kotlin', 'kotlin-stdlib', '2.4.21')]
+            dependencies += [(audit.GROUP, name + ('-' + platform if platform else ''), version) for name in library.internal]
             variants = []
             for key in sorted(audit.required_keys(target) - {('', 'pom'), ('', 'module')}):
                 classifier, extension = key
@@ -90,21 +93,25 @@ class Fixture:
                 item = {'name': audit.logical_name(target, version, key), 'url': audit.logical_name(target, version, key),
                         'size': len(data), 'sha256': digest(data)}
                 variants.append({'name': target + '-' + (classifier or extension), 'attributes': dict(attrs), 'files': [item],
-                                 'dependencies': [{'group': 'org.jetbrains.kotlin', 'module': 'kotlin-stdlib', 'version': {'requires': '2.4.21'}}]})
+                                 'dependencies': [{'group': group, 'module': module, 'version': {'requires': required}}
+                                                  for group, module, required in dependencies]})
             component = {'group': audit.GROUP, 'module': target, 'version': version}
-            if target != 'app-ui':
-                component = self.link('app-ui')
+            if platform:
+                component = self.link(library.name)
             self.modules[target] = {'formatVersion': '1.1', 'component': component, 'variants': variants}
             pom = ('<project><groupId>app.simt</groupId><artifactId>' + target + '</artifactId><version>' + version +
-                   '</version>' + POM_LICENSE_XML + '<dependencies><dependency><groupId>org.jetbrains.kotlin</groupId><artifactId>kotlin-stdlib</artifactId>'
-                   '<version>2.4.21</version></dependency></dependencies></project>').encode()
+                   '</version>' + POM_LICENSE_XML + '<dependencies>' +
+                   ''.join('<dependency><groupId>' + group + '</groupId><artifactId>' + module + '</artifactId><version>' +
+                           required + '</version></dependency>' for group, module, required in dependencies) +
+                   '</dependencies></project>').encode()
             self.write(target, ('', 'pom'), pom)
             if version.endswith('SNAPSHOT'):
                 self.metadata(target)
-        for target in audit.TARGETS[1:]:
-            for variant in self.modules[target]['variants']:
-                self.modules['app-ui']['variants'].append({'name': variant['name'], 'attributes': variant['attributes'],
-                                                          'available-at': self.link(target)})
+        for library in audit.LIBRARIES:
+            for target in library.targets[1:]:
+                for variant in self.modules[target]['variants']:
+                    self.modules[library.name]['variants'].append({'name': variant['name'], 'attributes': variant['attributes'],
+                                                                   'available-at': self.link(target)})
         for target in audit.TARGETS:
             self.save_module(target)
 

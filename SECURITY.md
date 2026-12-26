@@ -4,7 +4,7 @@
 
 | Component | Supported version |
 | --- | --- |
-| `app.simt:app-ui` | Latest published `0.1.x` release |
+| `app.simt:app-ui` and `app.simt:app-motion` | Latest published `0.1.x` release |
 | `@simt-dev/web-ui` | Latest published `0.1.x` release |
 | `design-site` | Current deployment of `design.simt.app` |
 
@@ -26,7 +26,7 @@ Do not include credentials, private keys, signing material, real user data or un
 
 ## Security boundaries
 
-- `app-ui` contains UI primitives and feature kits, not application configuration, analytics, persistence or a runtime network client.
+- `app-motion` and `app-ui` contain UI primitives and feature kits, not application configuration, analytics, persistence or a runtime network client.
 - `web-ui` is dependency-free ESM/CSS. Preference persistence is an explicit opt-in module and must not be imported by privacy-only consumers.
 - `design-spec` is inert source data and documentation, not executable runtime code.
 - `design-site` is a static-assets-only Cloudflare Worker configuration with no `workers.dev` route.

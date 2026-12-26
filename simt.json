@@ -12,6 +12,8 @@
       "warn": 800,
       "error": 1000,
       "exclude": [
+        "app-motion/api/android/app-motion.api",
+        "app-motion/api/app-motion.klib.api",
         "app-ui/api/android/app-ui.api",
         "app-ui/api/app-ui.klib.api",
         "design-site/package-lock.json",

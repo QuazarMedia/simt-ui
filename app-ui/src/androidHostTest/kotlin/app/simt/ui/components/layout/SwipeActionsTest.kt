@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.CosmosTier
-import app.simt.ui.effects.HAPTIC_COOLDOWN_MS
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
 import org.junit.Assert.assertEquals
@@ -48,6 +47,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+
+/** Longer than the time in which the library plays the same haptic only once. */
+private const val HAPTIC_PAUSE_MS = 50L
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -114,7 +116,7 @@ class SwipeActionsTest {
 
     /** The same haptic plays once in this time in the whole process, so an earlier test can take it. */
     @Before
-    fun waitForHaptics() = Thread.sleep(HAPTIC_COOLDOWN_MS)
+    fun waitForHaptics() = Thread.sleep(HAPTIC_PAUSE_MS)
 
     @Test
     fun aSwipeFromTheEndOpensAndRunsNothing() {

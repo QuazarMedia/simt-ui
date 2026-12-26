@@ -1143,42 +1143,14 @@ public final class app/simt/ui/components/toasts/ToastUiState {
 	public fun toString ()Ljava/lang/String;
 }
 
-public final class app/simt/ui/effects/AngleFollower {
-	public static final field $stable I
-	public final fun follow (F)V
-	public final fun getDegrees ()F
-	public final fun getTargetDegrees ()F
-	public final fun snapTo (F)V
-}
-
-public final class app/simt/ui/effects/AngleFollowerKt {
-	public static final fun rememberAngleFollower (FILandroidx/compose/runtime/Composer;II)Lapp/simt/ui/effects/AngleFollower;
-}
-
 public final class app/simt/ui/effects/ComposableSingletons$LongPressTooltipKt {
 	public static final field INSTANCE Lapp/simt/ui/effects/ComposableSingletons$LongPressTooltipKt;
 	public fun <init> ()V
 	public final fun getLambda$-645511813$app_simt_app_ui ()Lkotlin/jvm/functions/Function2;
 }
 
-public final class app/simt/ui/effects/CosmosTier : java/lang/Enum {
-	public static final field FULL Lapp/simt/ui/effects/CosmosTier;
-	public static final field REDUCED Lapp/simt/ui/effects/CosmosTier;
-	public static final field STATIC Lapp/simt/ui/effects/CosmosTier;
-	public final fun getAllowsEntranceAnimations ()Z
-	public final fun getAllowsInfiniteAnimations ()Z
-	public final fun getAllowsParallax ()Z
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lapp/simt/ui/effects/CosmosTier;
-	public static fun values ()[Lapp/simt/ui/effects/CosmosTier;
-}
-
 public final class app/simt/ui/effects/CountdownEffectKt {
 	public static final fun CountdownEffect-Pe2sBwQ (JLandroidx/compose/ui/Modifier;IJLkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;Ljava/lang/String;JJFIILandroidx/compose/runtime/Composer;III)V
-}
-
-public final class app/simt/ui/effects/DetentScaleKt {
-	public static final fun rememberDetentScale (Ljava/lang/Object;FLandroidx/compose/runtime/Composer;II)Landroidx/compose/runtime/State;
 }
 
 public final class app/simt/ui/effects/DoubleBackToExitHandlerKt {
@@ -1217,10 +1189,6 @@ public final class app/simt/ui/effects/GlobalBlockingLoaderKt {
 	public static final fun GlobalBlockingLoaderHost (Lapp/simt/ui/components/loader/BlockingLoaderController;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
 
-public final class app/simt/ui/effects/HapticsKt {
-	public static final fun rememberSimtHaptics (Landroidx/compose/runtime/Composer;I)Lapp/simt/ui/effects/SimtHaptics;
-}
-
 public final class app/simt/ui/effects/LockCurrentOrientationEffectKt {
 	public static final fun LockCurrentOrientationEffect (Landroidx/compose/runtime/Composer;I)V
 }
@@ -1231,10 +1199,6 @@ public final class app/simt/ui/effects/LongPressTooltipEffectKt {
 
 public final class app/simt/ui/effects/LongPressTooltipKt {
 	public static final fun LongPressTooltip (Ljava/lang/String;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
-}
-
-public final class app/simt/ui/effects/MotionKt {
-	public static final fun getLocalCosmosTier ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class app/simt/ui/effects/RevealKt {
@@ -1258,58 +1222,6 @@ public final class app/simt/ui/effects/ScrollEdgeEffectKt {
 	public static final fun ScrollEdgeEffect-Y6xPZig (Landroidx/compose/foundation/gestures/ScrollableState;Landroidx/compose/foundation/gestures/Orientation;Landroidx/compose/ui/Modifier;ZFZJZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
-public final class app/simt/ui/effects/SimtHaptic : java/lang/Enum {
-	public static final field CONFIRM Lapp/simt/ui/effects/SimtHaptic;
-	public static final field DETENT Lapp/simt/ui/effects/SimtHaptic;
-	public static final field DROP Lapp/simt/ui/effects/SimtHaptic;
-	public static final field LIFT Lapp/simt/ui/effects/SimtHaptic;
-	public static final field PRESS Lapp/simt/ui/effects/SimtHaptic;
-	public static final field REJECT Lapp/simt/ui/effects/SimtHaptic;
-	public static final field TICK Lapp/simt/ui/effects/SimtHaptic;
-	public static fun getEntries ()Lkotlin/enums/EnumEntries;
-	public static fun valueOf (Ljava/lang/String;)Lapp/simt/ui/effects/SimtHaptic;
-	public static fun values ()[Lapp/simt/ui/effects/SimtHaptic;
-}
-
-public abstract interface class app/simt/ui/effects/SimtHaptics {
-	public abstract fun perform (Lapp/simt/ui/effects/SimtHaptic;)V
-}
-
-public final class app/simt/ui/effects/SimtMotion {
-	public static final field $stable I
-	public static final field FAST I
-	public static final field INSTANCE Lapp/simt/ui/effects/SimtMotion;
-	public static final field MEDIUM I
-	public static final field SLOW I
-	public final fun enterSpec (I)Landroidx/compose/animation/core/FiniteAnimationSpec;
-	public static synthetic fun enterSpec$default (Lapp/simt/ui/effects/SimtMotion;IILjava/lang/Object;)Landroidx/compose/animation/core/FiniteAnimationSpec;
-	public final fun exitSpec (I)Landroidx/compose/animation/core/FiniteAnimationSpec;
-	public static synthetic fun exitSpec$default (Lapp/simt/ui/effects/SimtMotion;IILjava/lang/Object;)Landroidx/compose/animation/core/FiniteAnimationSpec;
-	public final fun getEnterEasing ()Landroidx/compose/animation/core/Easing;
-	public final fun getExitEasing ()Landroidx/compose/animation/core/Easing;
-	public final fun getStandardEasing ()Landroidx/compose/animation/core/Easing;
-	public final fun getTransformEasing ()Landroidx/compose/animation/core/Easing;
-	public final fun standardSpec (I)Landroidx/compose/animation/core/FiniteAnimationSpec;
-	public static synthetic fun standardSpec$default (Lapp/simt/ui/effects/SimtMotion;IILjava/lang/Object;)Landroidx/compose/animation/core/FiniteAnimationSpec;
-}
-
-public final class app/simt/ui/effects/SimtSprings {
-	public static final field $stable I
-	public static final field INSTANCE Lapp/simt/ui/effects/SimtSprings;
-	public final fun bouncy (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun bouncy$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public final fun crown (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun crown$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public final fun gentle (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun gentle$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public final fun lift (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun lift$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public final fun smooth (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun smooth$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public final fun snap (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-	public static synthetic fun snap$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
-}
-
 public final class app/simt/ui/effects/SlideUpKt {
 	public static final fun SlideUp (Ljava/lang/Object;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
@@ -1321,14 +1233,6 @@ public final class app/simt/ui/effects/SteadyScrollKt {
 
 public final class app/simt/ui/effects/SurfaceLeavingKt {
 	public static final fun getLocalSurfaceLeaving ()Landroidx/compose/runtime/ProvidableCompositionLocal;
-}
-
-public final class app/simt/ui/effects/UiHapticsKt {
-	public static final fun getLocalUiHapticsEnabled ()Landroidx/compose/runtime/ProvidableCompositionLocal;
-}
-
-public final class app/simt/ui/effects/UiMotionKt {
-	public static final fun getLocalUiMotionEnabled ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class app/simt/ui/features/auth/GoogleSignInLauncher {
