@@ -203,7 +203,9 @@ class ReleaseTests(unittest.TestCase):
         for relative in audit.RELEASE_DOCS:
             if relative not in LEGAL_DOCUMENTS:
                 self.fixture.put(relative, 'Owner-confirmed release document')
-        self.fixture.put('app-ui/api/app-ui.api', 'public class app/simt/ui/Example')
+        baselines = [library.name + '/api/' + library.name + '.api' for library in audit.LIBRARIES]
+        for baseline in baselines:
+            self.fixture.put(baseline, 'public class app/simt/ui/Example')
         self.fixture.put('design-spec/scripts/check.js', '// fixed strict schema checker fixture')
         self.fixture.put('design-spec/snapshots/specification.md', 'Approved specification')
         source = json.loads(LEGAL_DOCUMENTS['app-ui/source-provenance.json'])
@@ -213,7 +215,7 @@ class ReleaseTests(unittest.TestCase):
                    'sha256': digest(b'Approved specification')}]}
         self.fixture.put('app-ui/source-provenance.json', encoded(source))
         self.fixture.put('design-spec/provenance.json', encoded(cosmos))
-        self.tracked = list(audit.RELEASE_DOCS) + ['app-ui/api/app-ui.api', 'app-ui/source-provenance.json',
+        self.tracked = list(audit.RELEASE_DOCS) + [*baselines, 'app-ui/source-provenance.json',
                         'design-spec/provenance.json', 'design-spec/snapshots/specification.md',
                         'design-spec/scripts/check.js']
         self.command_calls = []
@@ -358,10 +360,12 @@ class ReleaseTests(unittest.TestCase):
 
     def test_missing_release_document_and_abi_block(self):
         (self.root / 'NOTICE').unlink()
-        self.tracked.remove('app-ui/api/app-ui.api')
+        for library in audit.LIBRARIES:
+            self.tracked.remove(library.name + '/api/' + library.name + '.api')
         result = audit.check_release(self.root, self.fixture.repo, '1.2.3', 'app-ui')
         self.assertFalse(result.ok)
-        self.assertIn('missing-abi-baseline', {c for _, c in result.findings})
+        for library in audit.LIBRARIES:
+            self.assertIn((library.name + '/api', 'missing-abi-baseline'), result.findings)
 
     def test_deterministic_sorted_fixed_time_unsigned_local_stage(self):
         expected = audit.check_release(self.root, self.fixture.repo, '1.2.3', 'app-ui')
@@ -403,7 +407,7 @@ class IntegrationStageTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.fixture = Fixture(self.tmp.name)
-        for relative in ('README.md', 'app-ui/Module.md'):
+        for relative in ('README.md', *audit.MODULE_DOCS):
             self.fixture.put(relative, 'Private integration documentation')
         # Legal rights are confirmed; final release/runtime approval still is not.
         self.state = {'head': HEAD, 'sourceSha256': 'b' * 64, 'dirtyTree': True}

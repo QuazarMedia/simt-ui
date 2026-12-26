@@ -26,7 +26,7 @@ class PublicationTests(unittest.TestCase):
             self.assertIn(category, {c for _, c in result.findings}, result.payload())
         return result
 
-    def test_four_exact_targets_with_generated_docs_and_inventory(self):
+    def test_every_exact_target_with_generated_docs_and_inventory(self):
         result = self.fixture.check()
         self.assertTrue(result.ok, result.payload())
         for target in audit.TARGETS:
@@ -199,7 +199,10 @@ class PublicationTests(unittest.TestCase):
 
     def test_compound_native_resource_snapshot_mapping(self):
         result = self.fixture.check()
-        for target in audit.TARGETS[2:]:
+        native = [target for target, (library, platform) in audit.ARTIFACTS.items()
+                  if library.resources and platform.startswith('ios')]
+        self.assertTrue(native)
+        for target in native:
             relative = self.fixture.paths[target, ('kotlin_resources', 'kotlin_resources.zip')]
             self.assertIn(relative, result.inventory)
             self.assertTrue(relative.endswith('-kotlin_resources.kotlin_resources.zip'))
@@ -351,6 +354,34 @@ class PublicationTests(unittest.TestCase):
                 with self.assertRaises(audit.ValidationError) as raised:
                     audit.validate_dependency(group, module, 'label')
                 self.assertEqual(raised.exception.category, 'private-or-network-dependency')
+
+    def test_missing_library_publication(self):
+        for target in audit.LIBRARIES[0].targets:
+            with self.subTest(target=target):
+                path = self.fixture.repo / self.fixture.paths[target, ('', 'pom')]
+                data = path.read_bytes()
+                path.unlink()
+                self.assertBlocked('missing-or-unreadable')
+                path.write_bytes(data)
+
+    def test_only_the_declared_libraries_of_this_repository_are_dependencies(self):
+        for source, module in (('app-ui', 'app-host'), ('app-ui', 'app-motion-android'),
+                               ('app-motion', 'app-ui'), ('app-motion', 'app-motion')):
+            with self.subTest(source=source, module=module):
+                fixture = Fixture(Path(self.tmp.name) / (source + module))
+                fixture.modules[source]['variants'][0]['dependencies'] = [
+                    {'group': audit.GROUP, 'module': module, 'version': {'requires': fixture.version}}]
+                fixture.save_module(source)
+                result = fixture.check()
+                self.assertIn('private-or-network-dependency', {c for _, c in result.findings}, result.payload())
+
+    def test_a_library_of_this_repository_has_the_same_version(self):
+        target = 'app-ui'
+        original = (self.fixture.repo / self.fixture.paths[target, ('', 'pom')]).read_bytes()
+        self.fixture.write(target, ('', 'pom'), original.replace(
+            ('<artifactId>app-motion</artifactId><version>' + self.fixture.version).encode(),
+            b'<artifactId>app-motion</artifactId><version>1.0.0'))
+        self.assertBlocked('internal-dependency-version')
 
     def test_forced_bom(self):
         self.fixture.modules['app-ui']['variants'][0]['dependencies'] = [{'group': 'org.jetbrains.compose.ui', 'module': 'ui',

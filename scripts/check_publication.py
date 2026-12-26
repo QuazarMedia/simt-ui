@@ -24,7 +24,27 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 GROUP = 'app.simt'
-TARGETS = ('app-ui', 'app-ui-android', 'app-ui-iosarm64', 'app-ui-iossimulatorarm64')
+PLATFORMS = ('android', 'iosarm64', 'iossimulatorarm64')
+
+
+@dataclass(frozen=True)
+class Library:
+    """One published library: a root artifact and one artifact for each platform."""
+    name: str
+    internal: tuple = ()  # Libraries of this repository it may depend on, at the same version.
+    resources: bool = False  # Its iOS artifacts carry a Compose resources ZIP.
+
+    @property
+    def targets(self):
+        return (self.name, *(self.name + '-' + platform for platform in PLATFORMS))
+
+
+LIBRARIES = (Library('app-motion'), Library('app-ui', internal=('app-motion',), resources=True))
+# Every artifact of the publication, with its library and platform ('' for the root).
+ARTIFACTS = {target: (library, platform) for library in LIBRARIES
+             for target, platform in zip(library.targets, ('', *PLATFORMS))}
+TARGETS = tuple(ARTIFACTS)
+MODULE_DOCS = tuple(library.name + '/Module.md' for library in LIBRARIES)
 # Owner-approved exceptions to the dependency rule (2026-12-24), by exact name.
 # They back the Android update, sign-in and QR features. qrose has two names: the
 # POM records its Android artifact, the Gradle module metadata its root module.
@@ -76,7 +96,7 @@ LEGAL_ENTRIES = frozenset((*LICENSE_SHA256, 'NOTICE', 'app-ui/source-provenance.
 LEGAL_KEY = ('legal-notices', 'zip')
 POM_LICENSE = {'name': 'Apache License, Version 2.0',
                'url': 'https://www.apache.org/licenses/LICENSE-2.0.txt', 'distribution': 'repo'}
-RELEASE_DOCS = ('LICENSE', 'LICENSE-DOCS', 'NOTICE', 'README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', 'app-ui/Module.md')
+RELEASE_DOCS = ('LICENSE', 'LICENSE-DOCS', 'NOTICE', 'README.md', 'CHANGELOG.md', 'SECURITY.md', 'CONTRIBUTING.md', *MODULE_DOCS)
 
 
 class ValidationError(Exception):
@@ -472,13 +492,23 @@ def logical_name(artifact, version, key):
 
 
 def required_keys(artifact):
-    primary = 'jar' if artifact == 'app-ui' else 'aar' if artifact == 'app-ui-android' else 'klib'
+    library, platform = ARTIFACTS[artifact]
+    primary = 'jar' if not platform else 'aar' if platform == 'android' else 'klib'
     result = {('', 'pom'), ('', 'module'), ('', primary), ('sources', 'jar'), ('javadoc', 'jar'), LEGAL_KEY}
-    if artifact == 'app-ui':
+    if not platform:
         result.add(('kotlin-tooling-metadata', 'json'))
-    if artifact.startswith('app-ui-ios'):
-        result.update({('metadata', 'jar'), ('kotlin_resources', 'kotlin_resources.zip')})
+    if platform.startswith('ios'):
+        result.add(('metadata', 'jar'))
+        if library.resources:
+            result.add(('kotlin_resources', 'kotlin_resources.zip'))
     return result
+
+
+def internal_dependencies(artifact):
+    """The artifacts of this repository that `artifact` may name: the root or the same platform."""
+    library, platform = ARTIFACTS[artifact]
+    return frozenset(name for dependency in library.internal
+                     for name in (dependency, *((dependency + '-' + platform,) if platform else ())))
 
 
 class Publication:
@@ -556,7 +586,8 @@ class Publication:
         raise ValidationError(label, 'unselected-module-file')
 
     def link(self, source, target, link, label):
-        if not isinstance(link, dict) or target not in TARGETS:
+        if (not isinstance(link, dict) or target not in ARTIFACTS or
+                ARTIFACTS[target][0] != ARTIFACTS[source][0]):
             raise ValidationError(label, 'available-at')
         expected = '../../' + target + '/' + self.version + '/' + logical_name(target, self.version, ('', 'module'))
         if (link.get('group') != GROUP or link.get('module') != target or
@@ -579,11 +610,18 @@ class Publication:
         if pom.find('parent') is not None or pom.find('repositories') is not None:
             raise ValidationError(label, 'private-dependency')
         for dependency in pom.findall('.//dependency'):
-            validate_dependency(dependency.findtext('groupId'), dependency.findtext('artifactId'), label)
+            self.dependency(artifact, dependency.findtext('groupId'), dependency.findtext('artifactId'),
+                            dependency.findtext('version'), label)
             if dependency.findtext('scope') == 'import' or dependency.findtext('systemPath'):
                 raise ValidationError(label, 'forced-bom-or-system-dependency')
 
+    def dependency(self, artifact, group, module, version, label):
+        validate_dependency(group, module, label, internal_dependencies(artifact))
+        if group == GROUP and version != self.version:
+            raise ValidationError(label, 'internal-dependency-version')
+
     def module(self, artifact):
+        library, platform = ARTIFACTS[artifact]
         label = self.selected[artifact][('', 'module')]
         module = self.modules[artifact]
         component = module.get('component')
@@ -591,9 +629,9 @@ class Publication:
             raise ValidationError(label, 'module-gav')
         # Gradle KMP target metadata intentionally uses root GAV plus root backlink.
         target_component = artifact
-        if artifact != 'app-ui' and component.get('url') is not None:
-            target_component = 'app-ui'
-            self.link(artifact, 'app-ui', component, label)
+        if platform and component.get('url') is not None:
+            target_component = library.name
+            self.link(artifact, library.name, component, label)
         if (component.get('group') != GROUP or component.get('module') != target_component or
                 component.get('version') != self.version or module.get('formatVersion') != '1.1'):
             raise ValidationError(label, 'module-gav')
@@ -616,11 +654,13 @@ class Publication:
             for dependency in variant.get('dependencies', []) + variant.get('dependencyConstraints', []):
                 if not isinstance(dependency, dict):
                     raise ValidationError(label, 'private-dependency')
-                validate_dependency(dependency.get('group'), dependency.get('module'), label)
+                version = dependency.get('version')
+                self.dependency(artifact, dependency.get('group'), dependency.get('module'),
+                                version.get('requires') if isinstance(version, dict) else None, label)
                 if dependency.get('attributes', {}).get('org.gradle.category') in ('platform', 'enforced-platform'):
                     raise ValidationError(label, 'forced-bom')
             if 'available-at' in variant:
-                if artifact != 'app-ui' or variant.get('files'):
+                if platform or variant.get('files'):
                     raise ValidationError(label, 'available-at')
                 target = variant['available-at'].get('module') if isinstance(variant['available-at'], dict) else None
                 self.link(artifact, target, variant['available-at'], label)
@@ -629,10 +669,10 @@ class Publication:
                     raise ValidationError(label, 'target-variant-mismatch')
                 linked.add(target)
                 continue
-            if artifact == 'app-ui-android':
+            if platform == 'android':
                 platform_seen |= attrs.get('org.jetbrains.kotlin.platform.type') == 'androidJvm'
-            elif artifact.startswith('app-ui-ios'):
-                native = 'ios_arm64' if artifact == 'app-ui-iosarm64' else 'ios_simulator_arm64'
+            elif platform:
+                native = 'ios_arm64' if platform == 'iosarm64' else 'ios_simulator_arm64'
                 platform_seen |= (attrs.get('org.jetbrains.kotlin.platform.type') == 'native' and
                                   attrs.get('org.jetbrains.kotlin.native.target') == native)
             else:
@@ -660,7 +700,7 @@ class Publication:
         must_advertise = required_keys(artifact) - {('', 'pom'), ('', 'module'), ('javadoc', 'jar'), ('kotlin-tooling-metadata', 'json'), LEGAL_KEY}
         if not must_advertise.issubset(advertised) or not platform_seen:
             raise ValidationError(label, 'missing-platform-or-files')
-        if artifact == 'app-ui' and linked != set(TARGETS[1:]):
+        if not platform and linked != set(library.targets[1:]):
             raise ValidationError(label, 'missing-target')
         # Attached Maven javadoc and legal-notices artifacts need no Gradle variant.
         docs = self.selected[artifact][('javadoc', 'jar')]
@@ -676,10 +716,10 @@ class Publication:
                 raise ValidationError(sources, 'empty-sources')
 
 
-def validate_dependency(group, module, label):
+def validate_dependency(group, module, label, internal=frozenset()):
     if not isinstance(group, str) or not isinstance(module, str) or not module:
         raise ValidationError(label, 'private-dependency')
-    if (group, module) in APPROVED_DEPENDENCIES:
+    if (group, module) in APPROVED_DEPENDENCIES or (group == GROUP and module in internal):
         return
     public = group in ('org.jetbrains.kotlin', 'org.jetbrains.kotlinx') or group.startswith(('org.jetbrains.compose.', 'androidx.'))
     banned = re.search(r'(?:bom|ktor|okhttp|retrofit|firebase|hilt|room|navigation|play-services|simt|host|network)', group + ':' + module, re.I)
@@ -775,10 +815,12 @@ def release_documents(root, audit):
     try:
         tracked = source_files(root)
         paths.update(p for p in tracked if p.startswith('docs/') and p.endswith('.md'))
-        api = [p for p in tracked if p.startswith('app-ui/api/') and p.endswith('.api')]
-        if not api:
-            audit.add('app-ui/api', 'missing-abi-baseline')
-        paths.update(api)
+        for library in LIBRARIES:
+            directory = library.name + '/api'
+            api = [p for p in tracked if p.startswith(directory + '/') and p.endswith('.api')]
+            if not api:
+                audit.add(directory, 'missing-abi-baseline')
+            paths.update(api)
         provenance = json_data(read_file(root, 'design-spec/provenance.json', MAX_TEXT), 'design-spec/provenance.json')
         paths.update(('app-ui/source-provenance.json', 'design-spec/provenance.json'))
         inventory = provenance.get('inventory')
@@ -841,7 +883,7 @@ def stage_integration(root, repo, version, output):
         audit.merge(publication)
         audit.inventory.update(('maven/' + p, value) for p, value in publication.inventory.items())
         scanner = Scanner(audit)
-        for relative in sorted(LEGAL_ENTRIES | {'README.md', 'app-ui/Module.md'}):
+        for relative in sorted(LEGAL_ENTRIES | {'README.md', *MODULE_DOCS}):
             data = read_file(root, relative)
             scanner.scan(data, relative)
             if relative in LEGAL_ENTRIES:
@@ -929,7 +971,8 @@ def parser():
     sub = result.add_subparsers(dest='command', required=True, parser_class=SafeParser)
     source = sub.add_parser('source', help='Audit Git working files and every committed blob across all refs (ignored files excluded).')
     source.add_argument('--root', required=True, help='Source Git workspace.')
-    publication = sub.add_parser('publication', help='Audit only the four exact app.simt app-ui publications for VERSION_NAME.')
+    publication = sub.add_parser('publication', help='Audit only the exact app.simt publications of ' +
+                                 ' and '.join(library.name for library in LIBRARIES) + ' for VERSION_NAME.')
     publication.add_argument('--repo', required=True, help='Local Maven repository, normally build/maven-repository.')
     publication.add_argument('--version', required=True, help='Exact VERSION_NAME; stable x.y.z or x.y.z-SNAPSHOT.')
     integration = sub.add_parser('stage-integration', help='Create an audited private-consumer ZIP before integration; never public release approval.')

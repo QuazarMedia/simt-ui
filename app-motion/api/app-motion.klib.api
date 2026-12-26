@@ -1,0 +1,103 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <app.simt:app-motion>
+final enum class app.simt.ui.effects/CosmosTier : kotlin/Enum<app.simt.ui.effects/CosmosTier> { // app.simt.ui.effects/CosmosTier|null[0]
+    enum entry FULL // app.simt.ui.effects/CosmosTier.FULL|null[0]
+    enum entry REDUCED // app.simt.ui.effects/CosmosTier.REDUCED|null[0]
+    enum entry STATIC // app.simt.ui.effects/CosmosTier.STATIC|null[0]
+
+    final val allowsEntranceAnimations // app.simt.ui.effects/CosmosTier.allowsEntranceAnimations|{}allowsEntranceAnimations[0]
+        final fun <get-allowsEntranceAnimations>(): kotlin/Boolean // app.simt.ui.effects/CosmosTier.allowsEntranceAnimations.<get-allowsEntranceAnimations>|<get-allowsEntranceAnimations>(){}[0]
+    final val allowsInfiniteAnimations // app.simt.ui.effects/CosmosTier.allowsInfiniteAnimations|{}allowsInfiniteAnimations[0]
+        final fun <get-allowsInfiniteAnimations>(): kotlin/Boolean // app.simt.ui.effects/CosmosTier.allowsInfiniteAnimations.<get-allowsInfiniteAnimations>|<get-allowsInfiniteAnimations>(){}[0]
+    final val allowsParallax // app.simt.ui.effects/CosmosTier.allowsParallax|{}allowsParallax[0]
+        final fun <get-allowsParallax>(): kotlin/Boolean // app.simt.ui.effects/CosmosTier.allowsParallax.<get-allowsParallax>|<get-allowsParallax>(){}[0]
+    final val entries // app.simt.ui.effects/CosmosTier.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<app.simt.ui.effects/CosmosTier> // app.simt.ui.effects/CosmosTier.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): app.simt.ui.effects/CosmosTier // app.simt.ui.effects/CosmosTier.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<app.simt.ui.effects/CosmosTier> // app.simt.ui.effects/CosmosTier.values|values#static(){}[0]
+}
+
+final enum class app.simt.ui.effects/SimtHaptic : kotlin/Enum<app.simt.ui.effects/SimtHaptic> { // app.simt.ui.effects/SimtHaptic|null[0]
+    enum entry CONFIRM // app.simt.ui.effects/SimtHaptic.CONFIRM|null[0]
+    enum entry DETENT // app.simt.ui.effects/SimtHaptic.DETENT|null[0]
+    enum entry DROP // app.simt.ui.effects/SimtHaptic.DROP|null[0]
+    enum entry LIFT // app.simt.ui.effects/SimtHaptic.LIFT|null[0]
+    enum entry PRESS // app.simt.ui.effects/SimtHaptic.PRESS|null[0]
+    enum entry REJECT // app.simt.ui.effects/SimtHaptic.REJECT|null[0]
+    enum entry TICK // app.simt.ui.effects/SimtHaptic.TICK|null[0]
+
+    final val entries // app.simt.ui.effects/SimtHaptic.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<app.simt.ui.effects/SimtHaptic> // app.simt.ui.effects/SimtHaptic.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): app.simt.ui.effects/SimtHaptic // app.simt.ui.effects/SimtHaptic.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<app.simt.ui.effects/SimtHaptic> // app.simt.ui.effects/SimtHaptic.values|values#static(){}[0]
+}
+
+abstract interface app.simt.ui.effects/SimtHaptics { // app.simt.ui.effects/SimtHaptics|null[0]
+    abstract fun perform(app.simt.ui.effects/SimtHaptic) // app.simt.ui.effects/SimtHaptics.perform|perform(app.simt.ui.effects.SimtHaptic){}[0]
+}
+
+final class app.simt.ui.effects/AngleFollower { // app.simt.ui.effects/AngleFollower|null[0]
+    final val degrees // app.simt.ui.effects/AngleFollower.degrees|{}degrees[0]
+        final fun <get-degrees>(): kotlin/Float // app.simt.ui.effects/AngleFollower.degrees.<get-degrees>|<get-degrees>(){}[0]
+    final val targetDegrees // app.simt.ui.effects/AngleFollower.targetDegrees|{}targetDegrees[0]
+        final fun <get-targetDegrees>(): kotlin/Float // app.simt.ui.effects/AngleFollower.targetDegrees.<get-targetDegrees>|<get-targetDegrees>(){}[0]
+
+    final fun follow(kotlin/Float) // app.simt.ui.effects/AngleFollower.follow|follow(kotlin.Float){}[0]
+    final fun snapTo(kotlin/Float) // app.simt.ui.effects/AngleFollower.snapTo|snapTo(kotlin.Float){}[0]
+}
+
+final object app.simt.ui.effects/SimtMotion { // app.simt.ui.effects/SimtMotion|null[0]
+    final const val FAST // app.simt.ui.effects/SimtMotion.FAST|{}FAST[0]
+        final fun <get-FAST>(): kotlin/Int // app.simt.ui.effects/SimtMotion.FAST.<get-FAST>|<get-FAST>(){}[0]
+    final const val MEDIUM // app.simt.ui.effects/SimtMotion.MEDIUM|{}MEDIUM[0]
+        final fun <get-MEDIUM>(): kotlin/Int // app.simt.ui.effects/SimtMotion.MEDIUM.<get-MEDIUM>|<get-MEDIUM>(){}[0]
+    final const val SLOW // app.simt.ui.effects/SimtMotion.SLOW|{}SLOW[0]
+        final fun <get-SLOW>(): kotlin/Int // app.simt.ui.effects/SimtMotion.SLOW.<get-SLOW>|<get-SLOW>(){}[0]
+
+    final val EnterEasing // app.simt.ui.effects/SimtMotion.EnterEasing|{}EnterEasing[0]
+        final fun <get-EnterEasing>(): androidx.compose.animation.core/Easing // app.simt.ui.effects/SimtMotion.EnterEasing.<get-EnterEasing>|<get-EnterEasing>(){}[0]
+    final val ExitEasing // app.simt.ui.effects/SimtMotion.ExitEasing|{}ExitEasing[0]
+        final fun <get-ExitEasing>(): androidx.compose.animation.core/Easing // app.simt.ui.effects/SimtMotion.ExitEasing.<get-ExitEasing>|<get-ExitEasing>(){}[0]
+    final val StandardEasing // app.simt.ui.effects/SimtMotion.StandardEasing|{}StandardEasing[0]
+        final fun <get-StandardEasing>(): androidx.compose.animation.core/Easing // app.simt.ui.effects/SimtMotion.StandardEasing.<get-StandardEasing>|<get-StandardEasing>(){}[0]
+    final val TransformEasing // app.simt.ui.effects/SimtMotion.TransformEasing|{}TransformEasing[0]
+        final fun <get-TransformEasing>(): androidx.compose.animation.core/Easing // app.simt.ui.effects/SimtMotion.TransformEasing.<get-TransformEasing>|<get-TransformEasing>(){}[0]
+
+    final fun <#A1: kotlin/Any?> enterSpec(kotlin/Int = ...): androidx.compose.animation.core/FiniteAnimationSpec<#A1> // app.simt.ui.effects/SimtMotion.enterSpec|enterSpec(kotlin.Int){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> exitSpec(kotlin/Int = ...): androidx.compose.animation.core/FiniteAnimationSpec<#A1> // app.simt.ui.effects/SimtMotion.exitSpec|exitSpec(kotlin.Int){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> standardSpec(kotlin/Int = ...): androidx.compose.animation.core/FiniteAnimationSpec<#A1> // app.simt.ui.effects/SimtMotion.standardSpec|standardSpec(kotlin.Int){0§<kotlin.Any?>}[0]
+}
+
+final object app.simt.ui.effects/SimtSprings { // app.simt.ui.effects/SimtSprings|null[0]
+    final fun <#A1: kotlin/Any?> bouncy(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.bouncy|bouncy(0:0?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> crown(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.crown|crown(0:0?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> gentle(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.gentle|gentle(0:0?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> lift(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.lift|lift(0:0?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> smooth(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.smooth|smooth(0:0?){0§<kotlin.Any?>}[0]
+    final fun <#A1: kotlin/Any?> snap(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.snap|snap(0:0?){0§<kotlin.Any?>}[0]
+}
+
+final val app.simt.ui.effects/LocalCosmosTier // app.simt.ui.effects/LocalCosmosTier|{}LocalCosmosTier[0]
+    final fun <get-LocalCosmosTier>(): androidx.compose.runtime/ProvidableCompositionLocal<app.simt.ui.effects/CosmosTier> // app.simt.ui.effects/LocalCosmosTier.<get-LocalCosmosTier>|<get-LocalCosmosTier>(){}[0]
+final val app.simt.ui.effects/LocalUiHapticsEnabled // app.simt.ui.effects/LocalUiHapticsEnabled|{}LocalUiHapticsEnabled[0]
+    final fun <get-LocalUiHapticsEnabled>(): androidx.compose.runtime/ProvidableCompositionLocal<kotlin/Boolean> // app.simt.ui.effects/LocalUiHapticsEnabled.<get-LocalUiHapticsEnabled>|<get-LocalUiHapticsEnabled>(){}[0]
+final val app.simt.ui.effects/LocalUiMotionEnabled // app.simt.ui.effects/LocalUiMotionEnabled|{}LocalUiMotionEnabled[0]
+    final fun <get-LocalUiMotionEnabled>(): androidx.compose.runtime/ProvidableCompositionLocal<kotlin/Boolean> // app.simt.ui.effects/LocalUiMotionEnabled.<get-LocalUiMotionEnabled>|<get-LocalUiMotionEnabled>(){}[0]
+final val app.simt.ui.effects/app_simt_ui_effects_AngleFollower$stableprop // app.simt.ui.effects/app_simt_ui_effects_AngleFollower$stableprop|#static{}app_simt_ui_effects_AngleFollower$stableprop[0]
+final val app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop // app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop|#static{}app_simt_ui_effects_SimtMotion$stableprop[0]
+final val app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop // app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop|#static{}app_simt_ui_effects_SimtSprings$stableprop[0]
+
+final fun app.simt.ui.effects/app_simt_ui_effects_AngleFollower$stableprop_getter(): kotlin/Int // app.simt.ui.effects/app_simt_ui_effects_AngleFollower$stableprop_getter|app_simt_ui_effects_AngleFollower$stableprop_getter(){}[0]
+final fun app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop_getter(): kotlin/Int // app.simt.ui.effects/app_simt_ui_effects_SimtMotion$stableprop_getter|app_simt_ui_effects_SimtMotion$stableprop_getter(){}[0]
+final fun app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop_getter(): kotlin/Int // app.simt.ui.effects/app_simt_ui_effects_SimtSprings$stableprop_getter|app_simt_ui_effects_SimtSprings$stableprop_getter(){}[0]
+final fun app.simt.ui.effects/rememberAngleFollower(kotlin/Float, kotlin/Int, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): app.simt.ui.effects/AngleFollower // app.simt.ui.effects/rememberAngleFollower|rememberAngleFollower(kotlin.Float;kotlin.Int;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun app.simt.ui.effects/rememberDetentScale(kotlin/Any?, kotlin/Float, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): androidx.compose.runtime/State<kotlin/Float> // app.simt.ui.effects/rememberDetentScale|rememberDetentScale(kotlin.Any?;kotlin.Float;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun app.simt.ui.effects/rememberSimtHaptics(androidx.compose.runtime/Composer?, kotlin/Int): app.simt.ui.effects/SimtHaptics // app.simt.ui.effects/rememberSimtHaptics|rememberSimtHaptics(androidx.compose.runtime.Composer?;kotlin.Int){}[0]

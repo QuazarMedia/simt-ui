@@ -153,12 +153,22 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           set -euo pipefail
-          url="https://repo.maven.apache.org/maven2/app/simt/app-ui/$VERSION/app-ui-$VERSION.pom"
-          if curl --fail --silent --show-error --head "$url" >/dev/null; then
+          libraries=(app-motion app-ui)
+          found=()
+          for library in "${libraries[@]}"; do
+            url="https://repo.maven.apache.org/maven2/app/simt/$library/$VERSION/$library-$VERSION.pom"
+            if curl --fail --silent --show-error --head "$url" >/dev/null; then
+              found+=("$library")
+            fi
+          done
+          if [ "${#found[@]}" -eq "${#libraries[@]}" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "app.simt:app-ui:$VERSION is already published"
-          else
+            echo "app.simt ${libraries[*]} $VERSION are already published"
+          elif [ "${#found[@]}" -eq 0 ]; then
             echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Only ${found[*]} of ${libraries[*]} $VERSION is on Maven Central; all must be published together"
+            exit 1
           fi
 
       - name: Publish to Maven Central

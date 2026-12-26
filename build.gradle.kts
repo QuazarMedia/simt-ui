@@ -13,16 +13,20 @@ allprojects {
     version = providers.gradleProperty("VERSION_NAME").get()
 }
 
+// Published together to Maven Central by the `app-ui-v*` tag; scripts/check_publication.py audits the same list.
+val publishedLibraries = listOf("app-motion", "app-ui")
+
 spotless {
     kotlin {
-        target("app-ui/src/**/*.kt", "examples/**/*.kt")
+        target(*(publishedLibraries.map { "$it/src/**/*.kt" } + "examples/**/*.kt").toTypedArray())
         targetExclude("**/build/**")
         ktlint(libs.versions.ktlint.get())
         trimTrailingWhitespace()
         endWithNewline()
     }
     kotlinGradle {
-        target("*.gradle.kts", "app-ui/*.gradle.kts", "design-spec/*.gradle.kts", "design-site/*.gradle.kts", "web-ui/*.gradle.kts", "examples/**/*.gradle.kts")
+        val modules = publishedLibraries + listOf("design-spec", "design-site", "gradle", "web-ui")
+        target(*(modules.map { "$it/*.gradle.kts" } + listOf("*.gradle.kts", "examples/**/*.gradle.kts")).toTypedArray())
         targetExclude("**/build/**")
         ktlint(libs.versions.ktlint.get())
         trimTrailingWhitespace()
@@ -52,7 +56,7 @@ val sourceAudit =
 val publicationAudit =
     tasks.register<Exec>("publicationAudit") {
         group = "verification"
-        dependsOn(":app-ui:publishAllPublicationsToLocalValidationRepository")
+        dependsOn(publishedLibraries.map { ":$it:publishAllPublicationsToLocalValidationRepository" })
         workingDir(rootDir)
         commandLine(
             "python3",
@@ -95,8 +99,8 @@ tasks.register("checkSpacing") {
         }
 
         val violations =
-            listOf("app-ui/src")
-                .map(root::resolve)
+            publishedLibraries
+                .map { root.resolve("$it/src") }
                 .asSequence()
                 .flatMap { it.walkTopDown() }
                 .filter { it.isFile && it.extension == "kt" }
@@ -130,7 +134,8 @@ tasks.named("assemble") {
 }
 
 tasks.named("check") {
-    dependsOn(":app-ui:check", ":design-spec:check", ":design-site:check", ":web-ui:check", "checkSpacing", auditTests, sourceAudit)
+    dependsOn(publishedLibraries.map { ":$it:check" })
+    dependsOn(":design-spec:check", ":design-site:check", ":web-ui:check", "checkSpacing", auditTests, sourceAudit)
 }
 
 tasks.named("clean") {

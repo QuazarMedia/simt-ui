@@ -5,6 +5,8 @@ import re
 import subprocess
 import unittest
 
+import check_publication as audit
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/publish.yml').read_text()
@@ -126,6 +128,11 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn('Check npm publication', WORKFLOW)
         self.assertIn("steps.central.outputs.published != 'true'", WORKFLOW)
         self.assertIn("steps.npm.outputs.published != 'true'", WORKFLOW)
+
+    def test_the_published_check_covers_every_maven_library(self):
+        listed = re.search(r'^          libraries=\((.*)\)$', WORKFLOW, re.MULTILINE)
+        self.assertIsNotNone(listed)
+        self.assertEqual(listed.group(1).split(), [library.name for library in audit.LIBRARIES])
 
     def test_release_notes_are_checked_before_publication(self):
         resolve_job = WORKFLOW.split('\n  resolve:\n', 1)[1].split('\n  app_ui:\n', 1)[0]

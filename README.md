@@ -6,6 +6,7 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 
 | Module | Artifact | Current public version | Boundary |
 | --- | --- | --- | --- |
+| `app-motion` | `app.simt:app-motion` on Maven Central | Not published yet; first with the next `app-ui` release | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.3.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.2.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.8.1` (font software `2.301`) | Latin and Arabic, Light, Regular, Medium, SemiBold and Bold; Google Fonts submission stays a separate workflow |
@@ -39,7 +40,8 @@ The optional prepaint script is exported from `@simt-dev/web-ui/bootstrap`. Soci
 
 ## Modules and boundaries
 
-- `app-ui`: caller-state-owned Compose primitives and feature kits in `app.simt.ui`, private Compose resources, and narrow Android/iOS inset, width, dispatcher and haptic implementations. It includes no application framework, service configuration, analytics, persistence, requested permission or runtime network client.
+- `app-motion`: the SIMT Design springs, motion tiers, angle following and haptics. It has no Material, foundation or resource dependency, so a watch app can use it, and it requests no permission. API contracts are in [the app-motion module documentation](app-motion/Module.md).
+- `app-ui`: caller-state-owned Compose primitives and feature kits in `app.simt.ui`, private Compose resources, and narrow Android/iOS inset, width and dispatcher implementations. It includes no application framework, service configuration, analytics, persistence, requested permission or runtime network client.
 - `design-spec`: inert, byte-pinned Cosmos 2.3.0 upstream sources and exports plus the authored SIMT Design 2.4.0 specification and the 2.5.0 release, which is written as changes to 2.4.0 rather than a copy of it. The runtime library does not depend on it.
 - `design-site`: independently generated SIMT Design 2.5.0 static publication. It owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, static assets and the static-assets-only Worker configuration.
 - `web-ui`: reveal/stagger motion, ambient pausing, header/section observers, performance tiering, pointer spotlight/tilt, theme/motion controls, buttons and marquees. It has no framework or runtime package dependency.
@@ -67,13 +69,13 @@ Use JDK 21, Android SDK 37 and the checked-in wrapper. Set `ANDROID_HOME` locall
 npm --prefix design-spec ci --ignore-scripts --no-audit --no-fund
 npm --prefix design-site ci --ignore-scripts --no-audit --no-fund
 ./gradlew --no-daemon --max-workers=2 check spotlessCheck
-./gradlew --no-daemon --max-workers=2 :app-ui:dokkaGeneratePublicationHtml
-./gradlew --no-daemon --max-workers=2 :app-ui:publishAllPublicationsToLocalValidationRepository
+./gradlew --no-daemon --max-workers=2 :app-motion:dokkaGeneratePublicationHtml :app-ui:dokkaGeneratePublicationHtml
+./gradlew --no-daemon --max-workers=2 :app-motion:publishAllPublicationsToLocalValidationRepository :app-ui:publishAllPublicationsToLocalValidationRepository
 ```
 
 The npm bootstrap is explicit and may download locked dependencies. Later specification and site checks do not install dependencies; the frozen snapshot resolves schemas offline, while the site deterministically regenerates its ignored `dist` tree before verification. Gradle/dependency bootstrap may use the configured public repositories; this is separate from offline library runtime behavior.
 
-Local Maven publications live in ignored `build/maven-repository`. All four publications carry metadata, sources, generated HTML documentation and legal notices; native targets also carry resource ZIPs. Local tasks do not upload unless `publishAggregationToCentralPortal` is explicitly invoked with release credentials. ABI dumps in `app-ui/api` are reviewed source-controlled baselines: `:app-ui:checkKotlinAbi` checks them, while `:app-ui:updateKotlinAbi` is an explicit maintainer action.
+Local Maven publications live in ignored `build/maven-repository`. All eight publications (four for each of `app-motion` and `app-ui`) carry metadata, sources, generated HTML documentation and legal notices; the `app-ui` native targets also carry resource ZIPs. Local tasks do not upload unless `publishAggregationToCentralPortal` is explicitly invoked with release credentials. ABI dumps in `app-motion/api` and `app-ui/api` are reviewed source-controlled baselines: each module's `checkKotlinAbi` checks them, while `updateKotlinAbi` is an explicit maintainer action.
 
 ## Independent consumption rehearsal
 
@@ -139,7 +141,7 @@ The Gradle task uses already installed locked npm dependencies and never install
 
 Tags are namespaced per library: `<library>-vMAJOR.MINOR.PATCH`, for example `app-ui-v0.1.0` or `web-ui-v0.2.0`. Release notes must have a matching `<library> <version>` heading in [CHANGELOG.md](CHANGELOG.md). Pushing a tag runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml); unknown or unstable tags are rejected before any publication.
 
-- `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release.
+- `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release. The same tag publishes `app-motion` at the same version, which `app-ui` depends on; the job stops if only one of the two is already on Maven Central.
 - `web-ui` verifies the exact package name and version, audits source/history, runs the web-ui tests and publishes through npm trusted publishing with OIDC and provenance. The job uses Node 24 and pinned npm 11.21.3, which satisfies npm's trusted-publishing CLI requirement. No npm token is used.
 - `simt-font` is not a registry release. The tag version must match the project release in `simt-font/NOTICE`, which must also agree with the font software version in `simt-font/sources/build.py`; `simt-font/scripts/check_release.py` owns that rule. The job verifies the released binaries against `checksums.sha256`, rebuilds all four from the tagged sources, compares the released TTF and WOFF files with the rebuild across glyph order, advances, cmap, names, `OS/2`, `hhea`, `GDEF` class definitions and the full `GSUB`/`GPOS` lookup content, checks both builds against the same editable sources (every outline, advance, codepoint, metadata field and the feature source), runs the design checks, and the GitHub Release then carries the TTF and WOFF files. Table order inside a compiled font depends on the build interpreter, so the checksum manifest pins the bytes and the content comparison pins the font.
 - The GitHub Release job runs only after the selected registry publication or, for `simt-font`, the font verification succeeds. Existing registry versions are treated as already published, and an existing GitHub Release is updated rather than recreated, so reruns can finish after a partial release.
