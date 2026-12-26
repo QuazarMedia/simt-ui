@@ -40,7 +40,7 @@ The optional prepaint script is exported from `@simt-dev/web-ui/bootstrap`. Soci
 
 ## Modules and boundaries
 
-- `app-motion`: the SIMT Design springs, motion tiers, angle following and haptics. It has no Material, foundation or resource dependency, so a watch app can use it, and it requests no permission. API contracts are in [the app-motion module documentation](app-motion/Module.md).
+- `app-motion`: the SIMT Design springs, motion tiers, angle following and haptics, with the Android system's motion signals. It has no Material, foundation or resource dependency, so a watch app can use it, and it requests no permission. API contracts are in [the app-motion module documentation](app-motion/Module.md).
 - `app-ui`: caller-state-owned Compose primitives and feature kits in `app.simt.ui`, private Compose resources, and narrow Android/iOS inset, width and dispatcher implementations. It includes no application framework, service configuration, analytics, persistence, requested permission or runtime network client.
 - `design-spec`: inert, byte-pinned Cosmos 2.3.0 upstream sources and exports plus the authored SIMT Design 2.4.0 specification and the 2.5.0 release, which is written as changes to 2.4.0 rather than a copy of it. The runtime library does not depend on it.
 - `design-site`: independently generated SIMT Design 2.5.0 static publication. It owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, static assets and the static-assets-only Worker configuration.

@@ -35,6 +35,7 @@
 ### Added
 
 - `app.simt:app-motion`, a module without Material for the SIMT Design springs, motion tiers, haptics, `rememberAngleFollower` and `rememberDetentScale`, so a watch app can use them. They moved from `app-ui`, which now exposes `app-motion` as part of its API: packages, names and behaviour are unchanged. Both are published together at the same version.
+- `rememberSystemCosmosTier()` (Android) in `app-motion`: the lowest motion tier that removed animations, battery saver and heat allow, followed while the lifecycle is started.
 
 ## web-ui 0.3.0 — 2026-12-25
 

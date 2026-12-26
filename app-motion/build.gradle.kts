@@ -42,6 +42,11 @@ kotlin {
             api(libs.compose.animation.core)
             implementation(libs.kotlinx.coroutines.core)
         }
+        named("androidMain") {
+            dependencies {
+                implementation(libs.androidx.lifecycle.runtime.compose)
+            }
+        }
         named("androidHostTest") {
             dependencies {
                 implementation(libs.junit)

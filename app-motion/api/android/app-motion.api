@@ -86,6 +86,10 @@ public final class app/simt/ui/effects/SimtSprings {
 	public static synthetic fun snap$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
 }
 
+public final class app/simt/ui/effects/SystemMotion_androidKt {
+	public static final fun rememberSystemCosmosTier (Landroidx/compose/runtime/Composer;I)Lapp/simt/ui/effects/CosmosTier;
+}
+
 public final class app/simt/ui/effects/UiHapticsKt {
 	public static final fun getLocalUiHapticsEnabled ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }

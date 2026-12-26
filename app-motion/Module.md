@@ -8,6 +8,8 @@ The SIMT Design motion and haptics of `app.simt.ui.effects`, for Android API 28+
 
 `SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the six published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`); a spring with overshoot never moves text or a value being read.
 
+`rememberSystemCosmosTier()` (Android only) is the lowest tier that the system's signals allow, followed while the lifecycle is started: removed animations give `STATIC`, battery saver `REDUCED`, and heat (Android 10+) `REDUCED` when severe and `STATIC` from critical. It does not measure the device's speed: an app keeps the lower of this tier and its own.
+
 ## Policies
 
 `LocalUiMotionEnabled` and `LocalUiHapticsEnabled` default true and are independent. Supply effective app accessibility/lifecycle/visibility policies through `CompositionLocalProvider`; nothing provides them from the system by itself.
