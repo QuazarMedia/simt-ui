@@ -204,6 +204,8 @@ The animated header background is a caller slot (`headerBackground` on the gate 
 
 `SwipeActions` shows up to three `RowAction`s behind a row when it is swiped from its end. A swipe never runs an action. Rows of one list share a `SwipeActionsState`, so one is open at a time; `Modifier.closesSwipeActions` on the list closes it on scroll or on a touch outside. A mostly vertical move and a drag toward the end of a closed row are not taken, and it excludes nothing from the system back gesture. The same list is offered to screen readers as custom actions of the `RecordRow` (through `LocalRowActions`) and, for people who do not swipe, by `MoreActionsMenu` (C19). Labels come from the caller.
 
+`ChoiceCard` is a large button for a start screen where a person picks one of a few things: an icon, a title and one line that says what it means. The whole card is one button and one screen reader node, and the words wrap. Keyboard focus draws a ring outside the card; a press sinks it unless motion is off.
+
 `EmptyState` (with `EmptyStateAction`) is what a place shows when it has nothing (C16). `UndoSnackbar` offers to take back what was just done (A16); it never leaves by itself, and the caller keeps it at least `UNDO_MINIMUM_MILLIS` and until the person's next action there.
 
 ### Placement
