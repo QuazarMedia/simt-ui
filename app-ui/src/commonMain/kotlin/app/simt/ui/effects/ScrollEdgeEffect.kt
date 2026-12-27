@@ -1,12 +1,9 @@
 package app.simt.ui.effects
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -27,6 +24,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -286,24 +285,7 @@ private fun ScrollEdgeArrow(
         }
     }
 
-    val progress =
-        if (LocalUiMotionEnabled.current) {
-            val transition = rememberInfiniteTransition(label = "scroll_edge_arrow")
-            val animatedProgress by
-                transition.animateFloat(
-                    initialValue = 0f,
-                    targetValue = 1f,
-                    animationSpec =
-                        infiniteRepeatable(
-                            animation = tween(ScrollEdgeEffectDefaults.ArrowAnimationDurationMs, easing = LinearEasing),
-                            repeatMode = RepeatMode.Reverse,
-                        ),
-                    label = "scroll_edge_arrow_shift",
-                )
-            animatedProgress
-        } else {
-            0f
-        }
+    val nudge = rememberArrowNudge()
     val icon: ImageVector =
         when {
             orientation == Orientation.Vertical && edge == ScrollEdgeSide.Start -> Icons.Filled.KeyboardArrowUp
@@ -318,8 +300,24 @@ private fun ScrollEdgeArrow(
         tint = tint,
         modifier =
             Modifier.graphicsLayer {
-                translationX = shiftX * progress
-                translationY = shiftY * progress
+                translationX = shiftX * nudge.value
+                translationY = shiftY * nudge.value
             },
     )
+}
+
+/** Out to 1 and back to 0 once, when the arrow appears; at rest from the start without UI motion. Read it only while drawing. */
+@Composable
+private fun rememberArrowNudge(): State<Float> {
+    val motionEnabled = LocalUiMotionEnabled.current
+    val nudge = remember { Animatable(0f) }
+    LaunchedEffect(motionEnabled) {
+        nudge.snapTo(0f)
+        if (motionEnabled) {
+            val oneWay = tween<Float>(ScrollEdgeEffectDefaults.ArrowAnimationDurationMs, easing = LinearEasing)
+            nudge.animateTo(1f, oneWay)
+            nudge.animateTo(0f, oneWay)
+        }
+    }
+    return nudge.asState()
 }

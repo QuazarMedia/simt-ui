@@ -22,9 +22,9 @@ Use the caller's Material3 theme. Labels, callbacks, state, window policy, reduc
 
 `WindowedList` has a `LazyListScope` overload with a caller-supplied `LazyListState`, reverse layout and scroll policy, and a typed overload with mandatory stable keys, content types and an optional centered empty placeholder. Keys must follow item identity through reorder; choosing positional keys can lose remembered row state. Give lists bounded layout space rather than nesting unconstrained vertical scroll containers.
 
-`ScrollEdgeEffect` decorates the supplied real `ScrollableState`; it does not make its child scrollable. Attach the same state to the actual list or scroll modifier. Its content has no BoxScope receiver, preserving surrounding caller layout scopes. Fades use an offscreen alpha mask against transparent content. Zero/inactive fades avoid the mask. Horizontal edges honor layout direction; use `reverseDirection` to match reversed content. Arrows are decorative, have no pointer handlers and do not become focus targets.
+`ScrollEdgeEffect` decorates the supplied real `ScrollableState`; it does not make its child scrollable. Attach the same state to the actual list or scroll modifier. Its content has no BoxScope receiver, preserving surrounding caller layout scopes. Fades use an offscreen alpha mask against transparent content. Zero/inactive fades avoid the mask. Horizontal edges honor layout direction; use `reverseDirection` to match reversed content. An arrow moves out and back once when it appears and then stands still. Arrows are decorative, have no pointer handlers and do not become focus targets.
 
-`ScrollEdgeEffectDefaults` exposes fade distances, arrow shift/duration, and a theme-derived tint. `LocalUiMotionEnabled = false` renders fades and visibility immediately and removes infinite arrow motion; it does not disable scrolling or independently control haptics.
+`ScrollEdgeEffectDefaults` exposes fade distances, arrow shift/duration, and a theme-derived tint. `LocalUiMotionEnabled = false` renders fades and visibility immediately and keeps the arrows still; it does not disable scrolling or independently control haptics.
 
 ## Layout primitives
 
@@ -130,7 +130,7 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 ### Backgrounds
 
-`CosmosBackground` provides the shared warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. With UI motion enabled, full tier adds ambient drift and twinkle while reduced tier retains parallax without infinite motion. Disabled UI motion or `frozen` stops ambient animation while FULL/REDUCED tiers retain heading parallax; the STATIC tier stops both ambient motion and parallax.
+`CosmosBackground` provides the shared warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. Only the `Home` and `Gate` skies move: with UI motion enabled in the full tier their nebula drifts, their stars turn and the bright ones twinkle. `Panel` and `Dialog` stand still and ask for no frames. `frozen` holds a moving sky as it is, and it goes on from there afterwards. The reduced tier and disabled UI motion give a still sky with heading parallax; the STATIC tier has no parallax either.
 
 `AnimatedDialogBackground` (androidMain) applies `CosmosVariant.Gate` and resolves the caller's accent from `AnimatedDialogBackgroundStyle`: `NetworkGrid` uses the secondary color and every other style uses the primary color. `gateHeaderBackground` is the full-size gate renderer for permission and feature header slots. Both forward `frozen`; neither owns host state or visibility.
 
@@ -166,7 +166,7 @@ The motion tokens, tiers, springs, haptics, `rememberAngleFollower` and `remembe
 
 `app.simt.ui.transitions` provides the shared screen fade/scale transitions and `Modifier.staggeredEntrance`. The entrance runs once per composition, keeps its delay and offset caller-controlled, and renders immediately at the final position when `LocalUiMotionEnabled` is false or the cosmos tier is `STATIC`.
 
-`CosmosBackground` provides the shared warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. With UI motion enabled, full tier adds ambient drift and twinkle while reduced tier retains parallax without infinite motion. Disabled UI motion or `frozen` stops ambient animation while FULL/REDUCED tiers retain heading parallax; the STATIC tier stops both ambient motion and parallax.
+`CosmosBackground` provides the shared warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. Only the `Home` and `Gate` skies move: with UI motion enabled in the full tier their nebula drifts, their stars turn and the bright ones twinkle. `Panel` and `Dialog` stand still and ask for no frames. `frozen` holds a moving sky as it is, and it goes on from there afterwards. The reduced tier and disabled UI motion give a still sky with heading parallax; the STATIC tier has no parallax either.
 
 `CosmosSpecks` provides a deterministic ambient star field. `CosmosWaveField`, `CosmosSuccessBurst` and `CosmosErrorBurst` share the same caller-owned motion policy: full tier adds infinite twinkle/glow, reduced tier retains one-shot entrances, and disabled motion or the static tier renders the final visual immediately. The active wave field retains its functional progress indicator when cosmetic motion is disabled.
 
