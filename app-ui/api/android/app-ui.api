@@ -660,6 +660,12 @@ public final class app/simt/ui/components/forms/TleValidationError : java/lang/E
 	public static fun values ()[Lapp/simt/ui/components/forms/TleValidationError;
 }
 
+public final class app/simt/ui/components/instruments/ComposableSingletons$RadarScopeKt {
+	public static final field INSTANCE Lapp/simt/ui/components/instruments/ComposableSingletons$RadarScopeKt;
+	public fun <init> ()V
+	public final fun getLambda$849583133$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+}
+
 public final class app/simt/ui/components/instruments/ComposableSingletons$RadialScaffoldKt {
 	public static final field INSTANCE Lapp/simt/ui/components/instruments/ComposableSingletons$RadialScaffoldKt;
 	public fun <init> ()V
@@ -678,6 +684,10 @@ public final class app/simt/ui/components/instruments/LightBeamKt {
 	public static final fun drawLightBeam-pGV3PM0 (Landroidx/compose/ui/graphics/drawscope/DrawScope;Lapp/simt/ui/components/instruments/LightBeam;JJFF)V
 	public static synthetic fun drawLightBeam-pGV3PM0$default (Landroidx/compose/ui/graphics/drawscope/DrawScope;Lapp/simt/ui/components/instruments/LightBeam;JJFFILjava/lang/Object;)V
 	public static final fun rememberLightBeam-ag7Enq0 (JFFFFZIJLandroidx/compose/runtime/Composer;II)Lapp/simt/ui/components/instruments/LightBeam;
+}
+
+public final class app/simt/ui/components/instruments/RadarScopeKt {
+	public static final fun RadarScope-jB83MbM (ZLandroidx/compose/ui/Modifier;Ljava/util/List;JJLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/instruments/RadialLabel {
