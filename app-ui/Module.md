@@ -138,6 +138,8 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `RadialScaffold` is a round instrument with cached `RadialTicks` and `RadialLabel`s. Give it a size and a `rotationDegrees` lambda: turning it recomposes and measures nothing, and a slow turn glides between pixels. `radialPosition` places a mark by angle and by a fraction of the radius. Ticks and labels are silent to screen readers, so the caller describes the instrument. Directions are never mirrored in right-to-left layouts.
 
+`RadarScope` is a radar dial: rings, a cross, ticks, one beam and a `RadialScope` for marks. Rings and beam are kept in a draw cache and the beam turns in its own layer. It turns only while `isSweeping`, with full motion, system animations on and the app resumed; otherwise it stands still and asks for no frame.
+
 `SweepArc` draws a solid arc between a start and a signed sweep, both read in the draw phase; NaN draws nothing. `DirectionArrow` is a needle turned in its layer by a lambda; it is decoration for a screen reader unless given words.
 
 `rememberLightBeam` makes the look of a beam of light and `drawLightBeam` draws it between two points of a canvas, which may change on every frame. It gets wider or narrower and brighter or weaker on its way. `flow` moves small lights along it; NaN shows none. `isSoft = false` leaves one solid shape, for astronomy red. Light is never the only sign of anything.
@@ -203,6 +205,8 @@ The animated header background is a caller slot (`headerBackground` on the gate 
 `RecordRow` is one record in an aligned list (C14): leading slot, title of up to two lines, second line, short value, quiet `RecordSign` and end slot. The value sits beside the title while the title keeps half of the row, and moves below otherwise or from a text size of 1.5. The row is one button and one screen reader node, at least 56 dp high, with optional long press and selected state; its words can be replaced, and the end slot stays outside it.
 
 `SwipeActions` shows up to three `RowAction`s behind a row when it is swiped from its end. A swipe never runs an action. Rows of one list share a `SwipeActionsState`, so one is open at a time; `Modifier.closesSwipeActions` on the list closes it on scroll or on a touch outside. A mostly vertical move and a drag toward the end of a closed row are not taken, and it excludes nothing from the system back gesture. The same list is offered to screen readers as custom actions of the `RecordRow` (through `LocalRowActions`) and, for people who do not swipe, by `MoreActionsMenu` (C19). Labels come from the caller.
+
+`ChoiceCard` is a large button for a start screen where a person picks one of a few things: an icon, a title and one line that says what it means. The whole card is one button and one screen reader node, and the words wrap. Keyboard focus draws a ring outside the card; a press sinks it unless motion is off.
 
 `EmptyState` (with `EmptyStateAction`) is what a place shows when it has nothing (C16). `UndoSnackbar` offers to take back what was just done (A16); it never leaves by itself, and the caller keeps it at least `UNDO_MINIMUM_MILLIS` and until the person's next action there.
 
