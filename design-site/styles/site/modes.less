@@ -162,8 +162,15 @@ html[data-motion='reduced']::view-transition-new(root) {
   .watch-face {
     border: 1px solid ButtonText;
   }
-  .platform-nav a[aria-current] {
+  .platform-nav > [aria-current] {
     border-block-end: 3px solid Highlight;
+  }
+  // The part map's glyphs are drawn, so they take the system's surface and ink.
+  .part-glyph {
+    fill: Canvas;
+  }
+  .part-map-arc {
+    color: CanvasText;
   }
   .acceptance {
     border-inline-start-color: CanvasText;

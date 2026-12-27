@@ -1,5 +1,6 @@
 import { esc, siteOutputs } from './site.js';
 import { libraryTokens } from '../src/design/library-tokens.js';
+import { partNav } from '../src/site/part-nav.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tablesOf } from '../src/site/render.js';
 import { changeTally, previousRelease, ruleChanges, tombstonesAfter, tombstonesOf } from '../src/site/rule-changes.js';
 import { SEARCH_INDEX, searchIndex } from '../src/site/search-index.js';
@@ -242,7 +243,7 @@ function generateProductOutputs(PRODUCT) {
       .map((name) => `<option value="${name}" data-color="${chromeColor(name)}">${THEME_LABELS[name]}</option>`)
       .join(
         '',
-      )}</select></div><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts"><a href="${pathFor('')}"${!slug ? ' aria-current="page"' : ''}>Overview</a>${pages.map((p) => `<a href="${pathFor(p.slug)}"${slug === p.slug ? ' aria-current="page"' : ''}><span>${p.number}</span>${p.label}</a>`).join('')}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
+      )}</select></div><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts">${partNav({ pages, slug, pathFor })}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
   }
 
   function partPayloadNote() {

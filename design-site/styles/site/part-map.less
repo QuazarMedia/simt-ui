@@ -1,0 +1,137 @@
+// The orbit map (src/site/part-nav.js). An opaque surface below the sticky
+// header, or under its tab where the browser can anchor it there. It arrives on
+// opacity and a short travel; the motion tiers reduce or stop that (modes.less).
+.part-map {
+  position: fixed;
+  inset: var(--anchor-reserved) 12px auto;
+  inline-size: min(760px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - var(--anchor-reserved) - 8px);
+  margin: 0;
+  padding: 16px 12px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull-raised, var(--void));
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  translate: 0 -8px;
+  transition-property: opacity, display, overlay, translate;
+  transition-duration: var(--motion-state);
+  transition-timing-function: var(--ease-emphasis);
+  transition-behavior: allow-discrete;
+}
+.part-map:popover-open {
+  opacity: 1;
+  translate: none;
+}
+@starting-style {
+  .part-map:popover-open {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+@supports (anchor-name: --x) {
+  .platform-nav > button {
+    anchor-name: --part-map;
+  }
+  .part-map {
+    position-anchor: --part-map;
+    position-area: block-end span-all;
+    inset: 4px 12px auto;
+    inset-inline-start: max(12px, anchor(start));
+    max-block-size: calc(100% - 12px);
+  }
+}
+.part-map-grid {
+  display: grid;
+  p {
+    margin: 0;
+    padding-block: 4px;
+    color: var(--faint);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 48px;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+  > :first-child a + a {
+    margin-block-start: 8px;
+  }
+  a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--ink);
+    .part-glyph {
+      color: var(--ember, var(--ink));
+    }
+  }
+  // The current part is ringed and set bold, so colour is not the only cue.
+  [aria-current] {
+    font-weight: 700;
+    .part-glyph {
+      outline: 2px solid;
+    }
+  }
+}
+.part-glyph {
+  flex: none;
+  border-radius: 50%;
+  fill: var(--hull-raised, var(--void));
+}
+// Narrow: one list, with the orbit drawn as a spine behind the glyphs.
+@media (max-width: 639px) {
+  .part-map-grid {
+    position: relative;
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 48px 24px;
+      inset-inline-start: 28px;
+      border-inline-start: 1px solid var(--faint);
+    }
+    p {
+      position: relative;
+      background: var(--hull-raised, var(--void));
+    }
+  }
+  .part-map-arc {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .part-map-grid {
+    grid-template-columns: 232px 1fr;
+  }
+  .part-map-field {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: start;
+    a {
+      flex-direction: column;
+      gap: 4px;
+      padding: 0 0 8px;
+      text-align: center;
+    }
+    a:first-of-type,
+    a:last-of-type {
+      margin-block-start: 32px;
+    }
+  }
+  .part-map-arc {
+    position: absolute;
+    inline-size: 100%;
+    block-size: 80px;
+    color: var(--faint);
+  }
+}
