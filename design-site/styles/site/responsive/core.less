@@ -26,7 +26,7 @@
   }
   // The header scrolls away here, so the marker may start off screen; it is
   // placed with the arriving page rather than flown in from outside the view.
-  .platform-nav a[aria-current]::after {
+  .platform-nav > [aria-current]::after {
     view-transition-name: none;
   }
   :root {
@@ -95,7 +95,7 @@
     padding-inline: 12px;
     gap: 0;
   }
-  .platform-nav a {
+  .platform-nav > :is(a, button) {
     padding-inline: 12px;
   }
   .hero-actions {

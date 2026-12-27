@@ -217,7 +217,24 @@
   overflow-x: auto;
   scrollbar-width: thin;
 }
-.platform-nav a {
+// The first tab is the button that opens the part map (part-map.less); it takes
+// the tabs' look, so only what a button brings of its own is cleared first.
+.platform-nav > button {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.platform-nav > button::before {
+  content: '';
+  order: 1;
+  inline-size: 6px;
+  block-size: 6px;
+  border: solid;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+}
+.platform-nav > :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -229,11 +246,11 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.platform-nav a span {
+.platform-nav > :is(a, button) span {
   color: var(--faint);
   font-size: 0.6875rem;
 }
-.platform-nav a:hover {
+.platform-nav > :is(a, button):hover {
   color: var(--ink);
   background: var(--hull);
 }
@@ -242,13 +259,13 @@
 // next part its view-transition group travels on transform alone, over the state
 // duration (motion.less); the header around it holds still. Under Reduced it is
 // placed at once. Forced colours keep the full-width border (modes.less).
-.platform-nav a {
+.platform-nav > :is(a, button) {
   position: relative;
 }
-.platform-nav a[aria-current] {
+.platform-nav > [aria-current] {
   color: var(--ink);
 }
-.platform-nav a[aria-current]::after {
+.platform-nav > [aria-current]::after {
   content: '';
   position: absolute;
   inset-block-end: -2px;
@@ -259,7 +276,7 @@
   background: var(--ember, var(--ink));
   view-transition-name: part-marker;
 }
-.platform-nav a:focus-visible {
+.platform-nav > :is(a, button):focus-visible {
   outline-offset: -4px;
 }
 

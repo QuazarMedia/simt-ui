@@ -108,7 +108,7 @@ else addEventListener('scroll', scrollToTop, { once: true, passive: true });
 // On a narrow screen the part navigation scrolls sideways, and the current part
 // used to sit off-screen. Centre it once, relative to the strip only, so a page
 // that opened on an anchor is not scrolled back up to the header.
-const currentPart = document.querySelector('.platform-nav [aria-current="page"]');
+const currentPart = document.querySelector('.platform-nav > [aria-current]');
 const partStrip = currentPart?.closest('.platform-nav');
 if (partStrip && partStrip.scrollWidth > partStrip.clientWidth) {
   const strip = partStrip.getBoundingClientRect();

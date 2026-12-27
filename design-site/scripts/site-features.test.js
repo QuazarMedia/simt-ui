@@ -208,6 +208,40 @@ test('the common part opens with its own summary, not the overview specimen', ()
   assert(hero.includes('href="/common?changed=1"'));
 });
 
+// The navigation strip of a page: its part-map tab, that tab's panel and the rest.
+const linksIn = (markup) => [...markup.matchAll(/<a href="([^"]*)"( aria-current="page")?>([\s\S]*?)<\/a>/g)].map(([, href, current, label]) => ({ href, current: Boolean(current), label: label.replace(/<svg[\s\S]*?<\/svg>|<\/?span>/g, '') }));
+function stripOf(page) {
+  const [, strip] = page.match(/<nav class="platform-nav" aria-label="Design parts">([\s\S]*?)<\/nav>/);
+  const [, trigger, panel, rest] = strip.match(/^(<button[\s\S]*?<\/button>)(<div id="part-map"[\s\S]*<\/div>)([\s\S]*)$/);
+  return { trigger, panel, rest: linksIn(rest) };
+}
+
+test('the specification parts share one tab, whose map holds them all and names where the reader is', () => {
+  for (const [path, page] of shells) {
+    const edition = products.find((p) => !p.isLatest && path.startsWith(`${p.basePath.slice(1)}/`)) ?? product;
+    const { pages } = edition.spec;
+    const at = (slug) => (slug ? `${edition.basePath}/${slug}` : edition.basePath || '/');
+    const { trigger, panel, rest } = stripOf(page);
+    assert.match(trigger, /^<button type="button" popovertarget="part-map"[^>]*>Specification/, path);
+    assert.match(panel, /^<div id="part-map" class="part-map" popover>/, path);
+    assert.deepEqual(rest.map(({ label }) => label), [edition.isLatest && 'Libraries', 'Gallery', edition.isLatest && 'Font', edition.spec.living && 'Lab'].filter(Boolean), path);
+    const parts = [{ href: at(), label: 'Overview' }, ...pages.map((p) => ({ href: at(p.slug), label: `${p.number} ${p.label}` }))];
+    assert.deepEqual(linksIn(panel).map(({ href, label }) => ({ href, label })), parts, path);
+
+    const route = `/${path.replace(/\/?index\.html$/, '')}`;
+    const here = parts.find(({ href }) => href === route);
+    const current = linksIn(panel).filter((link) => link.current);
+    assert.deepEqual(current.map(({ href }) => href), here ? [here.href] : [], path);
+    if (here) {
+      assert(trigger.includes(` aria-current="true">Specification <span>${here.label}</span></button>`), `${path}: the tab names the location`);
+      assert(!rest.some((link) => link.current), path);
+    } else {
+      assert(trigger.endsWith('popovertarget="part-map">Specification</button>'), `${path}: the tab claims no location`);
+      assert.equal(rest.filter((link) => link.current).length, 1, path);
+    }
+  }
+});
+
 const linkedSheets = (page) => [...page.matchAll(/<link rel="stylesheet" href="\/styles\/([\w-]+)\.css">/g)].map(([, name]) => name);
 
 test('each route links the core and only the feature sheets its body holds', () => {
@@ -301,7 +335,7 @@ test('spineAdvance: the section rail scales to the current stop and the part mar
   assert.match(tools, /rail\.style\.setProperty\('--spine-progress'/);
   assert.doesNotMatch(tools, /addEventListener\('scroll'/, 'the scroll-spy drives the spine, not a scroll listener');
   const core = builtSheet('site');
-  assert.match(core, /\.platform-nav a\[aria-current\]::after\s*\{[^}]*inline-size: 24px;[^}]*view-transition-name: part-marker;/);
+  assert.match(core, /\.platform-nav > \[aria-current\]::after\s*\{[^}]*inline-size: 24px;[^}]*view-transition-name: part-marker;/);
   assert.match(core, /::view-transition-group\(part-marker\)[^{]*\{\s*animation-duration: var\(--motion-state\);/);
   assert.match(core, /html\[data-motion='reduced'\]::view-transition-group\(part-marker\)\s*\{\s*animation: none !important;/);
 });
