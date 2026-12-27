@@ -1,12 +1,16 @@
 package app.simt.ui.components.dialogs
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
@@ -22,8 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.GradientDivider
+import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_confirm
@@ -79,12 +85,16 @@ public data class ActionListItem(
  * SaveButton + CancelLinkButton) so all destructive prompts in the app feel like one component
  * regardless of how the user reached them. Non-destructive actions with a confirm message use
  * the same dialog but with the regular confirm-button styling.
+ *
+ * @param header Shown between the title and the list, such as the one or two actions that stand out as
+ *   buttons. It scrolls together with the list when both do not fit.
  */
 @Composable
 public fun ActionListDialog(
     title: String,
     actions: List<ActionListItem>,
     onDismiss: () -> Unit,
+    header: (@Composable () -> Unit)? = null,
 ) {
     // Tracks the action awaiting confirmation. Null = list view only; non-null = a ConfirmDialog
     // is layered on top. The bulk-action list AlertDialog stays mounted underneath so the user
@@ -101,17 +111,23 @@ public fun ActionListDialog(
             )
         },
         text = {
-            BulkActionList(
-                actions = actions,
-                onActionSelected = { action ->
-                    if (action.confirmMessage != null) {
-                        pendingConfirm = action
-                    } else {
-                        action.onClick()
-                        if (action.dismissOnSelect) onDismiss()
-                    }
-                },
-            )
+            val scroll = rememberScrollState()
+            ScrollEdgeEffect(state = scroll, orientation = Orientation.Vertical) {
+                Column(modifier = Modifier.verticalScroll(scroll)) {
+                    header?.invoke()
+                    BulkActionList(
+                        actions = actions,
+                        onActionSelected = { action ->
+                            if (action.confirmMessage != null) {
+                                pendingConfirm = action
+                            } else {
+                                action.onClick()
+                                if (action.dismissOnSelect) onDismiss()
+                            }
+                        },
+                    )
+                }
+            }
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
@@ -147,6 +163,8 @@ public fun ActionListDialog(
     }
 }
 
+private val ActionRowMinHeight = 48.dp
+
 @Composable
 private fun BulkActionList(
     actions: List<ActionListItem>,
@@ -164,7 +182,8 @@ private fun BulkActionList(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .let { if (action.enabled) it.clickable { onActionSelected(action) } else it }
+                        .clickable(enabled = action.enabled, role = Role.Button) { onActionSelected(action) }
+                        .heightIn(min = ActionRowMinHeight)
                         .padding(vertical = SimtSpacing.x12),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x16),
