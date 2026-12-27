@@ -39,6 +39,7 @@
 
 ### Changed
 
+- `ActionListDialog` takes a `header` that stands above its list, scrolls when it does not fit, and its rows are buttons of at least 48 dp.
 - The arrow of `ScrollEdgeEffect`, and so of `WindowedList` and every other list that uses it, moves out and back once when it appears and then stands still. It used to swing for as long as it was shown, which kept a page drawing while nobody touched it.
 - `CosmosBackground` moves only for `CosmosVariant.Home` and `CosmosVariant.Gate`. `Panel` and `Dialog` show a still sky and ask for no frames.
 - `frozen` now holds a moving sky exactly as it is, and the sky goes on from there. It used to jump to the still picture.

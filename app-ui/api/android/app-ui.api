@@ -306,7 +306,7 @@ public final class app/simt/ui/components/controls/VerticalTwinControlKt {
 }
 
 public final class app/simt/ui/components/dialogs/ActionListDialogKt {
-	public static final fun ActionListDialog (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;I)V
+	public static final fun ActionListDialog (Ljava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/dialogs/ActionListItem {
@@ -339,7 +339,7 @@ public final class app/simt/ui/components/dialogs/ActionListItem {
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ActionListDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$ActionListDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-565618248$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-1308438247$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDialogKt {
