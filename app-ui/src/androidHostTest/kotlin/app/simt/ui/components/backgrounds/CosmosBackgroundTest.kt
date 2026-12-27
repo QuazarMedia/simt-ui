@@ -15,11 +15,11 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
+import app.simt.ui.FrameClockHost
+import app.simt.ui.changedPixels
 import app.simt.ui.effects.CosmosTier
-import app.simt.ui.effects.FrameClockHost
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
-import app.simt.ui.effects.changedPixels
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -245,13 +245,5 @@ class CosmosBackgroundTest {
     private fun assertStatic(
         first: PixelMap,
         second: PixelMap,
-    ) {
-        assertEquals(first.width, second.width)
-        assertEquals(first.height, second.height)
-        for (y in 0 until first.height) {
-            for (x in 0 until first.width) {
-                assertEquals("Static cosmos changed at ($x, $y)", first[x, y], second[x, y])
-            }
-        }
-    }
+    ) = assertEquals("Static cosmos changed", 0, changedPixels(first, second))
 }
