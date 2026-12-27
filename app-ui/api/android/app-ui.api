@@ -784,6 +784,10 @@ public final class app/simt/ui/components/layout/AppTabsKt {
 	public static final fun AppTabs (ILkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/layout/ChoiceCardKt {
+	public static final fun ChoiceCard (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/layout/ComposableSingletons$AppTabPagesKt {
 	public static final field INSTANCE Lapp/simt/ui/components/layout/ComposableSingletons$AppTabPagesKt;
 	public fun <init> ()V
