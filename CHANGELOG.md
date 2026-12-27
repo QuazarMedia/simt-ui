@@ -37,6 +37,16 @@
 - `app.simt:app-motion`, a module without Material for the SIMT Design springs, motion tiers, haptics, `rememberAngleFollower` and `rememberDetentScale`, so a watch app can use them. They moved from `app-ui`, which now exposes `app-motion` as part of its API: packages, names and behaviour are unchanged. Both are published together at the same version.
 - `rememberSystemCosmosTier()` (Android) in `app-motion`: the lowest motion tier that removed animations, battery saver and heat allow, followed while the lifecycle is started.
 
+### Changed
+
+- The arrow of `ScrollEdgeEffect`, and so of `WindowedList` and every other list that uses it, moves out and back once when it appears and then stands still. It used to swing for as long as it was shown, which kept a page drawing while nobody touched it.
+- `CosmosBackground` moves only for `CosmosVariant.Home` and `CosmosVariant.Gate`. `Panel` and `Dialog` show a still sky and ask for no frames.
+- `frozen` now holds a moving sky exactly as it is, and the sky goes on from there. It used to jump to the still picture.
+
+### Fixed
+
+- The stars of `CosmosBackground` no longer spring back a quarter turn every 96 seconds.
+
 ## web-ui 0.3.0 — 2026-12-25
 
 ### Added
