@@ -10,7 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,8 +32,9 @@ import app.simt.ui.theme.SimtSpacing
  * unaffected.
  *
  * The text is owned internally, seeded from [initialValue] and re-synced whenever [initialValue]
- * changes. Save delivers the raw field value to [onSave] and then triggers [onDismiss], so the
- * caller only owns visibility and persistence (trim/validate on its side as needed).
+ * changes. The text and a closed hint are saved, so they outlive a rebuilt activity. Save delivers
+ * the raw field value to [onSave] and then triggers [onDismiss], so the caller only owns visibility
+ * and persistence (trim/validate on its side as needed).
  *
  * @param title Dialog title.
  * @param initialValue Initial text seeded into the field.
@@ -81,8 +82,8 @@ public fun PromptDialog(
     isSaveEnabled: (String) -> Boolean = { true },
     fieldTestTag: String? = null,
 ) {
-    var input by remember(initialValue) { mutableStateOf(initialValue) }
-    var showHint by remember(hint) { mutableStateOf(true) }
+    var input by rememberSaveable(initialValue) { mutableStateOf(initialValue) }
+    var showHint by rememberSaveable(hint) { mutableStateOf(true) }
 
     ConfirmDialog(
         onDismissRequest = onDismiss,

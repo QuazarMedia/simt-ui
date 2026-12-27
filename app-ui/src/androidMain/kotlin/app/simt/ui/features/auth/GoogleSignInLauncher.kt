@@ -15,6 +15,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
+import app.simt.ui.effects.LockCurrentOrientationEffect
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_config_error_client_id
 import app.simt.ui.resources.simt_ui_google_sign_in_failed
@@ -89,6 +90,9 @@ public class GoogleSignInLauncher internal constructor(
  * that the google-services plugin injects at build time - and passes it in, so no host resources
  * are read here.
  *
+ * The orientation is held while a sign-in runs, because Credential Manager needs the living activity
+ * it was started with and a turn of the device would rebuild that activity and end the sign-in.
+ *
  * @param webClientId The OAuth web client id for the Google sign-in flow.
  * @param onIdToken Called with the Google ID token once sign-in succeeds.
  * @param onError Called with a user-facing message when sign-in fails or is misconfigured.
@@ -102,8 +106,21 @@ public fun rememberGoogleSignInLauncher(
     onStart: () -> Unit = {},
 ): GoogleSignInLauncher {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
+    return rememberGoogleSignInLauncher(credentialManager, webClientId, onIdToken, onError, onStart)
+}
+
+/** The public launcher with the [CredentialManager] passed in, so that tests can answer for it. */
+@Composable
+internal fun rememberGoogleSignInLauncher(
+    credentialManager: CredentialManager,
+    webClientId: String,
+    onIdToken: (String) -> Unit,
+    onError: (String) -> Unit,
+    onStart: () -> Unit,
+): GoogleSignInLauncher {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val configErrorMessage = stringResource(Res.string.simt_ui_config_error_client_id)
     val genericErrorMessage = stringResource(Res.string.simt_ui_google_sign_in_failed)
 
@@ -111,19 +128,22 @@ public fun rememberGoogleSignInLauncher(
     val latestOnError = rememberUpdatedState(onError)
     val latestOnStart = rememberUpdatedState(onStart)
 
-    return remember(scope, context, credentialManager, webClientId, configErrorMessage, genericErrorMessage) {
-        GoogleSignInLauncher(
-            scope = scope,
-            context = context,
-            credentialManager = credentialManager,
-            webClientId = webClientId,
-            configErrorMessage = configErrorMessage,
-            genericErrorMessage = genericErrorMessage,
-            onIdToken = { latestOnIdToken.value(it) },
-            onError = { latestOnError.value(it) },
-            onStart = { latestOnStart.value() },
-        )
-    }
+    val launcher =
+        remember(scope, context, credentialManager, webClientId, configErrorMessage, genericErrorMessage) {
+            GoogleSignInLauncher(
+                scope = scope,
+                context = context,
+                credentialManager = credentialManager,
+                webClientId = webClientId,
+                configErrorMessage = configErrorMessage,
+                genericErrorMessage = genericErrorMessage,
+                onIdToken = { latestOnIdToken.value(it) },
+                onError = { latestOnError.value(it) },
+                onStart = { latestOnStart.value() },
+            )
+        }
+    if (launcher.isSigningIn) LockCurrentOrientationEffect()
+    return launcher
 }
 
 /**

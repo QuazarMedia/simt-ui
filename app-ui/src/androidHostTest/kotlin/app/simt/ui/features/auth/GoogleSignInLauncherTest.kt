@@ -1,10 +1,14 @@
 package app.simt.ui.features.auth
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.CancellationSignal
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.credentials.ClearCredentialStateRequest
@@ -20,8 +24,10 @@ import androidx.credentials.exceptions.ClearCredentialUnknownException
 import androidx.credentials.exceptions.CreateCredentialException
 import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import androidx.test.core.app.ApplicationProvider
+import app.simt.ui.internal.platform.findActivity
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -106,7 +112,7 @@ class GoogleSignInLauncherTest {
             GoogleSignInLauncher(
                 scope = scope,
                 context = ApplicationProvider.getApplicationContext(),
-                credentialManager = FailingCredentialManager,
+                credentialManager = FailingCredentialManager(),
                 webClientId = "123456789.apps.googleusercontent.com",
                 configErrorMessage = "config error",
                 genericErrorMessage = "generic error",
@@ -147,11 +153,77 @@ class GoogleSignInLauncherTest {
         assertEquals("onStart must fire exactly once for overlapping launches", 1, starts)
     }
 
+    @Test
+    fun `the orientation is held while a sign-in runs and given back when it ends`() {
+        val credentialManager = HeldCredentialManager()
+        var error: String? = null
+        val (activity, launcher) =
+            launchForOrientation(credentialManager, "123456789.apps.googleusercontent.com") { error = it }
+
+        compose.runOnIdle { launcher.launch() }
+        compose.waitForIdle()
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_LOCKED, activity.requestedOrientation)
+
+        compose.runOnIdle { credentialManager.fail() }
+        compose.waitForIdle()
+        assertNotNull(error)
+        assertFalse(launcher.isSigningIn)
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, activity.requestedOrientation)
+    }
+
+    @Test
+    fun `a rejected client id does not hold the orientation`() {
+        val (activity, launcher) = launchForOrientation(HeldCredentialManager(), "placeholder") {}
+
+        compose.runOnIdle { launcher.launch() }
+        compose.waitForIdle()
+
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, activity.requestedOrientation)
+    }
+
+    /** Composes a launcher in an activity that asks for a portrait orientation of its own. */
+    private fun launchForOrientation(
+        credentialManager: CredentialManager,
+        webClientId: String,
+        onError: (String) -> Unit,
+    ): Pair<Activity, GoogleSignInLauncher> {
+        lateinit var activity: Activity
+        lateinit var launcher: GoogleSignInLauncher
+        compose.setContent {
+            val context = LocalContext.current
+            SideEffect { activity = requireNotNull(context.findActivity()) }
+            MaterialTheme {
+                launcher = rememberGoogleSignInLauncher(credentialManager, webClientId, {}, onError, {})
+            }
+        }
+        compose.runOnIdle { activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT }
+        return activity to launcher
+    }
+
+    /** A [CredentialManager] that leaves a sign-in unanswered until [fail] is called. */
+    private class HeldCredentialManager : FailingCredentialManager() {
+        private var pending: CredentialManagerCallback<GetCredentialResponse, GetCredentialException>? = null
+
+        override fun getCredentialAsync(
+            context: Context,
+            request: GetCredentialRequest,
+            cancellationSignal: CancellationSignal?,
+            executor: Executor,
+            callback: CredentialManagerCallback<GetCredentialResponse, GetCredentialException>,
+        ) {
+            pending = callback
+        }
+
+        fun fail() {
+            requireNotNull(pending).onError(GetCredentialUnknownException("cancelled by the test"))
+        }
+    }
+
     /**
      * A [CredentialManager] whose requests fail immediately with [NoCredentialException], standing
      * in for the Play Services connection that is unavailable under the host.
      */
-    private object FailingCredentialManager : CredentialManager {
+    private open class FailingCredentialManager : CredentialManager {
         override fun getCredentialAsync(
             context: Context,
             request: GetCredentialRequest,

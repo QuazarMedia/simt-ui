@@ -49,6 +49,8 @@
 ### Fixed
 
 - The stars of `CosmosBackground` no longer spring back a quarter turn every 96 seconds.
+- `PromptDialog` keeps a half-typed text and a closed hint when the activity is rebuilt, as after a turn of the phone.
+- `rememberGoogleSignInLauncher` holds the orientation while a sign-in runs, so a turn of the phone no longer ends it.
 
 ## web-ui 0.3.0 — 2026-12-25
 
