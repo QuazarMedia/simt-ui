@@ -77,7 +77,8 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 
 ### Added
 
-- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 289 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations, and a bundle holds only the icons it imports.
+- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 289 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations. Each drawing is a module of its own, so a bundle holds only the icons it imports, and an app split by route holds each icon only in the route that draws it.
+- An icon drawn without `size` is sized by your stylesheet, and `icons.css` gives it the line in `--simt-icon-stroke`: set it to `var(--simt-icon-line-small)` for icons below 20px.
 
 ### Changed
 

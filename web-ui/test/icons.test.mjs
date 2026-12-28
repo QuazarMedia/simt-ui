@@ -1,19 +1,18 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as data from "@simt-dev/web-ui/icons";
 import * as status from "@simt-dev/web-ui/icons/status";
-import * as used from "../src/icons/used.mjs";
 import { statusIcon } from "../src/components/readings.mjs";
 import { renderScrollToTop } from "../src/scroll-to-top.mjs";
 import { renderSelect } from "../src/select.mjs";
 import names from "../../simt-icons/names.json" with { type: "json" };
 import { LINE, iconSvg as setSvg, icons } from "../../simt-icons/src/index.js";
-import { COMPONENT_ICONS, OUTPUT, exportName, outputs, stale } from "../scripts/generate-icons.mjs";
+import { OUTPUT, exportName, outputs, stale, write } from "../scripts/generate-icons.mjs";
 
 const { iconElement, iconSvg, ...drawings } = data;
 const inside = (markup) => markup.slice(markup.indexOf(">") + 1);
@@ -67,6 +66,36 @@ describe("generated icon modules", () => {
     }
   });
 
+  it("are one for each drawing, which the index only re-exports", async () => {
+    for (const [set, index] of [["data", drawings], ["status", status]]) {
+      for (const { name } of icons) {
+        const own = await import(`../src/icons/${set}/${name}.mjs`);
+        assert.deepEqual(Object.keys(own), [exportName(name)], name);
+        assert.equal(own[exportName(name)], index[exportName(name)], name);
+      }
+    }
+  });
+
+  it("leave no generated file behind, and no other file alone is taken", () => {
+    const directory = mkdtempSync(join(tmpdir(), "simt-icons-"));
+    try {
+      write(directory);
+      assert.deepEqual(stale(directory), []);
+      const [header] = readFileSync(join(directory, "data.mjs"), "utf8").split("\n");
+      const strays = ["data/renamed.mjs", "status/removed.mjs"].map((file) => join(directory, file));
+      const own = join(directory, "data", "notes.mjs");
+      for (const path of strays) writeFileSync(path, `${header}\nexport const renamed = {};\n`);
+      writeFileSync(own, "export const notes = {};\n");
+      assert.deepEqual(stale(directory), strays.map((path) => [path, null]));
+      write(directory);
+      assert.deepEqual(stale(directory), []);
+      for (const path of strays) assert(!existsSync(path), path);
+      assert(existsSync(own));
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
+  });
+
   it("repeat nothing that selecting leaves as it was", () => {
     for (const { name, rest, selected } of icons) {
       const entry = drawings[exportName(name)];
@@ -100,6 +129,18 @@ describe("drawing an icon", () => {
     assert.match(iconSvg(data.search), /width="24" height="24" .*stroke="currentColor"/);
     assert.match(iconSvg(data.search, { size: 19 }), new RegExp(`stroke-width="${LINE.small}"`));
     assert.match(iconSvg(data.search, { size: 20 }), new RegExp(`stroke-width="${LINE.regular}"`));
+  });
+
+  it("is marked for a stylesheet to choose its line only when it is given no size", () => {
+    for (const unsized of [iconSvg(data.search), iconSvg(data.search, { selected: true })]) assert.match(unsized, /data-simt-icon=""/);
+    for (const size of [16, 24]) assert.doesNotMatch(iconSvg(data.search, { size }), /data-simt-icon/);
+  });
+
+  it("gives that line at no specificity, so any rule of an app wins", () => {
+    const css = readFileSync(new URL(import.meta.resolve("@simt-dev/web-ui/icons.css")), "utf8");
+    assert(css.includes("\n:where([data-simt-icon]) {\n  stroke-width: var(--simt-icon-stroke, var(--simt-icon-line));\n}"));
+    // No other rule may set a line, which would not yield as easily.
+    assert.equal(css.replace(/\/\*[\s\S]*?\*\//g, "").match(/stroke-width/g).length, 1);
   });
 
   it("gives a stylesheet the two lines of the set", () => {
@@ -163,15 +204,6 @@ describe("the icons the components draw", () => {
     .filter((file) => file.endsWith(".mjs") && !file.startsWith("icons/"))
     .map((file) => readFileSync(new URL(file, root), "utf8"));
 
-  it("are exactly those the small module holds", () => {
-    const imported = components.flatMap((source) =>
-      [...source.matchAll(/import \{([^}]*)\} from "[./]*\/icons\/used\.mjs"/g)].flatMap(([, list]) => list.split(",").map((name) => name.trim()).filter(Boolean)),
-    );
-    assert.deepEqual([...new Set(imported)].sort(), Object.keys(used).sort());
-    assert.deepEqual(Object.keys(used).sort(), COMPONENT_ICONS.map(exportName).sort());
-    for (const [name, icon] of Object.entries(used)) assert.deepEqual(icon, drawings[name], name);
-  });
-
   it("come from no module that holds the whole set", () => {
     for (const source of components) assert.doesNotMatch(source, /icons\/(?:data|index|status)\.mjs/);
   });
@@ -185,7 +217,7 @@ describe("the icons the components draw", () => {
       const one = renderSelect({ id: "s", multiple: false, compact, options });
       assert(one.includes(iconSvg(data.chevronDown, { size, className: "simt-select__chevron" })));
     }
-    assert(renderScrollToTop({ label: "Top" }).includes(iconSvg(data.chevronUp)));
+    assert(renderScrollToTop({ label: "Top" }).includes(iconSvg(data.chevronUp, { size: 24 })));
     assert.equal(statusIcon("alert"), iconSvg(data.warning, { size: 18, className: "simt-status" }));
     assert.equal(statusIcon("check", ""), iconSvg(data.check, { size: 18 }));
     assert.equal(statusIcon("close", "simt-glyph", 20), iconSvg(data.close, { size: 20, className: "simt-glyph" }));

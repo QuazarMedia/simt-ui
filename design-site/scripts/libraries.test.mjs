@@ -11,6 +11,7 @@ import {
   webLibraries,
   nativeLibraries,
   publicExports,
+  RELATIVE_IMPORT,
 } from '../src/design/library-previews.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,8 +34,19 @@ test('package source and exports are discovered without a second component regis
       .filter((file) => /\.(?:mjs|css)$/.test(file))
       .sort();
     const packageOnly = (library.metadata.packageOnly ?? []).map((path) => path.replace('./src/', ''));
-    for (const file of packageOnly) assert(discovered.includes(file), `${library.id}: declared ${file} is missing`);
-    assert.deepEqual(library.files, discovered.filter((file) => !packageOnly.includes(file)));
+    const declared = (file, entry) => (entry.endsWith('/') ? file.startsWith(entry) : file === entry);
+    for (const entry of packageOnly) assert(discovered.some((file) => declared(file, entry)), `${library.id}: declared ${entry} is missing`);
+    // Of a declared folder, only what a published file imports is published too.
+    const imported = new Set(
+      library.files.flatMap((file) =>
+        [...library.sources.get(file).matchAll(RELATIVE_IMPORT)].map(([, path]) => posix.join(posix.dirname(file), path)),
+      ),
+    );
+    const published = (file) => {
+      const entry = packageOnly.find((own) => declared(file, own));
+      return !entry || (entry.endsWith('/') && imported.has(file));
+    };
+    assert.deepEqual(library.files, discovered.filter(published));
     const rootSource = readFileSync(resolve(library.packageRoot, library.runtimeEntry), 'utf8');
     const coverage = libraryCoverage(library);
     for (const name of coverage.exports) assert(rootSource.includes(name));
@@ -46,16 +58,22 @@ test('package source and exports are discovered without a second component regis
 });
 
 test('a published source imports only files that are published', () => {
-  // Static and dynamic imports and re-exports of a relative path, and CSS imports.
-  const imported = /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+(?:url\()?\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
   for (const library of webLibraries) {
     for (const file of library.files) {
-      for (const [, path] of library.sources.get(file).matchAll(imported)) {
+      for (const [, path] of library.sources.get(file).matchAll(RELATIVE_IMPORT)) {
         const target = posix.join(posix.dirname(file), path);
         assert(library.files.includes(target), `${library.id}: ${file} imports ${path}, which is not published`);
       }
     }
   }
+});
+
+test('of a folder a package keeps to itself, only the icons its components draw are published', () => {
+  const { files } = webLibraries.find((library) => library.id === 'web-ui');
+  assert.deepEqual(
+    files.filter((file) => /^icons\/(?:data|status)\//.test(file)),
+    ['check', 'chevron-down', 'chevron-up', 'close', 'warning'].map((name) => `icons/data/${name}.mjs`),
+  );
 });
 
 test('a pattern export is listed as the files it reaches', () => {

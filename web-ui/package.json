@@ -43,9 +43,11 @@
   },
   "packageOnly": [
     "./src/icons/data.mjs",
+    "./src/icons/data/",
     "./src/icons/index.mjs",
     "./src/icons/react.mjs",
-    "./src/icons/status.mjs"
+    "./src/icons/status.mjs",
+    "./src/icons/status/"
   ],
   "peerDependencies": {
     "react": ">=19"

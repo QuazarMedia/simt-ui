@@ -1,7 +1,7 @@
 import { esc, siteOutputs } from './site.js';
 import { libraryTokens } from '../src/design/library-tokens.js';
 import { glyph } from '../src/site/html.js';
-import { search } from '../../web-ui/src/icons/data.mjs';
+import { search } from '../../web-ui/src/icons/data/search.mjs';
 import { partNav } from '../src/site/part-nav.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tablesOf } from '../src/site/render.js';
 import { changeTally, previousRelease, ruleChanges, tombstonesAfter, tombstonesOf } from '../src/site/rule-changes.js';

@@ -1,4 +1,4 @@
-import { arrowDown } from '../../../web-ui/src/icons/data.mjs';
+import { arrowDown } from '../../../web-ui/src/icons/data/arrow-down.mjs';
 import { iconSvg } from '../../../web-ui/src/icons/svg.mjs';
 
 // The one HTML escape every generator shares: text and attribute values in

@@ -2,7 +2,9 @@
 // something real has happened. Each says it in text; the motion only repeats it.
 
 import { iconSvg } from "../icons/svg.mjs";
-import { check, close, warning } from "../icons/used.mjs";
+import { check } from "../icons/data/check.mjs";
+import { close } from "../icons/data/close.mjs";
+import { warning } from "../icons/data/warning.mjs";
 
 const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => escapes[character]);

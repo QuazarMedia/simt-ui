@@ -67,7 +67,7 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 | LI06 | The icons the apps still lack, and Android drawables | set | M | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `web-ui/preview.manifest.js`, `design-site/src/design/gallery-live.js`, `scripts/` | LI01, LI02, LI04 | Complete | b75ae1dfe60131d2a831eeeeef497b3857ffca16 |
 | LI07 | Partly cloudy and fog | weather | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI05, LI06 | Complete | 91c2f15d800fa806e76237e42a14a83f445ee828 |
 | LI08 | An arrow that points up, for a bearing to turn | heading | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI07 | Complete | a8a1b7ed6bc0227663e0f4f7c47d78fdc59d6765 |
-| LI09 | One web module per icon, and a line for icons sized by CSS | web | M | `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md` | LI08 | Queued | — |
+| LI09 | One web module per icon, and a line for icons sized by CSS | web | M | `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md` | LI08 | Complete | 7972fccf63cdd13a65d679100243df020d70f706 |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
 

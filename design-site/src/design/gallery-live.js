@@ -11,25 +11,23 @@
 import { renderBearing } from '../../../web-ui/src/components/bearing.mjs';
 import { renderTicker } from '../../../web-ui/src/components/readings.mjs';
 import { renderSelect } from '../../../web-ui/src/select.mjs';
-import {
-  arrowRight,
-  check,
-  chevronRight,
-  close,
-  cloudOff,
-  compass,
-  grip,
-  home,
-  info,
-  map,
-  plus,
-  search,
-  share,
-  star,
-  trash,
-  user,
-  warning,
-} from '../../../web-ui/src/icons/data.mjs';
+import { arrowRight } from '../../../web-ui/src/icons/data/arrow-right.mjs';
+import { check } from '../../../web-ui/src/icons/data/check.mjs';
+import { chevronRight } from '../../../web-ui/src/icons/data/chevron-right.mjs';
+import { close } from '../../../web-ui/src/icons/data/close.mjs';
+import { cloudOff } from '../../../web-ui/src/icons/data/cloud-off.mjs';
+import { compass } from '../../../web-ui/src/icons/data/compass.mjs';
+import { grip } from '../../../web-ui/src/icons/data/grip.mjs';
+import { home } from '../../../web-ui/src/icons/data/home.mjs';
+import { info } from '../../../web-ui/src/icons/data/info.mjs';
+import { map } from '../../../web-ui/src/icons/data/map.mjs';
+import { plus } from '../../../web-ui/src/icons/data/plus.mjs';
+import { search } from '../../../web-ui/src/icons/data/search.mjs';
+import { share } from '../../../web-ui/src/icons/data/share.mjs';
+import { star } from '../../../web-ui/src/icons/data/star.mjs';
+import { trash } from '../../../web-ui/src/icons/data/trash.mjs';
+import { user } from '../../../web-ui/src/icons/data/user.mjs';
+import { warning } from '../../../web-ui/src/icons/data/warning.mjs';
 import { iconSvg } from '../../../web-ui/src/icons/svg.mjs';
 
 const GLYPHS = {
