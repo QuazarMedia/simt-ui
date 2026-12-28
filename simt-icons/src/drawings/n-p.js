@@ -1,7 +1,7 @@
-import { SLASH, arc, barbs, box, circle, ellipse, ellipseArc, turn } from '../geometry.js';
+import { BLADE, SLASH, arc, barbs, box, circle, ellipse, ellipseArc, turn } from '../geometry.js';
 
-// The navigation blade is drawn pointing up and then turned to the upper right.
-const BLADE = turn('M12-.75Q13.1 9.75 19.25 17.5Q12 12 4.75 17.5Q10.9 9.75 12-.75Z', 45);
+// The navigation blade is turned to the upper right.
+const TILTED_BLADE = turn(BLADE, 45);
 
 const NETWORK_NODES = [circle(12, 6, 3), circle(5.5, 17.75, 2.25), circle(18.5, 17.75, 2.25)];
 
@@ -35,7 +35,7 @@ const PIN = {
 };
 
 export default {
-  navigation: { orbit: BLADE, openAt: [9.5, 14.5] },
+  navigation: { orbit: TILTED_BLADE, openAt: [9.5, 14.5] },
   'navigation-off': {
     lines: [
       SLASH,

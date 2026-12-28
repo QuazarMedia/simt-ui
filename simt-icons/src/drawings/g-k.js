@@ -1,4 +1,8 @@
-import { SLASH, arc, barbs, box, circle, polygon, starlight } from '../geometry.js';
+import { BLADE, SLASH, arc, barbs, box, circle, polygon, scale, starlight } from '../geometry.js';
+
+// `heading` is turned by a bearing about the middle of the grid, so the circle through the blade's three points
+// is centred there, and small enough to stay in the live area at every angle.
+const UPRIGHT_BLADE = scale(BLADE, 0.92, 0.96, 2.97);
 
 const GALAXY_CORE = starlight(12, 12, 3.25, 0.9, 4);
 
@@ -96,6 +100,7 @@ export default {
     lines: [HEART_SMALL],
     fill: ['M3.25 13c.75 4.75 4.25 8 8.75 8s8.25-3.25 9.25-7.5c.45-2-1.75-2.75-2.75-1-1.25 2.5-3.5 3.75-6 3.75H11c-3 0-5.75-1-7.75-3.25Z', HEART_SMALL],
   },
+  heading: { orbit: UPRIGHT_BLADE, openAt: [12, 17.27] },
   headland: {
     line: 'M2.25 13.25C6.5 13 10 8 14.25 8c1.9 0 3 .75 3.25 2.25.25 3.5 1.25 5.75 3.25 6.75',
     lines: ['M2.25 20.5c2.2-1.5 4.3-1.5 6.5 0s4.3 1.5 6.5 0 4.3-1.5 6.5 0'],

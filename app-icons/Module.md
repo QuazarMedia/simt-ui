@@ -34,6 +34,10 @@ Icon(bell, "Notifications, unread", Modifier.size(24.dp).simtStatusDot(color, mi
 
 `SimtIcons.StatusSelected` holds the selected drawings with the same room.
 
+## Turning by a bearing
+
+A compass, a radar or a guidance bar turns `SimtIcons.Heading`, which points straight up, not `SimtIcons.Navigation`, which points to the upper right: `Modifier.graphicsLayer { rotationZ = turnDegrees }`.
+
 ## Right to left
 
 An icon that points somewhere has `autoMirror` and flips in a right-to-left layout. Pass it to `simtStatusDot` as `mirrored`, so that the dot moves with the room kept for it.

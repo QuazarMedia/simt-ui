@@ -50,8 +50,10 @@ Web, `@simt-dev/web-ui/icons`:
 | **2: missing icons** | LI06 |
 | **3: release** | LI05 |
 | **4: last icons** | LI07 |
+| **5: an arrow to turn** | LI08 |
+| **6: only what a page draws** | LI09 |
 
-LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators. LI06 follows LI04 because both change the web generator's output and the gallery's glyphs. LI05 names the versions and documents what the others built. LI07 follows it because both change the numbers in the documentation; the release tags wait for LI07.
+LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators. LI06 follows LI04 because both change the web generator's output and the gallery's glyphs. LI05 names the versions and documents what the others built. LI07 follows it because both change the numbers in the documentation; the release tags wait for LI07, LI08 and LI09, which follow each other because each changes the generated files.
 
 ## 4. Tracker
 
@@ -64,6 +66,8 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 | LI05 | Version 0.4.0, the documentation and how to use the icons | release | M | `web-ui/src/icons/icon.mjs`, `web-ui/src/icons/icons.css`, `web-ui/test/icons.test.mjs`, `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/` | LI03, LI04, LI06 | Complete | ee89fe3a30ed12592568dec3214197d08a15a39a |
 | LI06 | The icons the apps still lack, and Android drawables | set | M | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `web-ui/preview.manifest.js`, `design-site/src/design/gallery-live.js`, `scripts/` | LI01, LI02, LI04 | Complete | b75ae1dfe60131d2a831eeeeef497b3857ffca16 |
 | LI07 | Partly cloudy and fog | weather | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI05, LI06 | Complete | 91c2f15d800fa806e76237e42a14a83f445ee828 |
+| LI08 | An arrow that points up, for a bearing to turn | heading | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI07 | Complete | a8a1b7ed6bc0227663e0f4f7c47d78fdc59d6765 |
+| LI09 | One web module per icon, and a line for icons sized by CSS | web | M | `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md` | LI08 | Queued | — |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
 
@@ -120,3 +124,21 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 **Files.** `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md`
 
 **Verify.** `npm --prefix simt-icons run check`, `npm --prefix web-ui run check`, `npm --prefix design-site run check`, `./gradlew :app-icons:check`
+
+### LI08 — An arrow that points up, for a bearing to turn
+
+**Accept.** The set has `heading`, the blade of `navigation` pointing straight up, because a compass, a radar and a guidance bar turn their arrow by a bearing and `navigation` points to the upper right. It turns about the middle of the grid without wobbling: its tip is on the vertical centre line. The documentation says which of the two to turn. The drawing follows the rules of plan 0007, and the libraries and the numbers in the documentation follow.
+
+**Files.** `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md`
+
+**Verify.** `npm --prefix simt-icons run check`, `npm --prefix web-ui run check`, `npm --prefix design-site run check`, `./gradlew :app-icons:check`
+
+### LI09 — One web module per icon, and a line for icons sized by CSS
+
+A bundler that splits an app by route puts a whole module in one chunk. With every drawing in one module, the first page of Simt Social loaded all 178 icons the site uses (+7.5 kB gzip on sign-in); with one module per icon it was +0.1 kB.
+
+**Accept.** Each drawing of `@simt-dev/web-ui/icons` and `@simt-dev/web-ui/icons/status` is its own module, and the two entries only name them: imports, types and exports stay as they are. A test bundles two routes that use different icons and finds each icon only in its own route. An icon drawn without a `size` is sized by a stylesheet, which chooses its line with one inherited custom property, `--simt-icon-stroke`; an icon with a `size` keeps the line of that size. The package's generated folders are replaced as a whole, so a removed icon leaves no file.
+
+**Files.** `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md`
+
+**Verify.** `npm --prefix web-ui run check`, `npm --prefix simt-icons run check`, `npm --prefix design-site run build`, `npm --prefix design-site run check`, `./gradlew :app-icons:check checkIcons spotlessCheck`

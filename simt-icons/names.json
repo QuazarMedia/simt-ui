@@ -114,6 +114,7 @@
   "grip": ["GripVertical", "DragHandle", "DragIndicator"],
   "hand": ["PanTool"],
   "hand-heart": ["HandHeart"],
+  "heading": ["Navigation2"],
   "headland": ["ic_cape"],
   "headphones": ["Headphones"],
   "heart": ["Favorite", "Heart", "ic_target_heart"],

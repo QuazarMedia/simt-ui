@@ -1050,6 +1050,10 @@ public object SimtStatusIcons {
                 strokes = "M3.25 13c.75 4.75 4.25 8 8.75 8s8.25-3.25 9.25-7.5c.45-2-1.75-2.75-2.75-1-1.25 2.5-3.5 3.75-6 3.75H11M15.59 3.11C15.24 2.88 14.81 2.75 14.35 2.75C13.3 2.75 12.45 3.48 12 4.83C11.55 3.48 10.7 2.75 9.65 2.75C8.35 2.75 7.37 3.78 7.37 5.13C7.37 7.43 9.67 9.23 11.47 10.58C11.79 10.81 12.21 10.81 12.53 10.58C13.5 9.85 14.62 8.99 15.44 7.99",
             ).also { _handHeart = it }
 
+    /** @suppress */
+    public val Heading: ImageVector
+        get() = SimtIcons.Heading
+
     private var _headland: ImageVector? = null
 
     /** @suppress */

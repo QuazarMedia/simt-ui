@@ -16,6 +16,9 @@ export const SLASH = 'M4 4l16 16';
 /** The upper ray of a sun about the centre of the grid; turned for the others, all sweep the same way round. */
 export const SUN_RAY = 'M12 5C11.9 3.8 12.4 2.7 13.6 2.15';
 
+/** The arrow of `navigation` and `heading`, pointing up. */
+export const BLADE = 'M12-.75Q13.1 9.75 19.25 17.5Q12 12 4.75 17.5Q10.9 9.75 12-.75Z';
+
 // The box of the curve `tick` scales.
 const TICK_WIDTH = 15.5;
 

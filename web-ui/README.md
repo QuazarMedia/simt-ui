@@ -84,6 +84,8 @@ Every initializer accepts `null`/missing elements and returns a teardown functio
 
 Each icon of [SIMT Icons](https://design.simt.app/icons) is a named export of `@simt-dev/web-ui/icons`, in camel case (`arrow-left` is `arrowLeft`). Import the ones you use: a bundler drops the rest.
 
+To turn an arrow by a bearing, turn `heading`, which points straight up, not `navigation`, which points to the upper right.
+
 In React 19, an optional peer dependency that only this entry loads:
 
 ```jsx

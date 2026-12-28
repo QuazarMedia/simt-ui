@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import names from '../names.json' with { type: 'json' };
-import { LINE, STATUS, icon, iconSvg, icons, undrawn } from '../src/index.js';
+import { GRID, LINE, STATUS, icon, iconSvg, icons, undrawn } from '../src/index.js';
 import { bounds, segments } from '../src/path.js';
 import { resolve } from '../src/resolve.js';
 
@@ -38,6 +38,16 @@ test('keeps every drawing, its line included, inside the grid', () => {
       }
     }
   }
+});
+
+test('keeps the arrow a bearing turns upright and inside the grid at every angle', () => {
+  // The room a full turn about the middle has: from there to the live area's edge, less half the line.
+  const room = GRID / 2 - 1.5 - LINE.regular / 2;
+  const [outline] = icon('heading').selected.paths;
+  const { minX, maxX } = bounds(outline);
+  assert.ok(Math.abs((minX + maxX) / 2 - GRID / 2) < 0.01, 'off the vertical centre line');
+  // The blade's sides curve inward, so its corners reach furthest.
+  for (const [[x, y]] of segments(outline)[0].segments) assert.ok(Math.hypot(x - GRID / 2, y - GRID / 2) <= room, 'turns out of the grid');
 });
 
 test('gives every state plain path data', () => {

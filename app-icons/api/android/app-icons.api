@@ -120,6 +120,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeading ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadphones ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -416,6 +417,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeading ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadphones ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -709,6 +711,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeading ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadphones ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1002,6 +1005,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeading ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadphones ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
