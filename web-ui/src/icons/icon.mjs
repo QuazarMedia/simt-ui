@@ -17,6 +17,8 @@ export function drawIcon(icon, { selected = false, className, ...options } = {})
   const drawing = draw(style, stateOf(icon, selected), options);
   Object.assign(drawing.attributes, {
     focusable: "false",
+    // Without a size a stylesheet sizes the icon, so icons.css chooses its line.
+    ...(options.size === undefined ? { "data-simt-icon": "" } : {}),
     ...(className ? { class: className } : {}),
     ...(icon.mirror ? { "data-simt-mirror": "" } : {}),
   });

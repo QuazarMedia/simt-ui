@@ -1,4 +1,7 @@
-import { circle, map, search, user } from '../../../web-ui/src/icons/data.mjs';
+import { circle } from '../../../web-ui/src/icons/data/circle.mjs';
+import { map } from '../../../web-ui/src/icons/data/map.mjs';
+import { search } from '../../../web-ui/src/icons/data/search.mjs';
+import { user } from '../../../web-ui/src/icons/data/user.mjs';
 import { esc, glyph } from '../site/html.js';
 
 // The living lab (SIMT Design 2.5.0, plan 0003 X06).

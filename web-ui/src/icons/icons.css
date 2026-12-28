@@ -1,12 +1,18 @@
 /* No stylesheet of the package but components.css brings this one: a page that
    draws SIMT icons loads it, beside styles.css or single component sheets.
 
-   The line of the family. An icon sized by a stylesheet rather than by the
-   `size` option takes the small one below 20px, beside its width:
-   `svg { width: 16px; stroke-width: var(--simt-icon-line-small); }` */
+   The line of the family. An icon drawn without the `size` option is sized by a
+   stylesheet, which also chooses its line with `--simt-icon-stroke`. Below 20px
+   it wants the small one, set for an app or for one place:
+   `:root { --simt-icon-stroke: var(--simt-icon-line-small); }` */
 :root {
   --simt-icon-line: 1.25;
   --simt-icon-line-small: 1.65;
+}
+
+/* `:where` keeps this at no specificity, so any rule of an app wins. */
+:where([data-simt-icon]) {
+  stroke-width: var(--simt-icon-stroke, var(--simt-icon-line));
 }
 
 /* An icon that points somewhere is flipped by the nearest `dir` attribute, its

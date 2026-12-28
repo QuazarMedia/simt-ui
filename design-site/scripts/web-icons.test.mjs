@@ -2,6 +2,7 @@
 // tools for both are installed here: web-ui itself has no dependencies.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { basename } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -41,9 +42,48 @@ test('a bundle of one icon holds that icon alone, under 3 KB', async () => {
 
 test('a bundle of the main entry holds only the icons its components draw', async () => {
   const code = await bundle("export * from '@simt-dev/web-ui';");
-  const drawn = Object.values(await import('../../web-ui/src/icons/used.mjs')).flatMap(paths);
+  const drawn = ['check', 'chevronDown', 'chevronUp', 'close', 'warning'].flatMap((name) => paths(drawings[name]));
   for (const path of drawn) assert(code.includes(path), path);
   assert.deepEqual(othersIn(code, drawn), []);
+});
+
+// Two routes and what they share, as an app that is split by route builds them.
+test('each route of a split app holds only the icons it draws', async () => {
+  const routes = { first: ['trash', 'star'], second: ['bell', 'star'] };
+  for (const [entry, set] of [['icons', drawings], ['icons/status', status]]) {
+    const result = await build({
+      entryPoints: Object.keys(routes).map((route) => ({ in: route, out: route })),
+      plugins: [
+        {
+          name: 'routes',
+          setup({ onResolve, onLoad }) {
+            onResolve({ filter: /^(?:first|second)$/ }, ({ path }) => ({ path, namespace: 'route' }));
+            onLoad({ filter: /./, namespace: 'route' }, ({ path }) => ({
+              contents: `import { iconSvg } from '@simt-dev/web-ui/icons';
+                import { ${routes[path]} } from '@simt-dev/web-ui/${entry}';
+                console.log([${routes[path]}].map((icon) => iconSvg(icon)));`,
+              resolveDir: webUi,
+            }));
+          },
+        },
+      ],
+      bundle: true,
+      splitting: true,
+      minify: true,
+      format: 'esm',
+      outdir: 'out',
+      write: false,
+      logLevel: 'silent',
+    });
+    const chunks = result.outputFiles.map(({ path, text }) => [basename(path, '.js'), text]);
+    const held = (code) => ['trash', 'star', 'bell'].filter((name) => paths(set[name]).some((path) => code.includes(path)));
+    const of = Object.fromEntries(chunks.map(([chunk, code]) => [chunk in routes ? chunk : 'shared', held(code)]));
+    assert.equal(chunks.length, 3, entry);
+    assert.deepEqual(of, { first: ['trash'], second: ['bell'], shared: ['star'] }, entry);
+    for (const [, code] of chunks) {
+      assert.deepEqual(othersIn(code, ['trash', 'star', 'bell'].flatMap((name) => paths(set[name]))), [], entry);
+    }
+  }
 });
 
 // The component and React's server renderer, as one module run here.

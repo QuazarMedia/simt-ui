@@ -82,7 +82,7 @@ Every initializer accepts `null`/missing elements and returns a teardown functio
 
 ## Icons
 
-Each icon of [SIMT Icons](https://design.simt.app/icons) is a named export of `@simt-dev/web-ui/icons`, in camel case (`arrow-left` is `arrowLeft`). Import the ones you use: a bundler drops the rest.
+Each icon of [SIMT Icons](https://design.simt.app/icons) is a named export of `@simt-dev/web-ui/icons`, in camel case (`arrow-left` is `arrowLeft`). Import the ones you use: a bundler drops the rest. Each drawing is a module of its own, so an app that is split by route keeps each icon with the route that draws it.
 
 To turn an arrow by a bearing, turn `heading`, which points straight up, not `navigation`, which points to the upper right.
 
@@ -122,7 +122,7 @@ document.querySelector("[data-delete]").append(iconElement(document, trash));
 
 | Option | Default | Effect |
 | --- | --- | --- |
-| `size` | `24` | Width and height in pixels. Below 20 the line is 1.65 instead of 1.25. |
+| `size` | `24` | Width and height in pixels. Below 20 the line is 1.65 instead of 1.25. Leave it out when a stylesheet sizes the icon. |
 | `selected` | `false` | The drawing for something chosen or on. |
 | `title` | none | Names the icon. |
 | `className` | none | Class of the `svg`. |
@@ -130,7 +130,8 @@ document.querySelector("[data-delete]").append(iconElement(document, trash));
 
 **`icons.css`** flips arrows and other pointing icons under `dir="rtl"`, following the nearest `dir="ltr"` or `dir="rtl"` attribute (not `dir="auto"` or the CSS `direction` property), colours the status dot and swaps the selected drawing. `components.css` brings it; `styles.css` does not, so import it there and beside [single component sheets](#one-components-styles). It defines:
 
-- `--simt-icon-line` and `--simt-icon-line-small`, the two lines of the family, for an icon sized by CSS instead of `size`: `svg { width: 16px; height: 16px; stroke-width: var(--simt-icon-line-small); }`.
+- `--simt-icon-stroke`, the line of an icon drawn without `size`, for [icons sized by CSS](#icons-sized-by-css).
+- `--simt-icon-line` and `--simt-icon-line-small`, the two lines of the family: its two usual values.
 - `--simt-icon-status`, which you set to the colour of the dot.
 - `.simt-icon--rest` and `.simt-icon--selected`: put both drawings in a control, and the selected one shows while the control has `aria-pressed="true"`, `aria-selected="true"` or `aria-current`.
 
@@ -142,6 +143,18 @@ const toggle = `<button type="button" aria-pressed="false" aria-label="Favourite
   ${iconSvg(star, { selected: true, className: "simt-icon--selected" })}
 </button>`;
 ```
+
+### Icons sized by CSS
+
+Leave out `size` when a stylesheet sizes the icon. The drawing is then marked `data-simt-icon`, and `icons.css` gives it the line in `--simt-icon-stroke`, the regular one unless you set it. Below 20 px use the small one. The property is inherited, so set it for an app, and again where icons are larger:
+
+```css
+.icon { width: 16px; height: 16px; }
+:root { --simt-icon-stroke: var(--simt-icon-line-small); }
+.hero { --simt-icon-stroke: var(--simt-icon-line); }
+```
+
+The rule has no specificity, so a `stroke-width` of your own wins. Without `icons.css` the regular line is drawn. With `size`, the line belongs to that size and the property is not read.
 
 **Status dot.** A dot is only for unread, live or online. The same names in `@simt-dev/web-ui/icons/status` are the drawings with room for it, and carry the dot; say the same in text.
 

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { iconSvg } from '../../../simt-icons/src/index.js';
 import { exportName } from '../../../web-ui/scripts/generate-icons.mjs';
-import { close } from '../../../web-ui/src/icons/data.mjs';
+import { close } from '../../../web-ui/src/icons/data/close.mjs';
 import webUi from '../../../web-ui/package.json' with { type: 'json' };
 import { drawing } from '../../client/icon-svg.js';
 import { versionFromGradle } from '../design/native-library.js';

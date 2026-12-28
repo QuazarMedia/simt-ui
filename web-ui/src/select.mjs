@@ -1,5 +1,7 @@
 import { iconSvg } from "./icons/svg.mjs";
-import { check, chevronDown, close } from "./icons/used.mjs";
+import { check } from "./icons/data/check.mjs";
+import { chevronDown } from "./icons/data/chevron-down.mjs";
+import { close } from "./icons/data/close.mjs";
 import { chooseAll, clearAll, findOptions, isFull, keyIntent, markLabel, sigil, slotOf, stepOption, toggleOption } from "./select-model.mjs";
 
 const HUES = 6;
