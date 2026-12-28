@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import names from '../names.json' with { type: 'json' };
+import { LINE, STATUS, icon, iconSvg, icons, undrawn } from '../src/index.js';
+import { bounds, segments } from '../src/path.js';
+import { resolve } from '../src/resolve.js';
+
+const STATES = ['rest', 'selected', 'status', 'statusSelected'];
+const SAFE = { from: 0.8, to: 23.2 };
+const NAMES = { 'arrow-down': ['ArrowDown'], nfc: ['Nfc'], 'qr-code': ['QrCode'] };
+const LINE_DRAWING = { lines: ['M4 4h4'] };
+
+test('publishes the drawn names once each, sorted', () => {
+  const drawn = icons.map((entry) => entry.name);
+  assert.deepEqual(drawn, [...drawn].sort());
+  assert.deepEqual([...drawn, ...undrawn].sort(), Object.keys(names).sort());
+  assert.equal(icon('search').label, 'Search');
+  assert.deepEqual(icon('search').aliases, names.search);
+  assert.equal(icon('send').mirror, true);
+  assert.equal(icon('search').mirror, false);
+  assert.throws(() => icon('nope'), /"nope"/);
+});
+
+test('writes labels as sentences', () => {
+  const { icons: made } = resolve(NAMES, { 'a-z': { 'arrow-down': LINE_DRAWING, nfc: LINE_DRAWING, 'qr-code': LINE_DRAWING } });
+  assert.deepEqual(made.map((entry) => entry.label), ['Arrow down', 'NFC', 'QR code']);
+});
+
+test('keeps every drawing, its line included, inside the grid', () => {
+  const half = LINE.small / 2;
+  for (const entry of icons) {
+    for (const state of ['rest', 'selected']) {
+      const { paths, fills, dots } = entry[state];
+      for (const d of [...paths, ...fills, ...dots]) {
+        const { minX, minY, maxX, maxY } = bounds(d);
+        assert.ok(Math.min(minX, minY) - half >= SAFE.from && Math.max(maxX, maxY) + half <= SAFE.to, `${entry.name} leaves the grid`);
+      }
+    }
+  }
+});
+
+test('gives every state plain path data', () => {
+  for (const entry of icons) {
+    for (const state of STATES) {
+      assert.deepEqual(Object.keys(entry[state]), ['paths', 'fills', 'dots']);
+      for (const d of Object.values(entry[state]).flat()) assert.match(d, /^M[MmLlHhVvCcSsQqTtAaZz0-9eE.\s,+-]+$/, entry.name);
+    }
+  }
+});
+
+test('opens the orbit at rest and closes and tints it when selected', () => {
+  const { rest, selected } = icon('compass');
+  assert.ok(!rest.paths[0].endsWith('Z'));
+  assert.ok(selected.paths[0].endsWith('Z'));
+  assert.deepEqual(selected.fills, [selected.paths[0]]);
+  assert.deepEqual(rest.fills, []);
+});
+
+test('keeps the strokes of a status state clear of the dot', () => {
+  const room = STATUS.r + STATUS.clear;
+  for (const entry of icons) {
+    for (const d of [...entry.status.paths, ...entry.statusSelected.paths]) {
+      const onPath = segments(d).flatMap((subpath) => subpath.segments.flatMap((segment) => [segment[0], segment.at(-1)]));
+      for (const [x, y] of onPath) assert.ok(Math.hypot(x - STATUS.cx, y - STATUS.cy) > room - 0.02, entry.name);
+    }
+  }
+});
+
+test('fills what a drawing says, and drops a dot under the status dot', () => {
+  const drawing = { lines: ['M4 4h4'], fill: ['M4 4h4v4z'], dots: ['M18 5h1v1z', 'M5 18h1v1z'] };
+  const [made] = resolve(NAMES, { n: { nfc: drawing } }).icons;
+  assert.deepEqual(made.selected.fills, drawing.fill);
+  assert.deepEqual(made.rest.dots, drawing.dots);
+  assert.deepEqual(made.status.dots, [drawing.dots[1]]);
+});
+
+for (const [fault, files, message, table = NAMES] of [
+  ['a drawing with no name', { n: { nope: LINE_DRAWING } }, /"nope" is drawn in n\.js and is not in names\.json/],
+  ['an alias two names claim', {}, /"Same" is claimed by both "a" and "b"/, { a: ['Same'], b: ['Same'] }],
+  ['a drawing in the wrong file', { c: { nfc: LINE_DRAWING } }, /"nfc" does not belong in c\.js/],
+  ['an unknown field', { n: { nfc: { ...LINE_DRAWING, strokes: [] } } }, /"nfc" has the unknown field "strokes"/],
+  ['lines that are not a list', { n: { nfc: { lines: 'M0 0h1' } } }, /"nfc" has a bad value in "lines"/],
+  ['neither orbit nor lines', { n: { nfc: { mirror: true } } }, /"nfc" has neither an orbit nor lines/],
+  ['an orbit that is not closed', { n: { nfc: { orbit: 'M0 0h9' } } }, /"nfc": Only one closed contour/],
+]) {
+  test(`refuses ${fault}`, () => assert.throws(() => resolve(table, files), message));
+}
+
+test('writes an SVG with the line its size needs', () => {
+  assert.match(iconSvg('search', { size: 16 }), new RegExp(`stroke-width="${LINE.small}"`));
+  assert.match(iconSvg('search', { size: 20 }), new RegExp(`stroke-width="${LINE.regular}"`));
+  assert.match(iconSvg('search'), new RegExp(`width="24".*stroke-width="${LINE.regular}"`));
+});
+
+test('hides an untitled SVG and names a titled one', () => {
+  assert.match(iconSvg('search'), /aria-hidden="true"/);
+  const titled = iconSvg('search', { title: 'Find <a> "thing"' });
+  assert.match(titled, /role="img"><title>Find &lt;a&gt; &quot;thing&quot;<\/title>/);
+  assert.doesNotMatch(titled, /aria-hidden/);
+});
+
+test('draws the status dot only when asked, in the colour given', () => {
+  assert.doesNotMatch(iconSvg('search'), /<circle/);
+  assert.match(iconSvg('search', { status: '#f00"' }), /<circle cx="18.36" cy="5.64" r="2.25" fill="#f00&quot;"/);
+  assert.match(iconSvg('search', { selected: true }), /fill-opacity="0.18"/);
+});
