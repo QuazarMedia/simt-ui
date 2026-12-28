@@ -10,7 +10,7 @@ from unittest.mock import patch
 import zipfile
 
 import check_publication as audit
-from publication_fixtures import LEGAL_DOCUMENTS, POM_LICENSE_XML, Fixture, archive, digest, encoded, secret
+from publication_fixtures import LEGAL_DOCUMENTS, POM_LICENSE_XML, Fixture, aar, archive, digest, encoded, secret
 
 
 class PublicationTests(unittest.TestCase):
@@ -465,6 +465,21 @@ class PublicationTests(unittest.TestCase):
     def test_android_library_cannot_request_permissions(self):
         self.fixture.write('app-ui-android', ('', 'aar'), archive({'AndroidManifest.xml': '<manifest><uses-permission name="permission"/></manifest>'}), True)
         self.assertBlocked('android-permission')
+
+    def test_android_resources_must_be_published_under_their_prefix(self):
+        carriers = [library for library in audit.LIBRARIES if library.android_prefix]
+        self.assertTrue(carriers)
+        for library in carriers:
+            prefixed = library.android_prefix + 'example'
+            alternatives = {'none': aar(''),
+                            'no-names': aar(library.android_prefix, ''),
+                            'foreign-name': aar(library.android_prefix, 'int drawable ' + prefixed + ' 0x0\nint drawable other 0x0\n'),
+                            'no-files': archive({'R.txt': 'int drawable ' + prefixed + ' 0x0\n'}),
+                            'broken-line': aar(library.android_prefix, 'int\n')}
+            for change, data in alternatives.items():
+                with self.subTest(library=library.name, change=change):
+                    self.fixture.write(library.name + '-android', ('', 'aar'), data, True)
+                    self.assertBlocked('android-resources')
 
     def test_xml_external_entities_rejected(self):
         self.fixture.write('app-ui', ('', 'pom'), b'<!DOCTYPE project [<!ENTITY x SYSTEM "file:///private">]><project>&x;</project>')

@@ -307,6 +307,16 @@ public object SimtStatusIcons {
                 dots = "M9.25 15.25A1 1 0 1 1 7.25 15.25A1 1 0 1 1 9.25 15.25Z",
             ).also { _calendar = it }
 
+    private var _calendarCheck: ImageVector? = null
+
+    /** @suppress */
+    public val CalendarCheck: ImageVector
+        get() =
+            _calendarCheck ?: simtIcon(
+                name = "SimtIcons.Status.CalendarCheck",
+                strokes = "M14.67 5L6.5 5C4.84 5 3.5 6.34 3.5 8L3.5 17.5C3.5 19.16 4.84 20.5 6.5 20.5L11 20.5M3.5 10.25h17M8 2.75L8 5M15 2.75L15 3.97M13 18.24C14.26 18.73 15.14 19.61 15.74 20.98C16.92 17.8 18.68 15.61 21.5 14.02",
+            ).also { _calendarCheck = it }
+
     private var _calendarClock: ImageVector? = null
 
     /** @suppress */
@@ -990,6 +1000,16 @@ public object SimtStatusIcons {
                 strokes = "M20.24 8.88C20.08 9.16 19.88 9.42 19.65 9.65C18.45 10.85 16.59 11.1 15.12 10.25C13.65 9.4 12.94 7.67 13.38 6.03C13.64 5.04 14.28 4.24 15.12 3.76M10.75 4.75v6h-6a1.5 1.5 0 0 1-1.5-1.5 6 6 0 0 1 6-6 1.5 1.5 0 0 1 1.5 1.5ZM4.75 13.25h6v6a1.5 1.5 0 0 1-1.5 1.5 6 6 0 0 1-6-6 1.5 1.5 0 0 1 1.5-1.5ZM13.25 19.25v-6h6a1.5 1.5 0 0 1 1.5 1.5 6 6 0 0 1-6 6 1.5 1.5 0 0 1-1.5-1.5Z",
             ).also { _grid = it }
 
+    private var _grip: ImageVector? = null
+
+    /** @suppress */
+    public val Grip: ImageVector
+        get() =
+            _grip ?: simtIcon(
+                name = "SimtIcons.Status.Grip",
+                strokes = "M6.5 10.25h11M6.5 13.75h11M8.75 6.88C10.67 6.52 11.71 5.45 12 3.5C12.27 5.29 13.16 6.33 14.79 6.77M15.25 17.12C13.33 17.48 12.29 18.55 12 20.5C11.71 18.55 10.67 17.48 8.75 17.12",
+            ).also { _grip = it }
+
     private var _hand: ImageVector? = null
 
     /** @suppress */
@@ -1386,6 +1406,16 @@ public object SimtStatusIcons {
                 name = "SimtIcons.Status.MapPlace",
                 strokes = "M10.76 6.65C10.98 7.24 11.47 7.58 12.06 7.58C12.99 7.58 13.67 6.87 13.67 5.87C13.67 4.05 12.99 2.25 11.75 2.25C9.71 2.38 8.12 4.08 8.12 6.13C8.12 7.09 8.46 7.93 9.02 8.61C10.7 10.43 11.69 11.86 12 13.72C12.31 11.86 13.3 10.43 14.98 8.6C15.15 8.4 15.29 8.19 15.41 7.96M7.25 13.25c-1.4-.25-2.8.1-4.25 1v6.5c2-1.3 4-1.3 6-.1s4 1.2 6 0 4-1.2 6 .1v-6.5c-1.45-.9-2.85-1.25-4.25-1M9 15.5v4.75M15 15.5v4.75",
             ).also { _mapPlace = it }
+
+    private var _maximize: ImageVector? = null
+
+    /** @suppress */
+    public val Maximize: ImageVector
+        get() =
+            _maximize ?: simtIcon(
+                name = "SimtIcons.Status.Maximize",
+                strokes = "M13.75 10.25C14.59 9.93 15.45 9.43 16.28 8.76M20.03 9C20.26 9.4 20.56 9.81 20.91 10.21M10.25 13.75C8 14.6 5.6 16.8 4 20M10.18 19.33C7.77 18.09 5.73 18.37 3.75 20.25C5.1 17.88 4.87 15.82 3.09 13.79",
+            ).also { _maximize = it }
 
     private var _measure: ImageVector? = null
 

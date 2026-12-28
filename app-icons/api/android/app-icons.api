@@ -40,6 +40,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getBus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCairn ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCalendarCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarClock ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -114,6 +115,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGrid ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -156,6 +158,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getMail ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMapPlace ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMaximize ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMeasure ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMegaphone ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -331,6 +334,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getBus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCairn ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCalendarCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarClock ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -405,6 +409,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGrid ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -447,6 +452,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getMail ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMapPlace ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMaximize ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMeasure ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMegaphone ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -619,6 +625,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getBus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCairn ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCalendarCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarClock ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -693,6 +700,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGrid ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -735,6 +743,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getMail ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMapPlace ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMaximize ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMeasure ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMegaphone ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -907,6 +916,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getBus ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCairn ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendar ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCalendarCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarClock ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCalendarOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -981,6 +991,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGrid ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGrip ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHand ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHandHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeadland ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1023,6 +1034,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getMail ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMapPlace ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMaximize ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMeasure ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMegaphone ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMenu ()Landroidx/compose/ui/graphics/vector/ImageVector;

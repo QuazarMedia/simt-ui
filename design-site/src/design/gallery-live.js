@@ -18,6 +18,7 @@ import {
   close,
   cloudOff,
   compass,
+  grip,
   home,
   info,
   map,
@@ -48,14 +49,12 @@ const GLYPHS = {
   info,
   offline: cloudOff,
   share,
+  grip,
 };
 
 export const icon = (name, className = 'simt-glyph', options = {}) => iconSvg(GLYPHS[name], { size: 18, className, ...options });
 // Both drawings, for a control whose icon follows whether it is chosen.
 const selectable = (name) => `${icon(name, 'simt-glyph simt-icon--rest', { size: 20 })}${icon(name, 'simt-glyph simt-icon--selected', { size: 20, selected: true })}`;
-
-// The set has no drag handle, so the grip's dots are still drawn here.
-const grip = '<svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>';
 
 // The state a frozen picture names, on the element that state belongs to.
 const at = (state, when = true) => (state && state !== 'default' && when ? ` data-state="${state}"` : '');
@@ -227,7 +226,7 @@ function reorder(state, uid) {
     const note = REORDER_NOTES[mine];
     const current = mine === 'selected' ? ' aria-current="true"' : '';
     const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
-    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current}>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${grip}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
+    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current}>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${icon('grip')}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
   }).join('')}</ul>`;
 }
 

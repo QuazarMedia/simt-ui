@@ -21,7 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 private val ImageVector.paths get() = root.map { it as VectorPath }
 private val ImageVector.strokes get() = paths.filter { it.stroke != null }
 
-private fun drawings(holder: Any): Map<String, ImageVector> =
+internal fun drawings(holder: Any): Map<String, ImageVector> =
     holder.javaClass.declaredMethods
         .filter { it.returnType == ImageVector::class.java }
         .associate { it.name.removePrefix("get") to it.invoke(holder) as ImageVector }

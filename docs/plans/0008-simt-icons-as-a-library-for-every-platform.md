@@ -61,7 +61,7 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 | LI03 | `app-ui` draws SIMT Icons and drops the Material icons | compose | L | `app-ui/`, `examples/`, `gradle/libs.versions.toml` | LI01 | Complete | 788bde10724f27d522d16cc0da9e91cb3d7c7454 |
 | LI04 | `web-ui` and the design site draw their glyphs from SIMT Icons | web | M | `web-ui/src/select.mjs`, `web-ui/src/scroll-to-top.mjs`, `web-ui/src/components/`, `web-ui/test/`, `design-site/` | LI02 | Complete | fdaa39851b17535c814e88f33b653d211731dfd7 |
 | LI05 | Version 0.4.0, the documentation and how to use the icons | release | M | `web-ui/src/icons/icon.mjs`, `web-ui/src/icons/icons.css`, `web-ui/test/icons.test.mjs`, `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/` | LI03, LI04, LI06 | Queued | — |
-| LI06 | The icons the apps still lack, and Android drawables | set | M | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `web-ui/preview.manifest.js`, `design-site/src/design/gallery-live.js`, `scripts/` | LI01, LI02, LI04 | In progress | — |
+| LI06 | The icons the apps still lack, and Android drawables | set | M | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `web-ui/preview.manifest.js`, `design-site/src/design/gallery-live.js`, `scripts/` | LI01, LI02, LI04 | Complete | b75ae1dfe60131d2a831eeeeef497b3857ffca16 |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
 
