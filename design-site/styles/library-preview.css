@@ -174,11 +174,6 @@ code {
 .preview-controls .icon {
   inline-size: 19px;
   block-size: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .preview-nav {
   position: sticky;
@@ -251,11 +246,6 @@ code {
 .preview-icon-row .icon {
   inline-size: 20px;
   block-size: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .preview-section {
   padding-block: 72px;

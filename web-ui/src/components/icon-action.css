@@ -23,6 +23,8 @@
 .simt-icon-action .simt-glyph {
   inline-size: 20px;
   block-size: 20px;
+}
+.simt-icon-action .simt-glyph:not([stroke]) {
   stroke-width: 1.8;
 }
 .simt-icon-action::before {
@@ -61,8 +63,8 @@
   background: radial-gradient(90% 80% at 50% 0%, color-mix(in srgb, var(--ember) 34%, var(--hull-raised)), color-mix(in srgb, var(--ember) 14%, var(--hull-raised))) padding-box, linear-gradient(var(--ember), var(--ember)) border-box;
   color: var(--accent-text);
 }
-.simt-icon-action[aria-pressed='true'] .simt-glyph,
-.simt-icon-action[data-state='selected'] .simt-glyph {
+.simt-icon-action[aria-pressed='true'] .simt-glyph:not([stroke]),
+.simt-icon-action[data-state='selected'] .simt-glyph:not([stroke]) {
   fill: currentColor;
 }
 .simt-icon-action:is(:disabled, [data-state='disabled']) {

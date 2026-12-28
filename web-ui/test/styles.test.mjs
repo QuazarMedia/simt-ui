@@ -52,7 +52,7 @@ test("the primary button is a dawn by default and yields to the page's action gr
 
 test("icon buttons show focus, selection and disabled without relying on hover", () => {
   assert.match(css, /\.icon-button:focus-visible\s*\{[^}]*outline:\s*2px solid/);
-  assert.match(css, /\.icon-button\[aria-pressed="true"\]:not\(\[data-theme-toggle\], \[data-motion-toggle\]\) > svg\s*\{\s*fill:\s*currentColor;/);
+  assert.match(css, /\.icon-button\[aria-pressed="true"\]:not\(\[data-theme-toggle\], \[data-motion-toggle\]\) > svg:not\(\[stroke\]\)\s*\{\s*fill:\s*currentColor;/);
   assert.match(css, /\.icon-button:disabled\s*\{[^}]*cursor:\s*not-allowed;/);
 });
 

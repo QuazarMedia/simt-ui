@@ -1,6 +1,7 @@
 import { iconSvg } from '../../../simt-icons/src/index.js';
+import { close } from '../../../web-ui/src/icons/data.mjs';
 import { drawing } from '../../client/icon-svg.js';
-import { copySnippet, downGlyph, esc } from './html.js';
+import { copySnippet, downGlyph, esc, glyph } from './html.js';
 import { ICONS_JSON, ICONS_ZIP, iconSet } from './icon-files.js';
 
 /**
@@ -27,7 +28,6 @@ const TOOLBAR_STATES = [
 const SIZE = { min: 16, max: 48, initial: 24 };
 const PANEL_SIZES = [16, 20, 24, 32, 48];
 
-const closeGlyph = '<svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 /** A named icon from the package, sized by the page's CSS. */
 const picture = (name, { selected = false, dot = null, size = 24 } = {}) =>
@@ -62,7 +62,7 @@ function toolbar() {
   const states = TOOLBAR_STATES.map(
     ([value, label], index) => `<label><input type="radio" name="icons-state" value="${value}"${index ? '' : ' checked'}>${label}</label>`,
   ).join('');
-  return `<div class="icons-toolbar" data-icons-toolbar hidden><div class="simt-field"><label for="icons-search">Find an icon</label><div class="simt-field-box"><input class="simt-input" id="icons-search" type="search" placeholder="Name, such as heart" autocomplete="off" spellcheck="false" data-icons-search><button type="button" class="simt-clear" aria-label="Clear search">${closeGlyph}</button></div></div><fieldset class="simt-segmented"><legend class="visually-hidden">State</legend><span class="simt-thumb" aria-hidden="true"></span>${states}</fieldset><label class="icons-size"><span>Size <output dir="ltr" data-icons-size-value>${SIZE.initial} px</output></span><input type="range" min="${SIZE.min}" max="${SIZE.max}" value="${SIZE.initial}" data-icons-size></label></div>`;
+  return `<div class="icons-toolbar" data-icons-toolbar hidden><div class="simt-field"><label for="icons-search">Find an icon</label><div class="simt-field-box"><input class="simt-input" id="icons-search" type="search" placeholder="Name, such as heart" autocomplete="off" spellcheck="false" data-icons-search><button type="button" class="simt-clear" aria-label="Clear search">${glyph(close)}</button></div></div><fieldset class="simt-segmented"><legend class="visually-hidden">State</legend><span class="simt-thumb" aria-hidden="true"></span>${states}</fieldset><label class="icons-size"><span>Size <output dir="ltr" data-icons-size-value>${SIZE.initial} px</output></span><input type="range" min="${SIZE.min}" max="${SIZE.max}" value="${SIZE.initial}" data-icons-size></label></div>`;
 }
 
 function list({ data }) {
@@ -78,7 +78,7 @@ function panel({ data }) {
   ).join('');
   const action = (name, label, primary) =>
     `<button type="button" class="simt-action simt-action--${primary ? 'primary' : 'secondary'}" data-panel-action="${name}"><span class="simt-label">${label}</span></button>`;
-  return `<dialog class="simt-dialog icons-panel" data-icons-panel aria-labelledby="icons-panel-name"><div class="simt-dialog-head"><h2 id="icons-panel-name" data-panel-name></h2><form method="dialog"><button class="simt-icon-action" aria-label="Close">${closeGlyph}</button></form></div><div class="icons-stage">${slot(160)}</div><ul class="icons-sizes" aria-label="Sizes in pixels">${sizes}</ul><div class="pill-row icons-states" role="group" aria-label="State">${states}</div><dl><div><dt>Other names</dt><dd data-panel-aliases></dd></div><div><dt>Right to left</dt><dd data-panel-mirror></dd></div></dl><div class="simt-dialog-actions">${action('svg', 'Copy SVG', true)}${action('paths', 'Copy paths')}${action('download', 'Download SVG')}</div><p class="icons-said" role="status" data-panel-said></p></dialog>`;
+  return `<dialog class="simt-dialog icons-panel" data-icons-panel aria-labelledby="icons-panel-name"><div class="simt-dialog-head"><h2 id="icons-panel-name" data-panel-name></h2><form method="dialog"><button class="simt-icon-action" aria-label="Close">${glyph(close, 20)}</button></form></div><div class="icons-stage">${slot(160)}</div><ul class="icons-sizes" aria-label="Sizes in pixels">${sizes}</ul><div class="pill-row icons-states" role="group" aria-label="State">${states}</div><dl><div><dt>Other names</dt><dd data-panel-aliases></dd></div><div><dt>Right to left</dt><dd data-panel-mirror></dd></div></dl><div class="simt-dialog-actions">${action('svg', 'Copy SVG', true)}${action('paths', 'Copy paths')}${action('download', 'Download SVG')}</div><p class="icons-said" role="status" data-panel-said></p></dialog>`;
 }
 
 function states() {

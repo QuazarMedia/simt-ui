@@ -67,6 +67,7 @@
 // because no motif names it; only its press travels.
 .scroll-to-top {
   --scroll-top-background: var(--hull-highest, var(--hull));
+  --scroll-top-color: var(--ink);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   transition: transform var(--motion-feedback) var(--ease-standard);
@@ -310,25 +311,10 @@
 .palette-open kbd {
   margin-inline-start: 18px;
 }
-// A magnifier drawn as the focal aperture: a ring and a short handle.
 .palette-open-icon {
-  position: relative;
-  inline-size: 14px;
-  block-size: 14px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+  inline-size: 16px;
+  block-size: 16px;
   flex: none;
-}
-.palette-open-icon::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 11px;
-  inset-inline-start: 11px;
-  inline-size: 6px;
-  block-size: 1.5px;
-  background: currentColor;
-  transform: rotate(45deg);
-  transform-origin: 0 50%;
 }
 kbd {
   display: inline-grid;

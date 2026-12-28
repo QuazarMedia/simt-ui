@@ -87,6 +87,16 @@
   transform: scaleX(var(--flip, 1)) translateX(3px);
 }
 
+/* A SIMT arrow is marked, so it is flipped at rest, by the same declaration as
+   in icons.css for a page without that sheet, and its nudge turns with it. */
+.button .icon--flip[data-simt-mirror]:dir(rtl) {
+  scale: -1 1;
+}
+
+.button:hover .icon--flip[data-simt-mirror] {
+  transform: translateX(3px);
+}
+
 .button:active {
   transform: scale(0.97);
 }
@@ -235,7 +245,7 @@
   color: var(--accent-text, var(--ember, #ff8c42));
 }
 
-.icon-button[aria-pressed="true"]:not([data-theme-toggle], [data-motion-toggle]) > svg { fill: currentColor; }
+.icon-button[aria-pressed="true"]:not([data-theme-toggle], [data-motion-toggle]) > svg:not([stroke]) { fill: currentColor; }
 
 .icon-button:disabled {
   border-color: var(--outline, rgb(255 236 226 / 12%));

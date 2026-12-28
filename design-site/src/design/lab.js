@@ -1,4 +1,5 @@
-import { esc } from '../site/html.js';
+import { circle, map, search, user } from '../../../web-ui/src/icons/data.mjs';
+import { esc, glyph } from '../site/html.js';
 
 // The living lab (SIMT Design 2.5.0, plan 0003 X06).
 //
@@ -66,7 +67,6 @@ export function createLab(spec) {
   const formData = formFactors.map(({ name, label, width, pointer, panes, target, budget }) => ({ name, label, width, pointer, panes, target, budget }));
   const json = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 
-  const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const ticker = (value, unit) => `<strong class="lab-ticker" data-lab-ticker data-value="${value}" aria-label="${value} ${unit}">${value}</strong>`;
   const sparks = Array.from({ length: 6 }, (_, i) => `<i style="--a:${i * 60}deg"></i>`).join('');
 
@@ -80,10 +80,10 @@ export function createLab(spec) {
         <li class="lab-card"><b>Lake loop</b><small>6.8 km · 1 h 52 min</small></li>
       </ul>
       <nav class="lab-dock" aria-label="Command dock, illustrative" data-lab-dock>
-        <button type="button" aria-label="Map">${icon('M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z')}</button>
-        <button type="button" aria-label="Search">${icon('M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12zm5 11l5 5')}</button>
-        <button type="button" aria-label="Record">${icon('M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14z')}</button>
-        <button type="button" aria-label="Profile">${icon('M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-7 16a7 7 0 0 1 14 0')}</button>
+        <button type="button" aria-label="Map">${glyph(map, 20, '')}</button>
+        <button type="button" aria-label="Search">${glyph(search, 20, '')}</button>
+        <button type="button" aria-label="Record">${glyph(circle, 20, '')}</button>
+        <button type="button" aria-label="Profile">${glyph(user, 20, '')}</button>
       </nav>
     </div>
     <figcaption><b>Expanded</b> 840–1199 px · glass dock that leans to the pointer (magneticPull), a glint on hover (glintSweep)</figcaption>

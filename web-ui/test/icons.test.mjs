@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import * as data from "@simt-dev/web-ui/icons";
 import * as status from "@simt-dev/web-ui/icons/status";
+import * as used from "../src/icons/used.mjs";
+import { statusIcon } from "../src/components/readings.mjs";
+import { renderScrollToTop } from "../src/scroll-to-top.mjs";
+import { renderSelect } from "../src/select.mjs";
 import names from "../../simt-icons/names.json" with { type: "json" };
 import { LINE, iconSvg as setSvg, icons } from "../../simt-icons/src/index.js";
-import { OUTPUT, exportName, outputs, stale } from "../scripts/generate-icons.mjs";
+import { COMPONENT_ICONS, OUTPUT, exportName, outputs, stale } from "../scripts/generate-icons.mjs";
 
 const { iconElement, iconSvg, ...drawings } = data;
 const inside = (markup) => markup.slice(markup.indexOf(">") + 1);
@@ -133,5 +137,50 @@ describe("drawing an icon", () => {
     const painted = iconSvg(status.bell, { statusColor: "red" });
     assert.match(painted, /<circle [^>]*fill="red"/);
     assert.doesNotMatch(painted, /data-simt-dot/);
+  });
+});
+
+describe("the icons the components draw", () => {
+  const root = new URL("../src/", import.meta.url);
+  const components = readdirSync(root, { recursive: true })
+    .filter((file) => file.endsWith(".mjs") && !file.startsWith("icons/"))
+    .map((file) => readFileSync(new URL(file, root), "utf8"));
+
+  it("are exactly those the small module holds", () => {
+    const imported = components.flatMap((source) =>
+      [...source.matchAll(/import \{([^}]*)\} from "[./]*\/icons\/used\.mjs"/g)].flatMap(([, list]) => list.split(",").map((name) => name.trim()).filter(Boolean)),
+    );
+    assert.deepEqual([...new Set(imported)].sort(), Object.keys(used).sort());
+    assert.deepEqual(Object.keys(used).sort(), COMPONENT_ICONS.map(exportName).sort());
+    for (const [name, icon] of Object.entries(used)) assert.deepEqual(icon, drawings[name], name);
+  });
+
+  it("come from no module that holds the whole set", () => {
+    for (const source of components) assert.doesNotMatch(source, /icons\/(?:data|index|status)\.mjs/);
+  });
+
+  it("are the drawings of the set, at the size each is shown", () => {
+    const options = [{ label: "One" }, { label: "Two" }];
+    const many = renderSelect({ id: "p", options, chosen: [0] });
+    assert(many.includes(iconSvg(data.close, { size: 18, className: "simt-select__remove" })));
+    assert(many.includes(iconSvg(data.check, { size: 22, className: "simt-select__check" })));
+    for (const [compact, size] of [[false, 20], [true, 18]]) {
+      const one = renderSelect({ id: "s", multiple: false, compact, options });
+      assert(one.includes(iconSvg(data.chevronDown, { size, className: "simt-select__chevron" })));
+    }
+    assert(renderScrollToTop({ label: "Top" }).includes(iconSvg(data.chevronUp)));
+    assert.equal(statusIcon("alert"), iconSvg(data.warning, { size: 18, className: "simt-status" }));
+    assert.equal(statusIcon("check", ""), iconSvg(data.check, { size: 18 }));
+    assert.equal(statusIcon("close", "simt-glyph", 20), iconSvg(data.close, { size: 20, className: "simt-glyph" }));
+  });
+
+  it("are never drawn as nothing for an unknown name", () => {
+    for (const name of ["warning", "toString", undefined]) assert.throws(() => statusIcon(name), TypeError);
+  });
+
+  it("show the selected drawing of a control that is pressed, selected or current, else the resting one", () => {
+    const css = readFileSync(new URL("icons/icons.css", root), "utf8");
+    const chosen = ':is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]))';
+    assert(css.includes(`\n${chosen} > .simt-icon--rest,\n:not(${chosen}) > .simt-icon--selected {\n  display: none;\n}`));
   });
 });

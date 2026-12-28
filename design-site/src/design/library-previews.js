@@ -1,7 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { codeBlock, esc } from '../site/html.js';
+import { arrowUpRight, moon, pause, play, sun } from '../../../web-ui/src/icons/data.mjs';
+import { codeBlock, downGlyph, esc, glyph } from '../site/html.js';
 import { loadNativeLibrary, nativeCoverage, nativeLibraryPage } from './native-library.js';
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -35,12 +36,12 @@ const previewChrome = (library) => `<header class="preview-header" data-header>
   <div class="preview-controls">
     <span class="preview-performance">Performance: <strong data-runtime-performance>Auto</strong></span>
     <button class="icon-button" type="button" data-theme-toggle aria-label="Switch theme">
-      <svg class="icon icon--to-light" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
-      <svg class="icon icon--to-dark" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11Z"/></svg>
+      ${glyph(sun, 19, 'icon icon--to-light')}
+      ${glyph(moon, 19, 'icon icon--to-dark')}
     </button>
     <button class="icon-button" type="button" data-motion-toggle aria-label="Pause motion">
-      <svg class="icon icon--play" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></svg>
-      <svg class="icon icon--pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
+      ${glyph(play, 19, 'icon icon--play')}
+      ${glyph(pause, 19, 'icon icon--pause')}
     </button>
   </div>
 </header>`;
@@ -205,7 +206,7 @@ export function libraryPageBody(library) {
   if (library.kind === 'native') return nativeLibraryPage(library);
   const coverage = libraryCoverage(library);
   const exports = publicExports(library);
-  return `<main id="main-content"><div class="breadcrumb"><a href="/">Design</a><span aria-hidden="true">/</span><a href="/libraries/">Libraries</a><span aria-hidden="true">/</span><span>${esc(library.id)}</span></div><section class="library-hero"><div><div class="library-identity">${libraryMark(library, 56, 'library-hero-mark')}<p class="eyebrow">${esc(library.metadata.name.toUpperCase())}</p></div><h1>${esc(library.manifest.title)}</h1><p class="hero-lede">${esc(library.manifest.description)}</p><div class="hero-actions simt-craft"><a class="simt-action simt-action--primary simt-action--large" href="#live-preview"><span class="simt-sheen" aria-hidden="true"></span><span class="simt-label">Open live preview</span><svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a><a class="simt-action simt-action--secondary simt-action--large" href="${library.packageUrl}"><span class="simt-label">Package metadata</span><svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div></div><aside class="library-package" aria-label="Package facts"><span class="library-status"><span class="status-indicator" aria-hidden="true"></span>LIVE SOURCE</span><strong>v${esc(library.metadata.version)}</strong><p>${esc(library.metadata.description)}</p><dl class="library-facts"><div><dt>Components</dt><dd>${library.manifest.components.length}</dd></div><div><dt>Source files</dt><dd>${library.files.length}</dd></div><div><dt>Dependencies</dt><dd>${Object.keys(library.metadata.dependencies ?? {}).length}</dd></div></dl></aside></section>
+  return `<main id="main-content"><div class="breadcrumb"><a href="/">Design</a><span aria-hidden="true">/</span><a href="/libraries/">Libraries</a><span aria-hidden="true">/</span><span>${esc(library.id)}</span></div><section class="library-hero"><div><div class="library-identity">${libraryMark(library, 56, 'library-hero-mark')}<p class="eyebrow">${esc(library.metadata.name.toUpperCase())}</p></div><h1>${esc(library.manifest.title)}</h1><p class="hero-lede">${esc(library.manifest.description)}</p><div class="hero-actions simt-craft"><a class="simt-action simt-action--primary simt-action--large" href="#live-preview"><span class="simt-sheen" aria-hidden="true"></span><span class="simt-label">Open live preview</span>${downGlyph}</a><a class="simt-action simt-action--secondary simt-action--large" href="${library.packageUrl}"><span class="simt-label">Package metadata</span>${glyph(arrowUpRight)}</a></div></div><aside class="library-package" aria-label="Package facts"><span class="library-status"><span class="status-indicator" aria-hidden="true"></span>LIVE SOURCE</span><strong>v${esc(library.metadata.version)}</strong><p>${esc(library.metadata.description)}</p><dl class="library-facts"><div><dt>Components</dt><dd>${library.manifest.components.length}</dd></div><div><dt>Source files</dt><dd>${library.files.length}</dd></div><div><dt>Dependencies</dt><dd>${Object.keys(library.metadata.dependencies ?? {}).length}</dd></div></dl></aside></section>
   <figure class="library-preview" id="live-preview"><figcaption class="library-preview-bar"><span><span class="status-indicator" aria-hidden="true"></span>Actual package source · isolated same-origin iframe</span><a href="${library.previewUrl}" target="_blank" rel="noopener">Open standalone <span aria-hidden="true">↗</span></a></figcaption><div class="library-frame"><iframe src="${library.previewUrl}" title="${esc(`${library.metadata.name} interactive playground`)}" loading="lazy"></iframe></div></figure>
   <section class="library-section" id="components" aria-labelledby="components-title"><p class="eyebrow">COMPONENT CATALOG</p><h2 id="components-title">Every authored example, generated.</h2><p>The cards below come from the package preview manifest. Their source references and contracts are rendered beside the example, so adding a component never requires editing the Design page template.</p><div class="library-component-list">${library.manifest.components
     .map(

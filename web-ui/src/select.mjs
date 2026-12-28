@@ -1,3 +1,5 @@
+import { iconSvg } from "./icons/svg.mjs";
+import { check, chevronDown, close } from "./icons/used.mjs";
 import { chooseAll, clearAll, findOptions, isFull, keyIntent, markLabel, sigil, slotOf, stepOption, toggleOption } from "./select-model.mjs";
 
 const HUES = 6;
@@ -25,7 +27,7 @@ const defaults = {
 
 const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const esc = (value) => String(value).replace(/[&<>"']/g, (character) => escapes[character]);
-const glyph = (name, path) => `<svg class="simt-select__${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
+const glyph = (name, icon, size) => iconSvg(icon, { size, className: `simt-select__${name}` });
 const star = '<span class="simt-select__star" aria-hidden="true"></span>';
 const describe = (...ids) => { const all = ids.filter(Boolean).join(" "); return all ? ` aria-describedby="${esc(all)}"` : ""; };
 const flag = (name, on) => (on ? ` ${name}="true"` : "");
@@ -52,7 +54,7 @@ const chipsHtml = ({ options, chosen, visible = 4, expanded, fresh, disabled }, 
     .slice(hidden)
     .map((index) => {
       const { label, disabled: locked } = options[index];
-      return `<li><button type="button" class="simt-select__chip" tabindex="-1" data-chip="${index}" data-hue="${index % HUES}"${flag("data-fresh", index === fresh)}${disabled || locked ? " disabled" : ""} aria-label="${esc(text.remove(label))}">${star}<span class="simt-select__chip-label">${esc(label)}</span>${glyph("remove", '<path d="m8 8 8 8m0-8-8 8"/>')}</button></li>`;
+      return `<li><button type="button" class="simt-select__chip" tabindex="-1" data-chip="${index}" data-hue="${index % HUES}"${flag("data-fresh", index === fresh)}${disabled || locked ? " disabled" : ""} aria-label="${esc(text.remove(label))}">${star}<span class="simt-select__chip-label">${esc(label)}</span>${glyph("remove", close, 18)}</button></li>`;
     })
     .join("");
 };
@@ -61,7 +63,7 @@ const optionHtml = ({ options, chosen, id, query, max }, index) => {
   const { label, description, disabled } = options[index];
   const [before, match, after] = markLabel(label, query);
   const on = chosen.includes(index);
-  return `<div class="simt-select__option" role="option" id="${id}-option-${index}" data-option="${index}" data-hue="${index % HUES}" aria-selected="${on}"${flag("aria-disabled", disabled || (!on && isFull(chosen, max)))}>${star}<span class="simt-select__text"><span>${esc(before)}${match ? `<mark>${esc(match)}</mark>` : ""}${esc(after)}</span>${description ? `<small>${esc(description)}</small>` : ""}</span>${glyph("check", '<path d="m5 12.5 4.5 4.5L19 7.5"/>')}</div>`;
+  return `<div class="simt-select__option" role="option" id="${id}-option-${index}" data-option="${index}" data-hue="${index % HUES}" aria-selected="${on}"${flag("aria-disabled", disabled || (!on && isFull(chosen, max)))}>${star}<span class="simt-select__text"><span>${esc(before)}${match ? `<mark>${esc(match)}</mark>` : ""}${esc(after)}</span>${description ? `<small>${esc(description)}</small>` : ""}</span>${glyph("check", check, 22)}</div>`;
 };
 
 const listHtml = (state) => {
@@ -93,7 +95,7 @@ export function renderSelect(input) {
   <div class="simt-select__field"${state.state ? ` data-state="${esc(state.state)}"` : ""}>
     ${multiple ? `<ul class="simt-select__chips" role="list" aria-label="${esc(text.chosen)}">${chipsHtml(state, text)}</ul>` : `<span class="simt-select__lead" data-hue="${(chosen[0] ?? 0) % HUES}"${chosen.length ? "" : " hidden"}>${star}</span>`}
     <input class="simt-select__input" id="${id}-input" type="text" role="combobox" autocomplete="off" autocapitalize="none" spellcheck="false" aria-autocomplete="${search ? "list" : "none"}" aria-haspopup="listbox" aria-expanded="${Boolean(inline)}" aria-controls="${id}-list"${labelledby ? ` aria-labelledby="${esc(labelledby)}"` : ""}${describe(describedby, multiple && `${id}-count`)}${flag("aria-invalid", invalid)} value="${esc(restText(state))}" placeholder="${esc(hintText(state, text))}"${search ? "" : ' readonly inputmode="none"'}${disabled ? " disabled" : ""}>
-    <button type="button" class="simt-select__toggle" tabindex="-1" aria-label="${esc(text.open)}"${disabled ? " disabled" : ""}>${multiple ? `<span class="simt-select__number" aria-hidden="true">${chosen.length || ""}</span><svg class="simt-select__sigil" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${sigilHtml(state)}</svg>` : glyph("chevron", '<path d="m7 10 5 5 5-5"/>')}</button>
+    <button type="button" class="simt-select__toggle" tabindex="-1" aria-label="${esc(text.open)}"${disabled ? " disabled" : ""}>${multiple ? `<span class="simt-select__number" aria-hidden="true">${chosen.length || ""}</span><svg class="simt-select__sigil" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${sigilHtml(state)}</svg>` : glyph("chevron", chevronDown, compact ? 18 : 20)}</button>
   </div>
   <div class="simt-select__panel"${inline ? "" : ' popover="manual" hidden'}>
     <div class="simt-select__list" role="listbox" id="${id}-list"${flag("aria-multiselectable", multiple)}${labelledby ? ` aria-labelledby="${esc(labelledby)}"` : ""}>${listHtml(state)}</div>

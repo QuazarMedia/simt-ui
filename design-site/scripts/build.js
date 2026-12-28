@@ -1,5 +1,7 @@
 import { esc, siteOutputs } from './site.js';
 import { libraryTokens } from '../src/design/library-tokens.js';
+import { glyph } from '../src/site/html.js';
+import { search } from '../../web-ui/src/icons/data.mjs';
 import { partNav } from '../src/site/part-nav.js';
 import { json, longDate, renderPartSummary, renderSection, renderTable, tablesOf } from '../src/site/render.js';
 import { changeTally, previousRelease, ruleChanges, tombstonesAfter, tombstonesOf } from '../src/site/rule-changes.js';
@@ -234,7 +236,7 @@ function generateProductOutputs(PRODUCT) {
   }
 
   function navigation(slug, versionSlug = slug) {
-    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /"><span class="palette-open-icon" aria-hidden="true"></span><span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><div class="version-picker"><select data-version-select data-size="compact" aria-label="Specification version">${versions
+    return `<header class="design-header"><div class="header-inner"><a class="brand" href="${pathFor('')}" aria-label="Design home"><img src="${space.logo}" width="32" height="32" alt=""><span>SIMT <b>Design</b></span></a><div class="header-controls"><button type="button" class="palette-open" data-palette-open data-palette-index="${PRODUCT_BASE}/${SEARCH_INDEX}" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K /">${glyph(search, 16, 'palette-open-icon')}<span class="palette-open-label">Search</span><kbd aria-hidden="true">/</kbd></button><span class="version-label">SPECIFICATION ${esc(versionTitle)}</span><div class="version-picker"><select data-version-select data-size="compact" aria-label="Specification version">${versions
       .map(
         (v) =>
           `<option value="${versionHref(v, versionSlug === 'lab' && !LIVING_VERSIONS.has(v) ? '' : versionSlug)}"${v === release.version ? ' selected' : ''}>${esc(versionName(v))} ${v}${v === latest ? ' (latest)' : ''}</option>`,

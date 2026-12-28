@@ -1,4 +1,7 @@
-/* The line of the family. An icon sized by a stylesheet rather than by the
+/* No stylesheet of the package but components.css brings this one: a page that
+   draws SIMT icons loads it, beside styles.css or single component sheets.
+
+   The line of the family. An icon sized by a stylesheet rather than by the
    `size` option takes the small one below 20px, beside its width:
    `svg { width: 16px; stroke-width: var(--simt-icon-line-small); }` */
 :root {
@@ -10,6 +13,13 @@
    a right-to-left page is left alone, which a [dir="rtl"] ancestor cannot tell. */
 [data-simt-mirror]:dir(rtl) {
   scale: -1 1;
+}
+
+/* A control that holds both drawings of its icon shows the selected one while
+   it is pressed, selected or current, and the resting one otherwise. */
+:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) > .simt-icon--rest,
+:not(:is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"]))) > .simt-icon--selected {
+  display: none;
 }
 
 [data-simt-dot] {

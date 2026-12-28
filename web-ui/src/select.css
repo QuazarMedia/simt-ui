@@ -84,11 +84,6 @@
 .simt-select svg {
   display: block;
   flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Field */
@@ -260,12 +255,13 @@
 .simt-select--compact .simt-select__option { min-block-size: 44px; gap: 12px; }
 
 /* Sigil: the multi-select's open control. It turns half a circle with the list and back. */
-.simt-select .simt-select__sigil { inline-size: 36px; block-size: 36px; stroke: none; overflow: visible; transition: rotate var(--sl-state) var(--sl-ease), scale var(--sl-fast) var(--sl-ease); }
+.simt-select .simt-select__sigil { inline-size: 36px; block-size: 36px; overflow: visible; transition: rotate var(--sl-state) var(--sl-ease), scale var(--sl-fast) var(--sl-ease); }
 .simt-select[data-open]:not(.simt-select--inline) .simt-select__sigil { rotate: 180deg; }
 .simt-select__sigil polygon {
   fill: color-mix(in srgb, var(--sl-accent) 18%, transparent);
   stroke: var(--sl-accent);
   stroke-width: 1;
+  stroke-linejoin: round;
 }
 .simt-select__sigil circle {
   fill: var(--sl-boundary);
