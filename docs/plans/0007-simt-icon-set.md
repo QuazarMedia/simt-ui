@@ -69,7 +69,7 @@ Wave 1 landed four ranges in the first style before the owner asked for original
 | IC14 | Redraw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC13 | Complete | 9353c16574961fcb8fe1d844a00a2b5b6ae42711 |
 | IC15 | Redraw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC13 | Complete | 215ca55bf2ac4ed97aabafeda2dfeb4bd5613ea4 |
 | IC16 | Redraw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC13 | Complete | d1ada4d9ed3e996aa9b7fdfb0b81264781f3189f |
-| IC17 | Redraw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC13 | In progress | — |
+| IC17 | Redraw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC13 | Complete | 6d2a535487580b1491c86e54d942c9a40e25dccd |
 
 ### IC01 — The `simt-icons` package: names, geometry, states, SVG and contact sheet
 
