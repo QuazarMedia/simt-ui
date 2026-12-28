@@ -157,6 +157,7 @@ abstract class ConsumerSmokeChecks {
         ActivityScenario.launch<MainActivity>(intent).use {
             compose.onNodeWithTag("field").assertIsDisplayed()
             compose.onNodeWithText("Synthetic header").assertIsDisplayed()
+            compose.onNodeWithContentDescription("Synthetic icon").assertIsDisplayed()
             compose.onNodeWithTag("tooltip").performScrollTo().assertIsDisplayed()
             compose.mainClock.advanceTimeBy(200)
             compose.onNodeWithTag("finished").performScrollTo().assertIsDisplayed()

@@ -6,15 +6,16 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 
 | Module | Artifact | Current public version | Boundary |
 | --- | --- | --- | --- |
-| `app-motion` | `app.simt:app-motion` on Maven Central | Not published yet; first with the next `app-ui` release | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `app-ui` | `app.simt:app-ui` on Maven Central | `0.3.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `web-ui` | `@simt-dev/web-ui` on npm | `0.2.0` | Dependency-free ESM and CSS for static sites |
+| `app-motion` | `app.simt:app-motion` on Maven Central | `0.4.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `app-icons` | `app.simt:app-icons` on Maven Central | `0.4.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `app-ui` | `app.simt:app-ui` on Maven Central | `0.4.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `web-ui` | `@simt-dev/web-ui` on npm | `0.4.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.8.1` (font software `2.301`) | Latin and Arabic, Light, Regular, Medium, SemiBold and Bold; Google Fonts submission stays a separate workflow |
-| `simt-icons` | SVG, path data and a ZIP at `https://design.simt.app/icons`, written by `design-site` | `0.1.0` | One family of light line icons drawn for SIMT, as plain path data for every state; not on npm |
+| `simt-icons` | SVG, path data and a ZIP at `https://design.simt.app/icons`, written by `design-site` | `0.1.0` | One family of light line icons drawn for SIMT, as plain path data for every state; not on npm itself, and published as `app-icons` and `@simt-dev/web-ui/icons` |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |
 
-`app-ui 0.3.0` was published to Maven Central and released on GitHub on 2026-12-25. `@simt-dev/web-ui 0.2.0` was published to npm on 2026-12-25. Changes under an `app-ui Unreleased` changelog heading are not in a published artifact yet.
+Each version is published by its release tag; see [the changelog](CHANGELOG.md). Changes under an `Unreleased` heading there are not in a published artifact yet.
 
 Said Elimam confirmed the UI and Design redistribution rights. Code is licensed under Apache-2.0; Design specifications and documentation are licensed under CC BY 4.0. Retain [LICENSE](LICENSE), [LICENSE-DOCS](LICENSE-DOCS) and [NOTICE](NOTICE), including the frozen Cosmos attribution. See [the extraction plan](docs/plans/0001-shared-ui-extraction.md), [app-ui provenance](app-ui/source-provenance.json) and [Design provenance](design-spec/provenance.json).
 
@@ -23,13 +24,15 @@ Said Elimam confirmed the UI and Design redistribution rights. Code is licensed 
 Add `mavenCentral()` to the consumer's repositories, then declare the Android or common Kotlin dependency:
 
 ```kotlin
-implementation("app.simt:app-ui:0.3.0")
+implementation("app.simt:app-ui:0.4.0")
 ```
+
+`app-ui` brings `app-icons` and `app-motion`. A module that needs only one of them, such as a watch app, declares `app.simt:app-icons:0.4.0` or `app.simt:app-motion:0.4.0` alone.
 
 For web projects using Node 22.20+:
 
 ```sh
-npm install @simt-dev/web-ui@0.2.0
+npm install @simt-dev/web-ui@0.4.0
 ```
 
 ```js
@@ -42,10 +45,11 @@ The optional prepaint script is exported from `@simt-dev/web-ui/bootstrap`. Soci
 ## Modules and boundaries
 
 - `app-motion`: the SIMT Design springs, motion tiers, angle following and haptics, with the Android system's motion signals. It has no Material, foundation or resource dependency, so a watch app can use it, and it requests no permission. API contracts are in [the app-motion module documentation](app-motion/Module.md).
+- `app-icons`: SIMT Icons as Compose `ImageVector`s and Android drawables, generated from `simt-icons`, on Compose UI alone. How to take an icon is in [the app-icons module documentation](app-icons/Module.md).
 - `app-ui`: caller-state-owned Compose primitives and feature kits in `app.simt.ui`, private Compose resources, and narrow Android/iOS inset, width and dispatcher implementations. It includes no application framework, service configuration, analytics, persistence, requested permission or runtime network client.
 - `design-spec`: inert, byte-pinned Cosmos 2.3.0 upstream sources and exports plus the authored SIMT Design 2.4.0 specification and the 2.5.0 release, which is written as changes to 2.4.0 rather than a copy of it. The runtime library does not depend on it.
 - `design-site`: independently generated SIMT Design 2.5.0 static publication. It owns canonical HTML, scoped and union exports, schemas, Markdown, discovery files, static assets and the static-assets-only Worker configuration.
-- `web-ui`: reveal/stagger motion, ambient pausing, header/section observers, performance tiering, pointer spotlight/tilt, theme/motion controls, buttons and marquees. It has no framework or runtime package dependency.
+- `web-ui`: reveal/stagger motion, ambient pausing, header/section observers, performance tiering, pointer spotlight/tilt, theme/motion controls, buttons, marquees and [SIMT Icons](web-ui/README.md#icons). It has no framework or runtime package dependency; React is an optional peer of its `icons/react` entry.
 - `examples/android-consumer`: an ordinary Android Compose build with no CMP plugin, consuming filesystem-published Maven artifacts by default.
 - `examples/multiplatform-consumer`: a separate CMP build using the same root coordinate and linking both Apple frameworks.
 
@@ -70,13 +74,13 @@ Use JDK 21, Android SDK 37 and the checked-in wrapper. Set `ANDROID_HOME` locall
 npm --prefix design-spec ci --ignore-scripts --no-audit --no-fund
 npm --prefix design-site ci --ignore-scripts --no-audit --no-fund
 ./gradlew --no-daemon --max-workers=2 check spotlessCheck
-./gradlew --no-daemon --max-workers=2 :app-motion:dokkaGeneratePublicationHtml :app-ui:dokkaGeneratePublicationHtml
-./gradlew --no-daemon --max-workers=2 :app-motion:publishAllPublicationsToLocalValidationRepository :app-ui:publishAllPublicationsToLocalValidationRepository
+./gradlew --no-daemon --max-workers=2 :app-motion:dokkaGeneratePublicationHtml :app-icons:dokkaGeneratePublicationHtml :app-ui:dokkaGeneratePublicationHtml
+./gradlew --no-daemon --max-workers=2 :app-motion:publishAllPublicationsToLocalValidationRepository :app-icons:publishAllPublicationsToLocalValidationRepository :app-ui:publishAllPublicationsToLocalValidationRepository
 ```
 
 The npm bootstrap is explicit and may download locked dependencies. Later specification and site checks do not install dependencies; the frozen snapshot resolves schemas offline, while the site deterministically regenerates its ignored `dist` tree before verification. Gradle/dependency bootstrap may use the configured public repositories; this is separate from offline library runtime behavior.
 
-Local Maven publications live in ignored `build/maven-repository`. All eight publications (four for each of `app-motion` and `app-ui`) carry metadata, sources, generated HTML documentation and legal notices; the `app-ui` native targets also carry resource ZIPs. Local tasks do not upload unless `publishAggregationToCentralPortal` is explicitly invoked with release credentials. ABI dumps in `app-motion/api` and `app-ui/api` are reviewed source-controlled baselines: each module's `checkKotlinAbi` checks them, while `updateKotlinAbi` is an explicit maintainer action.
+Local Maven publications live in ignored `build/maven-repository`. All twelve publications (four for each of `app-motion`, `app-icons` and `app-ui`) carry metadata, sources, generated HTML documentation and legal notices; the `app-ui` native targets also carry resource ZIPs. Local tasks do not upload unless `publishAggregationToCentralPortal` is explicitly invoked with release credentials. ABI dumps in `app-motion/api`, `app-icons/api` and `app-ui/api` are reviewed source-controlled baselines: each module's `checkKotlinAbi` checks them, while `updateKotlinAbi` is an explicit maintainer action.
 
 ## Independent consumption rehearsal
 
@@ -93,7 +97,7 @@ Both examples resolve group `app.simt` from `../../build/maven-repository` by de
 
 ## Android IDE previews
 
-Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.3.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
+Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.4.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
 
 Samples use synthetic values, a small Material theme, bounded viewports and disabled motion/haptics. Light/dark, French/RTL and large-text variants supplement the component samples. Host composition tests do not establish that the Android IDE Preview panel rendered, nor native/device runtime or haptic correctness.
 
@@ -142,7 +146,7 @@ The Gradle task uses already installed locked npm dependencies and never install
 
 Tags are namespaced per library: `<library>-vMAJOR.MINOR.PATCH`, for example `app-ui-v0.1.0` or `web-ui-v0.2.0`. Release notes must have a matching `<library> <version>` heading in [CHANGELOG.md](CHANGELOG.md). Pushing a tag runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml); unknown or unstable tags are rejected before any publication.
 
-- `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release. The same tag publishes `app-motion` at the same version, which `app-ui` depends on; the job stops if only one of the two is already on Maven Central.
+- `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release. The same tag publishes `app-motion` and `app-icons` at the same version, which `app-ui` depends on; the job stops if only some of the three are already on Maven Central.
 - `web-ui` verifies the exact package name and version, audits source/history, runs the web-ui tests and publishes through npm trusted publishing with OIDC and provenance. The job uses Node 24 and pinned npm 11.21.3, which satisfies npm's trusted-publishing CLI requirement. No npm token is used.
 - `simt-font` is not a registry release. The tag version must match the project release in `simt-font/NOTICE`, which must also agree with the font software version in `simt-font/sources/build.py`; `simt-font/scripts/check_release.py` owns that rule. The job verifies the released binaries against `checksums.sha256`, rebuilds all four from the tagged sources, compares the released TTF and WOFF files with the rebuild across glyph order, advances, cmap, names, `OS/2`, `hhea`, `GDEF` class definitions and the full `GSUB`/`GPOS` lookup content, checks both builds against the same editable sources (every outline, advance, codepoint, metadata field and the feature source), runs the design checks, and the GitHub Release then carries the TTF and WOFF files. Table order inside a compiled font depends on the build interpreter, so the checksum manifest pins the bytes and the content comparison pins the font.
 - The GitHub Release job runs only after the selected registry publication or, for `simt-font`, the font verification succeeds. Existing registry versions are treated as already published, and an existing GitHub Release is updated rather than recreated, so reruns can finish after a partial release.
@@ -165,7 +169,7 @@ Workflow files cannot enable GitHub protections. Maintainers must also protect `
 ```sh
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B scripts/check_publication.py source --root .
-python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.3.0
+python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.4.0
 ./gradlew --no-daemon --max-workers=2 localQuality
 ./gradlew --no-daemon --max-workers=2 stageIntegration
 ./gradlew --no-daemon --max-workers=2 releaseCheck

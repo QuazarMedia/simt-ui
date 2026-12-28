@@ -92,6 +92,10 @@ test('SimtIcon is hidden unless it is named', () => {
   assert.match(render({ icon: drawings.trash, title: 'A <b>' }), /<title>A &lt;b&gt;<\/title>/);
 });
 
+test('SimtIcon says so when it is given no icon', () => {
+  assert.throws(() => render({ icon: icons.arrowRihgt }), { name: 'TypeError', message: /No icon was given/ });
+});
+
 test('SimtIcon passes other SVG props and a ref through', () => {
   const { root } = read(render({ icon: drawings.arrowLeft, className: 'back', id: 'go', 'data-kind': 'nav', strokeWidth: 2 }));
   assert.equal(root.class, 'back');

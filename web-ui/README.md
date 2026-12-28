@@ -5,9 +5,9 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 | | |
 | --- | --- |
 | Package | `@simt-dev/web-ui` on [npm](https://www.npmjs.com/package/@simt-dev/web-ui) |
-| Current version | `0.3.0` |
+| Current version | `0.4.0` |
 | License | Apache-2.0 |
-| Dependencies | None (zero runtime dependencies) |
+| Dependencies | None; React 19 is an optional peer of `icons/react` |
 | Format | ES modules + standalone stylesheets, consumed as source |
 | Node | `>= 22.20` (for the test runner only; the runtime is browser-only) |
 | Repository | [`QuazarMedia/simt-ui`](https://github.com/QuazarMedia/simt-ui) (`web-ui/`) |
@@ -25,6 +25,7 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 - **Scroll to top** — `renderScrollToTop` and `initScrollToTop` share accessible, motion-aware return navigation across static sites.
 - **Selects** — `initSelect` draws a single or multiple select over the native one, which keeps the value.
 - **SIMT Design components** — `initComponents` wires every web component the specification publishes.
+- **SIMT Icons** — the [icon set](https://design.simt.app/icons) as data, markup, elements or a React component; see [Icons](#icons).
 - **Stylesheets** — shared controls, site chrome and sections in `styles.css`; the standalone scroll-to-top control in `scroll-to-top.css`, all with reduced-motion, lite-mode, print and forced-colors behavior.
 
 ## Install
@@ -78,6 +79,87 @@ Minimal static-site wiring with a prepaint script and a module entry point:
 ```
 
 Every initializer accepts `null`/missing elements and returns a teardown function, so partial markup is safe.
+
+## Icons
+
+Each icon of [SIMT Icons](https://design.simt.app/icons) is a named export of `@simt-dev/web-ui/icons`, in camel case (`arrow-left` is `arrowLeft`). Import the ones you use: a bundler drops the rest.
+
+In React 19, an optional peer dependency that only this entry loads:
+
+```jsx
+import { star, trash } from "@simt-dev/web-ui/icons";
+import { SimtIcon } from "@simt-dev/web-ui/icons/react";
+import "@simt-dev/web-ui/icons.css";
+
+export const Actions = ({ starred }) => (
+  <>
+    <SimtIcon icon={star} selected={starred} title={starred ? "Favourite" : "Not a favourite"} />
+    <SimtIcon icon={trash} size={16} />
+  </>
+);
+```
+
+For a static page, at build time:
+
+```js
+import { iconSvg, trash } from "@simt-dev/web-ui/icons";
+
+const button = `<button type="button" aria-label="Delete">${iconSvg(trash)}</button>`;
+```
+
+In a page without a framework:
+
+```js
+import { iconElement, trash } from "@simt-dev/web-ui/icons";
+import "@simt-dev/web-ui/icons.css";
+
+document.querySelector("[data-delete]").append(iconElement(document, trash));
+```
+
+`iconSvg`, `iconElement` and `SimtIcon` take the same options. An icon draws in `currentColor` and is hidden from screen readers unless it has a `title` (or, in React, an `aria-label`). Name the control instead when the icon is all it shows.
+
+| Option | Default | Effect |
+| --- | --- | --- |
+| `size` | `24` | Width and height in pixels. Below 20 the line is 1.65 instead of 1.25. |
+| `selected` | `false` | The drawing for something chosen or on. |
+| `title` | none | Names the icon. |
+| `className` | none | Class of the `svg`. |
+| `statusColor` | from the stylesheet | Colour of the status dot. |
+
+**`icons.css`** flips arrows and other pointing icons under `dir="rtl"`, following the nearest `dir="ltr"` or `dir="rtl"` attribute (not `dir="auto"` or the CSS `direction` property), colours the status dot and swaps the selected drawing. `components.css` brings it; `styles.css` does not, so import it there and beside [single component sheets](#one-components-styles). It defines:
+
+- `--simt-icon-line` and `--simt-icon-line-small`, the two lines of the family, for an icon sized by CSS instead of `size`: `svg { width: 16px; height: 16px; stroke-width: var(--simt-icon-line-small); }`.
+- `--simt-icon-status`, which you set to the colour of the dot.
+- `.simt-icon--rest` and `.simt-icon--selected`: put both drawings in a control, and the selected one shows while the control has `aria-pressed="true"`, `aria-selected="true"` or `aria-current`.
+
+```js
+import { iconSvg, star } from "@simt-dev/web-ui/icons";
+
+const toggle = `<button type="button" aria-pressed="false" aria-label="Favourite">
+  ${iconSvg(star, { className: "simt-icon--rest" })}
+  ${iconSvg(star, { selected: true, className: "simt-icon--selected" })}
+</button>`;
+```
+
+**Status dot.** A dot is only for unread, live or online. The same names in `@simt-dev/web-ui/icons/status` are the drawings with room for it, and carry the dot; say the same in text.
+
+```js
+import { iconSvg } from "@simt-dev/web-ui/icons";
+import { bell } from "@simt-dev/web-ui/icons/status";
+
+const unread = iconSvg(bell, { title: "Notifications, unread", statusColor: "#ff8c42" });
+```
+
+**A name kept in data.** List the icons the data may name, so that the bundle holds only those:
+
+```js
+import { iconSvg, map, user } from "@simt-dev/web-ui/icons";
+
+const icons = { map, user };
+const draw = ({ icon }) => iconSvg(icons[icon]);
+```
+
+A name that is not listed, or a misspelt export, throws an error that says no icon was given. `import * as set` and `set[name]` also works, but puts the whole set in the bundle.
 
 ## State contract
 
@@ -338,7 +420,7 @@ import "@simt-dev/web-ui/components/preferences.css";
 | `bearing.css` | `.simt-bearing` | |
 | `preferences.css` | Reduced and static motion, and forced colors | Always, last |
 
-A sheet you leave out leaves its markup unstyled, so import the sheet of every component a page draws, including any inside another one, such as an action in a banner.
+Add `icons.css` for a page that draws [SIMT icons](#icons). A sheet you leave out leaves its markup unstyled, so import the sheet of every component a page draws, including any inside another one, such as an action in a banner.
 
 #### Component calls
 

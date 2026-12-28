@@ -1,10 +1,10 @@
 # SIMT Icons
 
-One family of light line icons, drawn for SIMT: one line that comes round without closing and turns inward to become a part of the icon. Each icon is held as a drawing and resolved into plain SVG path data, with no dependencies, dashes, masks or transforms. `names.json` lists every icon of the set and what the apps called it when the set was drawn. All of them are shown at https://design.simt.app/icons.
+One family of light line icons, drawn for SIMT: one line that comes round without closing and turns inward to become a part of the icon. Each icon is held as a drawing and resolved into plain SVG path data, with no dashes, masks or transforms. The set is one alphabetical list, without groups. `names.json` lists every icon of it and what the apps called it when the set was drawn. All of them are shown at https://design.simt.app/icons.
 
 ## Taking an icon
 
-The package is private and is not on npm. A product takes an icon in one of these ways:
+An app or a site takes an icon from the library for its platform, generated from this package: [`app.simt:app-icons`](../app-icons/Module.md) for Compose and Android resources, or [`@simt-dev/web-ui/icons`](../web-ui/README.md#icons) for the web. This package itself is private and is not on npm. Where neither library fits, take the drawing:
 
 - On [the Icons page](https://design.simt.app/icons), open an icon to copy its SVG or paths, or to download its SVG.
 - Download all icons from the same page: a ZIP with the SVGs at rest and selected, the JSON and the license.
@@ -33,6 +33,17 @@ The dot is never shown alone: say the same in text, and expose selection as stat
 ## Right to left
 
 An icon with `mirror` set points somewhere, so a right-to-left layout flips it horizontally. Every other icon stays as drawn. `iconSvg` does not flip; the product does.
+
+## Adding an icon
+
+A product that lacks an icon adds it here; it does not borrow one.
+
+1. Draw it, as [below](#drawing-an-icon).
+2. Add its name, and what the apps call it, to `names.json`.
+3. Regenerate the libraries: `node web-ui/scripts/generate-icons.mjs` and `node app-icons/scripts/generate.js`.
+4. Look at it in [the sheet](#looking-at-it), then run `npm --prefix simt-icons run check`, `npm --prefix web-ui run check` and `./gradlew :app-icons:check`. A new or changed public property also needs `./gradlew :app-icons:updateKotlinAbi`.
+
+The drawing has to be original: the family's own, never copied or traced, and no closer to the Lucide or Material icon of the same meaning than the limit of 0.85 in [plan 0007](../docs/plans/0007-simt-icon-set.md), bare signs such as a plus aside.
 
 ## Drawing an icon
 

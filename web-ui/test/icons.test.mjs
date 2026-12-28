@@ -118,6 +118,12 @@ describe("drawing an icon", () => {
     assert.doesNotMatch(titled, /aria-hidden/);
   });
 
+  it("says so when it is given no icon, as a misspelt name gives", () => {
+    const missing = { name: "TypeError", message: /No icon was given.*exports of @simt-dev\/web-ui\/icons/ };
+    assert.throws(() => iconSvg(data.arrowRihgt), missing);
+    assert.throws(() => iconElement(fakeDocument(), data.arrowRihgt), missing);
+  });
+
   it("escapes what a caller gives it", () => {
     const markup = iconSvg(data.search, { title: 'a <b> & "c"', className: 'x" onload="y' });
     assert.match(markup, /<title>a &lt;b&gt; &amp; &quot;c&quot;<\/title>/);
@@ -129,6 +135,17 @@ describe("drawing an icon", () => {
     assert.match(iconSvg(data.arrowLeft), /data-simt-mirror=""/);
     assert.doesNotMatch(iconSvg(data.search), /data-simt-mirror/);
     for (const { name, mirror } of icons) assert.equal(Boolean(drawings[exportName(name)].mirror), mirror, name);
+  });
+
+  it("flips a marked icon by the nearest dir attribute, in the same way in every sheet", () => {
+    const sheet = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
+    for (const [name, selector] of [["icons/icons.css", "[data-simt-mirror]"], ["styles.css", ".button .icon--flip[data-simt-mirror]"]]) {
+      const css = sheet(name);
+      assert(css.includes('[dir="ltr"] { --simt-icon-flip: 1; }\n[dir="rtl"] { --simt-icon-flip: -1; }'), name);
+      assert(css.includes(`\n${selector} {\n  scale: var(--simt-icon-flip, 1) 1;\n}`), name);
+      // A minifier rewrites :dir() into a list of languages, which is another rule.
+      assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /:dir\(/, name);
+    }
   });
 
   it("draws the dot only on a status icon, coloured by the caller or the stylesheet", () => {

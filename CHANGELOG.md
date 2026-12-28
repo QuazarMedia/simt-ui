@@ -33,18 +33,26 @@
 - Kept source/history auditing fail-closed while narrowly exempting one reviewed historical generated hook blob from only the personal-path category by its exact SHA-256 digest. No credential, private-key or forbidden-file category is exempt.
 - Documented the remaining release blockers: protect the existing `release` environment, move repository-scoped Central/signing secrets into it, and enable the missing GitHub repository security controls.
 
-## app-ui Unreleased
+## app-ui 0.4.0 — 2026-12-28
+
+Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for the first time, at the same version.
 
 ### Added
 
+- SIMT Icons as a Compose library, `app.simt:app-icons`, part of the API of `app-ui`: 286 icons as `SimtIcons.X`, their selected drawings as `SimtIcons.Selected.X`, drawings with room for a status dot (`SimtIcons.Status`, `SimtIcons.StatusSelected`) with `Modifier.simtStatusDot`, the heavier line below 20 dp through `ImageVector.forIconSize`, and Android drawables `R.drawable.simt_*` for the places that take only a resource. It depends on Compose UI alone, so a watch app can use it.
+- `SimtIcon`: draws an icon at a size with the line that size needs.
 - `ChoiceCard`: a large button for a start screen where a person picks one of a few things, with an icon, a title and one line that says what it means.
 - `RadarScope` in `components/instruments`: a radar dial with one sweeping beam that composes, measures and redraws nothing while it turns, and stands still without a search, in the reduced and static tiers, with animations removed and while the app is paused.
 - `app.simt:app-motion`, a module without Material for the SIMT Design springs, motion tiers, haptics, `rememberAngleFollower` and `rememberDetentScale`, so a watch app can use them. They moved from `app-ui`, which now exposes `app-motion` as part of its API: packages, names and behaviour are unchanged. Both are published together at the same version.
 - `rememberSystemCosmosTier()` (Android) in `app-motion`: the lowest motion tier that removed animations, battery saver and heat allow, followed while the lifecycle is started.
 - `TopOverlayToolAction`: a tool of `TopOverlayHeader` that is an action and no switch. `TopOverlayToolToggle` has a new `isAction` for it.
+- `SimtIconButton`: an icon button with one `label`, read by a screen reader and shown on a long press.
 
 ### Changed
 
+- **Breaking:** the Material icons no longer arrive through `app-ui`. An app that imports `androidx.compose.material.icons` declares that dependency itself, or takes the icons from `SimtIcons`.
+- **Breaking:** every component draws SIMT Icons, so screens look different and screenshot tests need new references. The default values of icon parameters are now SIMT icons.
+- **Recompile:** `TopOverlayToolToggle` (its new `isAction`) and `ActionListDialog` (its new `header`) keep their source calls but not their binary signatures. A library built against 0.3.0 that calls them has to be rebuilt.
 - `ActionListDialog` takes a `header` that stands above its list, scrolls when it does not fit, and its rows are buttons of at least 48 dp.
 - The arrow of `ScrollEdgeEffect`, and so of `WindowedList` and every other list that uses it, moves out and back once when it appears and then stands still. It used to swing for as long as it was shown, which kept a page drawing while nobody touched it.
 - `CosmosBackground` moves only for `CosmosVariant.Home` and `CosmosVariant.Gate`. `Panel` and `Dialog` show a still sky and ask for no frames.
@@ -52,6 +60,9 @@
 - A light theme carries no stars. `CosmosBackground` shows the flat `background` colour, with a still, faint haze at the top of `Home` and `Gate`, and asks for no frames; `CosmosSpecks`, and so the wave field and the bursts, draws no specks. The new `ColorScheme.isLight` is the test for a light scheme. Dark themes look as before.
 - In a light theme `DoubleLabelSwitch` has a solid `primary` thumb and a readable inactive label, and `VerticalTwinControl` is a neutral surface with a hairline instead of a lilac gradient.
 - In a light theme `Modifier.canopyGlass`, and so every dialog, sheet, toast and panel that uses it, and the `AppSelectField` menu are solid `surface`: what lies behind no longer shows through. The limits of `NumberStepperField` are readable there (at least 4.5:1). Dark themes look as before.
+- The icon buttons of dialogs, headers, banners, fields and cards show their name on a long press.
+- `UpdateCheckResult` has a third result, `NoUpdate`, for a store that answered with nothing to install, including a newer version that is not allowed as an immediate update. `Unavailable` now means only that the check could not establish an answer. An exhaustive `when` over the results needs the new branch.
+- `TopOverlayHeader` shows at most two buttons at its end. With three tools or more, the first one stays and a "More tools" menu lists the others with their icon, name and state.
 
 ### Fixed
 
@@ -60,6 +71,20 @@
 - In a red theme every star of `CosmosBackground` is red, whatever `accentColor` says, so a night mode keeps dark adaptation. They used to be white and amber.
 - `PromptDialog` keeps a half-typed text and a closed hint when the activity is rebuilt, as after a turn of the phone.
 - `rememberGoogleSignInLauncher` holds the orientation while a sign-in runs, so a turn of the phone no longer ends it.
+- `EditableItemCard`: a long press on Edit, Delete or the view button shows its name. The button inside took the press before.
+
+## web-ui 0.4.0 — 2026-12-28
+
+### Added
+
+- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 286 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations, and a bundle holds only the icons it imports.
+
+### Changed
+
+- **Breaking:** the select, the scroll-to-top button, the dialogs, the toasts and the readings draw SIMT Icons, so their glyphs look different and their lines are thinner.
+- **Breaking:** the sheets paint a glyph only if it has no `stroke` attribute (`svg:not([stroke])`), so a SIMT icon keeps its own paint. An SVG of your own with a `stroke` attribute no longer gets the sheet's `fill`, `stroke-width` or line caps, and the selects no longer paint any `svg` inside them.
+- `components.css` now brings `icons.css`. A page that imports single component sheets and draws icons imports `icons.css` too.
+- A SIMT icon marked for mirroring, also the arrow of `.button .icon--flip`, follows the nearest `dir="ltr"` or `dir="rtl"` attribute.
 
 ## web-ui 0.3.0 — 2026-12-25
 
@@ -238,22 +263,6 @@
 ### Fixed
 
 - Corrected the FontTools license name-table keys and canonical Google Fonts copyright/OFL declarations so the parametric source build and integrity checks pass.
-
-## app-ui Unreleased
-
-### Added
-
-- `SimtIconButton`: an icon button with one `label`, read by a screen reader and shown on a long press.
-
-### Changed
-
-- The icon buttons of dialogs, headers, banners, fields and cards show their name on a long press.
-- `UpdateCheckResult` has a third result, `NoUpdate`, for a store that answered with nothing to install, including a newer version that is not allowed as an immediate update. `Unavailable` now means only that the check could not establish an answer. An exhaustive `when` over the results needs the new branch.
-- `TopOverlayHeader` shows at most two buttons at its end. With three tools or more, the first one stays and a "More tools" menu lists the others with their icon, name and state.
-
-### Fixed
-
-- `EditableItemCard`: a long press on Edit, Delete or the view button shows its name. The button inside took the press before.
 
 ## app-ui 0.3.0 — 2026-12-25
 

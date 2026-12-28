@@ -150,6 +150,7 @@ abstract class ConsumerSmokeChecks {
     @Test
     fun listTooltipAndCountdownInteractInConsumer() {
         content("en")
+        compose.onNodeWithContentDescription("Synthetic icon").assertIsDisplayed()
         compose.onNodeWithTag("list").performScrollTo()
         compose.onNode(hasScrollToIndexAction()).performScrollToIndex(19)
         compose.onNodeWithText("Row 19").performTouchInput { click() }

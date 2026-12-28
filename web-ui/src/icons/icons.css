@@ -9,10 +9,15 @@
   --simt-icon-line-small: 1.65;
 }
 
-/* `:dir()` follows the direction an icon really has, so a left-to-right part of
-   a right-to-left page is left alone, which a [dir="rtl"] ancestor cannot tell. */
-[data-simt-mirror]:dir(rtl) {
-  scale: -1 1;
+/* An icon that points somewhere is flipped by the nearest `dir` attribute, its
+   own included, so a left-to-right part of a right-to-left page is left alone.
+   Not `:dir()`: browsers before Chrome 120 and Safari 16.4 lack it, and CSS
+   minifiers rewrite it into a list of languages. `dir="auto"` and the CSS
+   `direction` property are not followed. */
+[dir="ltr"] { --simt-icon-flip: 1; }
+[dir="rtl"] { --simt-icon-flip: -1; }
+[data-simt-mirror] {
+  scale: var(--simt-icon-flip, 1) 1;
 }
 
 /* A control that holds both drawings of its icon shows the selected one while

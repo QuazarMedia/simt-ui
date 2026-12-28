@@ -13,6 +13,7 @@ function stateOf({ paths, dots, status: dot, selected: on }, selected) {
 
 /** `draw` for a generated icon, with what every web drawing carries. */
 export function drawIcon(icon, { selected = false, className, ...options } = {}) {
+  if (!icon) throw new TypeError("No icon was given. Names are the exports of @simt-dev/web-ui/icons.");
   const drawing = draw(style, stateOf(icon, selected), options);
   Object.assign(drawing.attributes, {
     focusable: "false",

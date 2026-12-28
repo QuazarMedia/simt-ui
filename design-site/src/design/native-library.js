@@ -15,7 +15,7 @@ const repositoryPath = (root, path) => {
   }
   return value;
 };
-const versionFromGradle = (packageRoot, metadata) => {
+export const versionFromGradle = (packageRoot, metadata = {}) => {
   const file = resolve(packageRoot, metadata.versionFile ?? '../gradle.properties');
   const property = metadata.versionProperty ?? 'VERSION_NAME';
   const match = readFileSync(file, 'utf8').match(new RegExp(`^${property}=(.*)$`, 'm'));
