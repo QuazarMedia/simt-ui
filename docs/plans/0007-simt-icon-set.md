@@ -48,15 +48,15 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | IC01 | The `simt-icons` package: names, geometry, states, SVG and contact sheet | package | L | `simt-icons/` | — | Complete | 16c3e25fdeb1138b0c0f6fe520a0ccea1920f21c |
 | IC02 | C25 names SIMT Icons as the icon family | spec | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | — | Complete | dbbbacabd27e66e2a8a87aca4bba37b8cd39f911 |
-| IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | Queued | — |
-| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01 | Queued | — |
-| IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Queued | — |
-| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01 | Queued | — |
-| IC07 | Draw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC01 | Queued | — |
-| IC08 | Draw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC01 | Queued | — |
-| IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01 | Queued | — |
-| IC10 | Draw the icons t-z (39) | draw-t-z | M | `simt-icons/src/drawings/t-z.js` | IC01 | Queued | — |
-| IC11 | The Icons page and its tab before Lab | page | L | `design-site/` | IC01 | Queued | — |
+| IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | In progress | — |
+| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01 | In progress | — |
+| IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Complete | 7c2f064dd299c9d4847fbe0e57aa47cb1238c25c |
+| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01 | In progress | — |
+| IC07 | Draw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC01 | In progress | — |
+| IC08 | Draw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC01 | In progress | — |
+| IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01 | In progress | — |
+| IC10 | Draw the icons t-z (39) | draw-t-z | M | `simt-icons/src/drawings/t-z.js` | IC01 | In progress | — |
+| IC11 | The Icons page and its tab before Lab | page | L | `design-site/` | IC01 | In progress | — |
 | IC12 | Hold the set complete and document it | package | S | `simt-icons/tests/complete.test.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md` | IC03, IC04, IC05, IC06, IC07, IC08, IC09, IC10, IC02, IC11 | Queued | — |
 
 ### IC01 — The `simt-icons` package: names, geometry, states, SVG and contact sheet
