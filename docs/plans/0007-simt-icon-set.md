@@ -46,8 +46,8 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| IC01 | The `simt-icons` package: names, geometry, states, SVG and contact sheet | package | L | `simt-icons/` | — | Queued | — |
-| IC02 | C25 names SIMT Icons as the icon family | spec | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | — | Queued | — |
+| IC01 | The `simt-icons` package: names, geometry, states, SVG and contact sheet | package | L | `simt-icons/` | — | In progress | — |
+| IC02 | C25 names SIMT Icons as the icon family | spec | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | — | In progress | — |
 | IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | Queued | — |
 | IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01 | Queued | — |
 | IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Queued | — |
@@ -78,9 +78,9 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 **Accept.** C25 names the set, its grid, its two line weights, the opening, the selected state, what the dot may mean and that a surface never mixes two families; it is declared normative, the release notes say so, and the note and comment that called it unchanged are corrected. The images and diagrams clauses keep their words.
 
-**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`
+**Files.** `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js`
 
-**Verify.** `npm --prefix design-spec run check`
+**Verify.** `npm --prefix design-spec run check`, `npm --prefix design-site run build`, then `npm --prefix design-site run check`
 
 ### IC03 — Draw the icons a-b (33)
 
