@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.SteadyControl
 import app.simt.ui.effects.gradualSize
 import app.simt.ui.effects.steadied
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.internal.Overhang
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
@@ -237,7 +235,7 @@ public fun NumberStepperField(
                         enabled = enabled && canIncrement,
                         icon = {
                             Icon(
-                                imageVector = Icons.Filled.KeyboardArrowUp,
+                                imageVector = SimtIcons.ChevronUp,
                                 contentDescription = stringResource(Res.string.simt_ui_stepper_increment_fmt, label),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -251,7 +249,7 @@ public fun NumberStepperField(
                         enabled = enabled && canDecrement,
                         icon = {
                             Icon(
-                                imageVector = Icons.Filled.KeyboardArrowDown,
+                                imageVector = SimtIcons.ChevronDown,
                                 contentDescription = stringResource(Res.string.simt_ui_stepper_decrement_fmt, label),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

@@ -8,12 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,7 +25,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.GradientDivider
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_confirm
@@ -146,7 +144,7 @@ public fun ActionListDialog(
         ConfirmDialog(
             onDismissRequest = { pendingConfirm = null },
             title = pending.label,
-            titleIcon = if (pending.isDestructive) Icons.Default.Delete else pending.icon,
+            titleIcon = if (pending.isDestructive) SimtIcons.Trash else pending.icon,
             titleIconTint = if (pending.isDestructive) MaterialTheme.colorScheme.error else null,
             text = pending.confirmMessage,
             confirmLabel = confirmLabel,
@@ -188,11 +186,11 @@ private fun BulkActionList(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x16),
             ) {
-                Icon(
-                    imageVector = action.icon,
+                SimtIcon(
+                    icon = action.icon,
                     contentDescription = null,
+                    size = 20.dp,
                     tint = tint,
-                    modifier = Modifier.size(20.dp),
                 )
                 Text(
                     text = action.label,

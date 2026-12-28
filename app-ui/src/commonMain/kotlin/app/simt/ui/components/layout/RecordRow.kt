@@ -10,9 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 import kotlin.math.max
 
@@ -167,11 +166,12 @@ private fun RecordText(
                 if (supportingText != null || sign != null) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (sign != null) {
-                            Icon(
-                                imageVector = sign.icon,
+                            SimtIcon(
+                                icon = sign.icon,
                                 contentDescription = sign.label,
+                                modifier = Modifier.padding(end = SimtSpacing.x4),
+                                size = 16.dp,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(end = SimtSpacing.x4).size(16.dp),
                             )
                         }
                         if (supportingText != null) {

@@ -5,9 +5,6 @@ import android.view.View
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -67,8 +65,8 @@ class SwipeActionsTest {
 
     private fun actions(row: Int) =
         listOf(
-            RowAction("Share", Icons.Default.Share) { ran.add("share $row") },
-            RowAction("Delete", Icons.Default.Delete, isDestructive = true) { ran.add("delete $row") },
+            RowAction("Share", SimtIcons.Share) { ran.add("share $row") },
+            RowAction("Delete", SimtIcons.Trash, isDestructive = true) { ran.add("delete $row") },
         )
 
     private fun show(

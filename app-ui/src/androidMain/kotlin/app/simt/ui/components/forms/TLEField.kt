@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,6 +27,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.sp
 import app.simt.ui.components.buttons.SimtIconButton
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_clear
 import app.simt.ui.resources.simt_ui_cd_paste
@@ -199,7 +197,7 @@ public fun TLEField(
                 modifier = Modifier.padding(end = SimtSpacing.x4),
             ) {
                 SimtIconButton(
-                    icon = Icons.Default.ContentPaste,
+                    icon = SimtIcons.Paste,
                     label = stringResource(Res.string.simt_ui_cd_paste),
                     onClick = {
                         val clip = clipboardManager.primaryClip
@@ -219,7 +217,7 @@ public fun TLEField(
                 )
 
                 SimtIconButton(
-                    icon = Icons.Default.Clear,
+                    icon = SimtIcons.Close,
                     label = stringResource(Res.string.simt_ui_cd_clear),
                     onClick = {
                         lastValidation = null

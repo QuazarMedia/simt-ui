@@ -1,9 +1,6 @@
 package app.simt.ui.components.layout
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +27,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -75,14 +73,14 @@ class RecordRowTest {
                         value = value,
                         leading = { Text("L", Modifier.size(40.dp).testTag("leading")) },
                         end = { TextButton(onClick = {}, modifier = Modifier.size(48.dp)) { Text("E") } },
-                        sign = RecordSign(Icons.Default.VisibilityOff, "Hidden"),
+                        sign = RecordSign(SimtIcons.EyeOff, "Hidden"),
                         selected = selected,
                         onLongClick = { longClicks++ },
                         contentDescription = description,
                         actions =
                             listOf(
-                                RowAction("Delete", Icons.Default.Delete) { ran++ },
-                                RowAction("Off", Icons.Default.Delete, enabled = false) {},
+                                RowAction("Delete", SimtIcons.Trash) { ran++ },
+                                RowAction("Off", SimtIcons.Trash, enabled = false) {},
                             ),
                     )
                 }

@@ -1,7 +1,5 @@
 package app.simt.ui.components.layout
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +39,7 @@ class LayoutPrimitivesTest {
                 InfoRow(
                     label = "Altitude",
                     value = "1,234 m",
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     modifier = Modifier.testTag("info"),
                     trailingContent = {
                         Button(onClick = { trailingCalls++ }) { Text("Details") }
@@ -65,7 +64,7 @@ class LayoutPrimitivesTest {
             MaterialTheme {
                 InfoRow(
                     label = "Open target",
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     modifier = Modifier.testTag("info"),
                     onClick = {
                         if (useSecond) secondCalls++ else firstCalls++
@@ -91,7 +90,7 @@ class LayoutPrimitivesTest {
         compose.setContent {
             MaterialTheme {
                 MetricBadge(
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     value = "1.2 km",
                     label = "Distance",
                     color = Color.Magenta,

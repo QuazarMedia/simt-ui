@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 
 /**
@@ -65,11 +65,11 @@ public fun InfoDialog(
                                 ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = titleIcon,
+                        SimtIcon(
+                            icon = titleIcon,
                             contentDescription = null,
+                            size = 18.dp,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp),
                         )
                     }
                     Spacer(modifier = Modifier.width(SimtSpacing.x8))

@@ -3,8 +3,6 @@ package app.simt.ui.components
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -32,6 +30,7 @@ import app.simt.ui.components.backgrounds.CosmosSpecks
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,7 +65,7 @@ class CosmosFxTest {
                     accent = Color.Cyan,
                     secondary = Color.Magenta,
                     active = active,
-                    icon = Icons.Rounded.Search,
+                    icon = SimtIcons.Search,
                 )
             }
         }
@@ -85,7 +84,7 @@ class CosmosFxTest {
                         accent = Color.Cyan,
                         secondary = Color.Magenta,
                         active = true,
-                        icon = Icons.Rounded.Search,
+                        icon = SimtIcons.Search,
                     )
                 }
             }

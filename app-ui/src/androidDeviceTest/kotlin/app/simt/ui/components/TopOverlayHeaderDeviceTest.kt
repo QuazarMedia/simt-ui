@@ -1,8 +1,5 @@
 package app.simt.ui.components
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -34,8 +32,8 @@ class TopOverlayHeaderDeviceTest {
                     applyTopInsets = false,
                     tools =
                         listOf(
-                            TopOverlayToolToggle(false, Icons.Default.Star, onClick = { calls.add("first:$it") }, contentDescription = "First"),
-                            TopOverlayToolToggle(true, Icons.Default.Info, onClick = { calls.add("second:$it") }, contentDescription = "Second"),
+                            TopOverlayToolToggle(false, SimtIcons.Star, onClick = { calls.add("first:$it") }, contentDescription = "First"),
+                            TopOverlayToolToggle(true, SimtIcons.Info, onClick = { calls.add("second:$it") }, contentDescription = "Second"),
                         ),
                 )
             }
@@ -75,7 +73,7 @@ class TopOverlayHeaderDeviceTest {
         var closes = 0
         val tool =
             mutableStateOf(
-                TopOverlayToolToggle(true, Icons.Default.Info, onClick = { original.add(it) }, contentDescription = "Tool", disabled = true),
+                TopOverlayToolToggle(true, SimtIcons.Info, onClick = { original.add(it) }, contentDescription = "Tool", disabled = true),
             )
         compose.setContent {
             MaterialTheme {

@@ -2,10 +2,6 @@ package app.simt.ui.components.buttons
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -25,6 +21,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -46,12 +43,12 @@ class RoundMultiButtonTest {
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
                     items =
                         listOf(
-                            RoundMultiButtonItem(Icons.Default.PhotoCamera, { calls++ }, "Camera"),
-                            RoundMultiButtonItem(Icons.Default.PhotoLibrary, {}, "Gallery"),
+                            RoundMultiButtonItem(SimtIcons.Camera, { calls++ }, "Camera"),
+                            RoundMultiButtonItem(SimtIcons.Images, {}, "Gallery"),
                         ),
                 )
             }
@@ -71,10 +68,10 @@ class RoundMultiButtonTest {
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
                     enabled = false,
-                    items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, { calls++ }, "Camera")),
+                    items = listOf(RoundMultiButtonItem(SimtIcons.Camera, { calls++ }, "Camera")),
                 )
             }
         }
@@ -89,7 +86,7 @@ class RoundMultiButtonTest {
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
                     items = emptyList(),
                 )
@@ -103,11 +100,11 @@ class RoundMultiButtonTest {
 
     @Test
     fun removingAllItemsCollapsesAnExpandedRoundMultiButton() {
-        var items by mutableStateOf(listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")))
+        var items by mutableStateOf(listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")))
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
                     items = items,
                 )
@@ -127,10 +124,10 @@ class RoundMultiButtonTest {
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
                     enabled = enabled,
-                    items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                    items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                 )
             }
         }
@@ -149,9 +146,9 @@ class RoundMultiButtonTest {
             CompositionLocalProvider(LocalUiMotionEnabled provides false) {
                 MaterialTheme {
                     RoundMultiButton(
-                        icon = Icons.Default.Add,
+                        icon = SimtIcons.Plus,
                         contentDescription = "Add image",
-                        items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                        items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                     )
                 }
             }
@@ -171,9 +168,9 @@ class RoundMultiButtonTest {
             MaterialTheme {
                 Box(modifier = Modifier.size(300.dp, 100.dp)) {
                     RoundMultiButton(
-                        icon = Icons.Default.Add,
+                        icon = SimtIcons.Plus,
                         contentDescription = "Add image",
-                        items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                        items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                         expandAxis = RoundMultiButtonExpandAxis.Horizontal,
                         expandDirection = RoundMultiButtonExpandDirection.Start,
                     )
@@ -193,9 +190,9 @@ class RoundMultiButtonTest {
             MaterialTheme {
                 Box(modifier = Modifier.size(300.dp, 100.dp)) {
                     RoundMultiButton(
-                        icon = Icons.Default.Add,
+                        icon = SimtIcons.Plus,
                         contentDescription = "Add image",
-                        items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                        items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                         expandAxis = RoundMultiButtonExpandAxis.Horizontal,
                         expandDirection = RoundMultiButtonExpandDirection.End,
                     )
@@ -216,9 +213,9 @@ class RoundMultiButtonTest {
                 MaterialTheme {
                     Box(modifier = Modifier.size(300.dp, 100.dp)) {
                         RoundMultiButton(
-                            icon = Icons.Default.Add,
+                            icon = SimtIcons.Plus,
                             contentDescription = "Add image",
-                            items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                            items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                             expandAxis = RoundMultiButtonExpandAxis.Horizontal,
                             expandDirection = RoundMultiButtonExpandDirection.Start,
                         )
@@ -238,9 +235,9 @@ class RoundMultiButtonTest {
         compose.setContent {
             MaterialTheme {
                 RoundMultiButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     contentDescription = "Add image",
-                    items = listOf(RoundMultiButtonItem(Icons.Default.PhotoCamera, {}, "Camera")),
+                    items = listOf(RoundMultiButtonItem(SimtIcons.Camera, {}, "Camera")),
                     expandDirection = RoundMultiButtonExpandDirection.Down,
                 )
             }

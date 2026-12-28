@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -49,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
@@ -331,7 +330,10 @@ private fun SwipeActionButton(
                     .heightIn(min = MIN_TARGET)
                     .padding(horizontal = SimtSpacing.x4, vertical = SimtSpacing.x8),
         ) {
-            Icon(action.icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            SimtIcon(
+                icon = action.icon,
+                contentDescription = null,
+            )
             Text(action.label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }
     }

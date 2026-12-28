@@ -130,13 +130,35 @@ tasks.register("checkSpacing") {
     }
 }
 
+tasks.register("checkIcons") {
+    group = "verification"
+    description = "Fails on an import of the Material icons: the libraries and the examples draw SIMT Icons."
+
+    val root = project.rootDir
+
+    doLast {
+        val violations =
+            (publishedLibraries.map { "$it/src" } + "examples")
+                .asSequence()
+                .flatMap { root.resolve(it).walkTopDown().onEnter { directory -> directory.name != "build" } }
+                .filter { it.isFile && it.extension == "kt" }
+                .filter { "androidx.compose.material.icons" in it.readText() }
+                .map { it.relativeTo(root).invariantSeparatorsPath }
+                .toSortedSet()
+
+        if (violations.isNotEmpty()) {
+            error("Use `SimtIcons` (app.simt.ui.icons), not the Material icons:\n" + violations.joinToString("\n") { " - $it" })
+        }
+    }
+}
+
 tasks.named("assemble") {
     dependsOn(":design-site:assemble")
 }
 
 tasks.named("check") {
     dependsOn(publishedLibraries.map { ":$it:check" })
-    dependsOn(":design-spec:check", ":design-site:check", ":web-ui:check", "checkSpacing", auditTests, sourceAudit)
+    dependsOn(":design-spec:check", ":design-site:check", ":web-ui:check", "checkSpacing", "checkIcons", auditTests, sourceAudit)
 }
 
 tasks.named("clean") {

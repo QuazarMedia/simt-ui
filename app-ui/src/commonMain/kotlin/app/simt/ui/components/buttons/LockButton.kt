@@ -8,10 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -22,7 +18,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltip
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_action_lock
 import app.simt.ui.resources.simt_ui_action_unlock
@@ -107,11 +105,10 @@ public fun LockButton(
                             shape = CircleShape,
                         ),
             ) {
-                Icon(
-                    imageVector = if (isLocked) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                SimtIcon(
+                    icon = if (isLocked) SimtIcons.Selected.Lock else SimtIcons.LockOpen,
                     contentDescription = description,
                     tint = iconColor,
-                    modifier = Modifier.size(24.dp),
                 )
             }
         }

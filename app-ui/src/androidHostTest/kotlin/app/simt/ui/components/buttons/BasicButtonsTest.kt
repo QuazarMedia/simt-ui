@@ -1,9 +1,6 @@
 package app.simt.ui.components.buttons
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,12 +38,12 @@ class BasicButtonsTest {
             MaterialTheme {
                 Row {
                     OverlayIconButton(
-                        icon = Icons.Default.Info,
+                        icon = SimtIcons.Info,
                         onClick = { enabledCalls++ },
                         contentDescription = "Enabled",
                     )
                     OverlayIconButton(
-                        icon = Icons.Default.Info,
+                        icon = SimtIcons.Info,
                         onClick = { disabledCalls++ },
                         enabled = false,
                         contentDescription = "Disabled",
@@ -70,7 +68,7 @@ class BasicButtonsTest {
         compose.setContent {
             MaterialTheme {
                 QuickActionButton(
-                    icon = Icons.Default.Star,
+                    icon = SimtIcons.Star,
                     label = "Scan",
                     onClick = { calls++ },
                     color = Color.Red,

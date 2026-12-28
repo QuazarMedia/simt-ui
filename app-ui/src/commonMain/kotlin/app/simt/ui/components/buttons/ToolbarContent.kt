@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +19,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 
 private enum class ToolbarSlot { MEASURE, PREFIX, ACTIONS, SUFFIX }
 
@@ -62,7 +61,7 @@ internal fun ToolbarContent(
                     if (hasEnds) {
                         IconLabelButton(
                             onClick = {},
-                            icon = Icons.Default.Menu,
+                            icon = SimtIcons.Menu,
                             label = "A",
                             color = Color.Transparent,
                             modifier = Modifier.clearAndSetSemantics {},

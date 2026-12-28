@@ -3,8 +3,6 @@ package app.simt.ui.components.layout
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +13,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 
 /** Displays a caller-owned metric value and label with a leading accent icon. */
@@ -31,11 +30,11 @@ public fun MetricBadge(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
     ) {
-        Icon(
-            imageVector = icon,
+        SimtIcon(
+            icon = icon,
             contentDescription = null,
+            size = 16.dp,
             tint = color.copy(alpha = 0.8f),
-            modifier = Modifier.size(16.dp),
         )
         Column {
             Text(

@@ -18,16 +18,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.SystemUpdateAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -48,7 +43,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_update_available_cancel
 import app.simt.ui.resources.simt_ui_update_available_description_fmt
@@ -127,7 +124,7 @@ public fun UpdateAvailableDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                UpdateDialogBanner(icon = Icons.Default.SystemUpdateAlt)
+                UpdateDialogBanner(icon = SimtIcons.Update)
 
                 Spacer(modifier = Modifier.height(SimtSpacing.x20))
 
@@ -177,10 +174,10 @@ public fun UpdateAvailableDialog(
                         modifier = Modifier.testTag("update_dialog_cancel").heightIn(min = 48.dp),
                         contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
+                        SimtIcon(
+                            icon = SimtIcons.Close,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.width(SimtSpacing.x8))
                         Text(stringResource(Res.string.simt_ui_update_available_cancel))
@@ -191,10 +188,10 @@ public fun UpdateAvailableDialog(
                         modifier = Modifier.testTag("update_dialog_update").heightIn(min = 48.dp),
                         contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.SystemUpdateAlt,
+                        SimtIcon(
+                            icon = SimtIcons.Update,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp),
+                            size = 18.dp,
                         )
                         Spacer(modifier = Modifier.width(SimtSpacing.x8))
                         Text(stringResource(Res.string.simt_ui_update_available_update))
@@ -256,11 +253,11 @@ private fun UpdateDialogBanner(
                     .background(brush = gradientBrush),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
+                size = ICON_SIZE_DP.dp,
                 tint = contentColor,
-                modifier = Modifier.size(ICON_SIZE_DP.dp),
             )
         }
         return
@@ -400,18 +397,18 @@ private fun UpdateDialogBanner(
         }
 
         // Central icon — pulse applied via graphicsLayer (skips composition & layout).
-        Icon(
-            imageVector = icon,
+        SimtIcon(
+            icon = icon,
             contentDescription = null,
-            tint = contentColor,
             modifier =
                 Modifier
-                    .size(ICON_SIZE_DP.dp)
                     .graphicsLayer {
                         val s = pulseState.value
                         scaleX = s
                         scaleY = s
                     },
+            size = ICON_SIZE_DP.dp,
+            tint = contentColor,
         )
     }
 }

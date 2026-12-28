@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -25,8 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.LongPressTooltip
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
 /** Optional leading action shown on [EditableItemCard] before the edit control. */
@@ -94,11 +92,10 @@ public fun EditableItemCard(
                     horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(
-                        imageVector = if (hasWarning) Icons.Default.WarningAmber else icon,
+                    SimtIcon(
+                        icon = if (hasWarning) SimtIcons.Warning else icon,
                         contentDescription = null,
                         tint = if (hasWarning) MaterialTheme.colorScheme.error else iconTint,
-                        modifier = Modifier.size(24.dp),
                     )
 
                     Column(
@@ -161,7 +158,7 @@ public fun EditableItemCard(
 
                 if (onStartEdit != null) {
                     SimtIconButton(
-                        icon = Icons.Default.Edit,
+                        icon = SimtIcons.Edit,
                         label = editLabel,
                         onClick = onStartEdit,
                         modifier = Modifier.size(48.dp),
@@ -177,7 +174,7 @@ public fun EditableItemCard(
 
                 if (onDelete != null) {
                     SimtIconButton(
-                        icon = Icons.Default.Delete,
+                        icon = SimtIcons.Trash,
                         label = deleteLabel,
                         onClick = onDelete,
                         modifier = Modifier.size(48.dp),

@@ -18,11 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.components.backgrounds.CosmosSpecks
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -150,11 +147,10 @@ public fun CosmosWaveField(
                         .background(surface.copy(alpha = 0.7f))
                         .border(1.dp, dominant.copy(alpha = 0.5f), CircleShape),
             ) {
-                Icon(
-                    imageVector = icon,
+                SimtIcon(
+                    icon = icon,
                     contentDescription = null,
                     tint = dominant,
-                    modifier = Modifier.size(24.dp),
                 )
             }
         }
@@ -241,11 +237,11 @@ public fun CosmosSuccessBurst(
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.95f), accent.copy(alpha = 0.6f)))),
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Check,
+            SimtIcon(
+                icon = SimtIcons.Check,
                 contentDescription = null,
+                size = 40.dp,
                 tint = Color.White,
-                modifier = Modifier.size(40.dp),
             )
         }
     }
@@ -347,11 +343,11 @@ public fun CosmosErrorBurst(
                     .clip(CircleShape)
                     .background(Brush.radialGradient(listOf(color.copy(alpha = 0.95f), color.copy(alpha = 0.6f)))),
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Close,
+            SimtIcon(
+                icon = SimtIcons.Close,
                 contentDescription = null,
+                size = 40.dp,
                 tint = Color.White,
-                modifier = Modifier.size(40.dp),
             )
         }
     }

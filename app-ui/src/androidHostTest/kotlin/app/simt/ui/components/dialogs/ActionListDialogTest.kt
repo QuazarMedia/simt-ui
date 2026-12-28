@@ -1,7 +1,5 @@
 package app.simt.ui.components.dialogs
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,7 +49,7 @@ class ActionListDialogTest {
     fun `dismissOnSelect defaults to true so existing actions still close the dialog`() {
         assertTrue(
             "the default must preserve the historical fire-then-dismiss behaviour",
-            ActionListItem(label = "Favorite", icon = Icons.Default.Star, onClick = {}).dismissOnSelect,
+            ActionListItem(label = "Favorite", icon = SimtIcons.Star, onClick = {}).dismissOnSelect,
         )
     }
 
@@ -62,7 +61,7 @@ class ActionListDialogTest {
             MaterialTheme {
                 ActionListDialog(
                     title = "Group actions",
-                    actions = listOf(ActionListItem(label = "Favorite", icon = Icons.Default.Star, onClick = { clicks++ })),
+                    actions = listOf(ActionListItem(label = "Favorite", icon = SimtIcons.Star, onClick = { clicks++ })),
                     onDismiss = { dismissals++ },
                 )
             }
@@ -85,7 +84,7 @@ class ActionListDialogTest {
                         listOf(
                             ActionListItem(
                                 label = "Set tag",
-                                icon = Icons.Default.Star,
+                                icon = SimtIcons.Star,
                                 dismissOnSelect = false,
                                 onClick = { clicks++ },
                             ),
@@ -111,7 +110,7 @@ class ActionListDialogTest {
                     title = "Sam",
                     actions =
                         List(12) { index ->
-                            ActionListItem(label = "Action $index", icon = Icons.Default.Star, onClick = { last = index })
+                            ActionListItem(label = "Action $index", icon = SimtIcons.Star, onClick = { last = index })
                         },
                     onDismiss = {},
                     header = { Button(onClick = { said++ }) { Text("Say hello") } },
@@ -135,7 +134,7 @@ class ActionListDialogTest {
             MaterialTheme {
                 ActionListDialog(
                     title = "Group actions",
-                    actions = listOf(ActionListItem(label = "Favorite", icon = Icons.Default.Star, enabled = false, onClick = {})),
+                    actions = listOf(ActionListItem(label = "Favorite", icon = SimtIcons.Star, enabled = false, onClick = {})),
                     onDismiss = {},
                 )
             }

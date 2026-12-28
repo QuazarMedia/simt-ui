@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -41,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import app.simt.ui.components.banners.InformationBanner
 import app.simt.ui.components.buttons.CancelLinkButton
 import app.simt.ui.components.dialogs.ContentDialog
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_back
 import app.simt.ui.resources.simt_ui_close
@@ -271,7 +270,7 @@ public fun PermissionGate(
                     if (!permissionsExplanation.isNullOrBlank() && showPermissionsExplanation) {
                         InformationBanner(
                             text = permissionsExplanation,
-                            icon = Icons.Default.Lock,
+                            icon = SimtIcons.Lock,
                             tintColor = iconTint,
                             backgroundColor = iconTint.copy(alpha = 0.1f),
                             onClose = { showPermissionsExplanation = false },

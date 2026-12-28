@@ -1,8 +1,5 @@
 package app.simt.ui.components.controls
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
@@ -28,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,8 +52,8 @@ class VerticalTwinControlTest {
             MaterialTheme {
                 minimumTarget = with(LocalDensity.current) { 48.dp.toPx() }
                 VerticalTwinControl(
-                    topIcon = Icons.Default.Add,
-                    bottomIcon = Icons.Default.Remove,
+                    topIcon = SimtIcons.Plus,
+                    bottomIcon = SimtIcons.Minus,
                     topContentDescription = "Zoom in",
                     bottomContentDescription = "Zoom out",
                     onTopClick = { topClicks++ },
@@ -90,8 +88,8 @@ class VerticalTwinControlTest {
         compose.setContent {
             MaterialTheme(colorScheme = colorScheme) {
                 VerticalTwinControl(
-                    topIcon = Icons.Default.Add,
-                    bottomIcon = Icons.Default.Remove,
+                    topIcon = SimtIcons.Plus,
+                    bottomIcon = SimtIcons.Minus,
                     topContentDescription = "Zoom in",
                     bottomContentDescription = "Zoom out",
                     onTopClick = {},
@@ -116,8 +114,8 @@ class VerticalTwinControlTest {
         compose.setContent {
             MaterialTheme {
                 VerticalTwinControl(
-                    topIcon = Icons.Default.Add,
-                    bottomIcon = Icons.Default.Remove,
+                    topIcon = SimtIcons.Plus,
+                    bottomIcon = SimtIcons.Minus,
                     topContentDescription = "Zoom in",
                     bottomContentDescription = "Zoom out",
                     onTopClick = { topClicks++ },
@@ -158,8 +156,8 @@ class VerticalTwinControlTest {
         compose.setContent {
             MaterialTheme {
                 VerticalTwinControl(
-                    topIcon = Icons.Default.Add,
-                    bottomIcon = Icons.Default.Remove,
+                    topIcon = SimtIcons.Plus,
+                    bottomIcon = SimtIcons.Minus,
                     topContentDescription = "Zoom in",
                     bottomContentDescription = "Zoom out",
                     onTopClick = { clicks++ },

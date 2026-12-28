@@ -12,6 +12,10 @@ public final class app/simt/ui/components/GradientDividerKt {
 	public static final fun GradientDivider-uFdPcIQ (Landroidx/compose/ui/Modifier;FFLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/SimtIconKt {
+	public static final fun SimtIcon-xfPyhaw (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Landroidx/compose/ui/Modifier;FJLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/TopOverlayHeaderColors {
 	public static final field $stable I
 	public synthetic fun <init> (JJJJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V

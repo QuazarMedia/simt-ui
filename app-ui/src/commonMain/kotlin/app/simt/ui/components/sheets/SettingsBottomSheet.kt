@@ -18,10 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -43,8 +40,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
 /** Theme-owned modal sheet for live settings with caller-owned header, accent and content. */
@@ -55,7 +54,7 @@ public fun SettingsBottomSheet(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     overline: String? = null,
-    titleIcon: ImageVector? = Icons.Default.Settings,
+    titleIcon: ImageVector? = SimtIcons.Settings,
     accentColor: Color = MaterialTheme.colorScheme.secondary,
     skipPartiallyExpanded: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -217,11 +216,11 @@ private fun Header(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = titleIcon,
+                    SimtIcon(
+                        icon = titleIcon,
                         contentDescription = null,
+                        size = 18.dp,
                         tint = accentColor,
-                        modifier = Modifier.size(18.dp),
                     )
                 }
                 Spacer(modifier = Modifier.width(SimtSpacing.x4))

@@ -11,10 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,7 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.buttons.SimtIconButton
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_close
 import app.simt.ui.theme.SimtSpacing
@@ -47,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 public fun InformationBanner(
     text: String,
     title: String? = null,
-    icon: ImageVector = Icons.Default.Info,
+    icon: ImageVector = SimtIcons.Info,
     tintColor: Color,
     backgroundColor: Color,
     onClose: (() -> Unit)? = null,
@@ -65,11 +63,11 @@ public fun InformationBanner(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
             ) {
-                Icon(
-                    imageVector = icon,
+                SimtIcon(
+                    icon = icon,
                     contentDescription = null,
+                    size = 20.dp,
                     tint = tintColor,
-                    modifier = Modifier.size(20.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     if (title != null) {
@@ -90,7 +88,7 @@ public fun InformationBanner(
             }
             if (onClose != null) {
                 SimtIconButton(
-                    icon = Icons.Default.Close,
+                    icon = SimtIcons.Close,
                     label = stringResource(Res.string.simt_ui_close),
                     onClick = onClose,
                     modifier = Modifier.align(Alignment.TopEnd).padding(top = SimtSpacing.x4, end = SimtSpacing.x4).size(28.dp),

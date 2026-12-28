@@ -1,7 +1,5 @@
 package app.simt.ui.components.controls
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +32,7 @@ class MapToolboxTest {
         compose.setContent {
             MaterialTheme {
                 MapToolbox(contentColor = Color.Red) {
-                    MapControlButton(Icons.Default.Add, onClick = { pressed += "icon" }, contentDescription = "Closer")
+                    MapControlButton(SimtIcons.Plus, onClick = { pressed += "icon" }, contentDescription = "Closer")
                     MapControlButton(onClick = { pressed += "own" }, contentDescription = "Heading up") {
                         tint = LocalContentColor.current
                         Text("N")

@@ -1,9 +1,6 @@
 package app.simt.ui.components.layout
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -39,7 +37,7 @@ class EditableItemCardTest {
         compose.setContent {
             MaterialTheme {
                 EditableItemCard(
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     title = "Work",
                     subtitle = "4 targets",
                     description = "Private scope",
@@ -69,7 +67,7 @@ class EditableItemCardTest {
         compose.setContent {
             MaterialTheme {
                 EditableItemCard(
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     title = "Travel",
                     isEditing = false,
                     isEditEnabled = true,
@@ -80,7 +78,7 @@ class EditableItemCardTest {
                         EditableItemViewAction(
                             onClick = { calls.add("view") },
                             contentDescription = "View targets",
-                            icon = Icons.Default.LocationOn,
+                            icon = SimtIcons.Place,
                         ),
                     onTitleClick = { calls.add("title") },
                     titleClickLabel = "Show on map",
@@ -116,7 +114,7 @@ class EditableItemCardTest {
         compose.setContent {
             MaterialTheme {
                 EditableItemCard(
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     title = "Locked tag",
                     isEditing = false,
                     isEditEnabled = false,
@@ -127,7 +125,7 @@ class EditableItemCardTest {
                         EditableItemViewAction(
                             onClick = { viewCalls++ },
                             contentDescription = "View targets",
-                            icon = Icons.Default.LocationOn,
+                            icon = SimtIcons.Place,
                             enabled = false,
                         ),
                     onStartEdit = { editCalls++ },
@@ -155,7 +153,7 @@ class EditableItemCardTest {
         compose.setContent {
             MaterialTheme {
                 EditableItemCard(
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     title = "Hidden while editing",
                     isEditing = true,
                     isEditEnabled = true,

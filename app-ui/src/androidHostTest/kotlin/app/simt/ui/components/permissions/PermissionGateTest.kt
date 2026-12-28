@@ -1,7 +1,5 @@
 package app.simt.ui.components.permissions
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -9,6 +7,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +31,7 @@ class PermissionGateTest {
                 PermissionGate(
                     title = "AR measurement",
                     description = "Measure in augmented reality.",
-                    icon = Icons.Default.Lock,
+                    icon = SimtIcons.Lock,
                     iconTint = Color.Blue,
                     backgroundStyle = AnimatedDialogBackgroundStyle.Geometric,
                     requirements =
@@ -63,7 +62,7 @@ class PermissionGateTest {
                 PermissionGate(
                     title = "Camera access",
                     description = "Align your target with the stars.",
-                    icon = Icons.Default.Lock,
+                    icon = SimtIcons.Lock,
                     iconTint = Color.Blue,
                     backgroundStyle = AnimatedDialogBackgroundStyle.RadarSweep,
                     permissionsExplanation = "Used only while this screen is open.",
@@ -88,7 +87,7 @@ class PermissionGateTest {
                 PermissionGate(
                     title = "Bluetooth devices",
                     description = "",
-                    icon = Icons.Default.Lock,
+                    icon = SimtIcons.Lock,
                     iconTint = Color.Blue,
                     backgroundStyle = AnimatedDialogBackgroundStyle.NetworkGrid,
                     permissionsExplanation = "Sync with a paired watch.",

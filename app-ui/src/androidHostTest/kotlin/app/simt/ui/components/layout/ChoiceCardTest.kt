@@ -1,7 +1,5 @@
 package app.simt.ui.components.layout
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -25,6 +23,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,7 +60,7 @@ class ChoiceCardTest {
                     ChoiceCard(
                         title = CHOICE,
                         text = MEANING,
-                        icon = Icons.Default.Delete,
+                        icon = SimtIcons.Trash,
                         onClick = { clicks++ },
                         modifier = Modifier.testTag("card"),
                         enabled = enabled,

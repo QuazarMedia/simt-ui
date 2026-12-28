@@ -6,15 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.resources.simt_ui_close
@@ -42,7 +39,7 @@ public fun CancelLinkButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    icon: ImageVector? = Icons.Default.Close,
+    icon: ImageVector? = SimtIcons.Close,
     enabled: Boolean = true,
 ) {
     OutlinedButton(
@@ -52,10 +49,10 @@ public fun CancelLinkButton(
         contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
         if (icon != null) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Spacer(modifier = Modifier.width(SimtSpacing.x8))
         }
@@ -82,10 +79,10 @@ public fun CloseLinkButton(
         enabled = enabled,
         contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
-        Icon(
-            imageVector = Icons.Default.Close,
+        SimtIcon(
+            icon = SimtIcons.Close,
             contentDescription = null,
-            modifier = Modifier.size(18.dp),
+            size = 18.dp,
         )
         Spacer(modifier = Modifier.width(SimtSpacing.x8))
         Text(stringResource(Res.string.simt_ui_close))
@@ -106,7 +103,7 @@ public fun SaveButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     label: String? = null,
-    icon: ImageVector? = Icons.Default.Check,
+    icon: ImageVector? = SimtIcons.Check,
     enabled: Boolean = true,
     colors: ButtonColors? = null,
 ) {
@@ -121,10 +118,10 @@ public fun SaveButton(
         contentPadding = PaddingValues(horizontal = SimtSpacing.x16, vertical = SimtSpacing.x12),
     ) {
         if (icon != null) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp),
+                size = 18.dp,
             )
             Spacer(modifier = Modifier.width(SimtSpacing.x8))
         }

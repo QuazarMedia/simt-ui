@@ -18,16 +18,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -66,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtMotion
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_back
 import app.simt.ui.resources.simt_ui_close
@@ -219,7 +215,7 @@ public fun TopOverlayHeader(
             HeaderBar(
                 navigation = {
                     SimtIconButton(
-                        icon = if (navigation == TopOverlayNavigation.Back) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Close,
+                        icon = if (navigation == TopOverlayNavigation.Back) SimtIcons.ArrowLeft else SimtIcons.Close,
                         label = closeContentDescription,
                         onClick = onClose,
                         modifier = Modifier.size(TargetSize),
@@ -327,7 +323,17 @@ private fun HeaderTitle(
             }
         },
         // Without words: the button already says what a tap does.
-        trailing = trailingIcon?.let { { Icon(it, contentDescription = null, tint = colors.content, modifier = Modifier.size(GlyphSize)) } },
+        trailing =
+            trailingIcon?.let {
+                {
+                    SimtIcon(
+                        icon = it,
+                        contentDescription = null,
+                        size = GlyphSize,
+                        tint = colors.content,
+                    )
+                }
+            },
     )
 }
 
@@ -381,11 +387,11 @@ private fun HeaderTool(
             colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Transparent, contentColor = content),
         ) {
             Box(Modifier.size(DiscSize).then(disc), contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = tool.icon,
+                SimtIcon(
+                    icon = tool.icon,
                     contentDescription = tool.contentDescription,
+                    size = GlyphSize,
                     tint = if (tool.disabled) colors.content.copy(alpha = DISABLED_ALPHA) else tool.iconTint ?: content,
-                    modifier = Modifier.size(GlyphSize),
                 )
             }
         }
@@ -413,7 +419,7 @@ private fun HeaderToolMenu(
         HeaderTool(
             tool =
                 TopOverlayToolAction(
-                    icon = Icons.Default.MoreVert,
+                    icon = SimtIcons.More,
                     contentDescription = stringResource(Res.string.simt_ui_more_tools),
                     onClick = { isOpen = true },
                 ),
@@ -453,7 +459,13 @@ private fun HeaderMenuItem(
                 .semantics { if (tool.isAction) role = Role.Button else selected = tool.isOn }
                 .then(if (isLit) Modifier.background(colors.selectedTool) else Modifier),
         // Without words: the text beside it names the tool.
-        leadingIcon = { Icon(tool.icon, contentDescription = null, modifier = Modifier.size(GlyphSize)) },
+        leadingIcon = {
+            SimtIcon(
+                icon = tool.icon,
+                contentDescription = null,
+                size = GlyphSize,
+            )
+        },
         enabled = !tool.disabled,
         colors =
             MenuDefaults.itemColors(

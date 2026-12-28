@@ -5,8 +5,6 @@ import android.view.View
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
@@ -43,6 +41,7 @@ import app.simt.ui.components.instruments.ink
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -87,7 +86,7 @@ class SimtSegmentedButtonTest {
                         SimtSegmentedButton(
                             options =
                                 labels.mapIndexed { index, label ->
-                                    SimtSegment(label, badge = if (index == 2) ({ Icon(Icons.Default.Lock, "Locked") }) else null)
+                                    SimtSegment(label, badge = if (index == 2) ({ Icon(SimtIcons.Lock, "Locked") }) else null)
                                 },
                             selectedIndex = selected,
                             onSelect = {

@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +22,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -53,7 +52,7 @@ class LongPressTooltipTest {
                     Box(Modifier.weight(1f))
                     LongPressTooltip("Add", enabled = tooltipEnabled) {
                         IconButton(onClick = { clicks++ }, enabled = buttonEnabled, modifier = Modifier.size(48.dp).testTag("button")) {
-                            Icon(Icons.Default.Add, contentDescription = "Add")
+                            Icon(SimtIcons.Plus, contentDescription = "Add")
                         }
                     }
                 }
