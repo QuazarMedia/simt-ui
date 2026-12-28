@@ -1,20 +1,29 @@
 package app.simt.ui.components.forms
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -34,6 +43,7 @@ import app.simt.ui.resources.simt_ui_city_name
 import app.simt.ui.resources.simt_ui_country_code_label
 import org.jetbrains.compose.resources.stringResource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -638,5 +648,69 @@ class FormsTest {
             assertEquals(6, hours.value)
             assertEquals(9, minutes.value)
         }
+    }
+
+    @Test
+    fun aLightStepperHasReadableLimits() {
+        val colorScheme = stepperScheme(lightColorScheme())
+
+        val (limit, value) = stepperInk(colorScheme, enabled = true)
+
+        for (ground in listOf(colorScheme.surface, colorScheme.background)) {
+            val ratio = contrast(limit, ground)
+            assertTrue("contrast=$ratio", ratio >= 4.5f)
+        }
+        assertTrue("limit=$limit value=$value", contrast(limit, colorScheme.surface) < contrast(value, colorScheme.surface))
+    }
+
+    @Test
+    fun aDisabledLightStepperKeepsItsLimitsNoStrongerThanItsValue() {
+        val colorScheme = stepperScheme(lightColorScheme())
+
+        val (limit, value) = stepperInk(colorScheme, enabled = false)
+
+        assertTrue("limit=$limit value=$value", contrast(limit, colorScheme.surface) <= contrast(value, colorScheme.surface))
+    }
+
+    @Test
+    fun aDarkStepperKeepsItsHalfStrengthLimits() {
+        val colorScheme = darkColorScheme()
+
+        val (limit, _) = stepperInk(colorScheme, enabled = true)
+
+        val expected = colorScheme.onSurfaceVariant.copy(alpha = 0.5f).compositeOver(colorScheme.surface)
+        assertEquals(expected.luminance(), limit.luminance(), 0.01f)
+    }
+
+    private fun stepperScheme(base: ColorScheme): ColorScheme = base.copy(onSurfaceVariant = Color(0xFF4A3E36), surface = Color.White, background = Color(0xFFFBF8F4))
+
+    /** The strongest ink of the lower limit and of the value, on a stepper that lies on `surface`. */
+    private fun stepperInk(
+        colorScheme: ColorScheme,
+        enabled: Boolean,
+    ): Pair<Color, Color> {
+        compose.setContent {
+            MaterialTheme(colorScheme = colorScheme) {
+                Box(Modifier.background(colorScheme.surface)) {
+                    NumberStepperField(label = "Synthetic stepper", value = 88, onValueChange = {}, min = 11, enabled = enabled)
+                }
+            }
+        }
+
+        fun ink(text: String): Color {
+            val pixels = compose.onNodeWithText(text, useUnmergedTree = true).captureToImage().toPixelMap()
+            return (0 until pixels.width)
+                .flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+                .maxBy { contrast(it, colorScheme.surface) }
+        }
+        return ink("11 ≤") to ink("88")
+    }
+
+    private fun contrast(
+        first: Color,
+        second: Color,
+    ): Float {
+        val (darker, lighter) = listOf(first.luminance(), second.luminance()).sorted()
+        return (lighter + 0.05f) / (darker + 0.05f)
     }
 }

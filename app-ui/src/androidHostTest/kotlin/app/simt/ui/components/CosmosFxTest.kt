@@ -199,8 +199,7 @@ class CosmosFxTest {
             host.frames(5)
         }
 
-    private fun inkedPixels(picture: PixelMap): Int =
-        (0 until picture.height).sumOf { y -> (0 until picture.width).count { x -> picture[x, y].alpha > 0f } }
+    private fun inkedPixels(picture: PixelMap): Int = (0 until picture.height).sumOf { y -> (0 until picture.width).count { x -> picture[x, y].alpha > 0f } }
 
     private fun centralAccentPixels(tag: String): Int {
         val image = compose.onNodeWithTag(tag).captureToImage()

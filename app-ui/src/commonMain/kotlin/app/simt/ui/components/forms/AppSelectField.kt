@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.panelColor
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_selected
@@ -70,9 +71,9 @@ public data class AppSelectOption<T>(
  * exposed dropdown of [options]. Its outlined look mirrors the other form fields so it sits
  * naturally in settings sheets and forms.
  *
- * The dropdown popup follows the Cosmos design — a translucent canopy-glass panel with an
- * ember→violet gradient hairline border (mirroring `canopyGlass`) and the active option
- * accent-highlighted (tinted row, accent label, and check).
+ * The dropdown popup follows the Cosmos design — a canopy-glass panel (translucent in a dark theme,
+ * solid in a light one) with an ember→violet gradient hairline border (mirroring `canopyGlass`) and
+ * the active option accent-highlighted (tinted row, accent label, and check).
  *
  * The current selection is driven by [selected] (matched against [AppSelectOption.value]); pass
  * `null` to show [placeholder] — e.g. a "Custom" state where the bound values match no option.
@@ -120,7 +121,7 @@ public fun <T> AppSelectField(
 
     val colorScheme = MaterialTheme.colorScheme
     val accentColor = colorScheme.primary
-    // Cosmos "canopy glass" popup: a translucent surface + thin ember→violet gradient border,
+    // Cosmos "canopy glass" popup: the panel colour + thin ember→violet gradient border,
     // mirroring canopyGlass(). Deliberately no Material shadow — the Cosmos language uses borders,
     // not elevation, for depth, and an elevation blur gets re-rasterized into the menu's alpha layer
     // on every frame of its open animation (the main source of dropdown jank). Remembered so the
@@ -140,7 +141,7 @@ public fun <T> AppSelectField(
                     ),
             )
         }
-    val menuContainerColor = colorScheme.surface.copy(alpha = 0.97f)
+    val menuContainerColor = colorScheme.panelColor(darkAlpha = 0.97f)
     // Hoisted out of the option loop so a recomposition builds the two palettes once, not per row.
     val defaultItemColors = MenuDefaults.itemColors()
     val selectedItemColors =

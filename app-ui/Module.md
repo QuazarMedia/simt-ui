@@ -120,7 +120,7 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 ### Surfaces, banners, forms, buttons (commonMain)
 
-`CanopyGlass`, `GradientBackground` and `GradientDivider` are the glass/gradient surfaces; `InformationBanner` is a closable informational row; `DialogActionButtons` is the labeled action row with stable `modal_button_cancel` / `modal_button_save` test tags; `DataField` wraps a labeled input with error text. `DebouncedTextField`, `RadioOptionLine` and `SettingLine` complete the extracted basic form-control kit.
+`CanopyGlass`, `GradientBackground` and `GradientDivider` are the glass/gradient surfaces (in a light theme the canopy-glass panel is solid `surface`); `InformationBanner` is a closable informational row; `DialogActionButtons` is the labeled action row with stable `modal_button_cancel` / `modal_button_save` test tags; `DataField` wraps a labeled input with error text. `DebouncedTextField`, `RadioOptionLine` and `SettingLine` complete the extracted basic form-control kit.
 
 `OverlayIconButton`, `QuickActionButton`, `LockButton`, `FavoriteToggleButton`, `VisibilityToggleButton` and `BetaChip` retain caller-owned state, callbacks and Material3 styling. Toggle and lock descriptions are localized; favorite and visibility controls combine tap and long-press tooltip behavior without changing the caller's value directly.
 
