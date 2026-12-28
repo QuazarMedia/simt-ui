@@ -13,6 +13,7 @@ Status: **in progress**. Opened 2026-12-28 at the owner's direction: replace the
 ### Owner decisions
 
 - **Open orbit, with a status dot (2026-12-28).** One light line that never quite closes. Selecting an icon closes its orbit and tints it. A dot appears only for unread, live or online.
+- **Original drawings (2026-12-28).** "Don't copy designs from known designs, create better ones." The first drawings kept familiar outlines: 107 of 283 came out nearly the same as a Lucide icon when measured. The owner then approved the style in the drawing rules below on 27 samples, for the whole set. The first drawings of every range are replaced.
 - **One list.** The set is not classified by app or by topic. It is one alphabetical list and each app takes what it needs. The source files split it by first letter, for parallel work only.
 
 ### Constraints
@@ -26,21 +27,27 @@ Status: **in progress**. Opened 2026-12-28 at the owner's direction: replace the
 
 1. A 24 unit grid. The drawing, its line included, stays inside 1.5 to 22.5, and a circle that is the whole icon is r 9 on the centre.
 2. A 1.25 unit line, 1.65 below 20 px, with round caps and joins. No filled shape at rest, except a dot of r 1 or less where a line cannot say it.
-3. A closed main outline is the icon's **orbit**: one per icon. It opens by 3.6 units at the point nearest the status dot, or at a named point when that would cut the part that carries the meaning. An icon with no closed main outline has no orbit and no opening.
-4. Strokes that do not touch stay 2 units apart, so the icon holds at 16 px. Five strokes are usually enough.
-5. Corners are soft: r 2.5 to 3 on a box, about 0.7 on a point.
-6. An `-off` icon is its base icon, simplified if needed, with one diagonal from upper left to lower right and the base cut clear of it.
-7. A family (`place-*`, `cloud-*`, `user-*`, `calendar-*`) shares one base and puts its mark in one place.
+3. **One line that turns inward.** The main line comes round without closing, and its loose end becomes a part that carries meaning: a door, a clapper, a clock hand, an iris. A curl that means nothing is left out, and an icon has one at most.
+4. **Points like starlight.** A pointed thing (an arrowhead, a star, a roof, a peak, a needle) has sides that curve inward to a sharp tip.
+5. Selecting an icon draws the short stroke that closes the line, and tints what it encloses. The drawing stays the same one in every state.
+6. An icon whose line cannot turn inward keeps a closed outline, its **orbit**, that opens by 3.6 units at the point nearest the status dot or at a named point. An icon with no main outline has neither.
+7. Strokes that do not touch stay 2 units apart, so the icon holds at 16 px. Five strokes are usually enough.
+8. Corners are soft: r 2.5 to 3 on a box. Links between things are curves.
+9. An `-off` icon is its base icon, simplified if needed, with one diagonal from upper left to lower right and the base cut clear of it.
+10. A family (`place-*`, `cloud-*`, `user-*`, `calendar-*`) shares one base and puts its mark in one place.
+11. No drawing is traced from, or lands on, an icon of another family. Each range is measured against Lucide, the largest set on hand, after both are scaled to one box. A match of 0.85 or more is redrawn, unless the icon is a bare sign with one possible form (a plus, a minus, a ring).
 
 ## 3. Waves
 
 | Wave | Slices |
 | --- | --- |
 | **0: foundation** | IC01, IC02 |
-| **1: drawings and page** | IC03, IC04, IC05, IC06, IC07, IC08, IC09, IC10, IC11 |
-| **2: complete** | IC12 |
+| **1: first drawings, replaced** | IC03, IC05, IC07, IC08 |
+| **2: the approved style** | IC13 |
+| **3: drawings and page** | IC04, IC06, IC09, IC10, IC11, IC14, IC15, IC16, IC17 |
+| **4: complete** | IC12 |
 
-Wave 1 waits for IC01 because every drawing is written in its helpers and the page reads its index. IC12 is last because it asserts that the set is complete, which is true only once every drawing has landed.
+Wave 1 landed four ranges in the first style before the owner asked for original drawings. Wave 3 waits for IC13 because every drawing is written in its fields and helpers, and the page describes its rules. IC12 is last because it asserts that the set is complete, which is true only once every drawing has landed.
 
 ## 4. Tracker
 
@@ -49,15 +56,20 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 | IC01 | The `simt-icons` package: names, geometry, states, SVG and contact sheet | package | L | `simt-icons/` | — | Complete | 16c3e25fdeb1138b0c0f6fe520a0ccea1920f21c |
 | IC02 | C25 names SIMT Icons as the icon family | spec | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | — | Complete | dbbbacabd27e66e2a8a87aca4bba37b8cd39f911 |
 | IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | Complete | 6b5aa74ecf584cec54b6bb2934eeda2dc6050850 |
-| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01 | In progress | — |
+| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01, IC13 | In progress | — |
 | IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Complete | 7c2f064dd299c9d4847fbe0e57aa47cb1238c25c |
-| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01 | In progress | — |
+| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01, IC13 | In progress | — |
 | IC07 | Draw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC01 | Complete | fdce613eff33923ed2e2e9c1e6ef3e74d083ee9d |
 | IC08 | Draw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC01 | Complete | e5ed28a443a8b04bc2984c1800d1d512513c8a89 |
-| IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01 | In progress | — |
-| IC10 | Draw the icons t-z (39) | draw-t-z | M | `simt-icons/src/drawings/t-z.js` | IC01 | In progress | — |
-| IC11 | The Icons page and its tab before Lab | page | L | `design-site/` | IC01 | In progress | — |
-| IC12 | Hold the set complete and document it | package | S | `simt-icons/tests/complete.test.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md` | IC03, IC04, IC05, IC06, IC07, IC08, IC09, IC10, IC02, IC11 | Queued | — |
+| IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01, IC13 | In progress | — |
+| IC10 | Draw the icons t-z (39) | draw-t-z | M | `simt-icons/src/drawings/t-z.js` | IC01, IC13 | In progress | — |
+| IC11 | The Icons page and its tab before Lab | page | L | `design-site/` | IC01, IC13 | In progress | — |
+| IC12 | Hold the set complete and document it | package | S | `simt-icons/tests/complete.test.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md` | IC02, IC04, IC06, IC09, IC10, IC11, IC13, IC14, IC15, IC16, IC17 | Queued | — |
+| IC13 | The approved style: a line that turns inward, starlight points, 27 samples and C25 | package | M | `simt-icons/`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | IC01, IC02, IC03, IC05, IC07, IC08 | Queued | — |
+| IC14 | Redraw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC13 | Queued | — |
+| IC15 | Redraw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC13 | Queued | — |
+| IC16 | Redraw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC13 | Queued | — |
+| IC17 | Redraw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC13 | Queued | — |
 
 ### IC01 — The `simt-icons` package: names, geometry, states, SVG and contact sheet
 
@@ -96,7 +108,7 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 `cairn`, `calendar`, `calendar-clock`, `calendar-edit`, `calendar-off`, `calibrate`, `camera`, `camera-add`, `car`, `card`, `carousel`, `chat`, `chat-off`, `chats`, `check`, `check-all`, `check-circle`, `chevron-down`, `chevron-left`, `chevron-right`, `chevron-up`, `church`, `circle`, `clock`, `close`, `cloud`, `cloud-check`, `cloud-download`, `cloud-off`, `cloud-sync`, `cloud-upload`, `cluster`, `coffee`, `coin`, `compass`, `compass-off`, `copy`, `create`, `crop`, `crosshair`, `crown`.
 
-**Accept.** Every name above has a drawing in the file, the ones IC01 moved in included. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold. No drawing is traced from another icon family.
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
 
 **Files.** `simt-icons/src/drawings/c.js`
 
@@ -116,7 +128,7 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 `galaxy`, `gamepad`, `gauge`, `gift`, `globe`, `globe-search`, `grid`, `hand`, `hand-heart`, `headland`, `headphones`, `heart`, `heart-pulse`, `height`, `help`, `hike`, `history`, `home`, `hourglass`, `image`, `image-add`, `image-off`, `images`, `inbox`, `info`, `iris`, `kaaba`, `key`.
 
-**Accept.** Every name above has a drawing in the file, the ones IC01 moved in included. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold. No drawing is traced from another icon family.
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
 
 **Files.** `simt-icons/src/drawings/g-k.js`
 
@@ -146,7 +158,7 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 `qr-code`, `qr-scan`, `radar`, `redo`, `refresh`, `replay`, `rewind`, `rotate`, `route`, `ruler`, `run`, `satellite`, `save`, `scale`, `scan`, `scan-text`, `school`, `scroll`, `search`, `search-off`, `send`, `settings`, `shapes`, `share`, `shield`, `shield-alert`, `shield-check`, `shield-moon`, `shield-off`, `shuffle`, `signal`, `skip-back`, `skip-forward`, `smile-add`, `snowflake`, `sparkle`, `stairs`, `star`, `stone`, `stop`, `storm`, `sun`, `sunset`, `swap`, `swipe`, `swipe-up`, `sync-off`.
 
-**Accept.** Every name above has a drawing in the file, the ones IC01 moved in included. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold. No drawing is traced from another icon family.
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
 
 **Files.** `simt-icons/src/drawings/q-s.js`
 
@@ -156,7 +168,7 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 
 `tag`, `tag-off`, `tap`, `target`, `temple`, `terminal`, `text`, `text-rotate`, `thumbs-up`, `ticket`, `timer`, `trash`, `trash-all`, `trash-forever`, `trash-restore`, `treasure`, `tree`, `trophy`, `tune`, `undo`, `update`, `upload`, `user`, `user-add`, `user-block`, `user-check`, `user-circle`, `user-remove`, `volume`, `volume-off`, `walk`, `wall`, `warning`, `watch`, `waves`, `wifi`, `wrench`, `zoom-in`, `zoom-out`.
 
-**Accept.** Every name above has a drawing in the file, the ones IC01 moved in included. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold. No drawing is traced from another icon family.
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
 
 **Files.** `simt-icons/src/drawings/t-z.js`
 
@@ -183,3 +195,58 @@ Wave 1 waits for IC01 because every drawing is written in its helpers and the pa
 **Files.** `simt-icons/tests/complete.test.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md`
 
 **Verify.** `npm --prefix simt-icons run check`, `npm --prefix design-site run build`, then `npm --prefix design-site run check`
+
+### IC13 — The approved style: a line that turns inward, starlight points, 27 samples and C25
+
+A drawing may give its main line open, with the stroke that closes it. The 27 approved samples replace the drawings of the same names.
+
+**Accept.**
+
+- A drawing takes `line`, the open main line, and `closing`, the stroke that closes it. At rest the icon shows `line`; selected it shows `line` and `closing`, and tints `fill`. A `closing` without a `line`, a `line` beside an `orbit`, and a `closing` whose ends are not on the drawing are load errors.
+- `starlight`, `ripple`, `barbs` and `tick` are drawing helpers, and `SLASH` is the one stroke of every `-off` icon; each helper has a test.
+- The 27 samples draw as approved, in every state.
+- C25 describes the approved style and keeps its images and diagrams clauses. The release note and the README say the same.
+
+**Files.** `simt-icons/`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`
+
+**Verify.** `npm --prefix simt-icons run check`, `npm --prefix design-spec run check`
+
+### IC14 — Redraw the icons a-b (33)
+
+`accessibility`, `activity`, `airplane`, `alert`, `antenna`, `archive`, `area`, `arrow-down`, `arrow-left`, `arrow-right`, `arrow-up`, `arrow-up-right`, `attach`, `automatic`, `baby`, `badge-check`, `ban`, `bed`, `bell`, `bell-off`, `bell-ring`, `bicycle`, `bluetooth`, `bluetooth-off`, `bluetooth-search`, `board`, `boat`, `bolt`, `book`, `bookmark`, `briefcase`, `building`, `bus`.
+
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
+
+**Files.** `simt-icons/src/drawings/a-b.js`
+
+**Verify.** `npm --prefix simt-icons run check`, then `npm --prefix simt-icons run sheet -- --range a-b` reports no missing name, and the sheet is looked at.
+
+### IC15 — Redraw the icons d-f (28)
+
+`database`, `deselect`, `door`, `download`, `drafting`, `draw`, `drop`, `dumbbell`, `edit`, `enter`, `eraser`, `external`, `eye`, `eye-off`, `factory`, `fast-forward`, `file`, `file-check`, `file-down`, `filter`, `filter-off`, `finish`, `flag`, `flashlight`, `flashlight-off`, `focus`, `folder`, `food`.
+
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
+
+**Files.** `simt-icons/src/drawings/d-f.js`
+
+**Verify.** `npm --prefix simt-icons run check`, then `npm --prefix simt-icons run sheet -- --range d-f` reports no missing name, and the sheet is looked at.
+
+### IC16 — Redraw the icons l-m (35)
+
+`landmark`, `languages`, `layers`, `lightbulb`, `lighthouse`, `link`, `link-add`, `link-off`, `list`, `list-check`, `loader`, `locate`, `locate-off`, `locate-search`, `lock`, `lock-open`, `login`, `logout`, `mail`, `map`, `map-place`, `measure`, `megaphone`, `menu`, `merge`, `mic`, `minus`, `monitor`, `monitor-up`, `moon`, `more`, `mosque`, `mountain`, `move`, `music`.
+
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
+
+**Files.** `simt-icons/src/drawings/l-m.js`
+
+**Verify.** `npm --prefix simt-icons run check`, then `npm --prefix simt-icons run sheet -- --range l-m` reports no missing name, and the sheet is looked at.
+
+### IC17 — Redraw the icons n-p (32)
+
+`navigation`, `navigation-off`, `network`, `nfc`, `note`, `orbit`, `origin`, `palette`, `parking`, `paste`, `pause`, `paw`, `people`, `phone`, `phone-landscape`, `phone-ring`, `pin`, `pizza`, `place`, `place-add`, `place-edit`, `place-off`, `place-question`, `place-share`, `place-snap`, `place-wrong`, `planet`, `play`, `play-circle`, `plus`, `power`, `progress`.
+
+**Accept.** Every name above has a drawing in the approved style, and the approved samples in the file keep their geometry. Each reads as its name at 16 px and at 24 px, in the resting, selected and status states, on the contact sheet. The drawing rules of section 2 hold, the measured limit of rule 11 included.
+
+**Files.** `simt-icons/src/drawings/n-p.js`
+
+**Verify.** `npm --prefix simt-icons run check`, then `npm --prefix simt-icons run sheet -- --range n-p` reports no missing name, and the sheet is looked at.
