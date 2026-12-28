@@ -207,6 +207,7 @@
   "radar": ["Radar"],
   "redo": ["Redo"],
   "refresh": ["Refresh", "Sync", "Update", "RefreshCw"],
+  "repeat": ["Repeat", "Loop", "Autorenew", "EventRepeat", "AllInclusive"],
   "replay": ["Replay", "RestartAlt", "RotateCcw"],
   "rewind": ["FastRewind"],
   "rotate": ["RotateCw", "Rotate90DegreesCw"],

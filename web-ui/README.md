@@ -154,7 +154,7 @@ Leave out `size` when a stylesheet sizes the icon. The drawing is then marked `d
 .hero { --simt-icon-stroke: var(--simt-icon-line); }
 ```
 
-The rule has no specificity, so a `stroke-width` of your own wins. Without `icons.css` the regular line is drawn. With `size`, the line belongs to that size and the property is not read.
+The rule has no specificity, so a `stroke-width` of your own wins; inside `@layer`, set the property instead. Without `icons.css` the regular line is drawn. With `size`, the line belongs to that size and the property is not read.
 
 **Status dot.** A dot is only for unread, live or online. The same names in `@simt-dev/web-ui/icons/status` are the drawings with room for it, and carry the dot; say the same in text.
 

@@ -209,6 +209,7 @@ export declare const qrScan: SimtIconData;
 export declare const radar: SimtIconData;
 export declare const redo: SimtIconData;
 export declare const refresh: SimtIconData;
+export declare const repeat: SimtIconData;
 export declare const replay: SimtIconData;
 export declare const rewind: SimtIconData;
 export declare const rotate: SimtIconData;

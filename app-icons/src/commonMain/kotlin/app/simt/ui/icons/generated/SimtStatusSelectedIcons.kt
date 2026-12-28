@@ -1822,6 +1822,17 @@ public object SimtStatusSelectedIcons {
     public val Refresh: ImageVector
         get() = SimtIcons.Status.Refresh
 
+    private var _repeat: ImageVector? = null
+
+    /** @suppress */
+    public val Repeat: ImageVector
+        get() =
+            _repeat ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Repeat",
+                strokes = "M13.7 13.9C12.2 11.2 11 5.25 7.25 5.25C4.63 5.25 2.5 7.82 2.5 11C2.5 14.18 4.63 16.75 7.25 16.75C10.71 16.75 12.01 9.14 14.67 6.3M20.96 8.34C21.31 9.14 21.5 10.04 21.5 11C21.5 14.18 19.37 16.75 16.75 16.75L15.85 16.75M15.85 16.75C14.9 16.75 14.35 15.07 13.7 13.9M18.71 19.5C18.4 17.87 17.5 16.99 15.85 16.75C17.5 16.51 18.4 15.63 18.71 14",
+                tints = listOf("M13.7 13.9C12.2 11.2 11 5.25 7.25 5.25a4.75 5.75 0 0 0 0 11.5C11.5 16.75 12.5 5.25 16.75 5.25a4.75 5.75 0 0 1 0 11.5H15.85C14.9 16.75 14.35 15.07 13.7 13.9Z"),
+            ).also { _repeat = it }
+
     /** @suppress */
     public val Replay: ImageVector
         get() = SimtIcons.Status.Replay

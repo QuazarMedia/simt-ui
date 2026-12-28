@@ -69,7 +69,7 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 | LI07 | Partly cloudy and fog | weather | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI05, LI06 | Complete | 91c2f15d800fa806e76237e42a14a83f445ee828 |
 | LI08 | An arrow that points up, for a bearing to turn | heading | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI07 | Complete | a8a1b7ed6bc0227663e0f4f7c47d78fdc59d6765 |
 | LI09 | One web module per icon, and a line for icons sized by CSS | web | M | `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md` | LI08 | Complete | 7972fccf63cdd13a65d679100243df020d70f706 |
-| LI10 | An icon for what repeats | repeat | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `simt-icons/README.md`, `app-icons/`, `web-ui/src/icons/`, `web-ui/README.md`, `CHANGELOG.md` | LI09 | In progress | — |
+| LI10 | An icon for what repeats | repeat | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `simt-icons/README.md`, `app-icons/`, `web-ui/src/icons/`, `web-ui/README.md`, `CHANGELOG.md` | LI09 | Complete | 79133363e6b436174de0921cfb75af178cc7022b |
 | LI11 | A chosen option draws its selected icon | choice | S | `app-ui/src/`, `app-ui/api/` | LI03 | Complete | 29f7cd0bf216a5bfaa22e307c32c4bff5968ff7b |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
@@ -150,7 +150,7 @@ A bundler that splits an app by route puts a whole module in one chunk. With eve
 
 Space's satellite screen has a switch that keeps updating beside a button that refreshes once. Both had `refresh`, and nothing in the set says "this repeats", which schedules, recurring activities and playback need too.
 
-**Accept.** The set has `repeat`: one line that runs round and comes back to where it started, told from `refresh`, `replay`, `rotate`, `swap` and `loader` at 16 dp. It follows the drawing rules of plan 0007 and stays under its limit of 0.85 against Lucide and Material. The aliases are the names other sets use for it. The changelog names it together with the choice of LI11, and the libraries and the numbers in the documentation follow.
+**Accept.** The set has `repeat`: one line that runs round and comes back to where it started, told from `refresh`, `replay`, `rotate`, `swap` and `loader` at 16 dp. It follows the drawing rules of plan 0007 and stays under its limit of 0.85 against Lucide and Material. The aliases are the names other sets use for it. The changelog has the new count and the choice of LI11, and the libraries and the numbers in the documentation follow.
 
 **Files.** `simt-icons/names.json`, `simt-icons/src/drawings/`, `simt-icons/README.md`, `app-icons/`, `web-ui/src/icons/`, `web-ui/README.md`, `CHANGELOG.md`
 
