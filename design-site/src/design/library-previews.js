@@ -46,7 +46,10 @@ const previewChrome = (library) => `<header class="preview-header" data-header>
 </header>`;
 
 const packagePath = (value) => String(value).replace(/^\.\//, '');
-const sourceFiles = (packageRoot) => {
+// Modules a package declares as carried by the package alone are not published:
+// generated data its source publishes itself, and what a browser cannot load.
+const sourceFiles = (packageRoot, packageOnly = []) => {
+  const excluded = new Set(packageOnly.map(packagePath));
   const sourceRoot = resolve(packageRoot, 'src');
   const walk = (directory) =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -54,7 +57,7 @@ const sourceFiles = (packageRoot) => {
       return entry.isDirectory() ? walk(absolute) : [relative(sourceRoot, absolute).split('\\').join('/')];
     });
   return walk(sourceRoot)
-    .filter((path) => /\.(?:mjs|css)$/.test(path))
+    .filter((path) => /\.(?:mjs|css)$/.test(path) && !excluded.has(`src/${path}`))
     .sort();
 };
 const exportNames = (source) =>
@@ -100,7 +103,7 @@ async function loadLibrary(config) {
     native?.metadata ??
     JSON.parse(readFileSync(resolve(packageRoot, 'package.json'), 'utf8'));
   const manifest = native?.manifest ?? bindPackageManifest(rawManifest, metadata.name);
-  const files = native?.files ?? sourceFiles(packageRoot);
+  const files = native?.files ?? sourceFiles(packageRoot, metadata.packageOnly);
   const sources = native?.sources ?? new Map(
     files.map((path) => [path, readFileSync(resolve(packageRoot, 'src', path), 'utf8')]),
   );
@@ -219,7 +222,7 @@ export function libraryPageBody(library) {
       (feature) => `<article><span>${esc(feature)}</span><h3>${esc(featureLabels[feature] ?? feature)}</h3><p>${esc((featureExports[feature] ?? []).join(' + ') || 'Preview manifest behavior')}</p></article>`,
     )
     .join('')}</div></section>
-  <section class="library-section" id="source-coverage" aria-labelledby="coverage-title"><p class="eyebrow">AUTOMATIC COVERAGE</p><h2 id="coverage-title">New source appears without a template edit.</h2><p>The build publishes every <code>.mjs</code> and <code>.css</code> file under <code>src/</code>, lists every root export and compares declared CSS classes with the preview markup. A new component needs only a manifest entry; until then, its source remains visible in this coverage report.</p><div class="library-coverage"><div><strong>${coverage.classCount}</strong><span>CSS classes discovered</span></div><div><strong>${coverage.exports.length}</strong><span>Root exports discovered</span></div><div><strong>${library.files.length}</strong><span>Source files published</span></div></div><details><summary>Inspect undemonstrated surface</summary><h3>CSS classes</h3><p>${coverage.undemonstratedClasses.length ? coverage.undemonstratedClasses.map((name) => `<code>.${esc(name)}</code>`).join(' ') : 'Every declared class appears in the playground chrome or a component example.'}</p><h3>Root exports</h3><p>${coverage.undemonstratedExports.length ? coverage.undemonstratedExports.map((name) => `<code>${esc(name)}</code>`).join(' ') : 'Every root export is initialized by a playground feature.'}</p><h3>Source files</h3><ul>${library.files.map((path) => `<li><a href="/${library.route}/runtime/src/${esc(path)}" target="_blank" rel="noopener">src/${esc(path)}</a>${coverage.unreferencedFiles.includes(path) ? ' <span>not yet referenced by an example</span>' : ''}</li>`).join('')}</ul></details></section></main>`;
+  <section class="library-section" id="source-coverage" aria-labelledby="coverage-title"><p class="eyebrow">AUTOMATIC COVERAGE</p><h2 id="coverage-title">New source appears without a template edit.</h2><p>The build publishes every <code>.mjs</code> and <code>.css</code> file under <code>src/</code> but those the package declares as package only, lists every root export and compares declared CSS classes with the preview markup. A new component needs only a manifest entry; until then, its source remains visible in this coverage report.</p><div class="library-coverage"><div><strong>${coverage.classCount}</strong><span>CSS classes discovered</span></div><div><strong>${coverage.exports.length}</strong><span>Root exports discovered</span></div><div><strong>${library.files.length}</strong><span>Source files published</span></div></div><details><summary>Inspect undemonstrated surface</summary><h3>CSS classes</h3><p>${coverage.undemonstratedClasses.length ? coverage.undemonstratedClasses.map((name) => `<code>.${esc(name)}</code>`).join(' ') : 'Every declared class appears in the playground chrome or a component example.'}</p><h3>Root exports</h3><p>${coverage.undemonstratedExports.length ? coverage.undemonstratedExports.map((name) => `<code>${esc(name)}</code>`).join(' ') : 'Every root export is initialized by a playground feature.'}</p><h3>Source files</h3><ul>${library.files.map((path) => `<li><a href="/${library.route}/runtime/src/${esc(path)}" target="_blank" rel="noopener">src/${esc(path)}</a>${coverage.unreferencedFiles.includes(path) ? ' <span>not yet referenced by an example</span>' : ''}</li>`).join('')}</ul></details></section></main>`;
 }
 
 export function libraryPreviewDocument(library) {

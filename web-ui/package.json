@@ -26,7 +26,34 @@
     "./tokens.css": "./src/tokens.css",
     "./bootstrap": "./src/bootstrap.mjs",
     "./storage": "./src/storage.mjs",
+    "./icons": {
+      "types": "./src/icons/index.d.mts",
+      "default": "./src/icons/index.mjs"
+    },
+    "./icons/status": {
+      "types": "./src/icons/status.d.mts",
+      "default": "./src/icons/status.mjs"
+    },
+    "./icons/react": {
+      "types": "./src/icons/react.d.mts",
+      "default": "./src/icons/react.mjs"
+    },
+    "./icons.css": "./src/icons/icons.css",
     "./package.json": "./package.json"
+  },
+  "packageOnly": [
+    "./src/icons/data.mjs",
+    "./src/icons/index.mjs",
+    "./src/icons/react.mjs",
+    "./src/icons/status.mjs"
+  ],
+  "peerDependencies": {
+    "react": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "sideEffects": [
     "**/*.css"

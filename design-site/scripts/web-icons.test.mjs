@@ -1,0 +1,102 @@
+// What a consumer of web-ui's icons gets from its bundler and from React. The
+// tools for both are installed here: web-ui itself has no dependencies.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'esbuild';
+
+const webUi = fileURLToPath(new URL('../../web-ui', import.meta.url));
+const installed = fileURLToPath(new URL('../node_modules', import.meta.url));
+const require = createRequire(import.meta.url);
+
+const bundle = async (contents, options) => {
+  const result = await build({
+    stdin: { contents, resolveDir: webUi },
+    bundle: true,
+    minify: true,
+    format: 'esm',
+    write: false,
+    logLevel: 'silent',
+    ...options,
+  });
+  return result.outputFiles[0].text;
+};
+
+const icons = await import('../../web-ui/src/icons/index.mjs');
+const status = await import('../../web-ui/src/icons/status.mjs');
+const { iconElement, iconSvg, ...drawings } = icons;
+const paths = (icon) => [...icon.paths, ...(icon.dots ?? []), ...(icon.selected?.paths ?? []).filter((entry) => typeof entry === 'string')];
+const othersIn = (code, own) =>
+  Object.entries(drawings)
+    .filter(([, icon]) => paths(icon).some((path) => !own.some((kept) => kept.includes(path)) && code.includes(path)))
+    .map(([name]) => name);
+
+test('a bundle of one icon holds that icon alone, under 3 KB', async () => {
+  const code = await bundle("import { iconSvg, trash } from '@simt-dev/web-ui/icons'; console.log(iconSvg(trash));");
+  for (const path of paths(drawings.trash)) assert(code.includes(path), path);
+  assert.deepEqual(othersIn(code, paths(drawings.trash)), []);
+  assert(Buffer.byteLength(code) < 3 * 1024, `${Buffer.byteLength(code)} B`);
+});
+
+test('a bundle of the main entry holds no icon', async () => {
+  const code = await bundle("export * from '@simt-dev/web-ui';");
+  assert.deepEqual(othersIn(code, []), []);
+});
+
+// The component and React's server renderer, as one module run here.
+async function react() {
+  const code = await bundle(
+    `export { SimtIcon } from '@simt-dev/web-ui/icons/react';
+     export { createElement } from 'react';
+     export { renderToStaticMarkup } from 'react-dom/server';`,
+    { format: 'cjs', platform: 'node', minify: false, nodePaths: [installed] },
+  );
+  const module = { exports: {} };
+  new Function('require', 'module', 'exports', code)(require, module, module.exports);
+  return module.exports;
+}
+
+const { SimtIcon, createElement, renderToStaticMarkup } = await react();
+const render = (props) => renderToStaticMarkup(createElement(SimtIcon, props));
+// React writes the root attributes in its own order and may close tags in full.
+const read = (markup) => {
+  const [, root, inside] = /^<svg([^>]*)>(.*)<\/svg>$/.exec(markup);
+  return {
+    root: Object.fromEntries([...root.matchAll(/ ([\w:-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])),
+    inside: inside.replace(/><\/(?:path|circle)>/g, '/>'),
+  };
+};
+
+test('SimtIcon draws what iconSvg draws, for every icon and state', (t) => {
+  const complaints = t.mock.method(console, 'error', () => {});
+  for (const [name, icon] of Object.entries(drawings)) {
+    for (const selected of [false, true]) {
+      for (const [drawn, options] of [[icon, { selected, size: 16 }], [status[name], { selected, statusColor: 'red' }]]) {
+        assert.deepEqual(read(render({ icon: drawn, ...options })), read(iconSvg(drawn, options)), name);
+      }
+    }
+  }
+  assert.equal(complaints.mock.callCount(), 0);
+});
+
+test('SimtIcon is hidden unless it is named', () => {
+  assert.equal(read(render({ icon: drawings.trash })).root['aria-hidden'], 'true');
+  for (const props of [{ title: 'Delete' }, { 'aria-label': 'Delete' }, { 'aria-labelledby': 'delete' }]) {
+    const { root } = read(render({ icon: drawings.trash, ...props }));
+    assert.equal(root.role, 'img');
+    assert.equal(root['aria-hidden'], undefined);
+  }
+  assert.match(render({ icon: drawings.trash, title: 'A <b>' }), /<title>A &lt;b&gt;<\/title>/);
+});
+
+test('SimtIcon passes other SVG props and a ref through', () => {
+  const { root } = read(render({ icon: drawings.arrowLeft, className: 'back', id: 'go', 'data-kind': 'nav', strokeWidth: 2 }));
+  assert.equal(root.class, 'back');
+  assert.equal(root.id, 'go');
+  assert.equal(root['data-kind'], 'nav');
+  assert.equal(root['stroke-width'], '2');
+  assert.equal(root['data-simt-mirror'], '');
+  const ref = () => {};
+  assert.equal(SimtIcon({ icon: drawings.trash, ref }).props.ref, ref);
+});

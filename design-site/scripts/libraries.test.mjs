@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
@@ -32,7 +32,9 @@ test('package source and exports are discovered without a second component regis
     const discovered = readdirSync(resolve(library.packageRoot, 'src'), { recursive: true })
       .filter((file) => /\.(?:mjs|css)$/.test(file))
       .sort();
-    assert.deepEqual(library.files, discovered);
+    const packageOnly = (library.metadata.packageOnly ?? []).map((path) => path.replace('./src/', ''));
+    for (const file of packageOnly) assert(discovered.includes(file), `${library.id}: declared ${file} is missing`);
+    assert.deepEqual(library.files, discovered.filter((file) => !packageOnly.includes(file)));
     const rootSource = readFileSync(resolve(library.packageRoot, library.runtimeEntry), 'utf8');
     const coverage = libraryCoverage(library);
     for (const name of coverage.exports) assert(rootSource.includes(name));
@@ -40,6 +42,19 @@ test('package source and exports are discovered without a second component regis
     assert.equal(library.metadata.name, manifest.name);
     assert.equal(library.metadata.version, manifest.version);
     assert(library.manifest.usage.includes(library.metadata.name));
+  }
+});
+
+test('a published source imports only files that are published', () => {
+  // Static and dynamic imports and re-exports of a relative path, and CSS imports.
+  const imported = /(?:\bfrom\s*|\bimport\s*\(?\s*|@import\s+(?:url\()?\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
+  for (const library of webLibraries) {
+    for (const file of library.files) {
+      for (const [, path] of library.sources.get(file).matchAll(imported)) {
+        const target = posix.join(posix.dirname(file), path);
+        assert(library.files.includes(target), `${library.id}: ${file} imports ${path}, which is not published`);
+      }
+    }
   }
 });
 
