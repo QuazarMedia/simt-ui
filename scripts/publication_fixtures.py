@@ -38,6 +38,16 @@ def archive(entries, compression=zipfile.ZIP_STORED):
     return result.getvalue()
 
 
+def aar(prefix, symbols=None):
+    """An Android archive; with a `prefix` it carries one drawable and names it in R.txt."""
+    entries = {'AndroidManifest.xml': '<manifest package="app.simt.ui"/>',
+               'classes.jar': archive({'app/simt/ui/Example.class': b'compiled-code'})}
+    if prefix:
+        entries['R.txt'] = 'int drawable ' + prefix + 'example 0x0\n' if symbols is None else symbols
+        entries['res/drawable/' + prefix + 'example.xml'] = '<vector/>'
+    return archive(entries)
+
+
 def secret():
     return 'gh' + 'p_' + 'sensitive' * 5
 
@@ -81,8 +91,7 @@ class Fixture:
                 elif extension == 'json':
                     data = encoded({'schemaVersion': '1.0', 'buildSystem': 'Gradle'})
                 elif extension == 'aar':
-                    data = archive({'AndroidManifest.xml': '<manifest package="app.simt.ui"/>',
-                                    'classes.jar': archive({'app/simt/ui/Example.class': b'compiled-code'})})
+                    data = aar(library.android_prefix)
                 elif extension == 'klib':
                     data = archive({'default/manifest': 'compiler_version=2.4.21', 'default/ir/strings.knt': b'Example'})
                 elif extension == 'kotlin_resources.zip':

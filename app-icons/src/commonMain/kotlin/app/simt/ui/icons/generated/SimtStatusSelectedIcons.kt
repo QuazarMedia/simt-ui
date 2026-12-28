@@ -295,6 +295,17 @@ public object SimtStatusSelectedIcons {
                 dots = "M9.25 15.25A1 1 0 1 1 7.25 15.25A1 1 0 1 1 9.25 15.25Z",
             ).also { _calendar = it }
 
+    private var _calendarCheck: ImageVector? = null
+
+    /** @suppress */
+    public val CalendarCheck: ImageVector
+        get() =
+            _calendarCheck ?: simtIcon(
+                name = "SimtIcons.StatusSelected.CalendarCheck",
+                strokes = "M14.67 5L6.5 5C4.84 5 3.5 6.34 3.5 8L3.5 17.5C3.5 19.16 4.84 20.5 6.5 20.5L11 20.5M20.5 8.72L20.5 10.25M3.5 10.25h17M8 2.75L8 5M15 2.75L15 3.97M13 18.24C14.26 18.73 15.14 19.61 15.74 20.98C16.92 17.8 18.68 15.61 21.5 14.02",
+                tints = listOf("M6.5 5h11a3 3 0 0 1 3 3v3.82a6.25 6.25 0 0 0-8.68 8.68H6.5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"),
+            ).also { _calendarCheck = it }
+
     private var _calendarClock: ImageVector? = null
 
     /** @suppress */
@@ -954,6 +965,10 @@ public object SimtStatusSelectedIcons {
                 tints = listOf("M10.75 4.75v6h-6a1.5 1.5 0 0 1-1.5-1.5 6 6 0 0 1 6-6 1.5 1.5 0 0 1 1.5 1.5Z", "M4.75 13.25h6v6a1.5 1.5 0 0 1-1.5 1.5 6 6 0 0 1-6-6 1.5 1.5 0 0 1 1.5-1.5Z", "M13.25 19.25v-6h6a1.5 1.5 0 0 1 1.5 1.5 6 6 0 0 1-6 6 1.5 1.5 0 0 1-1.5-1.5Z", "M20.75 7A3.75 3.75 0 1 1 13.25 7A3.75 3.75 0 1 1 20.75 7Z"),
             ).also { _grid = it }
 
+    /** @suppress */
+    public val Grip: ImageVector
+        get() = SimtIcons.Status.Grip
+
     private var _hand: ImageVector? = null
 
     /** @suppress */
@@ -1313,6 +1328,10 @@ public object SimtStatusSelectedIcons {
                 strokes = "M10.76 6.65C10.98 7.24 11.47 7.58 12.06 7.58C12.99 7.58 13.67 6.87 13.67 5.87C13.67 4.05 12.99 2.25 11.75 2.25C9.71 2.38 8.12 4.08 8.12 6.13C8.12 7.09 8.46 7.93 9.02 8.61C10.7 10.43 11.69 11.86 12 13.72C12.31 11.86 13.3 10.43 14.98 8.6C15.15 8.4 15.29 8.19 15.41 7.96M15.1 3.78C14.32 2.76 13.07 2.16 11.75 2.25M7.25 13.25c-1.4-.25-2.8.1-4.25 1v6.5c2-1.3 4-1.3 6-.1s4 1.2 6 0 4-1.2 6 .1v-6.5c-1.45-.9-2.85-1.25-4.25-1M9 15.5v4.75M15 15.5v4.75",
                 tints = listOf("M12 2.25a3.88 3.88 0 0 1 2.98 6.36C13.3 10.43 12.31 11.86 12 13.72c-.31-1.86-1.3-3.29-2.98-5.12A3.88 3.88 0 0 1 12 2.25Z"),
             ).also { _mapPlace = it }
+
+    /** @suppress */
+    public val Maximize: ImageVector
+        get() = SimtIcons.Status.Maximize
 
     private var _measure: ImageVector? = null
 

@@ -33,13 +33,14 @@ class Library:
     name: str
     internal: tuple = ()  # Libraries of this repository it may depend on, at the same version.
     resources: bool = False  # Its iOS artifacts carry a Compose resources ZIP.
+    android_prefix: str = ''  # Its AAR carries Android resources, each name starting with this.
 
     @property
     def targets(self):
         return (self.name, *(self.name + '-' + platform for platform in PLATFORMS))
 
 
-LIBRARIES = (Library('app-motion'), Library('app-icons'),
+LIBRARIES = (Library('app-motion'), Library('app-icons', android_prefix='simt_'),
              Library('app-ui', internal=('app-motion', 'app-icons'), resources=True))
 # Every artifact of the publication, with its library and platform ('' for the root).
 ARTIFACTS = {target: (library, platform) for library in LIBRARIES
@@ -579,6 +580,19 @@ class Publication:
             raise ValidationError(label, 'legal-notices-mismatch')
         self.legal_contents = data
 
+    def android_resources(self, artifact):
+        library, platform = ARTIFACTS[artifact]
+        if platform != 'android' or not library.android_prefix:
+            return
+        label = self.selected[artifact][('', 'aar')]
+        with zipfile.ZipFile(io.BytesIO(self.read(label))) as archive:
+            files = [name for name in archive.namelist() if name.startswith('res/') and not name.endswith('/')]
+            # R.txt names every resource of the library, those inside values files included.
+            symbols = archive.read('R.txt').decode('utf-8').splitlines() if 'R.txt' in archive.namelist() else []
+        names = [line.split()[2:3] for line in symbols]
+        if not files or not names or not all(name and name[0].startswith(library.android_prefix) for name in names):
+            raise ValidationError(label, 'android-resources')
+
     def file_key(self, artifact, url, label):
         safe_path(self.repo, url)
         for key, relative in self.selected[artifact].items():
@@ -750,6 +764,7 @@ def check_publication(repo, version):
         try:
             publication.pom(artifact)
             publication.module(artifact)
+            publication.android_resources(artifact)
         except ValidationError as error:
             audit.catch(error)
         except (TypeError, KeyError, AttributeError, ValueError, zipfile.BadZipFile):

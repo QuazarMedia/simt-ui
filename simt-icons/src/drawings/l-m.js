@@ -31,6 +31,9 @@ const MONITOR = {
 const head = (cx, cy) => turn(ellipse(cx, cy, 3.25, 2.4), -25, cx, cy);
 const NOTES = [head(6.5, 18.25), head(17.5, 15.75)];
 
+// From near the middle out to a corner, its point there.
+const WIDEN = `M13.75 10.25C16 9.4 18.4 7.2 20 4` + barbs(20.25, 3.75, -52, 4.5);
+
 export default {
   landmark: {
     line: 'M2.75 9.25C7.2 8 10.3 6 12 2.75c1.7 3.25 4.8 5.25 9.25 6.5H6.5',
@@ -127,6 +130,7 @@ export default {
     ],
     fill: ['M12 2.25a3.88 3.88 0 0 1 2.98 6.36C13.3 10.43 12.31 11.86 12 13.72c-.31-1.86-1.3-3.29-2.98-5.12A3.88 3.88 0 0 1 12 2.25Z'],
   },
+  maximize: { lines: [WIDEN, turn(WIDEN, 180)] },
   measure: {
     line: 'M21.5 18.5H9.25a7.25 7.25 0 1 1 4.66-1.7',
     closing: 'M13.91 16.8a7.25 7.25 0 0 1-4.66 1.7',

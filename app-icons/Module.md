@@ -26,3 +26,9 @@ Icon(bell, "Notifications, unread", Modifier.size(24.dp).simtStatusDot(color, mi
 ## Right to left
 
 An icon that points somewhere has `autoMirror` and flips in a right-to-left layout. Pass it to `simtStatusDot` as `mirrored`, so that the dot moves with the room kept for it.
+
+## Android drawables
+
+Some places take a resource id and no `ImageVector`: a widget, a Wear tile or complication, a shortcut, a notification action or the manifest. There, use `app.simt.ui.icons.R.drawable.simt_arrow_left`: `simt_` and the icon's name with `_` for `-`.
+
+Each drawable holds the resting drawing with the regular 1.25 line, in black, and flips in a right-to-left layout if the icon points somewhere. The caller sets the tint. An app that shrinks its resources keeps only the drawables it names.

@@ -21,6 +21,10 @@ kotlin {
         namespace = "app.simt.ui.icons"
         compileSdk = libs.versions.compileSdk.get().toInt()
         minSdk = libs.versions.minSdk.get().toInt()
+        androidResources {
+            enable = true
+            resourcePrefix = "simt_"
+        }
         withHostTest { isIncludeAndroidResources = true }
         compilerOptions { jvmTarget = JvmTarget.JVM_11 }
     }
@@ -53,7 +57,7 @@ kotlin {
 val checkGeneratedIcons =
     tasks.register<Exec>("checkGeneratedIcons") {
         group = "verification"
-        description = "Fail when the Kotlin icons differ from simt-icons."
+        description = "Fail when the Kotlin icons or the drawables differ from simt-icons."
         workingDir(rootDir)
         commandLine("node", "app-icons/scripts/generate.js", "--check")
     }
@@ -61,7 +65,7 @@ val checkGeneratedIcons =
 val testIconGenerator =
     tasks.register<Exec>("testIconGenerator") {
         group = "verification"
-        description = "Test the generator of the Kotlin icons."
+        description = "Test the generator of the icons."
         workingDir(rootDir)
         commandLine("node", "--test", "app-icons/scripts/generate.test.js")
     }

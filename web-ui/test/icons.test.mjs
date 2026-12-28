@@ -48,7 +48,7 @@ const serialized = ({ namespace, tag, attributes, children, textContent }) => {
 describe("generated icon modules", () => {
   it("hold every name of the set, in order, in both modules", () => {
     const expected = Object.keys(names).map(exportName).sort();
-    assert.equal(expected.length, 283);
+    assert.equal(new Set(expected).size, icons.length);
     assert.deepEqual(Object.keys(drawings).sort(), expected);
     assert.deepEqual(Object.keys(status).sort(), expected);
   });

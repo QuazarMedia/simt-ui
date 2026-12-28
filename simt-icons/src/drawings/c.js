@@ -50,6 +50,10 @@ export default {
     dots: [circle(8.25, 15.25, 1)],
     fill: [box(3.5, 5, 17, 15.5, 3)],
   },
+  'calendar-check': {
+    ...MARKED_CALENDAR,
+    lines: [...MARKED_CALENDAR.lines, tick(17.25, 17.5, 8.5)],
+  },
   'calendar-clock': {
     ...MARKED_CALENDAR,
     lines: [...MARKED_CALENDAR.lines, circle(17, 17, 4.25), 'M17 14.75V17l1.6 1.1'],

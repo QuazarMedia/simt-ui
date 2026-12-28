@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { LINE, STATUS, TINT, icons } from '../../simt-icons/src/index.js';
 import { bounds } from '../../simt-icons/src/path.js';
-import { STATES, differences, generate, propertyName, write } from './generate.js';
+import { OUTPUTS, STATES, differences, generate, generateDrawables, propertyName, write } from './generate.js';
 
 const names = Object.keys(JSON.parse(readFileSync(new URL('../../simt-icons/names.json', import.meta.url), 'utf8')));
 const properties = (file) => Array.from(file.matchAll(/public val (\w+): ImageVector/g), ([, name]) => name);
@@ -91,4 +91,47 @@ test('names every file that is changed, missing or left over, and repairs them',
   write(files, directory);
   assert.deepEqual(differences(files, directory), []);
   assert.deepEqual(readdirSync(directory).sort(), [...files.keys()].sort());
+});
+
+test('gives every icon one drawable, named for it behind the prefix', () => {
+  const files = generateDrawables();
+  assert.deepEqual([...files.keys()], names.map((name) => `simt_${name.replaceAll('-', '_')}.xml`));
+});
+
+test('draws the icon at rest: black strokes in the regular line, dots as fills, a mirror', () => {
+  const rest = drawing(['M1 1h2', 'M4 4h4'], { dots: ['M3 3Z', 'M5 5Z'] });
+  const selected = drawing(['M9 9h1'], { fills: ['M1 1Z'] });
+  const xml = generateDrawables([entry('arrow-left', { rest, selected, mirror: true })]).get('simt_arrow_left.xml');
+  assert.match(xml, /android:width="24dp"\n\s+android:height="24dp"\n\s+android:autoMirrored="true"\n\s+android:viewportWidth="24"/);
+  assert.match(
+    xml,
+    new RegExp(
+      `pathData="M1 1h2M4 4h4"\\n\\s+android:strokeColor="#FF000000"\\n\\s+android:strokeLineCap="round"` +
+        `\\n\\s+android:strokeLineJoin="round"\\n\\s+android:strokeWidth="${LINE.regular}" />`,
+    ),
+  );
+  assert.match(xml, /android:fillColor="#FF000000"\n\s+android:pathData="M3 3ZM5 5Z" \/>/);
+  assert.doesNotMatch(xml, /M9 9h1|\?attr/);
+  assert.doesNotMatch(generateDrawables([entry('star')]).get('simt_star.xml'), /autoMirrored/);
+});
+
+test('refuses a drawable it cannot write', () => {
+  assert.throws(() => generateDrawables([entry('Star')]), /resource name/);
+  assert.throws(() => generateDrawables([entry('star.fill')]), /resource name/);
+  assert.throws(() => generateDrawables([entry('star', { rest: drawing(['M4 4<']) })]), /Not path data/);
+});
+
+test('claims only the generated drawables of a folder that holds others', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'app-icons-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const { owns } = OUTPUTS.find(({ generate: files }) => files === generateDrawables);
+  const files = generateDrawables([entry('star')]);
+  write(files, directory, owns);
+  writeFileSync(join(directory, 'launcher.xml'), 'own');
+  writeFileSync(join(directory, 'simt_old.xml'), 'left over');
+  writeFileSync(join(directory, 'simt_star.xml'), 'changed');
+  assert.deepEqual(differences(files, directory, owns), ['simt_old.xml', 'simt_star.xml']);
+
+  write(files, directory, owns);
+  assert.deepEqual(readdirSync(directory).sort(), ['launcher.xml', 'simt_star.xml']);
 });
