@@ -1,4 +1,4 @@
-import { SLASH, arc, barbs, box, circle, ripple, starlight, turn } from '../geometry.js';
+import { SLASH, SUN_RAY, arc, barbs, box, circle, ripple, starlight, turn } from '../geometry.js';
 
 const half = (d) => turn(d, 180);
 
@@ -59,9 +59,6 @@ const SIGNAL_BODY = circle(12, 12, 2.25);
 const BIG_SPARK = starlight(10.25, 13.75, 8.25, 2.2, 4);
 
 const SMALL_SPARK = starlight(18.25, 5.75, 3.75, 0.9, 4);
-
-// The upper ray of `sun`; all eight sweep the same way round.
-const SUN_RAY = 'M12 5C11.9 3.8 12.4 2.7 13.6 2.15';
 
 export default {
   'qr-code': {

@@ -660,6 +660,16 @@ public object SimtIcons {
                 strokes = "M4 4l16 16M8.6 5.6C9.4 5.2 10.3 5 11.3 5c3.3 0 5.9 2.3 6.3 5.5 2.2 0 3.9 1.7 3.9 3.9 0 1.1-.4 2.1-1.1 2.8M15.65 18.5H6.8c-2.4 0-4.3-1.7-4.3-4 0-1.9 1-3.4 2.5-4 .1-.7.3-1.35.65-1.95",
             ).also { _cloudOff = it }
 
+    private var _cloudSun: ImageVector? = null
+
+    /** @suppress */
+    public val CloudSun: ImageVector
+        get() =
+            _cloudSun ?: simtIcon(
+                name = "SimtIcons.CloudSun",
+                strokes = "M12.72 11.93C11.76 10.89 10.48 10.25 9.04 10.25C6.4 10.25 4.32 12.17 4 14.65C2.8 15.13 2 16.33 2 17.85C2 19.69 3.52 21.05 5.44 21.05L13.6 21.05C15.68 21.05 17.2 19.69 17.2 17.77C17.2 16.01 15.84 14.65 14.08 14.65C12.48 14.65 11.36 15.77 11.36 17.13C11.36 18.25 12.16 19.05 13.2 19.05M10.74 8.48A3.6 3.6 0 1 1 16.01 12.98M14 4.4C13.92 3.44 14.32 2.56 15.28 2.12M17.96 6.04C18.58 5.3 19.49 4.97 20.48 5.34M19.6 10C20.56 9.92 21.44 10.32 21.88 11.28",
+            ).also { _cloudSun = it }
+
     private var _cloudSync: ImageVector? = null
 
     /** @suppress */
@@ -1045,6 +1055,16 @@ public object SimtIcons {
                 strokes = "M14.78 3.44A9 9 0 0 1 20.56 9.22M20.56 14.78A9 9 0 0 1 14.78 20.56M9.22 20.56A9 9 0 0 1 3.44 14.78M3.44 9.22A9 9 0 0 1 9.22 3.44",
                 dots = "M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z",
             ).also { _focus = it }
+
+    private var _fog: ImageVector? = null
+
+    /** @suppress */
+    public val Fog: ImageVector
+        get() =
+            _fog ?: simtIcon(
+                name = "SimtIcons.Fog",
+                strokes = "M3 11.5c0-1.9 1.2-3.4 3-3.8C6.6 5 8.9 3.25 11.75 3.25c3 0 5.4 2.1 5.9 5 2.1 0 3.6 1.5 3.6 3.4s-1.7 3.1-3.75 2.9c-3.5-.4-5.5-2.1-9-2.1-2.2 0-4 .7-5.75 1.8M6 18c2.7-1.1 5.3-.5 7.5.2s4.8 1.2 7.5-.2M3.5 21.5c2-.7 4-.7 6 0",
+            ).also { _fog = it }
 
     private var _folder: ImageVector? = null
 

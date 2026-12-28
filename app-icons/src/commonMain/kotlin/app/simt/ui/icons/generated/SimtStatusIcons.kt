@@ -570,6 +570,16 @@ public object SimtStatusIcons {
                 strokes = "M4 4l16 16M8.6 5.6C9.4 5.2 10.3 5 11.3 5C12.53 5 13.66 5.32 14.62 5.88M17.32 9.24C17.45 9.64 17.55 10.06 17.6 10.5C19.8 10.5 21.5 12.2 21.5 14.4C21.5 15.5 21.1 16.5 20.4 17.2M15.65 18.5H6.8c-2.4 0-4.3-1.7-4.3-4 0-1.9 1-3.4 2.5-4 .1-.7.3-1.35.65-1.95",
             ).also { _cloudOff = it }
 
+    private var _cloudSun: ImageVector? = null
+
+    /** @suppress */
+    public val CloudSun: ImageVector
+        get() =
+            _cloudSun ?: simtIcon(
+                name = "SimtIcons.Status.CloudSun",
+                strokes = "M12.72 11.93C11.76 10.89 10.48 10.25 9.04 10.25C6.4 10.25 4.32 12.17 4 14.65C2.8 15.13 2 16.33 2 17.85C2 19.69 3.52 21.05 5.44 21.05L13.6 21.05C15.68 21.05 17.2 19.69 17.2 17.77C17.2 16.01 15.84 14.65 14.08 14.65C12.48 14.65 11.36 15.77 11.36 17.13C11.36 18.25 12.16 19.05 13.2 19.05M10.74 8.48C11.38 7.1 12.82 6.26 14.34 6.4C14.46 6.41 14.58 6.43 14.7 6.45M17.54 9.3C17.82 10.72 17.22 12.17 16.01 12.98M14 4.4C13.92 3.44 14.32 2.56 15.28 2.12M19.6 10C20.56 9.92 21.44 10.32 21.88 11.28",
+            ).also { _cloudSun = it }
+
     private var _cloudSync: ImageVector? = null
 
     /** @suppress */
@@ -907,6 +917,16 @@ public object SimtStatusIcons {
                 strokes = "M20.56 14.78A9 9 0 0 1 14.78 20.56M9.22 20.56A9 9 0 0 1 3.44 14.78M3.44 9.22A9 9 0 0 1 9.22 3.44",
                 dots = "M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z",
             ).also { _focus = it }
+
+    private var _fog: ImageVector? = null
+
+    /** @suppress */
+    public val Fog: ImageVector
+        get() =
+            _fog ?: simtIcon(
+                name = "SimtIcons.Status.Fog",
+                strokes = "M3 11.5C3 9.6 4.2 8.1 6 7.7C6.6 5 8.9 3.25 11.75 3.25C12.93 3.25 14.01 3.57 14.92 4.14M19.99 9.02C20.78 9.64 21.25 10.58 21.25 11.65C21.25 13.55 19.55 14.75 17.5 14.55C14 14.15 12 12.45 8.5 12.45C6.3 12.45 4.5 13.15 2.75 14.25M6 18c2.7-1.1 5.3-.5 7.5.2s4.8 1.2 7.5-.2M3.5 21.5c2-.7 4-.7 6 0",
+            ).also { _fog = it }
 
     private var _folder: ImageVector? = null
 

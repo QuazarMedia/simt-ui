@@ -359,13 +359,19 @@ export function clearOf(d, { cx, cy, r }) {
   return cut ? serialize(result) : d;
 }
 
+// Path data with every point moved by `move`, which must keep lines and cubics what they are.
+const mapped = (d, move) =>
+  serialize(segments(d).map(({ segments: drawn, closed }) => ({ segments: drawn.map((segment) => segment.map(move)), closed })));
+
+/** Path data scaled from the origin and then moved, baked into its numbers. */
+export const scale = (d, factor, dx = 0, dy = 0) => mapped(d, ([x, y]) => [x * factor + dx, y * factor + dy]);
+
 /** Path data turned clockwise about a point, baked into its numbers. */
 export function turn(d, degrees, cx = 12, cy = 12) {
   const angle = (degrees * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const turned = ([x, y]) => [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos];
-  return serialize(segments(d).map(({ segments: drawn, closed }) => ({ segments: drawn.map((segment) => segment.map(turned)), closed })));
+  return mapped(d, ([x, y]) => [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos]);
 }
 
 // Where a coordinate of a cubic turns back: the roots of its derivative.

@@ -2,7 +2,7 @@
 // degrees, clockwise, with 0 to the right.
 import { round, turn } from './path.js';
 
-export { turn } from './path.js';
+export { scale, turn } from './path.js';
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
 
@@ -12,6 +12,9 @@ const TOP = -90;
 
 /** The one stroke of every `-off` icon. */
 export const SLASH = 'M4 4l16 16';
+
+/** The upper ray of a sun about the centre of the grid; turned for the others, all sweep the same way round. */
+export const SUN_RAY = 'M12 5C11.9 3.8 12.4 2.7 13.6 2.15';
 
 // The box of the curve `tick` scales.
 const TICK_WIDTH = 15.5;
