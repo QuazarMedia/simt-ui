@@ -118,7 +118,7 @@ sealed interface app.simt.ui.features.update/UpdateCheckResult { // app.simt.ui.
 }
 
 final class <#A: kotlin/Any?> app.simt.ui.components.forms/AppMultiChoiceOption { // app.simt.ui.components.forms/AppMultiChoiceOption|null[0]
-    constructor <init>(#A, kotlin/String, kotlin/String? = ..., androidx.compose.ui.graphics.vector/ImageVector? = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // app.simt.ui.components.forms/AppMultiChoiceOption.<init>|<init>(1:0;kotlin.String;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color?;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(#A, kotlin/String, kotlin/String? = ..., androidx.compose.ui.graphics.vector/ImageVector? = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics.vector/ImageVector? = ...) // app.simt.ui.components.forms/AppMultiChoiceOption.<init>|<init>(1:0;kotlin.String;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color?;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.vector.ImageVector?){}[0]
 
     final val enabled // app.simt.ui.components.forms/AppMultiChoiceOption.enabled|{}enabled[0]
         final fun <get-enabled>(): kotlin/Boolean // app.simt.ui.components.forms/AppMultiChoiceOption.enabled.<get-enabled>|<get-enabled>(){}[0]
@@ -130,6 +130,8 @@ final class <#A: kotlin/Any?> app.simt.ui.components.forms/AppMultiChoiceOption 
         final fun <get-iconColor>(): androidx.compose.ui.graphics/Color? // app.simt.ui.components.forms/AppMultiChoiceOption.iconColor.<get-iconColor>|<get-iconColor>(){}[0]
     final val label // app.simt.ui.components.forms/AppMultiChoiceOption.label|{}label[0]
         final fun <get-label>(): kotlin/String // app.simt.ui.components.forms/AppMultiChoiceOption.label.<get-label>|<get-label>(){}[0]
+    final val selectedIcon // app.simt.ui.components.forms/AppMultiChoiceOption.selectedIcon|{}selectedIcon[0]
+        final fun <get-selectedIcon>(): androidx.compose.ui.graphics.vector/ImageVector? // app.simt.ui.components.forms/AppMultiChoiceOption.selectedIcon.<get-selectedIcon>|<get-selectedIcon>(){}[0]
     final val tooltip // app.simt.ui.components.forms/AppMultiChoiceOption.tooltip|{}tooltip[0]
         final fun <get-tooltip>(): kotlin/String? // app.simt.ui.components.forms/AppMultiChoiceOption.tooltip.<get-tooltip>|<get-tooltip>(){}[0]
     final val value // app.simt.ui.components.forms/AppMultiChoiceOption.value|{}value[0]
@@ -142,7 +144,8 @@ final class <#A: kotlin/Any?> app.simt.ui.components.forms/AppMultiChoiceOption 
     final fun component5(): androidx.compose.ui.graphics/Color? // app.simt.ui.components.forms/AppMultiChoiceOption.component5|component5(){}[0]
     final fun component6(): kotlin/Boolean // app.simt.ui.components.forms/AppMultiChoiceOption.component6|component6(){}[0]
     final fun component7(): kotlin/Boolean // app.simt.ui.components.forms/AppMultiChoiceOption.component7|component7(){}[0]
-    final fun copy(#A = ..., kotlin/String = ..., kotlin/String? = ..., androidx.compose.ui.graphics.vector/ImageVector? = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): app.simt.ui.components.forms/AppMultiChoiceOption<#A> // app.simt.ui.components.forms/AppMultiChoiceOption.copy|copy(1:0;kotlin.String;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color?;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun component8(): androidx.compose.ui.graphics.vector/ImageVector? // app.simt.ui.components.forms/AppMultiChoiceOption.component8|component8(){}[0]
+    final fun copy(#A = ..., kotlin/String = ..., kotlin/String? = ..., androidx.compose.ui.graphics.vector/ImageVector? = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics.vector/ImageVector? = ...): app.simt.ui.components.forms/AppMultiChoiceOption<#A> // app.simt.ui.components.forms/AppMultiChoiceOption.copy|copy(1:0;kotlin.String;kotlin.String?;androidx.compose.ui.graphics.vector.ImageVector?;androidx.compose.ui.graphics.Color?;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.vector.ImageVector?){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.components.forms/AppMultiChoiceOption.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // app.simt.ui.components.forms/AppMultiChoiceOption.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // app.simt.ui.components.forms/AppMultiChoiceOption.toString|toString(){}[0]

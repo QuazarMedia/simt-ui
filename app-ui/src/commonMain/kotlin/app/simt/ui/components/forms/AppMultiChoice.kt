@@ -58,14 +58,15 @@ public enum class AppMultiChoiceColor {
     Tertiary,
 }
 
-/** When an option's [AppMultiChoiceOption.icon] should be shown. */
+/** When an option's icon should be shown. */
 public enum class AppMultiChoiceIconDisplay {
-    /** Always show the icon (only for options that actually declare one). */
+    /** Always show the icon (only for options that declare one for their current state). */
     Always,
 
     /**
      * Show the icon only while the option is selected. A selected option without its own
-     * [AppMultiChoiceOption.icon] falls back to [SimtIcons.Selected.CheckCircle].
+     * [AppMultiChoiceOption.selectedIcon] or [AppMultiChoiceOption.icon] falls back to
+     * [SimtIcons.Selected.CheckCircle].
      */
     WhenSelected,
 }
@@ -81,6 +82,8 @@ public enum class AppMultiChoiceIconDisplay {
  * @param enabled Whether the chip is interactive.
  * @param highlighted Emphasizes the chip with a distinct (primary) container color to mark it out
  *   from the rest — e.g. the pinned "default" item. Independent of selection styling.
+ * @param selectedIcon Optional leading icon while the option is selected, in place of [icon]: the
+ *   drawing of [SimtIcons.Selected] for the same icon.
  */
 @Immutable
 public data class AppMultiChoiceOption<T>(
@@ -91,6 +94,7 @@ public data class AppMultiChoiceOption<T>(
     val iconColor: Color? = null,
     val enabled: Boolean = true,
     val highlighted: Boolean = false,
+    val selectedIcon: ImageVector? = null,
 )
 
 /**
@@ -256,14 +260,15 @@ private fun <T> ChoiceChip(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val stateIcon = if (selected) option.selectedIcon ?: option.icon else option.icon
     val iconToShow: ImageVector? =
         when (iconDisplay) {
-            // Always: only options that declare an icon get one.
-            AppMultiChoiceIconDisplay.Always -> option.icon
+            // Always: only options that declare an icon for their state get one.
+            AppMultiChoiceIconDisplay.Always -> stateIcon
             // WhenSelected: the selected chip always carries an icon — its own, or a CheckCircle
             // fallback so the selection still reads as a checked item when none was provided.
             AppMultiChoiceIconDisplay.WhenSelected ->
-                if (selected) option.icon ?: SimtIcons.Selected.CheckCircle else null
+                if (selected) stateIcon ?: SimtIcons.Selected.CheckCircle else null
         }
     val leadingIcon: (@Composable () -> Unit)? =
         iconToShow?.let { icon ->
