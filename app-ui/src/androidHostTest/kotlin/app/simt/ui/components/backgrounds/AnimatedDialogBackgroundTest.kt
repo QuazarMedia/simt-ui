@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
@@ -41,7 +42,7 @@ class AnimatedDialogBackgroundTest {
 
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = darkColorScheme()) {
                 Box(modifier = Modifier.size(480.dp, 240.dp)) {
                     Row {
                         AnimatedDialogBackground(
@@ -76,7 +77,7 @@ class AnimatedDialogBackgroundTest {
     fun frozenGateHeaderRendersAStaticSkyInItsParentBounds() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = darkColorScheme()) {
                 AnimatedDialogBackground(
                     style = AnimatedDialogBackgroundStyle.Geometric,
                     modifier = Modifier.size(320.dp, 180.dp).testTag("gate"),
@@ -99,7 +100,7 @@ class AnimatedDialogBackgroundTest {
     fun gateHeaderBackgroundFillsItsParentAndForwardsTheFrozenState() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            MaterialTheme {
+            MaterialTheme(colorScheme = darkColorScheme()) {
                 Box(modifier = Modifier.size(320.dp, 180.dp).testTag("host")) {
                     gateHeaderBackground(accentColor = Color(0xFFFFC766), frozen = true)
                 }

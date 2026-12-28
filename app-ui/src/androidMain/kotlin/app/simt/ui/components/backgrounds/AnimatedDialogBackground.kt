@@ -11,7 +11,8 @@ import app.simt.ui.components.permissions.AnimatedDialogBackgroundStyle
  * Cosmos gate background for dialogs and launch gates, with the caller's accent policy.
  *
  * [NetworkGrid] uses [secondaryColor]; all other styles use [primaryColor]. Ambient animation,
- * heading parallax and performance tiering are resolved by [CosmosBackground].
+ * heading parallax and performance tiering are resolved by [CosmosBackground]. The accent colours
+ * stars, so a light theme does not show it.
  */
 @Composable
 public fun AnimatedDialogBackground(

@@ -46,6 +46,8 @@
 - The arrow of `ScrollEdgeEffect`, and so of `WindowedList` and every other list that uses it, moves out and back once when it appears and then stands still. It used to swing for as long as it was shown, which kept a page drawing while nobody touched it.
 - `CosmosBackground` moves only for `CosmosVariant.Home` and `CosmosVariant.Gate`. `Panel` and `Dialog` show a still sky and ask for no frames.
 - `frozen` now holds a moving sky exactly as it is, and the sky goes on from there. It used to jump to the still picture.
+- A light theme carries no stars. `CosmosBackground` shows the flat `background` colour, with a still, faint haze at the top of `Home` and `Gate`, and asks for no frames; `CosmosSpecks`, and so the wave field and the bursts, draws no specks. The new `ColorScheme.isLight` is the test for a light scheme. Dark themes look as before.
+- In a light theme `DoubleLabelSwitch` has a solid `primary` thumb and a readable inactive label, and `VerticalTwinControl` is a neutral surface with a hairline instead of a lilac gradient.
 
 ### Fixed
 

@@ -1428,6 +1428,10 @@ public abstract interface class app/simt/ui/features/update/UpdateChecker {
 	public abstract fun startUpdateFlow (Lkotlin/jvm/functions/Function0;)V
 }
 
+public final class app/simt/ui/theme/ColorSchemeKindKt {
+	public static final fun isLight (Landroidx/compose/material3/ColorScheme;)Z
+}
+
 public final class app/simt/ui/theme/SimtSpacing {
 	public static final field $stable I
 	public static final field INSTANCE Lapp/simt/ui/theme/SimtSpacing;

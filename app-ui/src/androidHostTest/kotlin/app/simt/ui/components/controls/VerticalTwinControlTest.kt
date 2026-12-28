@@ -4,10 +4,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,9 +19,11 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -77,6 +82,29 @@ class VerticalTwinControlTest {
             assertEquals(1, topClicks)
             assertEquals(1, bottomClicks)
         }
+    }
+
+    @Test
+    fun aLightControlIsANeutralSurface() {
+        val colorScheme = lightColorScheme()
+        compose.setContent {
+            MaterialTheme(colorScheme = colorScheme) {
+                VerticalTwinControl(
+                    topIcon = Icons.Default.Add,
+                    bottomIcon = Icons.Default.Remove,
+                    topContentDescription = "Zoom in",
+                    bottomContentDescription = "Zoom out",
+                    onTopClick = {},
+                    onBottomClick = {},
+                    modifier = Modifier.testTag("twin"),
+                )
+            }
+        }
+
+        val pixels = compose.onNodeWithTag("twin").captureToImage().toPixelMap()
+        // Beside the icons, near the top and the bottom, where a gradient would differ most.
+        assertEquals(colorScheme.surface, pixels[pixels.width / 5, pixels.height / 5])
+        assertEquals(colorScheme.surface, pixels[pixels.width / 5, pixels.height * 4 / 5])
     }
 
     @Test

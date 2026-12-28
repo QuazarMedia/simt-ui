@@ -18,11 +18,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.theme.isLight
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -38,18 +38,24 @@ private const val SKY_TURN_MILLIS = 384_000
 private const val NEBULA_ORBITS_PER_TURN = 4 // 96 s each
 private const val TWINKLES_PER_TURN = 74 // about 2.6 s each way
 
-/** Flavor of the shared Cosmos background. Tunes star density and nebula presence. */
+private const val DAWN_ALPHA = 0.05f
+private const val DAWN_REACH = 0.4f // of the height, so that the lower half stays flat
+
+/**
+ * Flavor of the shared Cosmos background. Tunes star density and nebula presence in a dark theme; a
+ * light theme has neither.
+ */
 public enum class CosmosVariant {
-    /** Main compass home — densest sky, nebula clouds, top glow. It moves. */
+    /** Main compass home — densest sky, nebula clouds, top glow. It moves. Light: a still dawn haze at the top. */
     Home,
 
-    /** Standard screens and sheets — calm sky, no nebula. It stands still. */
+    /** Standard screens and sheets — calm sky, no nebula. It stands still. Light: flat. */
     Panel,
 
-    /** Dialogs — sparse, dim sky so content stays dominant. It stands still. */
+    /** Dialogs — sparse, dim sky so content stays dominant. It stands still. Light: flat. */
     Dialog,
 
-    /** Launch gates / permission moments — dense hero sky with nebula. It moves. */
+    /** Launch gates / permission moments — dense hero sky with nebula. It moves. Light: a still dawn haze at the top. */
     Gate,
 }
 
@@ -57,7 +63,12 @@ private val CosmosVariant.moves: Boolean
     get() = this == CosmosVariant.Home || this == CosmosVariant.Gate
 
 /**
- * The shared warm deep-space background of the Cosmos design language.
+ * The shared background of the Cosmos design language: warm deep space in a dark theme, plain
+ * daylight in a light one.
+ *
+ * A light theme ([isLight]) shows the flat `background` colour, with one faint, still haze of
+ * `primary` at the top for [CosmosVariant.Home] and [CosmosVariant.Gate]. It has no stars, nebula,
+ * accent colour or heading parallax and asks for no frames. The rest describes the dark sky.
  *
  * Only [CosmosVariant.Home] and [CosmosVariant.Gate] move: in the full tier their nebula drifts,
  * their stars turn slowly and the bright ones twinkle. [CosmosVariant.Panel] and
@@ -77,6 +88,45 @@ public fun CosmosBackground(
     accentColor: Color? = null,
     frozen: Boolean = false,
 ) {
+    if (MaterialTheme.colorScheme.isLight) {
+        DaylightBackground(hazy = variant.moves, modifier = modifier)
+    } else {
+        NightSky(variant, parallaxRotationDegrees, accentColor, frozen, modifier)
+    }
+}
+
+@Composable
+private fun DaylightBackground(
+    hazy: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val background = MaterialTheme.colorScheme.background
+    val dawn = MaterialTheme.colorScheme.primary
+
+    Canvas(modifier = modifier.fillMaxSize()) {
+        drawRect(color = background)
+        if (hazy) {
+            drawRect(
+                brush =
+                    Brush.radialGradient(
+                        colors = listOf(dawn.copy(alpha = DAWN_ALPHA), dawn.copy(alpha = 0f)),
+                        center = Offset(size.width / 2f, 0f),
+                        // A radial gradient needs a radius above zero, also in a box with no height.
+                        radius = (size.height * DAWN_REACH).coerceAtLeast(1f),
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun NightSky(
+    variant: CosmosVariant,
+    parallaxRotationDegrees: () -> Float,
+    accentColor: Color?,
+    frozen: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val tier = LocalCosmosTier.current
     val motionEnabled = LocalUiMotionEnabled.current
     val colorScheme = MaterialTheme.colorScheme
@@ -88,14 +138,13 @@ public fun CosmosBackground(
             generateStars(variant, sparse = tier == CosmosTier.STATIC)
         }
 
-    val isLightSky = remember(colorScheme.background) { colorScheme.background.luminance() > 0.5f }
     val palette =
-        remember(colorScheme, accentColor, isLightSky) {
+        remember(colorScheme, accentColor) {
             CosmosPalette(
                 voidCenter = colorScheme.background,
-                voidEdge = lerp(colorScheme.background, colorScheme.tertiaryContainer, if (isLightSky) 0.30f else 0.22f),
-                topGlow = colorScheme.primary.copy(alpha = if (isLightSky) 0.07f else 0.05f),
-                star = if (isLightSky) colorScheme.onBackground.copy(alpha = 0.55f) else Color.White,
+                voidEdge = lerp(colorScheme.background, colorScheme.tertiaryContainer, 0.22f),
+                topGlow = colorScheme.primary.copy(alpha = 0.05f),
+                star = Color.White,
                 accentA = accentColor ?: DefaultAccentColor,
                 accentB = accentColor ?: colorScheme.tertiary,
                 nebulaA = colorScheme.primary,

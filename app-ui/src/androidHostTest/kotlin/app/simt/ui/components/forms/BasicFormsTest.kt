@@ -1,10 +1,14 @@
 package app.simt.ui.components.forms
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
@@ -14,6 +18,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -257,6 +262,32 @@ class BasicFormsTest {
 
         compose.onNodeWithTag("switch").performTouchInput { click() }
         compose.runOnIdle { assertEquals(0, changes) }
+    }
+
+    @Test
+    fun aLightDoubleLabelSwitchHasASolidThumbAndAReadableInactiveLabel() {
+        val colorScheme = lightColorScheme()
+        compose.setContent {
+            MaterialTheme(colorScheme = colorScheme) {
+                DoubleLabelSwitch(
+                    state1Label = "First mode",
+                    state2Label = "Second mode",
+                    currentState = 2,
+                    onStateChange = {},
+                    modifier = Modifier.width(320.dp).testTag("switch"),
+                )
+            }
+        }
+
+        val pixels = compose.onNodeWithTag("switch").captureToImage().toPixelMap()
+        // The thumb is at the start, and the label of the other state at the end.
+        assertEquals(colorScheme.primary, pixels[pixels.width / 10, pixels.height / 2])
+        val labelArea =
+            (pixels.width * 3 / 4 until pixels.width * 9 / 10).flatMap { x ->
+                (pixels.height / 4 until pixels.height * 3 / 4).map { y -> pixels[x, y].luminance() }
+            }
+        val contrast = (labelArea.max() + 0.05f) / (labelArea.min() + 0.05f)
+        assertTrue("contrast=$contrast", contrast >= 4.5f)
     }
 
     @Test
