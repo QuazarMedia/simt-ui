@@ -38,6 +38,7 @@
 - `RadarScope` in `components/instruments`: a radar dial with one sweeping beam that composes, measures and redraws nothing while it turns, and stands still without a search, in the reduced and static tiers, with animations removed and while the app is paused.
 - `app.simt:app-motion`, a module without Material for the SIMT Design springs, motion tiers, haptics, `rememberAngleFollower` and `rememberDetentScale`, so a watch app can use them. They moved from `app-ui`, which now exposes `app-motion` as part of its API: packages, names and behaviour are unchanged. Both are published together at the same version.
 - `rememberSystemCosmosTier()` (Android) in `app-motion`: the lowest motion tier that removed animations, battery saver and heat allow, followed while the lifecycle is started.
+- `TopOverlayToolAction`: a tool of `TopOverlayHeader` that is an action and no switch. `TopOverlayToolToggle` has a new `isAction` for it.
 
 ### Changed
 
@@ -48,6 +49,7 @@
 
 ### Fixed
 
+- A screen reader no longer reads an action of `TopOverlayHeader`, its "more tools" button among them, as a switch that is not selected.
 - The stars of `CosmosBackground` no longer spring back a quarter turn every 96 seconds.
 - `PromptDialog` keeps a half-typed text and a closed hint when the activity is rebuilt, as after a turn of the phone.
 - `rememberGoogleSignInLauncher` holds the orientation while a sign-in runs, so a turn of the phone no longer ends it.

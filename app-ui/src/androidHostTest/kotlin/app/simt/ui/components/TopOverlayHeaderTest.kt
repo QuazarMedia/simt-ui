@@ -20,10 +20,13 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -392,6 +395,36 @@ class TopOverlayHeaderTest {
 
         assertEquals(listOf("second:true"), calls)
         compose.onNodeWithText("Second").assertDoesNotExist()
+    }
+
+    @Test
+    fun anActionHasNoSelectedStateInTheBarOrTheMenuAndAToggleHasOne() {
+        var runs = 0
+        val tools =
+            mutableStateOf(
+                listOf(
+                    TopOverlayToolAction(Icons.Default.Star, "Share", onClick = { runs++ }),
+                    TopOverlayToolToggle(false, Icons.Default.Info, onClick = {}, contentDescription = "Markers"),
+                ),
+            )
+        compose.setContent {
+            MaterialTheme {
+                TopOverlayHeader("Title", {}, applyTopInsets = false, tools = tools.value)
+            }
+        }
+        val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        val hasNoState = SemanticsMatcher.keyNotDefined(SemanticsProperties.Selected)
+        compose.onNodeWithContentDescription("Share").assert(hasNoState and isButton).performTouchInput { click() }
+        compose.onNodeWithContentDescription("Markers").assertIsNotSelected()
+        compose.runOnIdle {
+            assertEquals(1, runs)
+            tools.value = listOf(tools.value[0], tools.value[1].copy(isOn = true), TopOverlayToolAction(Icons.Default.Star, "Export", onClick = {}))
+        }
+
+        compose.onNodeWithContentDescription("Share").assert(hasNoState)
+        compose.onNodeWithContentDescription("More tools").assert(hasNoState and isButton).performTouchInput { click() }
+        compose.onNodeWithText("Export").assert(hasNoState and isButton)
+        compose.onNodeWithText("Markers").assertIsSelected()
     }
 
     @Test

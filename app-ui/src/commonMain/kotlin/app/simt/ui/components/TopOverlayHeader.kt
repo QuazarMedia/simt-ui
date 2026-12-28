@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -79,6 +80,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * A tool of a [TopOverlayHeader]. A screen reader says whether it [isOn], so [contentDescription]
  * names the tool and stays the same in both states: "Markers", not "Hide markers". It is also the
  * label of the tool in the menu of the header.
+ *
+ * A tool that does something and has no state, such as "Share", is an [isAction]: a screen reader
+ * says no state for it. [TopOverlayToolAction] makes one.
  */
 @Immutable
 public data class TopOverlayToolToggle(
@@ -89,7 +93,26 @@ public data class TopOverlayToolToggle(
     val contentDescription: String? = null,
     val iconTint: Color? = null,
     val disabled: Boolean = false,
+    val isAction: Boolean = false,
 )
+
+/** A tool of a [TopOverlayHeader] that is an action and no switch; [contentDescription] names it. */
+public fun TopOverlayToolAction(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    iconTint: Color? = null,
+    disabled: Boolean = false,
+): TopOverlayToolToggle =
+    TopOverlayToolToggle(
+        isOn = false,
+        iconOn = icon,
+        onClick = { onClick() },
+        contentDescription = contentDescription,
+        iconTint = iconTint,
+        disabled = disabled,
+        isAction = true,
+    )
 
 /** What the first button of a [TopOverlayHeader] says: leave this screen, or go one step back in it. */
 public enum class TopOverlayNavigation {
@@ -354,7 +377,7 @@ private fun HeaderTool(
         IconButton(
             onClick = { tool.onClick(tool.isOn) },
             enabled = !tool.disabled,
-            modifier = Modifier.size(TargetSize).semantics { selected = tool.isOn },
+            modifier = Modifier.size(TargetSize).semantics { if (!tool.isAction) selected = tool.isOn },
             colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Transparent, contentColor = content),
         ) {
             Box(Modifier.size(DiscSize).then(disc), contentAlignment = Alignment.Center) {
@@ -389,11 +412,10 @@ private fun HeaderToolMenu(
     Box {
         HeaderTool(
             tool =
-                TopOverlayToolToggle(
-                    isOn = false,
-                    iconOn = Icons.Default.MoreVert,
-                    onClick = { isOpen = true },
+                TopOverlayToolAction(
+                    icon = Icons.Default.MoreVert,
                     contentDescription = stringResource(Res.string.simt_ui_more_tools),
+                    onClick = { isOpen = true },
                 ),
             colors = colors,
         )
@@ -426,7 +448,10 @@ private fun HeaderMenuItem(
     DropdownMenuItem(
         text = { Text(tool.contentDescription.orEmpty()) },
         onClick = onClick,
-        modifier = Modifier.semantics { selected = tool.isOn }.then(if (isLit) Modifier.background(colors.selectedTool) else Modifier),
+        modifier =
+            Modifier
+                .semantics { if (tool.isAction) role = Role.Button else selected = tool.isOn }
+                .then(if (isLit) Modifier.background(colors.selectedTool) else Modifier),
         // Without words: the text beside it names the tool.
         leadingIcon = { Icon(tool.icon, contentDescription = null, modifier = Modifier.size(GlyphSize)) },
         enabled = !tool.disabled,

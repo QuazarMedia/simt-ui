@@ -45,6 +45,8 @@ public final class app/simt/ui/components/TopOverlayHeaderDefaults {
 
 public final class app/simt/ui/components/TopOverlayHeaderKt {
 	public static final fun TopOverlayHeader-aEEzYxU (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Ljava/util/List;Landroidx/compose/ui/Modifier;Lapp/simt/ui/components/TopOverlayHeaderColors;Lapp/simt/ui/components/TopOverlayNavigation;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/layout/PaddingValues;FLandroidx/compose/runtime/Composer;III)V
+	public static final fun TopOverlayToolAction-8wvRk98 (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/Color;Z)Lapp/simt/ui/components/TopOverlayToolToggle;
+	public static synthetic fun TopOverlayToolAction-8wvRk98$default (Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/Color;ZILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayToolToggle;
 }
 
 public final class app/simt/ui/components/TopOverlayNavigation : java/lang/Enum {
@@ -57,8 +59,8 @@ public final class app/simt/ui/components/TopOverlayNavigation : java/lang/Enum 
 
 public final class app/simt/ui/components/TopOverlayToolToggle {
 	public static final field $stable I
-	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Z
 	public final fun component2 ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun component3 ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -66,8 +68,9 @@ public final class app/simt/ui/components/TopOverlayToolToggle {
 	public final fun component5 ()Ljava/lang/String;
 	public final fun component6-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component7 ()Z
-	public final fun copy-lMAxDYE (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;Z)Lapp/simt/ui/components/TopOverlayToolToggle;
-	public static synthetic fun copy-lMAxDYE$default (Lapp/simt/ui/components/TopOverlayToolToggle;ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayToolToggle;
+	public final fun component8 ()Z
+	public final fun copy-TGE0auE (ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZZ)Lapp/simt/ui/components/TopOverlayToolToggle;
+	public static synthetic fun copy-TGE0auE$default (Lapp/simt/ui/components/TopOverlayToolToggle;ZLandroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;ZZILjava/lang/Object;)Lapp/simt/ui/components/TopOverlayToolToggle;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getContentDescription ()Ljava/lang/String;
 	public final fun getDisabled ()Z
@@ -76,6 +79,7 @@ public final class app/simt/ui/components/TopOverlayToolToggle {
 	public final fun getIconTint-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun getOnClick ()Lkotlin/jvm/functions/Function1;
 	public fun hashCode ()I
+	public final fun isAction ()Z
 	public final fun isOn ()Z
 	public fun toString ()Ljava/lang/String;
 }
