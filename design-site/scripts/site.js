@@ -3,6 +3,7 @@ import product, { allRoutes, products, productResourceUrl, productRouteUrl } fro
 import { esc } from '../src/site/html.js';
 import { FONT_BASE, fontCdn } from '../src/site/font-cdn.js';
 import { FONT_ROUTE } from '../src/site/font-page.js';
+import { ICONS_ROUTE, iconSet } from '../src/site/icon-files.js';
 
 export { esc };
 const xml = (value) => esc(value).replaceAll("'", '&apos;');
@@ -100,6 +101,7 @@ ${product.llms()}
 - [Resource catalog](${canonicalUrl(authority.discovery.ard)}): machine-readable discovery entries.
 - [Font CDN](${canonicalUrl(`${FONT_BASE}/index.json`)}): web fonts to load by URL; each font has a \`font.css\` to link and a \`font.json\` manifest that names its desktop files and a zip of the family.
 - [Simt Font](${canonicalUrl(`/${FONT_ROUTE}`)}): the typeface's page, with a type tester, its character set, the CDN links and the downloads.
+- [Icons](${canonicalUrl(`/${ICONS_ROUTE}`)}): every SIMT icon in one list, with its SVG and path data; [icons.json](${iconSet().jsonUrl}) holds every state of each, and a zip holds the SVGs.
 - [Legacy reference](${authority.parent}): the original SIMT Cosmos reference context.
 `;
 }
@@ -189,6 +191,7 @@ function headers() {
     ['/.well-known/security.txt', 'Content-Type: text/plain; charset=utf-8\nCache-Control: public, max-age=86400, must-revalidate\nX-Content-Type-Options: nosniff'],
     ...products.flatMap((p) => p.headerRules().map((rule) => rule.split('\n'))),
     ...fontCdn().headerRules,
+    ...iconSet().headerRules,
     ...allRoutes
       .filter((route) => route.markdown)
       .map((route) => [`/${route.markdown}`, `Link: <${productRouteUrl(route)}>; rel="canonical"`]),

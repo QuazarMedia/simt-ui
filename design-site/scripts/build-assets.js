@@ -6,6 +6,7 @@ import { publishedLibraries, webLibraries } from '../src/design/library-previews
 import { CORE_SHEET, STYLE_SHEETS } from '../src/site/stylesheets.js';
 import { latestVersion } from '../../design-spec/registry.js';
 import { fontCdn } from '../src/site/font-cdn.js';
+import { iconSet } from '../src/site/icon-files.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = resolve(root, 'dist');
@@ -85,6 +86,9 @@ export async function buildAssets({ check = false } = {}) {
   // The font CDN (/font/): every package in fonts.json, read from its own
   // release files, so a font release reaches any site on the next build.
   for (const [path, contents] of fontCdn().outputs) outputs.set(path, contents);
+
+  // The icon set (/icons/): its JSON and its archive, both from the package.
+  for (const [path, contents] of iconSet().outputs) outputs.set(path, contents);
 
   outputs.set('assets/library-preview.js', readFileSync(resolve(root, 'client', 'library-preview.js'), 'utf8'));
   outputs.set('styles/library-preview.css', readFileSync(resolve(root, 'styles', 'library-preview.css'), 'utf8'));

@@ -352,6 +352,15 @@ export function createProduct(spec, { isLatest = false } = {}) {
               'Simt Font, the Latin and Arabic typeface of SIMT: a type tester, its anatomy and character set, and the CDN links and downloads to use it.',
             inSitemap: true,
           },
+          {
+            path: 'icons',
+            relativePath: 'icons',
+            label: 'Icons',
+            updated: authority.updated,
+            summary:
+              'SIMT Icons, one list of light line icons: each at rest, selected and with a status dot, as SVG, path data, JSON and one download.',
+            inSitemap: true,
+          },
         ]
       : []),
   ];

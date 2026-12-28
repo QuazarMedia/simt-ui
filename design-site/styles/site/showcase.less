@@ -1,0 +1,38 @@
+// What the standalone showcase pages (Simt Font, Icons) share: their sections
+// and their copyable snippets.
+.showcase-section {
+  padding-block: 80px;
+  border-block-start: 1px solid var(--line);
+}
+.showcase-section-head {
+  max-inline-size: 68ch;
+}
+.showcase-section-head h2 {
+  margin-block: 16px 12px;
+}
+.showcase-section-head p:not(.eyebrow) {
+  color: var(--muted);
+}
+.showcase-section h3 {
+  font-size: 1.125rem;
+}
+
+// Code reads left to right whatever the page's direction.
+.snippet {
+  position: relative;
+  direction: ltr;
+}
+.snippet .library-code {
+  padding-inline-end: 96px;
+}
+.snippet-copy {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+}
+
+@media (max-width: 639px) {
+  .showcase-section {
+    padding-block: 56px;
+  }
+}
