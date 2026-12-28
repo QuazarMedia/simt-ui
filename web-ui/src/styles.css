@@ -89,8 +89,10 @@
 
 /* A SIMT arrow is marked, so it is flipped at rest, by the same declaration as
    in icons.css for a page without that sheet, and its nudge turns with it. */
-.button .icon--flip[data-simt-mirror]:dir(rtl) {
-  scale: -1 1;
+[dir="ltr"] { --simt-icon-flip: 1; }
+[dir="rtl"] { --simt-icon-flip: -1; }
+.button .icon--flip[data-simt-mirror] {
+  scale: var(--simt-icon-flip, 1) 1;
 }
 
 .button:hover .icon--flip[data-simt-mirror] {

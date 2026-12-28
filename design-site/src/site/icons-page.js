@@ -1,6 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { iconSvg } from '../../../simt-icons/src/index.js';
+import { exportName } from '../../../web-ui/scripts/generate-icons.mjs';
 import { close } from '../../../web-ui/src/icons/data.mjs';
+import webUi from '../../../web-ui/package.json' with { type: 'json' };
 import { drawing } from '../../client/icon-svg.js';
+import { versionFromGradle } from '../design/native-library.js';
 import { copySnippet, downGlyph, esc, glyph } from './html.js';
 import { ICONS_JSON, ICONS_ZIP, iconSet } from './icon-files.js';
 
@@ -27,6 +31,7 @@ const TOOLBAR_STATES = [
 ];
 const SIZE = { min: 16, max: 48, initial: 24 };
 const PANEL_SIZES = [16, 20, 24, 32, 48];
+const APP_VERSION = versionFromGradle(fileURLToPath(new URL('../../../app-ui', import.meta.url)));
 
 
 /** A named icon from the package, sized by the page's CSS. */
@@ -87,61 +92,48 @@ function states() {
   return `<section class="showcase-section" id="states" aria-labelledby="states-title"><div class="showcase-section-head"><p class="eyebrow">STATES</p><h2 id="states-title">One drawing, three states.</h2></div><ul class="icons-cards">${card('Default', picture(SAMPLE, { size: 48 }), 'The line comes round and its loose end becomes part of the icon.')}${card('Selected', picture(SAMPLE, { selected: true, size: 48 }), 'The line closes and takes the action colour with an 18% tint. The drawing stays the same.')}${card('Status', dots, 'A dot, only for unread, live or online. Say the same in text, because the dot alone says nothing to a screen reader.')}</ul></section>`;
 }
 
-const pascal = (name) => name.split('-').map((word) => word[0].toUpperCase() + word.slice(1)).join('');
+/** The snippets of the "Use it" section: the same icon, taken from each library. */
+export function snippets() {
+  const resource = `simt_${SAMPLE.replaceAll('-', '_')}`;
+  const web = exportName(SAMPLE);
+  const vector = web[0].toUpperCase() + web.slice(1);
+  const compose = `// implementation("app.simt:app-icons:${APP_VERSION}"), already part of app-ui
+import app.simt.ui.icons.SimtIcons
 
-/** The snippets of the "Use it" section, written from the published data. */
-export function snippets({ data, jsonUrl }) {
-  const { grid, line, tint, status } = data;
-  const sample = data.icons.find((entry) => entry.name === SAMPLE);
-  const svg = iconSvg(SAMPLE).replaceAll('><', '>\n<');
-  const react = `import set from './icons.json';
+Icon(SimtIcons.${vector}, "Notifications")
+Icon(SimtIcons.Selected.${vector}, "Notifications, on")`;
+  const react = `// npm install @simt-dev/web-ui@${webUi.version}
+import { ${web} } from '@simt-dev/web-ui/icons';
+import { SimtIcon } from '@simt-dev/web-ui/icons/react';
+import '@simt-dev/web-ui/icons.css';
 
-const icons = new Map(set.icons.map((icon) => [icon.name, icon]));
+export const Notifications = ({ on }) => <SimtIcon icon={${web}} selected={on} title="Notifications" />;`;
+  const plain = `import { ${web}, iconElement, iconSvg } from '@simt-dev/web-ui/icons';
+import '@simt-dev/web-ui/icons.css';
 
-export function Icon({ name, state = 'rest', size = ${grid} }) {
-  const { paths, fills, dots } = icons.get(name)[state];
-  return (
-    <svg viewBox="0 0 ${grid} ${grid}" width={size} height={size} fill="none" stroke="currentColor"
-      strokeWidth={size < ${line.smallBelow} ? ${line.small} : ${line.regular}} strokeLinecap="round"
-      strokeLinejoin="round" aria-hidden="true">
-      {fills.map((d) => <path key={d} d={d} fill="currentColor" fillOpacity={${tint}} stroke="none" />)}
-      {paths.map((d) => <path key={d} d={d} />)}
-      {dots.map((d) => <path key={d} d={d} fill="currentColor" stroke="none" />)}
-      {state.startsWith('status') && (
-        <circle cx={${status.cx}} cy={${status.cy}} r={${status.r}} fill="currentColor" stroke="none" />
-      )}
-    </svg>
-  );
-}`;
-  const compose = `val ${pascal(sample.name)}: ImageVector = ImageVector.Builder(
-    name = "${sample.name}",
-    defaultWidth = ${grid}.dp, defaultHeight = ${grid}.dp,
-    viewportWidth = ${grid}f, viewportHeight = ${grid}f,
-).apply {
-    listOf(
-${sample.rest.paths.map((d) => `        "${d}",`).join('\n')}
-    ).forEach { data ->
-        addPath(
-            pathData = addPathNodes(data),
-            stroke = SolidColor(Color.Black), strokeLineWidth = ${line.regular}f,
-            strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round,
-        )
-    }
-}.build()`;
-  const json = `const set = await fetch('${jsonUrl}').then((response) => response.json());`;
+// A static page, at build time
+const button = \`<button type="button" aria-label="Notifications">\${iconSvg(${web})}</button>\`;
+
+// A page without a framework
+document.querySelector('button').append(iconElement(document, ${web}));`;
+  const android = `<!-- A shortcut, a menu item or a widget layout -->
+<item android:icon="@drawable/${resource}" android:title="Notifications" />
+
+// In Kotlin, where only a resource id will do
+Icon.createWithResource(context, app.simt.ui.icons.R.drawable.${resource})`;
   return [
-    ['Plain SVG', 'Paste it where you need it. It takes the text colour.', svg],
-    ['React', 'One component for every icon and state. <code>fills</code> is the selected tint and <code>dots</code> are solid.', react],
-    ['Compose', 'An <code>ImageVector</code> from the path data. <code>Icon</code> tints it.', compose],
-    ['JSON', 'Every icon and state, readable from any origin.', json],
+    ['Compose', 'An <code>ImageVector</code> from <code>app-icons</code>, for Android and iOS.', compose],
+    ['React', '<code>SimtIcon</code> draws any icon of the set, and a bundle holds only the ones it imports.', react],
+    ['Static page or no framework', 'The markup of an icon, or its element.', plain],
+    ['Android resources', 'A drawable for each icon; resource shrinking removes the unused ones.', android],
   ];
 }
 
 function use(set) {
-  const steps = snippets(set)
+  const steps = snippets()
     .map(([title, text, code]) => `<li><h3>${title}</h3><p>${text}</p>${copySnippet(code, `${title} snippet`)}</li>`)
     .join('');
-  return `<section class="showcase-section" id="use" aria-labelledby="use-title"><div class="showcase-section-head"><p class="eyebrow">USE IT</p><h2 id="use-title">Plain path data, anywhere.</h2><p>No font, no sprite and no library. Each state is a list of paths.</p></div><ul class="icons-use">${steps}</ul><p class="icons-license">SIMT Icons ${esc(set.version)} is licensed under Apache-2.0. <a href="${ICONS_ZIP}" download>Download all icons</a></p></section>`;
+  return `<section class="showcase-section" id="use" aria-labelledby="use-title"><div class="showcase-section-head"><p class="eyebrow">USE IT</p><h2 id="use-title">One set, a library for each platform.</h2><p>Take an icon from the library; nothing is copied by hand. Anywhere else, take its SVG or the JSON.</p></div><ul class="icons-use">${steps}</ul><p class="icons-license">SIMT Icons ${esc(set.version)} is licensed under Apache-2.0. <a href="${ICONS_ZIP}" download>Download all icons</a></p></section>`;
 }
 
 /** The page body: everything under the site header. */

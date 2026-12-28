@@ -27,9 +27,10 @@ python3 -B scripts/check_publication.py source --root .
 
 ## Change boundaries
 
-- Keep `app-motion`, `app-ui`, `web-ui`, `design-spec` and `design-site` independently understandable.
-- Do not add application frameworks, analytics, persistence, requested permissions, private host types or runtime network clients to `app-motion` or `app-ui`.
-- Keep `web-ui` dependency-free and framework-agnostic. Storage is opt-in.
+- Keep `app-motion`, `app-icons`, `app-ui`, `web-ui`, `design-spec` and `design-site` independently understandable.
+- Do not add application frameworks, analytics, persistence, requested permissions, private host types or runtime network clients to `app-motion`, `app-icons` or `app-ui`.
+- Keep `web-ui` dependency-free and framework-agnostic; React is only an optional peer of `icons/react`. Storage is opt-in.
+- Draw icons in `simt-icons` only; see [how to add one](simt-icons/README.md#adding-an-icon).
 - Do not edit generated projection, specification export, site `dist` or ABI files as a shortcut. Change the authoritative source and run the documented generator or explicit ABI update task.
 - Preserve the frozen Cosmos bytes, license texts, notices and provenance ledgers.
 - Add focused behavior tests for executable changes. Documentation/configuration-only changes still need named format or static checks.

@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.WindowedList
 import app.simt.ui.components.forms.CityCountryFields
@@ -32,6 +33,7 @@ import app.simt.ui.effects.LocalUiHapticsEnabled
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.LongPressTooltipEffect
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenBottomInsets
 import app.simt.ui.utils.fullScreenTopInsets
@@ -58,6 +60,7 @@ fun ConsumerSmoke(testMode: Boolean = false) {
                 } else {
                     Text("Header closed", Modifier.testTag("closed"))
                 }
+                SimtIcon(SimtIcons.Sun, contentDescription = "Synthetic icon")
                 ClearableTextField(value, { value = it }, "Synthetic field", testTag = "field", maxLength = 5)
                 CityCountryFields(city, { city = it }, country, { country = it })
                 Text("$city|$country", Modifier.testTag("location"))

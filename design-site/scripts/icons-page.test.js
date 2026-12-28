@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
+import { build } from 'esbuild';
 import { generatedOutputs } from './build.js';
 import { drawing, svgFile } from '../client/icon-svg.js';
 import { ICONS_JSON, ICONS_ZIP, iconSet } from '../src/site/icon-files.js';
@@ -108,18 +111,36 @@ test('what needs script is hidden without it', () => {
   assert.match(page, /<dialog [^>]*data-icons-panel[^>]*>/);
   assert.doesNotMatch(page, /<dialog [^>]*\sopen[\s>]/);
   const copies = [...page.matchAll(/<button[^>]*data-copy=[^>]*>/g)];
-  assert.equal(copies.length, snippets(set).length);
+  assert.equal(copies.length, snippets().length);
   for (const [button] of copies) assert(button.includes(' hidden'), button);
 });
 
-test('the snippets come from the published data', () => {
-  const [svg, react, compose, address] = snippets(set).map(([, , code]) => code);
-  for (const code of [svg, react, compose, address]) assert(decode(page).includes(code));
-  assert.equal(svg.replaceAll('>\n<', '><'), iconSvg('bell'));
-  assert(react.includes(`size < ${LINE.smallBelow} ? ${LINE.small} : ${LINE.regular}`));
-  assert(react.includes(`fillOpacity={${TINT}}`));
-  for (const d of icons.find((entry) => entry.name === 'bell').rest.paths) assert(compose.includes(`"${d}"`), d);
-  assert(address.includes(set.jsonUrl));
+test('the snippets take an icon from each library as it is released', async () => {
+  const [compose, react, plain, android] = snippets().map(([, , code]) => code);
+  for (const code of [compose, react, plain, android]) assert(decode(page).includes(code));
+  const repository = (path) => new URL(`../../${path}`, import.meta.url);
+  const version = readFileSync(repository('gradle.properties'), 'utf8').match(/^VERSION_NAME=(.*)$/m)[1];
+  assert(compose.includes(`app.simt:app-icons:${version}`));
+  assert(react.includes(`@simt-dev/web-ui@${JSON.parse(readFileSync(repository('web-ui/package.json'))).version}`));
+  const generated = (file) => readFileSync(repository(`app-icons/src/commonMain/kotlin/app/simt/ui/icons/generated/${file}.kt`), 'utf8');
+  for (const [, selected, name] of compose.matchAll(/SimtIcons\.(Selected\.)?(\w+)/g)) {
+    assert(generated(selected ? 'SimtSelectedIcons' : 'SimtIcons').includes(`val ${name}: ImageVector`), name);
+  }
+  for (const [, name] of android.matchAll(/(?:@drawable\/|R\.drawable\.)(\w+)/g)) {
+    assert(existsSync(repository(`app-icons/src/androidMain/res/drawable/${name}.xml`)), name);
+  }
+  // Every import of the web examples resolves in the package as published.
+  for (const contents of [react, plain]) {
+    await build({
+      stdin: { contents, resolveDir: fileURLToPath(repository('web-ui')), loader: 'jsx' },
+      bundle: true,
+      write: false,
+      logLevel: 'silent',
+      jsx: 'automatic',
+      loader: { '.css': 'empty' },
+      nodePaths: [fileURLToPath(new URL('../node_modules', import.meta.url))],
+    });
+  }
 });
 
 test('the page stays inside the HTML budget with the whole set drawn', () => {

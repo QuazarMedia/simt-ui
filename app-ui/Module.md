@@ -4,6 +4,16 @@ Generic, caller-state-owned Compose primitives in `app.simt.ui` for Android API 
 
 Use the caller's Material3 theme. Labels, callbacks, state, window policy, reduced motion, visibility and host lifecycle remain application-owned. Resources are private and automatically packaged; callers do not reconstruct Android resource IDs or copy assets. English, French, Spanish and Arabic strings are preserved, with default English fallback for unsupported locales.
 
+## Icons
+
+The components draw [SIMT Icons](../app-icons/Module.md), and `app-icons` is part of the API of this module, so `SimtIcons` needs no further dependency. `SimtIcon` draws an icon at a size with the line that size needs, tinted with the content colour:
+
+```kotlin
+SimtIcon(SimtIcons.Trash, contentDescription = "Delete", size = 18.dp)
+```
+
+The Material icons are not a dependency; an app that uses them declares its own.
+
 ## Fields
 
 `ClearableTextField` is a controlled string field. Edits are truncated to `maxLength` (default 1000; null removes the limit); this operates on Kotlin string length, not grapheme clusters or locale-aware input validation. The clear action appears only for nonempty values and emits an empty string, including when `readOnly` is true. Read-only prevents keyboard editing, not the deliberate clear action. `onClick` observes released field presses and uses the current callback after recomposition. Labels, clear description, error state, keyboard options and visual transformation are caller-configurable. Do not treat visual transformation as secure storage or logging protection.
