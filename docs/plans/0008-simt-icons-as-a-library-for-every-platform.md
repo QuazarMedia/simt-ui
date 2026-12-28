@@ -81,7 +81,7 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 
 ### LI03 — `app-ui` draws SIMT Icons and drops the Material icons
 
-**Accept.** No file of `app-ui` or `examples` imports `androidx.compose.material.icons`, and the dependency is gone from the build and the version catalog. `app-ui` exposes `app-icons` in its API. A control that is on shows the selected drawing (the favourite star), and an icon drawn below 20 dp has the heavier line. The public API is otherwise unchanged, and the host captures are taken again.
+**Accept.** No file of `app-ui` or `examples` imports `androidx.compose.material.icons`, and the dependency is gone from the build and the version catalog. `app-ui` exposes `app-icons` in its API. A control that is on shows the selected drawing (the favourite star). `SimtIcon(icon, contentDescription, modifier, size, tint)` is the Compose twin of the web's `SimtIcon`: it draws an icon at a size with the line that size needs, and every component of `app-ui` that sizes an icon uses it. The public API is otherwise unchanged, and the host captures are taken again.
 
 **Files.** `app-ui/`, `examples/`, `gradle/libs.versions.toml`
 
