@@ -52,6 +52,7 @@ Web, `@simt-dev/web-ui/icons`:
 | **4: last icons** | LI07 |
 | **5: an arrow to turn** | LI08 |
 | **6: only what a page draws** | LI09 |
+| **7: two gaps the apps found** | LI10, LI11 |
 
 LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators. LI06 follows LI04 because both change the web generator's output and the gallery's glyphs. LI05 names the versions and documents what the others built. LI07 follows it because both change the numbers in the documentation; the release tags wait for LI07, LI08 and LI09, which follow each other because each changes the generated files.
 
@@ -68,6 +69,8 @@ LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators.
 | LI07 | Partly cloudy and fog | weather | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI05, LI06 | Complete | 91c2f15d800fa806e76237e42a14a83f445ee828 |
 | LI08 | An arrow that points up, for a bearing to turn | heading | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `CHANGELOG.md` | LI07 | Complete | a8a1b7ed6bc0227663e0f4f7c47d78fdc59d6765 |
 | LI09 | One web module per icon, and a line for icons sized by CSS | web | M | `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md` | LI08 | Complete | 7972fccf63cdd13a65d679100243df020d70f706 |
+| LI10 | An icon for what repeats | repeat | S | `simt-icons/names.json`, `simt-icons/src/drawings/`, `simt-icons/README.md`, `app-icons/`, `web-ui/src/icons/`, `web-ui/README.md`, `CHANGELOG.md` | LI09 | In progress | — |
+| LI11 | A chosen option draws its selected icon | choice | S | `app-ui/src/`, `app-ui/api/` | LI03 | Complete | 29f7cd0bf216a5bfaa22e307c32c4bff5968ff7b |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
 
@@ -142,3 +145,23 @@ A bundler that splits an app by route puts a whole module in one chunk. With eve
 **Files.** `web-ui/scripts/`, `web-ui/src/icons/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `web-ui/README.md`, `design-site/`, `CHANGELOG.md`
 
 **Verify.** `npm --prefix web-ui run check`, `npm --prefix simt-icons run check`, `npm --prefix design-site run build`, `npm --prefix design-site run check`, `./gradlew :app-icons:check checkIcons spotlessCheck`
+
+### LI10 — An icon for what repeats
+
+Space's satellite screen has a switch that keeps updating beside a button that refreshes once. Both had `refresh`, and nothing in the set says "this repeats", which schedules, recurring activities and playback need too.
+
+**Accept.** The set has `repeat`: one line that runs round and comes back to where it started, told from `refresh`, `replay`, `rotate`, `swap` and `loader` at 16 dp. It follows the drawing rules of plan 0007 and stays under its limit of 0.85 against Lucide and Material. The aliases are the names other sets use for it. The changelog names it together with the choice of LI11, and the libraries and the numbers in the documentation follow.
+
+**Files.** `simt-icons/names.json`, `simt-icons/src/drawings/`, `simt-icons/README.md`, `app-icons/`, `web-ui/src/icons/`, `web-ui/README.md`, `CHANGELOG.md`
+
+**Verify.** `npm --prefix simt-icons run check`, `npm --prefix web-ui run check`, `npm --prefix design-site run build`, `npm --prefix design-site run check`, `./gradlew :app-icons:check checkIcons spotlessCheck auditTests`
+
+### LI11 — A chosen option draws its selected icon
+
+`TopOverlayToolToggle`, the navigation bar and the cards show the selected drawing of what is on. The options of `AppSingleChoice` and `AppMultiChoice` have one icon only, so a chosen one keeps its resting drawing.
+
+**Accept.** `AppMultiChoiceOption`, and so `AppSingleChoiceOption`, takes an optional `selectedIcon`, drawn while the option is chosen in both icon displays. Without it the option draws `icon`, as before, and existing source calls compile unchanged. LI10 writes the changelog line, because both slices would change the same file.
+
+**Files.** `app-ui/src/`, `app-ui/api/`
+
+**Verify.** `./gradlew :app-ui:check spotlessCheck`
