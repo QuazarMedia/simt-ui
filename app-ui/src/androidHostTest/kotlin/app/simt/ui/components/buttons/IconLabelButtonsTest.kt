@@ -3,8 +3,6 @@ package app.simt.ui.components.buttons
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -28,6 +26,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -50,7 +49,7 @@ class IconLabelButtonsTest {
             MaterialTheme {
                 IconLabelButton(
                     onClick = { calls++ },
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     label = "Map",
                     color = Color.Red,
                 )
@@ -68,7 +67,7 @@ class IconLabelButtonsTest {
             MaterialTheme {
                 IconLabelButton(
                     onClick = { calls++ },
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     label = "Map",
                     color = Color.Red,
                     enabled = false,
@@ -91,7 +90,7 @@ class IconLabelButtonsTest {
                         calls++
                         redMode = !redMode
                     },
-                    icon = Icons.Default.Info,
+                    icon = SimtIcons.Info,
                     label = "Connect",
                     isRedMode = redMode,
                 )
@@ -110,13 +109,13 @@ class IconLabelButtonsTest {
                 Row {
                     PremiumIconLabelButton(
                         onClick = {},
-                        icon = Icons.Default.Info,
+                        icon = SimtIcons.Info,
                         label = "Connect",
                         modifier = Modifier.testTag("normal"),
                     )
                     PremiumIconLabelButton(
                         onClick = {},
-                        icon = Icons.Default.Info,
+                        icon = SimtIcons.Info,
                         label = "Connect",
                         compact = true,
                         modifier = Modifier.testTag("compact"),
@@ -268,7 +267,7 @@ class IconLabelButtonsTest {
     ): IconLabelAction =
         IconLabelAction(
             key = key,
-            icon = Icons.Default.Info,
+            icon = SimtIcons.Info,
             label = label,
             onClick = onClick,
             enabled = enabled,

@@ -4,10 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 
 @Composable
@@ -86,10 +85,10 @@ public fun PremiumIconLabelButton(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
         ) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(iconSize),
+                size = iconSize,
                 tint = contentColor,
             )
             Text(

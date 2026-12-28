@@ -1,7 +1,5 @@
 package app.simt.ui.components.buttons
 
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
@@ -14,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltip
 
 /**
@@ -36,10 +35,10 @@ public fun SimtIconButton(
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
 ) {
     SimtIconButton(label, onClick, modifier, buttonModifier, enabled, colors) {
-        Icon(
-            imageVector = icon,
+        SimtIcon(
+            icon = icon,
             contentDescription = null,
-            modifier = Modifier.size(iconSize),
+            size = iconSize,
             tint = if (tint == Color.Unspecified) LocalContentColor.current else tint,
         )
     }

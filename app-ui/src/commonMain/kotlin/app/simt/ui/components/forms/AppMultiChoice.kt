@@ -10,14 +10,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -41,7 +37,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
 /** How the choices are arranged when they don't fit on a single line. */
@@ -67,7 +65,7 @@ public enum class AppMultiChoiceIconDisplay {
 
     /**
      * Show the icon only while the option is selected. A selected option without its own
-     * [AppMultiChoiceOption.icon] falls back to [Icons.Default.CheckCircle].
+     * [AppMultiChoiceOption.icon] falls back to [SimtIcons.Selected.CheckCircle].
      */
     WhenSelected,
 }
@@ -265,16 +263,16 @@ private fun <T> ChoiceChip(
             // WhenSelected: the selected chip always carries an icon — its own, or a CheckCircle
             // fallback so the selection still reads as a checked item when none was provided.
             AppMultiChoiceIconDisplay.WhenSelected ->
-                if (selected) option.icon ?: Icons.Default.CheckCircle else null
+                if (selected) option.icon ?: SimtIcons.Selected.CheckCircle else null
         }
     val leadingIcon: (@Composable () -> Unit)? =
         iconToShow?.let { icon ->
             {
-                Icon(
-                    imageVector = icon,
+                SimtIcon(
+                    icon = icon,
                     contentDescription = null,
+                    size = FilterChipDefaults.IconSize,
                     tint = option.iconColor ?: LocalContentColor.current,
-                    modifier = Modifier.size(FilterChipDefaults.IconSize),
                 )
             }
         }

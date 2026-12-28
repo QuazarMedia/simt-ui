@@ -1,8 +1,6 @@
 package app.simt.ui.components.layout
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -21,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.simt.ui.effects.LongPressTooltip
+import app.simt.ui.icons.SimtIcons
 
 /** One thing a person can do with a row. One list of these feeds the swipe, the menu and the screen reader. */
 @Immutable
@@ -55,7 +54,7 @@ public fun MoreActionsMenu(
     Box(modifier) {
         LongPressTooltip(contentDescription, enabled = !expanded) {
             IconButton(onClick = { expanded = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription)
+                Icon(SimtIcons.More, contentDescription)
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

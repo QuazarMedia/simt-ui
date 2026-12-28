@@ -8,12 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,7 +25,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltipEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
 private val MapControlButtonSize = 48.dp
@@ -73,7 +70,7 @@ public fun MapControlPanel(
     zoomInContentDescription: String,
     zoomOutContentDescription: String,
     modifier: Modifier = Modifier,
-    recenterIcon: ImageVector = Icons.Default.MyLocation,
+    recenterIcon: ImageVector = SimtIcons.Locate,
     zoomInfo: (@Composable () -> Unit)? = null,
     additionalContent: @Composable ColumnScope.() -> Unit = {},
 ) {
@@ -87,7 +84,7 @@ public fun MapControlPanel(
         Spacer(modifier = Modifier.height(SimtSpacing.x8))
 
         MapControlButton(
-            icon = Icons.Default.Add,
+            icon = SimtIcons.Plus,
             onClick = onZoomIn,
             contentDescription = zoomInContentDescription,
         )
@@ -95,7 +92,7 @@ public fun MapControlPanel(
         zoomInfo?.invoke()
 
         MapControlButton(
-            icon = Icons.Default.Remove,
+            icon = SimtIcons.Minus,
             onClick = onZoomOut,
             contentDescription = zoomOutContentDescription,
         )
@@ -116,11 +113,11 @@ public fun MapControlButton(
 ) {
     val effectiveTint = if (enabled) tint else tint.copy(alpha = 0.4f)
     MapControlButton(onClick = onClick, contentDescription = contentDescription, modifier = modifier, enabled = enabled) {
-        Icon(
-            imageVector = icon,
+        SimtIcon(
+            icon = icon,
             contentDescription = null,
+            size = 22.dp,
             tint = effectiveTint,
-            modifier = Modifier.size(22.dp),
         )
     }
 }

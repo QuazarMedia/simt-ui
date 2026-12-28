@@ -2,13 +2,8 @@ package app.simt.ui.components.buttons
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
@@ -22,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_add_to_favorites
 import app.simt.ui.resources.simt_ui_remove_from_favorites
@@ -51,11 +48,11 @@ public fun FavoriteToggleButton(
             modifier = modifier,
             shape = CircleShape,
         ) {
-            Icon(
-                imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+            SimtIcon(
+                icon = if (isFavorite) SimtIcons.Selected.Star else SimtIcons.Star,
                 contentDescription = contentDescription,
+                size = (24.dp * scale).coerceAtMost(30.dp),
                 tint = if (isFavorite) Color(0xFFFFD700) else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size((24.dp * scale).coerceAtMost(30.dp)),
             )
         }
     }

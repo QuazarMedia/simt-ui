@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +42,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -73,8 +70,8 @@ class TopOverlayHeaderTest {
         val tools =
             mutableStateOf(
                 listOf(
-                    TopOverlayToolToggle(false, Icons.Default.Star, onClick = { original.add(it) }, contentDescription = "Toggle"),
-                    TopOverlayToolToggle(true, Icons.Default.Info, onClick = { disabledCalls++ }, contentDescription = "Disabled", disabled = true),
+                    TopOverlayToolToggle(false, SimtIcons.Star, onClick = { original.add(it) }, contentDescription = "Toggle"),
+                    TopOverlayToolToggle(true, SimtIcons.Info, onClick = { disabledCalls++ }, contentDescription = "Disabled", disabled = true),
                 ),
             )
         compose.setContent {
@@ -373,9 +370,9 @@ class TopOverlayHeaderTest {
                     applyTopInsets = false,
                     tools =
                         listOf(
-                            TopOverlayToolToggle(false, Icons.Default.Star, onClick = { calls += "first:$it" }, contentDescription = "First"),
-                            TopOverlayToolToggle(true, Icons.Default.Info, onClick = { calls += "second:$it" }, contentDescription = "Second"),
-                            TopOverlayToolToggle(false, Icons.Default.Star, onClick = { calls += "third:$it" }, contentDescription = "Third", disabled = true),
+                            TopOverlayToolToggle(false, SimtIcons.Star, onClick = { calls += "first:$it" }, contentDescription = "First"),
+                            TopOverlayToolToggle(true, SimtIcons.Info, onClick = { calls += "second:$it" }, contentDescription = "Second"),
+                            TopOverlayToolToggle(false, SimtIcons.Star, onClick = { calls += "third:$it" }, contentDescription = "Third", disabled = true),
                         ),
                 )
             }
@@ -403,8 +400,8 @@ class TopOverlayHeaderTest {
         val tools =
             mutableStateOf(
                 listOf(
-                    TopOverlayToolAction(Icons.Default.Star, "Share", onClick = { runs++ }),
-                    TopOverlayToolToggle(false, Icons.Default.Info, onClick = {}, contentDescription = "Markers"),
+                    TopOverlayToolAction(SimtIcons.Star, "Share", onClick = { runs++ }),
+                    TopOverlayToolToggle(false, SimtIcons.Info, onClick = {}, contentDescription = "Markers"),
                 ),
             )
         compose.setContent {
@@ -418,7 +415,7 @@ class TopOverlayHeaderTest {
         compose.onNodeWithContentDescription("Markers").assertIsNotSelected()
         compose.runOnIdle {
             assertEquals(1, runs)
-            tools.value = listOf(tools.value[0], tools.value[1].copy(isOn = true), TopOverlayToolAction(Icons.Default.Star, "Export", onClick = {}))
+            tools.value = listOf(tools.value[0], tools.value[1].copy(isOn = true), TopOverlayToolAction(SimtIcons.Star, "Export", onClick = {}))
         }
 
         compose.onNodeWithContentDescription("Share").assert(hasNoState)
@@ -444,7 +441,7 @@ class TopOverlayHeaderTest {
         for (case in listOf("Short" to "Subtitle", long to null, long to long)) {
             title.value = case.first
             subtitle.value = case.second
-            tools.value = List(3) { TopOverlayToolToggle(it == 1, Icons.Default.Star, onClick = {}, contentDescription = "Tool $it") }
+            tools.value = List(3) { TopOverlayToolToggle(it == 1, SimtIcons.Star, onClick = {}, contentDescription = "Tool $it") }
             compose.waitForIdle()
             assertEquals("$case", height, bounds("bar").height, 0.5f)
         }
@@ -455,7 +452,7 @@ class TopOverlayHeaderTest {
         compose.setContent {
             MaterialTheme {
                 Box(Modifier.requiredWidth(900.dp).testTag("root")) {
-                    TopOverlayHeader("Title", {}, applyTopInsets = false, tools = listOf(TopOverlayToolToggle(false, Icons.Default.Star, onClick = {}, contentDescription = "Tool")))
+                    TopOverlayHeader("Title", {}, applyTopInsets = false, tools = listOf(TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Tool")))
                 }
             }
         }
@@ -479,7 +476,7 @@ class TopOverlayHeaderTest {
                     navigation = TopOverlayNavigation.Back,
                     onTitleAreaClick = { taps++ },
                     titleClickLabel = "Change target",
-                    titleTrailingIcon = Icons.Default.ArrowDropDown,
+                    titleTrailingIcon = SimtIcons.ChevronDown,
                     titleModifier = Modifier.testTag("title"),
                 )
             }
@@ -514,8 +511,8 @@ class TopOverlayHeaderTest {
                         modifier = Modifier.testTag("bar"),
                         applyTopInsets = false,
                         subtitle = subtitle,
-                        icon = { Icon(Icons.Default.Info, null, Modifier.testTag("icon")) },
-                        tools = List(tools) { TopOverlayToolToggle(false, Icons.Default.Star, onClick = {}, contentDescription = "Tool $it") },
+                        icon = { Icon(SimtIcons.Info, null, Modifier.testTag("icon")) },
+                        tools = List(tools) { TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Tool $it") },
                         titleModifier = Modifier.testTag("title"),
                         outerPadding = PaddingValues(0.dp),
                     )

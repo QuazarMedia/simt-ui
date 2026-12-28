@@ -10,12 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -43,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
@@ -225,7 +224,14 @@ private fun Segment(
             horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            option.icon?.let { Icon(it, contentDescription = null, tint = color, modifier = Modifier.size(18.dp)) }
+            option.icon?.let {
+                SimtIcon(
+                    icon = it,
+                    contentDescription = null,
+                    size = 18.dp,
+                    tint = color,
+                )
+            }
             Text(option.label, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
             option.badge?.invoke()
         }

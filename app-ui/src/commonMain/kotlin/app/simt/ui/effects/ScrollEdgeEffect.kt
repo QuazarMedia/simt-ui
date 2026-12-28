@@ -16,11 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -47,6 +42,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 
 // Content has no BoxScope receiver to preserve callers' surrounding layout scopes.
 @Composable
@@ -288,10 +284,10 @@ private fun ScrollEdgeArrow(
     val nudge = rememberArrowNudge()
     val icon: ImageVector =
         when {
-            orientation == Orientation.Vertical && edge == ScrollEdgeSide.Start -> Icons.Filled.KeyboardArrowUp
-            orientation == Orientation.Vertical -> Icons.Filled.KeyboardArrowDown
-            edge == ScrollEdgeSide.Start -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
-            else -> Icons.AutoMirrored.Filled.KeyboardArrowRight
+            orientation == Orientation.Vertical && edge == ScrollEdgeSide.Start -> SimtIcons.ChevronUp
+            orientation == Orientation.Vertical -> SimtIcons.ChevronDown
+            edge == ScrollEdgeSide.Start -> SimtIcons.ChevronLeft
+            else -> SimtIcons.ChevronRight
         }
 
     Icon(

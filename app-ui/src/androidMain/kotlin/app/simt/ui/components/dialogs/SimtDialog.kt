@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -40,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import app.simt.ui.components.GradientDivider
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.SurfaceTransition
 import app.simt.ui.components.buttons.SimtIconButton
@@ -49,6 +47,7 @@ import app.simt.ui.components.rememberSurfaceMotion
 import app.simt.ui.components.rememberSurfaceTransition
 import app.simt.ui.components.swallowTouches
 import app.simt.ui.effects.LocalSurfaceLeaving
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
 import app.simt.ui.theme.SimtSpacing
@@ -368,11 +367,11 @@ private fun GlassPanel(
                             ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
+                    SimtIcon(
+                        icon = SimtIcons.Close,
                         contentDescription = null,
+                        size = 18.dp,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
                     )
                 }
             }

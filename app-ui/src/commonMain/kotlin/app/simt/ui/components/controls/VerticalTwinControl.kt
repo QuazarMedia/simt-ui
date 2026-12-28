@@ -9,11 +9,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ripple
@@ -31,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.theme.isLight
@@ -151,11 +150,10 @@ private fun TwinControlHalf(
                     ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = imageVector,
+            SimtIcon(
+                icon = imageVector,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(24.dp),
             )
         }
     }

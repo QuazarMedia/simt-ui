@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.canopyGlass
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
@@ -307,7 +306,14 @@ private fun Actions(
                 },
                 modifier = Modifier.heightIn(min = TOUCH),
             ) {
-                action.icon?.let { Icon(it, contentDescription = null, modifier = Modifier.padding(end = SimtSpacing.x8).size(18.dp)) }
+                action.icon?.let {
+                    SimtIcon(
+                        icon = it,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = SimtSpacing.x8),
+                        size = 18.dp,
+                    )
+                }
                 Text(action.label)
             }
         }

@@ -1,7 +1,5 @@
 package app.simt.ui.components.layout
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -37,10 +36,10 @@ class EmptyStateAndUndoTest {
         compose.setContent {
             MaterialTheme {
                 EmptyState(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     title = "Nothing yet",
                     hint = "Add one",
-                    action = EmptyStateAction({ calls++ }, Icons.Default.Add, "Add a record", "Add"),
+                    action = EmptyStateAction({ calls++ }, SimtIcons.Plus, "Add a record", "Add"),
                 )
             }
         }
@@ -55,9 +54,9 @@ class EmptyStateAndUndoTest {
         compose.setContent {
             MaterialTheme {
                 EmptyState(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     title = "Nothing yet",
-                    action = EmptyStateAction({ calls++ }, Icons.Default.Add, "Add a record", enabled = false),
+                    action = EmptyStateAction({ calls++ }, SimtIcons.Plus, "Add a record", enabled = false),
                 )
             }
         }

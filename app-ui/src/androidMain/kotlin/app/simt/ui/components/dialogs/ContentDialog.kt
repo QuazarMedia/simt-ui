@@ -20,11 +20,8 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.components.canopyGlass
@@ -53,6 +51,7 @@ import app.simt.ui.components.takeOverWindowDim
 import app.simt.ui.effects.LocalSurfaceLeaving
 import app.simt.ui.effects.ScrollEdgeEffect
 import app.simt.ui.effects.steadyVerticalScroll
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.internal.platform.currentViewParent
 import app.simt.ui.internal.platform.suppressDialogWindowAnimations
 import app.simt.ui.resources.Res
@@ -242,11 +241,11 @@ public fun ContentDialog(
                                         ),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
+                                SimtIcon(
+                                    icon = SimtIcons.Close,
                                     contentDescription = null,
+                                    size = 20.dp,
                                     tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(20.dp),
                                 )
                             }
                         }

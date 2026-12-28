@@ -31,10 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -49,19 +45,9 @@ import app.simt.ui.effects.LocalUiHapticsEnabled
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.LongPressTooltipEffect
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.utils.fullScreenBottomInsets
 import app.simt.ui.utils.fullScreenTopInsets
-
-private val PreviewIcon =
-    ImageVector.Builder("Synthetic diamond", 24.dp, 24.dp, 24f, 24f).apply {
-        path(fill = SolidColor(Color.Black)) {
-            moveTo(12f, 3f)
-            lineTo(21f, 12f)
-            lineTo(12f, 21f)
-            lineTo(3f, 12f)
-            close()
-        }
-    }.build()
 
 @Composable
 private fun PreviewSurface(
@@ -198,12 +184,12 @@ internal fun TopOverlayHeaderPreview() {
             subtitle = "Synthetic session",
             onClose = {},
             applyTopInsets = false,
-            icon = { Icon(PreviewIcon, contentDescription = null) },
+            icon = { Icon(SimtIcons.Star, contentDescription = null) },
             tools =
                 listOf(
-                    TopOverlayToolToggle(selected, PreviewIcon, onClick = { selected = !it }, contentDescription = "Selected tool"),
-                    TopOverlayToolToggle(unselected, PreviewIcon, onClick = { unselected = !it }, contentDescription = "Unselected tool"),
-                    TopOverlayToolToggle(false, PreviewIcon, onClick = {}, contentDescription = "Disabled tool", disabled = true),
+                    TopOverlayToolToggle(selected, SimtIcons.Selected.Star, iconOff = SimtIcons.Star, onClick = { selected = !it }, contentDescription = "Selected tool"),
+                    TopOverlayToolToggle(unselected, SimtIcons.Selected.Star, iconOff = SimtIcons.Star, onClick = { unselected = !it }, contentDescription = "Unselected tool"),
+                    TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Disabled tool", disabled = true),
                 ),
             contentCard = { Text("Synthetic header card") },
         )

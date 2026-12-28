@@ -1,8 +1,6 @@
 package app.simt.ui.components.buttons
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -19,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.layout.EditableItemCard
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -40,7 +39,7 @@ class SimtIconButtonTest {
         compose.setContent {
             MaterialTheme {
                 SimtIconButton(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     label = "Add",
                     onClick = { clicks++ },
                     modifier = Modifier.size(56.dp),
@@ -80,7 +79,7 @@ class SimtIconButtonTest {
         compose.setContent {
             MaterialTheme {
                 EditableItemCard(
-                    icon = Icons.Default.Add,
+                    icon = SimtIcons.Plus,
                     title = "Alpha",
                     isEditing = false,
                     isEditEnabled = true,

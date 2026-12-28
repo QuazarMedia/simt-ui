@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +44,7 @@ import app.simt.ui.components.banners.InformationBanner
 import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.components.dialogs.ModalDefaults
 import app.simt.ui.components.loader.BlockingLoaderController
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.internal.platform.findActivity
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_blocking_loader_background_processing_warning
@@ -139,7 +136,7 @@ public fun GlobalBlockingLoaderHost(
                             .padding(top = SimtSpacing.x16),
                 ) {
                     SimtIconButton(
-                        icon = Icons.Default.Close,
+                        icon = SimtIcons.Close,
                         label = stringResource(Res.string.simt_ui_cancel),
                         onClick = {
                             if (!isInterrupting) {
@@ -221,7 +218,7 @@ public fun GlobalBlockingLoaderHost(
                         text =
                             state.backgroundProcessingWarningMessage
                                 ?: stringResource(Res.string.simt_ui_blocking_loader_background_processing_warning),
-                        icon = if (isBackgroundInfoBanner) Icons.Default.Info else Icons.Default.Warning,
+                        icon = if (isBackgroundInfoBanner) SimtIcons.Info else SimtIcons.Warning,
                         tintColor =
                             if (isBackgroundInfoBanner) {
                                 MaterialTheme.colorScheme.secondary

@@ -26,9 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 import io.github.alexzhirkevich.qrose.options.QrBallShape
 import io.github.alexzhirkevich.qrose.options.QrFrameShape
@@ -169,14 +167,14 @@ public fun QrCodeFullscreenOverlay(
                 ) {
                     if (onDownload != null && downloadLabel != null) {
                         QrActionButton(
-                            icon = Icons.Default.Download,
+                            icon = SimtIcons.Download,
                             label = downloadLabel,
                             onClick = { onDownload(painter) },
                         )
                     }
                     if (onShare != null && shareLabel != null) {
                         QrActionButton(
-                            icon = Icons.Default.Share,
+                            icon = SimtIcons.Share,
                             label = shareLabel,
                             onClick = { onShare(painter) },
                         )

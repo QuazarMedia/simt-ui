@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 
 @Composable
@@ -57,10 +57,10 @@ public fun QuickActionButton(
                     .clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
-                modifier = Modifier.size(28.dp),
+                size = 28.dp,
                 tint = color,
             )
         }

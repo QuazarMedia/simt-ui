@@ -15,10 +15,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -35,6 +31,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -137,17 +134,17 @@ private fun ToastStackItem(
     when (toast.style) {
         ToastStyle.SUCCESS -> {
             accentColor = ToastSuccessColor
-            icon = Icons.Default.CheckCircle
+            icon = SimtIcons.CheckCircle
         }
 
         ToastStyle.ERROR -> {
             accentColor = ToastErrorColor
-            icon = Icons.Default.Warning
+            icon = SimtIcons.Warning
         }
 
         ToastStyle.INFO -> {
             accentColor = ToastInfoColor
-            icon = toast.icon ?: Icons.Default.Info
+            icon = toast.icon ?: SimtIcons.Info
         }
     }
 

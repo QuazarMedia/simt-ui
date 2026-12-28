@@ -16,12 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,10 +32,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.buttons.CancelLinkButton
 import app.simt.ui.components.buttons.SaveButton
 import app.simt.ui.components.buttons.SimtIconButton
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.internal.Overhang
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cancel
@@ -79,14 +77,14 @@ public fun ConfirmDialog(
     text: String? = null,
     content: (@Composable () -> Unit)? = null,
     confirmLabel: String? = null,
-    confirmIcon: ImageVector? = Icons.Default.Check,
+    confirmIcon: ImageVector? = SimtIcons.Check,
     onConfirm: (() -> Unit)?,
     confirmEnabled: Boolean = true,
     isDestructive: Boolean = false,
     onCancel: (() -> Unit)? = onDismissRequest,
     cancelEnabled: Boolean = true,
     cancelLabel: String? = null,
-    cancelIcon: ImageVector? = Icons.Default.Close,
+    cancelIcon: ImageVector? = SimtIcons.Close,
     dismissOnBackPress: Boolean = true,
     dismissOnClickOutside: Boolean = true,
     onClose: (() -> Unit)? = null,
@@ -140,11 +138,11 @@ public fun ConfirmDialog(
                                     .background(accent.copy(alpha = 0.14f), CircleShape),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(
-                                imageVector = titleIcon,
+                            SimtIcon(
+                                icon = titleIcon,
                                 contentDescription = null,
+                                size = 18.dp,
                                 tint = titleIconTint ?: accent,
-                                modifier = Modifier.size(18.dp),
                             )
                         }
                         Spacer(modifier = Modifier.width(SimtSpacing.x8))
@@ -157,7 +155,7 @@ public fun ConfirmDialog(
                     if (onClose != null) {
                         Overhang(width = 32.dp, height = 32.dp) {
                             SimtIconButton(
-                                icon = Icons.Default.Close,
+                                icon = SimtIcons.Close,
                                 label = stringResource(Res.string.simt_ui_close),
                                 onClick = onClose,
                                 modifier = Modifier.size(48.dp),

@@ -1,8 +1,6 @@
 package app.simt.ui.components.buttons
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,6 +25,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -176,10 +175,10 @@ class IconLabelToolbarTextSizeTest {
 
     private fun fixed(label: String): @Composable () -> Unit =
         {
-            IconLabelButton(onClick = {}, icon = Icons.Default.Info, label = label, color = Color.Red)
+            IconLabelButton(onClick = {}, icon = SimtIcons.Info, label = label, color = Color.Red)
         }
 
-    private fun actions(): List<IconLabelAction> = labels.map { IconLabelAction(key = it, icon = Icons.Default.Info, label = it, onClick = {}) }
+    private fun actions(): List<IconLabelAction> = labels.map { IconLabelAction(key = it, icon = SimtIcons.Info, label = it, onClick = {}) }
 
     private fun setContent(
         fontScale: Float,

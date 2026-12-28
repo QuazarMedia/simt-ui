@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.theme.SimtSpacing
 
 /** Displays a caller-owned label/value pair with a leading icon and optional trailing slot. */
@@ -37,11 +36,11 @@ public fun InfoRow(
                 .fillMaxWidth()
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) {
-        Icon(
-            imageVector = icon,
+        SimtIcon(
+            icon = icon,
             contentDescription = null,
+            size = 20.dp,
             tint = tintColor,
-            modifier = Modifier.size(20.dp),
         )
         Spacer(modifier = Modifier.padding(SimtSpacing.x8))
         if (value != null) {

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 
@@ -71,11 +71,11 @@ public fun EmptyState(
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
+                size = iconSize,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(iconSize),
             )
         }
         Spacer(Modifier.height(SimtSpacing.x12))
@@ -103,12 +103,20 @@ public fun EmptyState(
                         enabled = action.enabled,
                         modifier = Modifier.size(56.dp),
                     ) {
-                        Icon(action.icon, action.contentDescription, Modifier.size(28.dp))
+                        SimtIcon(
+                            icon = action.icon,
+                            contentDescription = action.contentDescription,
+                            size = 28.dp,
+                        )
                     }
                 }
             } else {
                 FilledTonalButton(onClick = action.onClick, enabled = action.enabled) {
-                    Icon(action.icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                    SimtIcon(
+                        icon = action.icon,
+                        contentDescription = null,
+                        size = 18.dp,
+                    )
                     Spacer(Modifier.width(SimtSpacing.x8))
                     Text(action.label)
                 }

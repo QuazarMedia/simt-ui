@@ -1,13 +1,12 @@
 package app.simt.ui.components.toasts
 
 import android.os.Looper
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import app.simt.ui.icons.SimtIcons
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +41,7 @@ class ToastHostTest {
             MaterialTheme {
                 ToastSurface(
                     message = "Target saved to your list",
-                    icon = Icons.Default.Bolt,
+                    icon = SimtIcons.Bolt,
                     accentColor = ToastSuccessColor,
                 )
             }
@@ -59,7 +58,7 @@ class ToastHostTest {
             }
         }
         controller.showSuccess("Pulse sent")
-        controller.showInfo("Peer sent you a Pulse", icon = Icons.Default.Bolt)
+        controller.showInfo("Peer sent you a Pulse", icon = SimtIcons.Bolt)
 
         compose.onNodeWithText("Pulse sent").assertExists()
         compose.onNodeWithText("Peer sent you a Pulse").assertExists()

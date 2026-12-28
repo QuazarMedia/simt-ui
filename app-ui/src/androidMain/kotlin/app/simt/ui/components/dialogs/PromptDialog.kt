@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,6 +15,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.simt.ui.components.banners.InformationBanner
 import app.simt.ui.components.forms.ClearableTextField
 import app.simt.ui.components.forms.DataField
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
 /**
@@ -67,7 +66,7 @@ public fun PromptDialog(
     onDismiss: () -> Unit,
     titleIcon: ImageVector? = null,
     hint: String? = null,
-    hintIcon: ImageVector = Icons.Default.Info,
+    hintIcon: ImageVector = SimtIcons.Info,
     placeholder: String? = null,
     leadingIcon: ImageVector? = null,
     suggestions: List<String> = emptyList(),

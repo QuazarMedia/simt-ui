@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -32,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.panelColor
 import app.simt.ui.effects.ScrollEdgeEffect
+import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_cd_selected
 import org.jetbrains.compose.resources.stringResource
@@ -234,7 +233,7 @@ public fun <T> AppSelectField(
                                 if (isSelected) {
                                     {
                                         Icon(
-                                            imageVector = Icons.Default.Check,
+                                            imageVector = SimtIcons.Check,
                                             contentDescription = stringResource(Res.string.simt_ui_cd_selected),
                                         )
                                     }

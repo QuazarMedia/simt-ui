@@ -1,7 +1,5 @@
 package app.simt.ui.components.controls
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -25,6 +23,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -62,7 +61,7 @@ class MapControlPanelTest {
                     zoomInfo = { Text("50%") },
                     additionalContent = {
                         MapControlButton(
-                            icon = Icons.Default.FilterList,
+                            icon = SimtIcons.Filter,
                             onClick = { filterClicks++ },
                             contentDescription = "Filters",
                         )
@@ -111,7 +110,7 @@ class MapControlPanelTest {
         compose.setContent {
             MaterialTheme {
                 MapControlButton(
-                    icon = Icons.Default.FilterList,
+                    icon = SimtIcons.Filter,
                     onClick = { clicks++ },
                     contentDescription = "Filters",
                     enabled = enabled,

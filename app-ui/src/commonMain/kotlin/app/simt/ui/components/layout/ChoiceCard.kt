@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -32,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.theme.SimtSpacing
 
@@ -82,11 +81,10 @@ public fun ChoiceCard(
             horizontalArrangement = Arrangement.spacedBy(SimtSpacing.x12),
             modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x16),
         ) {
-            Icon(
-                imageVector = icon,
+            SimtIcon(
+                icon = icon,
                 contentDescription = null,
                 tint = if (enabled) colors.primary else muted,
-                modifier = Modifier.size(24.dp),
             )
             Column(
                 verticalArrangement = Arrangement.spacedBy(SimtSpacing.x4),
