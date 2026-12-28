@@ -1,6 +1,6 @@
 # Plan 0007 — SIMT icon set
 
-Status: **in progress**. Opened 2026-12-28 at the owner's direction: replace the icons of Simt Space, Simt Social and Simt Work with one light set, shown on the design site in an **Icons** tab before **Lab**.
+Status: **complete** (IC01-IC17; the publication awaits the push). Opened 2026-12-28 at the owner's direction: replace the icons of Simt Space, Simt Social and Simt Work with one light set, shown on the design site in an **Icons** tab before **Lab**.
 
 ## 1. Scope
 
@@ -250,3 +250,11 @@ A drawing may give its main line open, with the stroke that closes it. The 27 ap
 **Files.** `simt-icons/src/drawings/n-p.js`
 
 **Verify.** `npm --prefix simt-icons run check`, then `npm --prefix simt-icons run sheet -- --range n-p` reports no missing name, and the sheet is looked at.
+
+## 5. Measured result
+
+All 283 icons, at rest and selected, on the final drawings (2026-12-28):
+
+- **Against Lucide 1.48.0**, 33 icons reach 0.85: bare signs (`circle`, `menu`, `minus`, `more`, `pause`, `plus`, `stop`), signs with one accepted form (`ban`, `bluetooth`, `bluetooth-off`, `power`), rings that hold a sign (`alert`, `create`, `help`, `info`, `play-circle`, `radar`), ten approved samples (`bell`, `bookmark`, `check-circle`, `clock`, `compass`, `eye`, `file`, `folder`, `heart`, `shield`), the shields built on that sample (`shield-alert`, `shield-check`, `shield-off`), and `note`, `phone` and `phone-landscape`, whose nearest match is a different thing (a cylinder, a rectangle). The first drawings had 107 that came out nearly the same.
+- **Against the outlined Material icons in Compose 1.7.8**, 30 icons reach 0.85, 5 of them also in the list above. Material fills thick bars, so a thin line inside one scores high. The nearest pairs were compared side by side: arrows, chevrons and transport signs share the universal form with different heads and sides; `bicycle`, `carousel`, `height`, `monitor`, `navigation`, `place`, `star` and `sun` show the same subject drawn another way; others pair with something unrelated, such as `settings` with the copyright sign.
+- **Not compared:** any other family.
