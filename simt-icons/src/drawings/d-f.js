@@ -33,6 +33,9 @@ const WAVE_BACK = ['c-1.83-.44-3.67.21-5.5 1.08', 'c-1.83-.44-3.67-1.72-5.5-2.16
 const ROWS = [4.75, 10, 15.25];
 const cell = (column, x, y) => `M${x} ${y}${WAVE[column]}v5.25${WAVE_BACK[column]}Z`;
 
+const FOG_CLOUD =
+  'M3 11.5c0-1.9 1.2-3.4 3-3.8C6.6 5 8.9 3.25 11.75 3.25c3 0 5.4 2.1 5.9 5 2.1 0 3.6 1.5 3.6 3.4s-1.7 3.1-3.75 2.9c-3.5-.4-5.5-2.1-9-2.1-2.2 0-4 .7-5.75 1.8';
+
 export default {
   database: {
     line: 'M19.5 5.25a7.5 2.75 0 0 0-15 0 7.5 2.75 0 0 0 15 0V12a7.5 2.75 0 0 1-15 0v6.75a7.5 2.75 0 0 0 15 0',
@@ -139,6 +142,13 @@ export default {
       'M11.47 5.46l7.07 7.07M10.58 13.42l-1.41 1.41',
       SLASH,
     ],
+  },
+  // A cloud's top that runs on as mist: drifts that pass each other and never meet.
+  fog: {
+    line: FOG_CLOUD,
+    closing: 'M3 11.5c-.6.9-.7 1.9-.25 2.75',
+    lines: ['M6 18c2.7-1.1 5.3-.5 7.5.2s4.8 1.2 7.5-.2', 'M3.5 21.5c2-.7 4-.7 6 0'],
+    fill: [`${FOG_CLOUD}c-.45-.85-.35-1.85.25-2.75Z`],
   },
   focus: {
     lines: [...[-72, 18, 108, 198].map((from) => arc(12, 12, 9, from, from + 54))],

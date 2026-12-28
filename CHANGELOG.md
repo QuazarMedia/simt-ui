@@ -39,7 +39,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 
 ### Added
 
-- SIMT Icons as a Compose library, `app.simt:app-icons`, part of the API of `app-ui`: 286 icons as `SimtIcons.X`, their selected drawings as `SimtIcons.Selected.X`, drawings with room for a status dot (`SimtIcons.Status`, `SimtIcons.StatusSelected`) with `Modifier.simtStatusDot`, the heavier line below 20 dp through `ImageVector.forIconSize`, and Android drawables `R.drawable.simt_*` for the places that take only a resource. It depends on Compose UI alone, so a watch app can use it.
+- SIMT Icons as a Compose library, `app.simt:app-icons`, part of the API of `app-ui`: 288 icons as `SimtIcons.X`, their selected drawings as `SimtIcons.Selected.X`, drawings with room for a status dot (`SimtIcons.Status`, `SimtIcons.StatusSelected`) with `Modifier.simtStatusDot`, the heavier line below 20 dp through `ImageVector.forIconSize`, and Android drawables `R.drawable.simt_*` for the places that take only a resource. It depends on Compose UI alone, so a watch app can use it.
 - `SimtIcon`: draws an icon at a size with the line that size needs.
 - `ChoiceCard`: a large button for a start screen where a person picks one of a few things, with an icon, a title and one line that says what it means.
 - `RadarScope` in `components/instruments`: a radar dial with one sweeping beam that composes, measures and redraws nothing while it turns, and stands still without a search, in the reduced and static tiers, with animations removed and while the app is paused.
@@ -77,7 +77,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 
 ### Added
 
-- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 286 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations, and a bundle holds only the icons it imports.
+- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 288 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations, and a bundle holds only the icons it imports.
 
 ### Changed
 

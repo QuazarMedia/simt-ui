@@ -526,6 +526,17 @@ public object SimtStatusSelectedIcons {
     public val CloudOff: ImageVector
         get() = SimtIcons.Status.CloudOff
 
+    private var _cloudSun: ImageVector? = null
+
+    /** @suppress */
+    public val CloudSun: ImageVector
+        get() =
+            _cloudSun ?: simtIcon(
+                name = "SimtIcons.StatusSelected.CloudSun",
+                strokes = "M12.72 11.93C11.76 10.89 10.48 10.25 9.04 10.25C6.4 10.25 4.32 12.17 4 14.65C2.8 15.13 2 16.33 2 17.85C2 19.69 3.52 21.05 5.44 21.05L13.6 21.05C15.68 21.05 17.2 19.69 17.2 17.77C17.2 16.01 15.84 14.65 14.08 14.65C12.48 14.65 11.36 15.77 11.36 17.13C11.36 18.25 12.16 19.05 13.2 19.05M12.72 11.93C13.44 12.65 13.92 13.61 14.08 14.65M10.74 8.48C11.38 7.1 12.82 6.26 14.34 6.4C14.46 6.41 14.58 6.43 14.7 6.45M17.54 9.3C17.82 10.72 17.22 12.17 16.01 12.98M14 4.4C13.92 3.44 14.32 2.56 15.28 2.12M19.6 10C20.56 9.92 21.44 10.32 21.88 11.28",
+                tints = listOf("M9.04 10.25C6.4 10.25 4.32 12.17 4 14.65C2.8 15.13 2 16.33 2 17.85C2 19.69 3.52 21.05 5.44 21.05L13.6 21.05C15.68 21.05 17.2 19.69 17.2 17.77C17.2 16.01 15.84 14.65 14.08 14.65C13.76 12.09 11.68 10.25 9.04 10.25Z", "M10.41 10.25A3.6 3.6 0 1 1 13.87 13.6C13.7 12.9 13.3 12.4 12.72 11.93C12.1 11.3 11.3 10.65 10.41 10.25Z"),
+            ).also { _cloudSun = it }
+
     private var _cloudSync: ImageVector? = null
 
     /** @suppress */
@@ -863,6 +874,17 @@ public object SimtStatusSelectedIcons {
                 tints = listOf("M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12Z"),
                 dots = "M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z",
             ).also { _focus = it }
+
+    private var _fog: ImageVector? = null
+
+    /** @suppress */
+    public val Fog: ImageVector
+        get() =
+            _fog ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Fog",
+                strokes = "M3 11.5C3 9.6 4.2 8.1 6 7.7C6.6 5 8.9 3.25 11.75 3.25C12.93 3.25 14.01 3.57 14.92 4.14M19.99 9.02C20.78 9.64 21.25 10.58 21.25 11.65C21.25 13.55 19.55 14.75 17.5 14.55C14 14.15 12 12.45 8.5 12.45C6.3 12.45 4.5 13.15 2.75 14.25M3 11.5c-.6.9-.7 1.9-.25 2.75M6 18c2.7-1.1 5.3-.5 7.5.2s4.8 1.2 7.5-.2M3.5 21.5c2-.7 4-.7 6 0",
+                tints = listOf("M3 11.5c0-1.9 1.2-3.4 3-3.8C6.6 5 8.9 3.25 11.75 3.25c3 0 5.4 2.1 5.9 5 2.1 0 3.6 1.5 3.6 3.4s-1.7 3.1-3.75 2.9c-3.5-.4-5.5-2.1-9-2.1-2.2 0-4 .7-5.75 1.8c-.45-.85-.35-1.85.25-2.75Z"),
+            ).also { _fog = it }
 
     private var _folder: ImageVector? = null
 

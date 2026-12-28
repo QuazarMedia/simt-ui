@@ -1,4 +1,4 @@
-import { arc, barbs, box, circle, SLASH, tick, turn } from '../geometry.js';
+import { SLASH, SUN_RAY, arc, barbs, box, circle, scale, tick, turn } from '../geometry.js';
 
 const CAIRN_TOP = 'M13.6 2.9c1.7.1 2.6 1.3 2.2 2.5-.5 1.4-2.4 1.8-4.1 1.5-1.4-.25-1.9-1.15-1.3-2.2C11.1 3.45 12.2 2.8 13.6 2.9Z';
 const CAIRN_MIDDLE = 'M8.9 9.2c2.3-.7 5.4-.2 6.7 1.2 1.2 1.4-.2 2.9-3 3.1-2.6.2-6.1-.3-6.6-1.7-.4-1.2.9-2.1 2.9-2.6Z';
@@ -24,6 +24,15 @@ const CLOUD = {
 // The same cloud with its base open in the middle, for an arrow to pass.
 const OPEN_CLOUD = { ...CLOUD, line: 'M15.9 7.1C14.7 5.8 13.1 5 11.3 5 8 5 5.4 7.4 5 10.5c-1.5.6-2.5 2.1-2.5 4 0 2.3 1.9 4 4.3 4h.45' };
 const OPEN_CLOUD_RIGHT = 'M16.75 18.5H17c2.6 0 4.5-1.7 4.5-4.1 0-2.2-1.7-3.9-3.9-3.9';
+// What `cloud` turns inward to.
+const CLOUD_CURL = 'C15.6 10.5 14.2 11.9 14.2 13.6c0 1.4 1 2.4 2.3 2.4';
+// `cloud-sun`: the cloud smaller and low on the left, in front of a smaller sun that shows above and to its right.
+const infront = (d) => scale(d, 0.8, 0, 6.25);
+const behind = (d) => scale(d, 0.8, 4.4, 0.4);
+// From the cloud's top round to its right side, clear of both.
+const PEEKING_SUN = arc(14, 10, 3.6, 205, 416);
+// Its tint runs further round, to the cloud, and back along the cloud's edge.
+const PEEKING_SUN_FILL = `${arc(14, 10, 3.6, 176, 452)}C13.7 12.9 13.3 12.4 12.72 11.93C12.1 11.3 11.3 10.65 10.41 10.25Z`;
 
 const HOOK = 'M6.5 2.75v11.75a3 3 0 0 0 3 3h11.75';
 const tilted = (d) => turn(d, -12);
@@ -151,7 +160,7 @@ export default {
   },
   close: { lines: ['M6.25 6.25l11.5 11.5M17.75 6.25l-11.5 11.5'] },
   cloud: {
-    line: `${CLOUD.line}C15.6 10.5 14.2 11.9 14.2 13.6c0 1.4 1 2.4 2.3 2.4`,
+    line: `${CLOUD.line}${CLOUD_CURL}`,
     closing: CLOUD.closing,
     fill: CLOUD.fill,
   },
@@ -167,6 +176,12 @@ export default {
       'M8.6 5.6C9.4 5.2 10.3 5 11.3 5c3.3 0 5.9 2.3 6.3 5.5 2.2 0 3.9 1.7 3.9 3.9 0 1.1-.4 2.1-1.1 2.8',
       'M15.65 18.5H6.8c-2.4 0-4.3-1.7-4.3-4 0-1.9 1-3.4 2.5-4 .1-.7.3-1.35.65-1.95',
     ],
+  },
+  'cloud-sun': {
+    line: infront(`${CLOUD.line}${CLOUD_CURL}`),
+    closing: infront(CLOUD.closing),
+    lines: [PEEKING_SUN, ...[0, 45, 90].map((angle) => behind(turn(SUN_RAY, angle)))],
+    fill: [...CLOUD.fill.map(infront), PEEKING_SUN_FILL],
   },
   'cloud-sync': {
     ...CLOUD,

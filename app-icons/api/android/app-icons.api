@@ -68,6 +68,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getCloudCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudDownload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCloudSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudSync ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCluster ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -106,6 +107,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getFlashlight ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFlashlightOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFocus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFog ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFood ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -362,6 +364,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getCloudCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudDownload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCloudSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudSync ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCluster ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -400,6 +403,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getFlashlight ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFlashlightOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFocus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFog ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFood ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -653,6 +657,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getCloudCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudDownload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCloudSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudSync ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCluster ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -691,6 +696,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getFlashlight ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFlashlightOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFocus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFog ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFood ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -944,6 +950,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getCloudCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudDownload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getCloudSun ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudSync ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCloudUpload ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getCluster ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -982,6 +989,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getFlashlight ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFlashlightOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFocus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getFog ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFolder ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getFood ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
