@@ -60,8 +60,8 @@ const BIG_SPARK = starlight(10.25, 13.75, 8.25, 2.2, 4);
 
 const SMALL_SPARK = starlight(18.25, 5.75, 3.75, 0.9, 4);
 
-// A thorn of light: one ray of `sun`, pointing up.
-const SUN_RAY = 'M10.25 5.4Q11.75 4.6 12 2.15Q12.25 4.6 13.75 5.4';
+// The upper ray of `sun`; all eight sweep the same way round.
+const SUN_RAY = 'M12 5C11.9 3.8 12.4 2.7 13.6 2.15';
 
 export default {
   'qr-code': {
@@ -238,9 +238,8 @@ export default {
     fill: ['M6.25 15.25c-2 0-3.5-1.6-3.5-3.5 0-1.5 1-2.85 2.5-3.25C5.25 5.25 7.75 2.75 11 2.75c3 0 5.5 2.15 6 5.25 2.35-.35 4.25 1.35 4.25 3.5s-1.7 3.75-4 3.75Z'],
   },
   sun: {
-    orbit: circle(12, 12, 4.75),
-    lines: [0, 90, 180, 270].map((angle) => turn(SUN_RAY, angle)),
-    dots: [45, 135, 225, 315].map((angle) => turn(circle(12, 3.75, 1), angle)),
+    orbit: circle(12, 12, 4.5),
+    lines: [0, 45, 90, 135, 180, 225, 270, 315].map((angle) => turn(SUN_RAY, angle)),
   },
   sunset: {
     lines: [

@@ -64,7 +64,7 @@ Wave 1 landed four ranges in the first style before the owner asked for original
 | IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01, IC13 | Complete | 4607af18ebca1826da22c4b92ad91d25e81ce6e7 |
 | IC10 | Draw the icons t-z (39) | draw-t-z | M | `simt-icons/src/drawings/t-z.js` | IC01, IC13 | Complete | c0a8c53f131845818d6f4501033e0e94b66d903b |
 | IC11 | The Icons page and its tab before Lab | page | L | `design-site/` | IC01, IC13 | Complete | e4fd19827c1f203231544dc651fca3773588c317 |
-| IC12 | Hold the set complete and document it | package | S | `simt-icons/tests/complete.test.js`, `simt-icons/src/drawings/l-m.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md` | IC02, IC04, IC06, IC09, IC10, IC11, IC13, IC14, IC15, IC16, IC17 | Queued | — |
+| IC12 | Hold the set complete and document it | package | S | `simt-icons/tests/complete.test.js`, `simt-icons/src/drawings/l-m.js`, `simt-icons/src/drawings/q-s.js`, `simt-icons/README.md`, `README.md`, `CHANGELOG.md` | IC02, IC04, IC06, IC09, IC10, IC11, IC13, IC14, IC15, IC16, IC17 | Complete | 7c4d354eaa713cf149675d757f857b2e431ef907 |
 | IC13 | The approved style: a line that turns inward, starlight points, 27 samples and C25 | package | M | `simt-icons/`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js` | IC01, IC02, IC03, IC05, IC07, IC08 | Complete | 480b92391a30701cbbf42bbad22cb9269f396f68 |
 | IC14 | Redraw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC13 | Complete | 9353c16574961fcb8fe1d844a00a2b5b6ae42711 |
 | IC15 | Redraw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC13 | Complete | 215ca55bf2ac4ed97aabafeda2dfeb4bd5613ea4 |
@@ -192,7 +192,7 @@ Wave 1 landed four ranges in the first style before the owner asked for original
 
 **Accept.** A test fails when a name in `names.json` has no drawing or C25 and the package disagree on a line weight. The READMEs say what the package is and how a product takes an icon; the changelog names the set, the page and C25.
 
-**Files.** `simt-icons/tests/complete.test.js`, `simt-icons/src/drawings/l-m.js` (`map-place` takes the pin body IC17 settled), `simt-icons/README.md`, `README.md`, `CHANGELOG.md`
+**Files.** `simt-icons/tests/complete.test.js`, `simt-icons/src/drawings/l-m.js` (`map-place` takes the pin body IC17 settled), `simt-icons/src/drawings/q-s.js` (`sun`, too close to `locate` once the set was seen whole), `simt-icons/README.md`, `README.md`, `CHANGELOG.md`
 
 **Verify.** `npm --prefix simt-icons run check`, `npm --prefix design-site run build`, then `npm --prefix design-site run check`
 
