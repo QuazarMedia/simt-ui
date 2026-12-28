@@ -68,7 +68,7 @@ The Gradle root `check` includes the web-ui tests.
 
 ## Build locally
 
-Use JDK 21, Android SDK 37 and the checked-in wrapper. Set `ANDROID_HOME` locally instead of committing `local.properties`. Native compilation/linking requires a supported Xcode installation; select it per command with `DEVELOPER_DIR` rather than changing global settings. Node 22.20+ and Python 3 are required for the specification, static site and audit tools.
+Use JDK 21, Android SDK 37 and the checked-in wrapper. Set `ANDROID_HOME` locally instead of committing `local.properties`. The iOS klibs compile without Xcode; linking iOS frameworks requires a supported Xcode installation; select it per command with `DEVELOPER_DIR` rather than changing global settings. Node 22.20+ and Python 3 are required for the specification, static site and audit tools.
 
 ```sh
 npm --prefix design-spec ci --ignore-scripts --no-audit --no-fund
@@ -144,7 +144,7 @@ The Gradle task uses already installed locked npm dependencies and never install
 
 ## Release automation
 
-Tags are namespaced per library: `<library>-vMAJOR.MINOR.PATCH`, for example `app-ui-v0.1.0` or `web-ui-v0.2.0`. Release notes must have a matching `<library> <version>` heading in [CHANGELOG.md](CHANGELOG.md). Pushing a tag runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml); unknown or unstable tags are rejected before any publication.
+Tags are namespaced per library: `<library>-vMAJOR.MINOR.PATCH`, for example `app-ui-v0.1.0` or `web-ui-v0.2.0`. Release notes must have a matching `<library> <version>` heading in [CHANGELOG.md](CHANGELOG.md). Pushing a tag runs [`.github/workflows/publish.yml`](.github/workflows/publish.yml); unknown or unstable tags are rejected before any publication. To release an already pushed tag with the current workflow, run it manually with that tag (`gh workflow run publish.yml -f tag=<tag>`) after cancelling any run still queued for it; every job builds the tag's code.
 
 - `app-ui` verifies the tag against `VERSION_NAME`, runs `releaseCheck`, signs all publications in memory and uploads the aggregate to the Maven Central Portal with automatic release. The same tag publishes `app-motion` and `app-icons` at the same version, which `app-ui` depends on; the job stops if only some of the three are already on Maven Central.
 - `web-ui` verifies the exact package name and version, audits source/history, runs the web-ui tests and publishes through npm trusted publishing with OIDC and provenance. The job uses Node 24 and pinned npm 11.21.3, which satisfies npm's trusted-publishing CLI requirement. No npm token is used.
