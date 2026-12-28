@@ -39,7 +39,8 @@ class Library:
         return (self.name, *(self.name + '-' + platform for platform in PLATFORMS))
 
 
-LIBRARIES = (Library('app-motion'), Library('app-ui', internal=('app-motion',), resources=True))
+LIBRARIES = (Library('app-motion'), Library('app-icons'),
+             Library('app-ui', internal=('app-motion', 'app-icons'), resources=True))
 # Every artifact of the publication, with its library and platform ('' for the root).
 ARTIFACTS = {target: (library, platform) for library in LIBRARIES
              for target, platform in zip(library.targets, ('', *PLATFORMS))}

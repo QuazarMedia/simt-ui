@@ -32,4 +32,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "simt-ui"
-include(":app-motion", ":app-ui", ":design-spec", ":design-site", ":simt-font", ":web-ui")
+include(":app-icons", ":app-motion", ":app-ui", ":design-spec", ":design-site", ":simt-font", ":web-ui")

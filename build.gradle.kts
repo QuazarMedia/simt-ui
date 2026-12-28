@@ -14,12 +14,13 @@ allprojects {
 }
 
 // Published together to Maven Central by the `app-ui-v*` tag; scripts/check_publication.py audits the same list.
-val publishedLibraries = listOf("app-motion", "app-ui")
+val publishedLibraries = listOf("app-motion", "app-icons", "app-ui")
 
 spotless {
     kotlin {
         target(*(publishedLibraries.map { "$it/src/**/*.kt" } + "examples/**/*.kt").toTypedArray())
-        targetExclude("**/build/**")
+        // Generated files are held to their generator, which `spotlessApply` must not fight.
+        targetExclude("**/build/**", "**/generated/**")
         ktlint(libs.versions.ktlint.get())
         trimTrailingWhitespace()
         endWithNewline()

@@ -366,7 +366,8 @@ class PublicationTests(unittest.TestCase):
 
     def test_only_the_declared_libraries_of_this_repository_are_dependencies(self):
         for source, module in (('app-ui', 'app-host'), ('app-ui', 'app-motion-android'),
-                               ('app-motion', 'app-ui'), ('app-motion', 'app-motion')):
+                               ('app-motion', 'app-ui'), ('app-motion', 'app-motion'),
+                               ('app-icons', 'app-motion'), ('app-icons', 'app-ui')):
             with self.subTest(source=source, module=module):
                 fixture = Fixture(Path(self.tmp.name) / (source + module))
                 fixture.modules[source]['variants'][0]['dependencies'] = [
@@ -443,7 +444,8 @@ class PublicationTests(unittest.TestCase):
         self.assertBlocked('archive-limit')
 
     def test_archive_count_limit(self):
-        self.fixture.write('app-ui', ('', 'jar'), archive({str(i): b'' for i in range(200)}), True)
+        # The first artifact scanned, so that the limit is reached in this archive however many libraries follow.
+        self.fixture.write(audit.TARGETS[0], ('', 'jar'), archive({str(i): b'' for i in range(200)}), True)
         with patch.object(audit, 'MAX_ENTRIES', 100):
             self.assertBlocked('archive-count')
 
