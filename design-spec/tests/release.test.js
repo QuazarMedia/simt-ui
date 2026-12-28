@@ -34,6 +34,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     C06: 'normative',
     C13: 'normative',
     C22: 'normative',
+    C25: 'normative',
     C31: 'normative',
     P05: 'normative',
     M13: 'normative',
@@ -191,9 +192,13 @@ test('Words & pictures follows typography and holds the voice and chart rules (R
     common.sections.find((section) => section.id === 'geometry').rules.map((rule) => rule.id),
     ['C09', 'C10', 'C26'],
   );
-  // C25 moved section and kept every word, so it is no revision.
-  assert.deepEqual(rules(current).get('C25'), rules(previous).get('C25'));
-  assert(!('C25' in current.release.revisions));
+  // C25 moved section and is revised too: SIMT Icons is the one family.
+  const [c25, c25Before] = [current, previous].map((edition) => rules(edition).get('C25'));
+  assert.equal(current.release.revisions.C25, 'normative');
+  assert.match(c25.requirement, /SIMT Icons/);
+  assert.doesNotMatch(c25.requirement, /Lucide/);
+  assert.match(c25.requirement, /status dot appears only for unread, live or online/);
+  assert(c25.requirement.endsWith(c25Before.requirement.slice(c25Before.requirement.indexOf('Images show '))), 'C25 keeps 2.4.0’s images clause');
   const [c33, c35] = ['C33', 'C35'].map((id) => rules(current).get(id));
   assert.equal(c33.level, 'must');
   assert.match(c33.requirement, /verb that names its result/);

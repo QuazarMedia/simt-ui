@@ -83,7 +83,7 @@ test('Words & pictures is a section a reader can reach from every map of the par
   const words = common.slice(common.indexOf('id="words"'), common.indexOf('</section>', common.indexOf('id="words"')));
   assert.deepEqual([...words.matchAll(/<li class="rule" id="(c\d\d)"/g)].map(([, id]) => id), ['c33', 'c25', 'c35']);
   assert.match(words, /id="c33" data-level="must" data-change="new"/);
-  assert.doesNotMatch(words, /id="c25"[^>]*data-change/, 'a moved rule is not a changed rule');
+  assert.match(words, /id="c25" data-level="must" data-change="revised"/);
   assert.match(common, /<nav class="local-nav"[\s\S]*?<a href="#words"><span>06<\/span>Words &amp; pictures<\/a>/);
   assert.match(common, /<ol class="summary-spine"[\s\S]*?<a href="#words">[\s\S]*?3 rules<\/small>/);
   assert.match(common, /"name":"Words & pictures","url":"https:\/\/design\.simt\.app\/common#words"/);
