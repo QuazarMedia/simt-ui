@@ -48,6 +48,7 @@
 - `frozen` now holds a moving sky exactly as it is, and the sky goes on from there. It used to jump to the still picture.
 - A light theme carries no stars. `CosmosBackground` shows the flat `background` colour, with a still, faint haze at the top of `Home` and `Gate`, and asks for no frames; `CosmosSpecks`, and so the wave field and the bursts, draws no specks. The new `ColorScheme.isLight` is the test for a light scheme. Dark themes look as before.
 - In a light theme `DoubleLabelSwitch` has a solid `primary` thumb and a readable inactive label, and `VerticalTwinControl` is a neutral surface with a hairline instead of a lilac gradient.
+- In a light theme `Modifier.canopyGlass`, and so every dialog, sheet, toast and panel that uses it, and the `AppSelectField` menu are solid `surface`: what lies behind no longer shows through. The limits of `NumberStepperField` are readable there (at least 4.5:1). Dark themes look as before.
 
 ### Fixed
 

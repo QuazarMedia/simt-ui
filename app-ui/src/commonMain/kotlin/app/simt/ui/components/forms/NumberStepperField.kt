@@ -43,11 +43,20 @@ import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_stepper_decrement_fmt
 import app.simt.ui.resources.simt_ui_stepper_increment_fmt
 import app.simt.ui.theme.SimtSpacing
+import app.simt.ui.theme.isLight
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val DEBOUNCE_MS = 500L
+
+private const val DARK_HINT_ALPHA = 0.5f
+
+/** Strong enough to reach 4.5:1 on a light surface, and still quieter than the value. */
+private const val LIGHT_HINT_ALPHA = 0.8f
+
+/** What Material 3 gives the disabled value, so that the limits never look stronger than it. */
+private const val LIGHT_DISABLED_HINT_ALPHA = 0.38f
 
 /** Breathing room between the centered value and the min/max edge hints. */
 private val StepperHintInnerSpacing = SimtSpacing.x8
@@ -162,6 +171,7 @@ public fun NumberStepperField(
                 {
                     RangeHintText(
                         text = "$min ≤",
+                        enabled = enabled,
                         modifier = Modifier.padding(end = StepperHintInnerSpacing),
                         onClick =
                             if (enabled && displayValue != min) {
@@ -179,6 +189,7 @@ public fun NumberStepperField(
                 {
                     RangeHintText(
                         text = "≤ $max$suffix",
+                        enabled = enabled,
                         modifier = Modifier.padding(start = StepperHintInnerSpacing),
                         onClick =
                             if (enabled && displayValue != max) {
@@ -305,13 +316,21 @@ private fun StepperIconButton(
 @Composable
 private fun RangeHintText(
     text: String,
+    enabled: Boolean,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val alpha =
+        when {
+            !colorScheme.isLight -> DARK_HINT_ALPHA
+            enabled -> LIGHT_HINT_ALPHA
+            else -> LIGHT_DISABLED_HINT_ALPHA
+        }
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+        color = colorScheme.onSurfaceVariant.copy(alpha = alpha),
         modifier =
             if (onClick != null) {
                 modifier.pointerInput(onClick) {
