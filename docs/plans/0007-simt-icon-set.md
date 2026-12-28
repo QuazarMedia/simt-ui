@@ -58,7 +58,7 @@ Wave 1 landed four ranges in the first style before the owner asked for original
 | IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | Complete | 6b5aa74ecf584cec54b6bb2934eeda2dc6050850 |
 | IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01, IC13 | In progress | — |
 | IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Complete | 7c2f064dd299c9d4847fbe0e57aa47cb1238c25c |
-| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01, IC13 | In progress | — |
+| IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01, IC13 | Complete | 1f382f86dd4b2c5e19a2aef4c90e1b60ccc7a649 |
 | IC07 | Draw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC01 | Complete | fdce613eff33923ed2e2e9c1e6ef3e74d083ee9d |
 | IC08 | Draw the icons n-p (32) | draw-n-p | M | `simt-icons/src/drawings/n-p.js` | IC01 | Complete | e5ed28a443a8b04bc2984c1800d1d512513c8a89 |
 | IC09 | Draw the icons q-s (47) | draw-q-s | M | `simt-icons/src/drawings/q-s.js` | IC01, IC13 | Complete | 4607af18ebca1826da22c4b92ad91d25e81ce6e7 |
