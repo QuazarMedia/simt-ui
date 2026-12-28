@@ -1,0 +1,18 @@
+{
+  "name": "simt-icons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SIMT Icons: one family of light line icons as plain SVG path data for every state",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "scripts": {
+    "check": "node --test tests/*.test.js",
+    "sheet": "node scripts/sheet.js"
+  },
+  "engines": {
+    "node": ">=22.20"
+  }
+}
