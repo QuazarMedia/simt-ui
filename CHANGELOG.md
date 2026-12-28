@@ -54,6 +54,7 @@
 
 - A screen reader no longer reads an action of `TopOverlayHeader`, its "more tools" button among them, as a switch that is not selected.
 - The stars of `CosmosBackground` no longer spring back a quarter turn every 96 seconds.
+- In a red theme every star of `CosmosBackground` is red, whatever `accentColor` says, so a night mode keeps dark adaptation. They used to be white and amber.
 - `PromptDialog` keeps a half-typed text and a closed hint when the activity is rebuilt, as after a turn of the phone.
 - `rememberGoogleSignInLauncher` holds the orientation while a sign-in runs, so a turn of the phone no longer ends it.
 

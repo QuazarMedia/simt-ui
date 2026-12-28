@@ -48,6 +48,7 @@ class CosmosBackgroundTest {
     private var frozen by mutableStateOf(false)
     private var colorScheme by mutableStateOf(darkColorScheme())
     private var heading by mutableStateOf(0f)
+    private var accentColor by mutableStateOf<Color?>(null)
 
     @After
     fun closeHosts() = hosts.forEach(FrameClockHost::close)
@@ -195,6 +196,43 @@ class CosmosBackgroundTest {
         assertEquals(0, changedPixels(first, sky.picture()))
     }
 
+    @Test
+    fun aRedSkyHasOnlyRedStarsWhateverTheAccentColour() {
+        colorScheme = redColorScheme()
+
+        for (accent in listOf(null, Color.Blue, Color.White)) {
+            accentColor = accent
+            for (variant in CosmosVariant.entries) {
+                val picture = sky(variant).apply { frames(2) }.picture()
+
+                assertEquals("$variant $accent", 0, pixels(picture) { it.green > 0f || it.blue > 0f })
+                assertTrue("$variant $accent has stars", pixels(picture) { it.red > 0.5f } > 0)
+            }
+        }
+    }
+
+    @Test
+    fun aDarkSkyHasWhiteAndAmberStars() {
+        val picture = sky().apply { frames(2) }.picture()
+
+        assertTrue("white", pixels(picture) { it.green > 0.5f && it.blue > 0.5f } > 0)
+        assertTrue("amber", pixels(picture) { it.red > 0.8f && it.red - it.blue > 0.3f } > 0)
+    }
+
+    private fun redColorScheme() =
+        darkColorScheme(
+            background = Color(0xFF0A0000),
+            primary = Color(0xFF8B0000),
+            tertiary = Color(0xFF4B0000),
+            tertiaryContainer = Color(0xFF4A0000),
+        )
+
+    private fun pixels(
+        picture: PixelMap,
+        rows: IntRange = 0 until picture.height,
+        matching: (Color) -> Boolean,
+    ): Int = rows.sumOf { y -> (0 until picture.width).count { x -> matching(picture[x, y]) } }
+
     private fun sky(
         variant: CosmosVariant = CosmosVariant.Home,
         motionScale: Float = 1f,
@@ -209,6 +247,7 @@ class CosmosBackgroundTest {
                             modifier = Modifier.size(240.dp),
                             variant = variant,
                             parallaxRotationDegrees = { heading },
+                            accentColor = accentColor,
                             frozen = frozen,
                         )
                     }
@@ -223,7 +262,7 @@ class CosmosBackgroundTest {
         colour: Color,
         picture: PixelMap,
         rows: IntRange,
-    ): Int = rows.sumOf { y -> (0 until picture.width).count { x -> picture[x, y] != colour } }
+    ): Int = pixels(picture, rows) { it != colour }
 
     /** The largest difference between two colours in one channel. */
     private fun distance(

@@ -23,6 +23,7 @@ import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.theme.isLight
+import app.simt.ui.theme.isRed
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -31,6 +32,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 private val DefaultAccentColor = Color(0xFFFFC766)
+private val RedStarColor = Color(0xFFFF0000)
 private const val DEG_TO_RAD = (PI / 180.0).toFloat()
 
 /** One round of the stars. Nebula and twinkle come round a whole number of times in it, so nothing jumps when it starts again. */
@@ -75,8 +77,11 @@ private val CosmosVariant.moves: Boolean
  * [CosmosVariant.Dialog] stand still and ask for no frames. Reduced and static tiers and disabled
  * UI motion give a still sky for every variant. Heading parallax remains for FULL and REDUCED tiers.
  *
+ * In a red theme, one whose `background` and `primary` are pure red, every star is pure red, so
+ * that the sky does not spoil dark adaptation.
+ *
  * @param parallaxRotationDegrees Heading-driven sky rotation, read only in the draw phase.
- * @param accentColor Optional hue override for bright accent stars.
+ * @param accentColor Optional hue override for bright accent stars. A red theme ignores it.
  * @param frozen Holds a moving sky as it is; it goes on from there when `frozen` ends. A sky that
  *   is frozen from the start is the still sky.
  */
@@ -140,13 +145,14 @@ private fun NightSky(
 
     val palette =
         remember(colorScheme, accentColor) {
+            val redStar = RedStarColor.takeIf { colorScheme.isRed }
             CosmosPalette(
                 voidCenter = colorScheme.background,
                 voidEdge = lerp(colorScheme.background, colorScheme.tertiaryContainer, 0.22f),
                 topGlow = colorScheme.primary.copy(alpha = 0.05f),
-                star = Color.White,
-                accentA = accentColor ?: DefaultAccentColor,
-                accentB = accentColor ?: colorScheme.tertiary,
+                star = redStar ?: Color.White,
+                accentA = redStar ?: accentColor ?: DefaultAccentColor,
+                accentB = redStar ?: accentColor ?: colorScheme.tertiary,
                 nebulaA = colorScheme.primary,
                 nebulaB = colorScheme.tertiary,
             )
