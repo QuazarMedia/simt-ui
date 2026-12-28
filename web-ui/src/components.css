@@ -1,5 +1,7 @@
 /* Every SIMT Design component for the web. A page that uses a few imports their
-   sheets from components/ instead: layers.css first, preferences.css last. */
+   sheets from components/ instead: layers.css first, preferences.css last, and
+   icons.css for the icons. */
+@import './icons/icons.css';
 @import './components/layers.css';
 @import './components/action.css';
 @import './components/icon-action.css';

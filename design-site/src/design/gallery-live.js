@@ -11,29 +11,51 @@
 import { renderBearing } from '../../../web-ui/src/components/bearing.mjs';
 import { renderTicker } from '../../../web-ui/src/components/readings.mjs';
 import { renderSelect } from '../../../web-ui/src/select.mjs';
+import {
+  arrowRight,
+  check,
+  chevronRight,
+  close,
+  cloudOff,
+  compass,
+  home,
+  info,
+  map,
+  plus,
+  search,
+  share,
+  star,
+  trash,
+  user,
+  warning,
+} from '../../../web-ui/src/icons/data.mjs';
+import { iconSvg } from '../../../web-ui/src/icons/svg.mjs';
 
-const ICONS = {
-  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  trash: '<path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4h5v3"/>',
-  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
-  alert: '<path d="M12 4l9 16H3zM12 10v4M12 17.2v.3"/>',
-  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
-  compass: '<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
-  map: '<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14"/>',
-  home: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
-  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/>',
-  grip: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/>',
-  chevron: '<path d="M9 5l7 7-7 7"/>',
-  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.4"/>',
-  offline: '<path d="M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.8a10 10 0 014.2-2.4M19 12.8a10 10 0 00-2.6-1.8M2 9.3A15 15 0 016.4 6.6M22 9.3a15 15 0 00-11.4-4.2M12 20v.01"/>',
-  share: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 12v7.5h14V12"/>',
+const GLYPHS = {
+  arrow: arrowRight,
+  plus,
+  trash,
+  star,
+  check,
+  close,
+  alert: warning,
+  search,
+  compass,
+  map,
+  home,
+  user,
+  chevron: chevronRight,
+  info,
+  offline: cloudOff,
+  share,
 };
 
-export const icon = (name, className = 'simt-glyph') =>
-  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+export const icon = (name, className = 'simt-glyph', options = {}) => iconSvg(GLYPHS[name], { size: 18, className, ...options });
+// Both drawings, for a control whose icon follows whether it is chosen.
+const selectable = (name) => `${icon(name, 'simt-glyph simt-icon--rest', { size: 20 })}${icon(name, 'simt-glyph simt-icon--selected', { size: 20, selected: true })}`;
+
+// The set has no drag handle, so the grip's dots are still drawn here.
+const grip = '<svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>';
 
 // The state a frozen picture names, on the element that state belongs to.
 const at = (state, when = true) => (state && state !== 'default' && when ? ` data-state="${state}"` : '');
@@ -74,7 +96,7 @@ function chips(state, uid) {
       const pressed = on.includes(index);
       const mine = index === 0 ? at(state, state !== 'selected') : '';
       const disabled = state === 'disabled' && index === 0 ? ' disabled' : '';
-      return `<button type="button" class="simt-chip" aria-pressed="${pressed}"${mine}${disabled}><span class="simt-chip-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>${name}</button>`;
+      return `<button type="button" class="simt-chip" aria-pressed="${pressed}"${mine}${disabled}><span class="simt-chip-mark" aria-hidden="true">${icon('check', '', { size: 16 })}</span>${name}</button>`;
     })
     .join('')}</div>`;
 }
@@ -205,7 +227,7 @@ function reorder(state, uid) {
     const note = REORDER_NOTES[mine];
     const current = mine === 'selected' ? ' aria-current="true"' : '';
     const age = mine === 'stale' ? '<span class="simt-age">2 h old</span>' : '';
-    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current}>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${icon('grip')}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
+    return `<li class="simt-row simt-row--reorder"${at(mine, mine !== 'selected')}${current}>${lantern}<button type="button" class="simt-grip" aria-label="Move ${title}; use the arrow keys">${grip}</button><span class="simt-avatar" aria-hidden="true">${initials}</span><span class="simt-row-main"><strong>${title}</strong><span>${note ? `${mine === 'pending' ? orbit : icon('alert', 'simt-status')}${note}` : meta}</span></span><span class="simt-row-reading">${reading}${age}</span></li>`;
   }).join('')}</ul>`;
 }
 
@@ -231,7 +253,7 @@ function disclosure(state, uid, live) {
   return (live ? QUESTIONS : QUESTIONS.slice(0, 1))
     .map(
       ([question, answer], index) =>
-        `<details class="simt-disclosure"${index === 0 ? at(state, state !== 'selected') : ''}${index === 0 && state === 'selected' ? ' open' : ''}><summary>${question}<span class="simt-disclosure-glyph" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.plus}</svg></span></summary><div class="simt-disclosure-panel"><p>${answer}</p></div></details>`,
+        `<details class="simt-disclosure"${index === 0 ? at(state, state !== 'selected') : ''}${index === 0 && state === 'selected' ? ' open' : ''}><summary>${question}<span class="simt-disclosure-glyph" aria-hidden="true">${icon('plus', '', { size: 16 })}</span></summary><div class="simt-disclosure-panel"><p>${answer}</p></div></details>`,
     )
     .join('');
 }
@@ -284,9 +306,9 @@ function dialog(state, uid) {
   const confirm = action(state === 'confirmed' ? null : state, { ...DELETE, lead: null, results: { error: DELETE.results.error } });
   const body =
     state === 'confirmed'
-      ? `<p class="simt-complete" data-state="confirmed"><span class="simt-complete-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span>Ridge trail deleted. It stays in Recently deleted for 30 days.</p>`
+      ? `<p class="simt-complete" data-state="confirmed"><span class="simt-complete-mark" aria-hidden="true">${icon('check', '', { size: 22 })}</span>Ridge trail deleted. It stays in Recently deleted for 30 days.</p>`
       : '<p>Ridge trail and its three saved stops leave this device and every device you sync.</p>';
-  return `<div class="simt-dialog" role="dialog" aria-labelledby="${uid}-title"><div class="simt-dialog-head"><h4 id="${uid}-title">Delete Ridge trail?</h4><button type="button" class="simt-icon-action" aria-label="Close">${icon('close')}</button></div>${body}
+  return `<div class="simt-dialog" role="dialog" aria-labelledby="${uid}-title"><div class="simt-dialog-head"><h4 id="${uid}-title">Delete Ridge trail?</h4><button type="button" class="simt-icon-action" aria-label="Close">${icon('close', 'simt-glyph', { size: 20 })}</button></div>${body}
     <div class="simt-dialog-actions">${action(null, { variant: 'secondary', label: 'Keep it' })}${state === 'confirmed' ? '' : confirm}</div></div>`;
 }
 
@@ -333,7 +355,7 @@ export const LIVE_SPECIMENS = {
   secondaryAction: (state) => action(state, { variant: 'secondary', label: 'View route', glyph: 'arrow' }),
   destructiveAction: (state) => action(state, DELETE),
   iconAction: (state) =>
-    `<div class="gallery-row"><button type="button" class="simt-icon-action" aria-label="Save to favourites" aria-pressed="${state === 'selected'}"${at(state, state !== 'selected')}${state === 'disabled' ? ' disabled' : ''}>${icon('star')}</button>${state ? '' : `<button type="button" class="simt-icon-action" aria-label="Share route">${icon('share')}</button><button type="button" class="simt-icon-action" aria-label="Locate me">${icon('compass')}</button>`}</div>`,
+    `<div class="gallery-row"><button type="button" class="simt-icon-action" aria-label="Save to favourites" aria-pressed="${state === 'selected'}"${at(state, state !== 'selected')}${state === 'disabled' ? ' disabled' : ''}>${selectable('star')}</button>${state ? '' : `<button type="button" class="simt-icon-action" aria-label="Share route">${icon('share', 'simt-glyph', { size: 20 })}</button><button type="button" class="simt-icon-action" aria-label="Locate me">${icon('compass', 'simt-glyph', { size: 20 })}</button>`}</div>`,
   chipSelection: chips,
   segmentedControl: segmented,
   singleSelect,
@@ -370,7 +392,7 @@ export const LIVE_SPECIMENS = {
     return `<div class="simt-scene gallery-scene"><nav class="simt-dock simt-material--glass" aria-label="Sections"${at(state, state !== 'selected')}><span class="simt-thumb" aria-hidden="true"></span>${items
       .map(
         ([glyph, name], index) =>
-          `<button type="button"${index === current ? ' aria-current="page"' : ''}${state === 'disabled' && index === items.length - 1 ? ' disabled' : ''}>${icon(glyph)}${name}</button>`,
+          `<button type="button"${index === current ? ' aria-current="page"' : ''}${state === 'disabled' && index === items.length - 1 ? ' disabled' : ''}>${selectable(glyph)}${name}</button>`,
       )
       .join('')}</nav></div>`;
   },
@@ -393,7 +415,7 @@ export const LIVE_SPECIMENS = {
     return `<div class="simt-marquee" role="region" aria-label="What 2.5.0 adds" data-marquee><div class="simt-marquee-rail">${track(false)}${track(true)}</div></div>`;
   },
   completionMark: (state) =>
-    `<div class="gallery-row"><p class="simt-complete"${at(state)}><span class="simt-complete-mark" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS.check}</svg></span><span class="simt-complete-text">${state === 'confirmed' ? 'Route downloaded' : 'Ridge trail · 48 tiles'}</span></p>${state ? '' : action(null, { variant: 'secondary', label: 'Download', glyph: 'arrow' }).replace('<button', '<button data-bloom')}</div>`,
+    `<div class="gallery-row"><p class="simt-complete"${at(state)}><span class="simt-complete-mark" aria-hidden="true">${icon('check', '', { size: 22 })}</span><span class="simt-complete-text">${state === 'confirmed' ? 'Route downloaded' : 'Ridge trail · 48 tiles'}</span></p>${state ? '' : action(null, { variant: 'secondary', label: 'Download', glyph: 'arrow' }).replace('<button', '<button data-bloom')}</div>`,
   liveBadge: (state) =>
     `<span class="simt-badge"${at(state)}${state ? '' : ' data-live-badge'}><span class="simt-live-dot" aria-hidden="true"></span>${{ stale: 'Stale', offline: 'Offline' }[state] ?? 'Live'}<time>${{ stale: '2 min ago', offline: 'since 09:12' }[state] ?? 'updated now'}</time></span>`,
   readoutTicker: (state) =>

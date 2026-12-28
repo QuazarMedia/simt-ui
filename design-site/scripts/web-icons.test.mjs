@@ -39,9 +39,11 @@ test('a bundle of one icon holds that icon alone, under 3 KB', async () => {
   assert(Buffer.byteLength(code) < 3 * 1024, `${Buffer.byteLength(code)} B`);
 });
 
-test('a bundle of the main entry holds no icon', async () => {
+test('a bundle of the main entry holds only the icons its components draw', async () => {
   const code = await bundle("export * from '@simt-dev/web-ui';");
-  assert.deepEqual(othersIn(code, []), []);
+  const drawn = Object.values(await import('../../web-ui/src/icons/used.mjs')).flatMap(paths);
+  for (const path of drawn) assert(code.includes(path), path);
+  assert.deepEqual(othersIn(code, drawn), []);
 });
 
 // The component and React's server renderer, as one module run here.

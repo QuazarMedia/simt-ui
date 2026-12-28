@@ -1,3 +1,6 @@
+import { iconSvg } from "./icons/svg.mjs";
+import { chevronUp } from "./icons/used.mjs";
+
 const noop = () => {};
 const initializers = new WeakMap();
 
@@ -17,7 +20,7 @@ export function renderScrollToTop({ label, placement = "end" } = {}) {
   if (!["start", "end"].includes(placement)) {
     throw new TypeError('Scroll-to-top placement must be "start" or "end"');
   }
-  return `<button type="button" class="scroll-to-top scroll-to-top--${placement}" data-scroll-to-top hidden aria-label="${escapeHtml(label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 15 6-6 6 6"/></svg></button>`;
+  return `<button type="button" class="scroll-to-top scroll-to-top--${placement}" data-scroll-to-top hidden aria-label="${escapeHtml(label)}">${iconSvg(chevronUp)}</button>`;
 }
 
 export function initScrollToTop(

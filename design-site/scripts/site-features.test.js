@@ -314,6 +314,9 @@ test('every blur is a published material’s backdrop: frost for the header, gla
   assert.match(chrome, /\.design-header \{[^}]*background: var\(--material-frost\);/);
   // The library's scroll-to-top brings a blur of its own; the site takes it away.
   assert.match(chrome, /\.scroll-to-top \{[^}]*\bbackdrop-filter: none;/);
+  // A surface of the site's own needs the site's text colour on it: the library's
+  // fallback is pale, and unreadable on a light theme.
+  assert.match(chrome, /\.scroll-to-top \{[^}]*--scroll-top-background: [^;]+;\s*--scroll-top-color: var\(--ink\);/);
 });
 
 const builtSheet = (name) => readFileSync(new URL(`../dist/styles/${name}.css`, import.meta.url), 'utf8');

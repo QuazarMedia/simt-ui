@@ -64,6 +64,8 @@
 .simt-disclosure-glyph svg {
   inline-size: 16px;
   block-size: 16px;
+}
+.simt-disclosure-glyph svg:not([stroke]) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;

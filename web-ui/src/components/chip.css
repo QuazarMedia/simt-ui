@@ -60,13 +60,15 @@
 .simt-chip .simt-chip-mark svg {
   position: absolute;
   inset: 0;
+  scale: 0;
+  transition: scale var(--spring-snap-duration) var(--spring-snap);
+}
+.simt-chip .simt-chip-mark svg:not([stroke]) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-  scale: 0;
-  transition: scale var(--spring-snap-duration) var(--spring-snap);
 }
 .simt-chip[aria-pressed='true'],
 .simt-chip[data-state='selected'] {

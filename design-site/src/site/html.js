@@ -1,3 +1,6 @@
+import { arrowDown } from '../../../web-ui/src/icons/data.mjs';
+import { iconSvg } from '../../../web-ui/src/icons/svg.mjs';
+
 // The one HTML escape every generator shares: text and attribute values in
 // double quotes. Three identical copies of it used to live beside their callers.
 export const esc = (value) =>
@@ -11,4 +14,7 @@ export const codeBlock = (code, label) =>
 export const copySnippet = (code, label) =>
   `<div class="snippet">${codeBlock(code, label)}<button type="button" class="pill pill-sm snippet-copy" data-copy="${esc(code)}" data-copy-label="${esc(label)}" hidden>Copy</button></div>`;
 
-export const downGlyph = '<svg class="simt-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+/** A SIMT icon as page chrome: at the size its stylesheet shows it, marked to flip if it points somewhere. */
+export const glyph = (icon, size = 18, className = 'simt-glyph') => iconSvg(icon, { size, className });
+
+export const downGlyph = glyph(arrowDown);

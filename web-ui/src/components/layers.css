@@ -201,12 +201,16 @@
   inline-size: 18px;
   block-size: 18px;
   flex: none;
+  transition: translate var(--motion-feedback) var(--ease-emphasis);
+}
+/* A SIMT icon brings its own paint. These give one drawn by hand the line it
+   would otherwise lack. */
+.simt-glyph:not([stroke]) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: translate var(--motion-feedback) var(--ease-emphasis);
 }
 /* The busy ring beside a pending label, and the mark a settled state carries. */
 .simt-orbit {
@@ -228,6 +232,8 @@
   inline-size: 18px;
   block-size: 18px;
   flex: none;
+}
+.simt-status:not([stroke]) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;

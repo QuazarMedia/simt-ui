@@ -33,7 +33,7 @@ export function confirmAction({ title, body, confirm, cancel = "Cancel", close =
     node.addEventListener("click", () => dialog.close(value));
     return node;
   };
-  const dismiss = markup(button("", "simt-icon-action", ""), statusIcon("close", "simt-glyph"));
+  const dismiss = markup(button("", "simt-icon-action", ""), statusIcon("close", "simt-glyph", 20));
   dismiss.setAttribute("aria-label", close);
   // The safe answer comes first, so it takes focus when the dialog opens.
   const keep = button(cancel, "simt-action simt-action--secondary", "");
@@ -102,7 +102,7 @@ export function showToast(options, { document = globalThis.document } = {}) {
       act.addEventListener("click", () => { close(); action.run?.(); });
       parts.push(act);
     }
-    const shut = markup(element(document, "button", "simt-icon-action"), statusIcon("close", "simt-glyph"));
+    const shut = markup(element(document, "button", "simt-icon-action"), statusIcon("close", "simt-glyph", 20));
     shut.setAttribute("aria-label", dismiss);
     shut.addEventListener("click", close);
     toast.replaceChildren(...parts, shut);

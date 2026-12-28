@@ -1,16 +1,18 @@
 // Results and readings: what an action, a mark, a badge or a ribbon shows when
 // something real has happened. Each says it in text; the motion only repeats it.
 
+import { iconSvg } from "../icons/svg.mjs";
+import { check, close, warning } from "../icons/used.mjs";
+
 const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => escapes[character]);
 
-const paths = {
-  check: "M5 12.5l4.5 4.5L19 7.5",
-  alert: "M12 4l9 16H3zM12 10v4M12 17.2v.3",
-  close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
+const statusDrawings = { check, alert: warning, close };
+/** The mark of a result, or the close button's cross, as markup at `size` px. */
+export const statusIcon = (name, className = "simt-status", size = 18) => {
+  if (!Object.hasOwn(statusDrawings, name)) throw new TypeError(`Unknown status icon "${name}"`);
+  return iconSvg(statusDrawings[name], { size, className });
 };
-export const statusIcon = (name, className = "simt-status") =>
-  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${paths[name]}"/></svg>`;
 
 /** Runs a one-shot class animation again, from its start. */
 export function replay(element, className) {

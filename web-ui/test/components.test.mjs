@@ -19,6 +19,17 @@ test("components.css brings every component sheet, layers first and preferences 
   for (const target of targets) if (!target.includes("*")) assert(existsSync(new URL(`../${target}`, import.meta.url)), target);
 });
 
+// Sites copy a sheet in as text, where an import would name a file that is not there.
+test("no exported stylesheet but components.css imports another", () => {
+  const { exports } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const exported = Object.values(exports)
+    .filter((target) => typeof target === "string" && target.endsWith(".css"))
+    .flatMap((target) => (target.includes("*") ? sheets.map((sheet) => target.replace("*.css", sheet)) : [target]));
+  assert(exported.includes("./src/styles.css"));
+  for (const target of exported.filter((path) => path !== "./src/components.css"))
+    assert.doesNotMatch(readFileSync(new URL(`../${target}`, import.meta.url), "utf8"), /@import\s/, target);
+});
+
 test("a page can import one component's sheet, with layers.css as its only shared rules", () => {
   const keyframes = (css) => [...css.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name);
   const shared = keyframes(source("components/layers.css"));
