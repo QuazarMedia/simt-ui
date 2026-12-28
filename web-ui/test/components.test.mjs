@@ -15,7 +15,8 @@ test("components.css brings every component sheet, layers first and preferences 
   assert.equal(imported[0], "layers.css");
   assert.equal(imported.at(-1), "preferences.css");
   const { exports } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  for (const target of Object.values(exports)) if (!target.includes("*")) assert(existsSync(new URL(`../${target}`, import.meta.url)), target);
+  const targets = Object.values(exports).flatMap((target) => (typeof target === "string" ? [target] : Object.values(target)));
+  for (const target of targets) if (!target.includes("*")) assert(existsSync(new URL(`../${target}`, import.meta.url)), target);
 });
 
 test("a page can import one component's sheet, with layers.css as its only shared rules", () => {

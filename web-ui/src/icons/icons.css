@@ -1,0 +1,17 @@
+/* The line of the family. An icon sized by a stylesheet rather than by the
+   `size` option takes the small one below 20px, beside its width:
+   `svg { width: 16px; stroke-width: var(--simt-icon-line-small); }` */
+:root {
+  --simt-icon-line: 1.25;
+  --simt-icon-line-small: 1.65;
+}
+
+/* `:dir()` follows the direction an icon really has, so a left-to-right part of
+   a right-to-left page is left alone, which a [dir="rtl"] ancestor cannot tell. */
+[data-simt-mirror]:dir(rtl) {
+  scale: -1 1;
+}
+
+[data-simt-dot] {
+  fill: var(--simt-icon-status, var(--cyan, currentColor));
+}
