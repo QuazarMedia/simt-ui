@@ -101,6 +101,25 @@ const edits = {
     ),
     acceptance: `${C22.acceptance} Every retired ID resolves to its tombstone and appears in no later rule set.`,
   },
+  // C25 named Lucide or the native library, so each product wore another family.
+  // The set in simt-icons/ replaces them: one drawing, its selected state and
+  // the status dot's meaning. The images and diagrams clause is 2.4.0's.
+  C25: {
+    kind: 'normative',
+    requirement: before
+      .get('C25')
+      .requirement.replace(
+        /^.*(?=Images show )/,
+        'Use SIMT Icons, one family on every platform: one light line on a 24 unit grid, with one opening in a closed outline. Standard marks are 20–24px/dp with a 1.25 unit line, and 1.65 below 20; the target remains 44px/48dp. Selecting an icon closes its outline and tints it in the action role. The status dot appears only for unread, live or online, in the role that means it. A concept the set lacks is drawn on the same grid and added to it, and a product that still wears another family changes a whole surface at a time. ',
+      ),
+    acceptance: before
+      .get('C25')
+      .acceptance.replace(
+        'Mirror navigational arrows only.',
+        'Selection and status are also exposed as state or text, never by the drawing alone. Mirror navigational arrows only.',
+      )
+      .replace('No duplicate icon font', 'No surface mixes two icon families, and no duplicate icon font'),
+  },
   // C28's two general clauses bind every motif, not only apertureMorph, and a
   // motif may now name the spring and the senses it is felt with (C36, C38).
   C31: {
@@ -598,7 +617,7 @@ const addedSections = {
 
 // Every section whose rules this release adds to, moves or reorders, with the
 // rule IDs it holds in order. A section not named keeps 2.4.0's rules, less any
-// it retired. C25 moves without a word changed, so it is not a revision.
+// it retired.
 const placement = {
   geometry: ['C09', 'C10', 'C26'],
   palette: ['C04', 'C05', 'C06', 'C34', 'C29'],
@@ -664,7 +683,7 @@ export const release = {
     daylightMigration,
     labelMigration,
     'Daylight runs the nebula (C27), at half its stop alpha, so the hero’s focal object and the specimens sit in a dawn haze rather than on a flat page; every text and accent role clears 5:1 over its core. A gradient may now publish a strength per profile beside its profiles.',
-    'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it unchanged.',
+    'Adds a Words & pictures section to the common foundations. C33 puts literal task language at the center: a control is a verb naming its result, a value carries its unit, and no error or permission prompt uses metaphor. C35 makes a chart readable without colour: position before hue, direct labels, one hue for ordered values and a table equivalent. C25 moves into it.',
     'Adds A16, Undo before confirm: a reversible action completes at once and offers Undo for at least six seconds, and confirmation is kept for what cannot be undone. P10 cites C27 for the hero’s ambient motion instead of restating it, and C32 states its duties one at a time; both are editorial.',
     'Retires three rules into the rules that already held them, and publishes each as a tombstone at its old address: C28 into C31, P12 into P05 and M16 into M13. C22 now says a retired ID keeps its address and is never issued again.',
     'C31 makes two of C28’s clauses true of every motif: no motif blocks input, and going back mid-transition settles at once without trapping focus.',
@@ -689,6 +708,7 @@ export const release = {
     'Adds P15, Arrival on scroll: sections arrive once, staggered over at most eight steps, and the settled state is the static state.',
     'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label and a radial bloom along its upper edge. Its Deep Space label is a deep ember-brown in the fill’s own hue instead of Void, clearing 7:1 on every stop of every layer. Daylight carries a white label on a deeper flat ember, without the sheen. A gradient may now carry overlays, published beside its geometry in the token document.',
     'Adds the originBloom motif: a hero’s focal object comes into being once as its page arrives, core first, then its rings and disc, then each node landing along its own orbit with one flare. C27 admits that entrance beside the ambient budget, which it does not spend. Reduced and Static paint the art complete and at rest.',
+    'C25 names SIMT Icons as the one icon family on every platform, in place of Lucide or the native library: a 1.25 unit line on a 24 unit grid, 1.65 below 20px/dp, with one opening in a closed outline. A selected icon closes its outline and tints it in the action role, and the status dot means only unread, live or online.',
   ],
   history: [
     ...published.release.history,
