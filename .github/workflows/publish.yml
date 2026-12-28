@@ -153,7 +153,7 @@ jobs:
           VERSION: ${{ needs.resolve.outputs.version }}
         run: |
           set -euo pipefail
-          libraries=(app-motion app-ui)
+          libraries=(app-motion app-icons app-ui)
           found=()
           for library in "${libraries[@]}"; do
             url="https://repo.maven.apache.org/maven2/app/simt/$library/$VERSION/$library-$VERSION.pom"
