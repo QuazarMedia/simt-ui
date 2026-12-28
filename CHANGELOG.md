@@ -8,11 +8,14 @@
 - Static publishing-workflow tests for immutable Action pins, exact package/version guards, pre-publication changelog validation, OIDC-only npm publication, step-scoped Maven credentials and retry behavior.
 
 - Font CDN on the design site: every package in `design-site/fonts.json` is published under `/font/<id>/` with a `font.css`, a `font.json` manifest, content-hashed immutable files, release-name aliases and its license, plus `/font/index.json`; family, weights, styles, variable axes and version are read from the font files themselves. `/font/*` answers with `Access-Control-Allow-Origin: *` so any origin can load the fonts. Simt Font is the first entry.
+- SIMT Icons in `simt-icons/`: one family of light line icons drawn for SIMT, one line that comes round without closing and turns inward to become a part of the icon, held as plain SVG path data for the rest, selected and status states.
+- Icons tab on the design site, before Lab: every icon in one list with its SVG and path data, `/icons/icons.json` readable from any origin, and a ZIP of the whole set.
 
 ### Changed
 
 - The `google-fonts` workflow runs Fontspector on every pull request that touches `simt-font`, not only by hand. It downloads the pinned release without a token; the earlier step called `gh` with none, which GitHub Actions refuses.
 - Design site: the gallery and the package share one set of component styles, and the theme and version pickers in the header use the package's select. The runtime budget for the published package source rises from 48 to 256 KiB. The budget for `app-ui`'s published source, ABI and captures rises from 1 to 1.5 MiB.
+- SIMT Design 2.5.0: SIMT Icons is the one icon family on every platform, in place of Lucide or the native library (C25).
 - SIMT Design 2.5.0: the select and multi-select components, and when to use them rather than a segmented control or chips (C13).
 - SIMT Design 2.5.0: `profileShift` is the default theme change on every surface with a profile control (C06).
 - SIMT Design 2.5.0: the primary action keeps its dawn, now with a deep-brown label, in Deep Space, and a deeper ember with a white label in Daylight. The icon action is redrawn, and the toast action and command-palette rows are 44px.

@@ -1,10 +1,38 @@
 # SIMT Icons
 
-One family of light line icons, held as drawings and resolved into plain SVG path data for four states: `rest`, `selected`, `status` and `statusSelected`. No dependencies, no dashes, masks or transforms. `names.json` lists every icon the set must have and what the apps call it today.
+One family of light line icons, drawn for SIMT: one line that comes round without closing and turns inward to become a part of the icon. Each icon is held as a drawing and resolved into plain SVG path data, with no dependencies, dashes, masks or transforms. `names.json` lists every icon of the set and what the apps called it when the set was drawn. All of them are shown at https://design.simt.app/icons.
+
+## Taking an icon
+
+The package is private and is not on npm. A product takes an icon in one of these ways:
+
+- On [the Icons page](https://design.simt.app/icons), open an icon to copy its SVG or paths, or to download its SVG.
+- Download all icons from the same page: a ZIP with the SVGs at rest and selected, the JSON and the license.
+- Read https://design.simt.app/icons/icons.json, which holds every state of every icon and can be read from any origin.
+- Inside this repository, import the package by its path:
 
 ```js
-import { icon, iconSvg } from 'simt-icons';
+import { icon, iconSvg } from '../simt-icons/src/index.js';
+
+icon('bell').selected; // { paths, fills, dots }
+iconSvg('bell', { size: 20, selected: true, title: 'Notifications, on' });
 ```
+
+`iconSvg` draws in `currentColor` and picks the line for the size. A product that draws the path data itself uses a 1.25 unit line, 1.65 below 20 px, with round caps and joins.
+
+## States
+
+| State | When | In the data |
+| --- | --- | --- |
+| Default | The icon at rest: the line is open. | `rest` |
+| Selected | The thing the icon stands for is chosen or on: the line closes and what it encloses is tinted, in the action colour. | `selected` |
+| Status | A dot, only for unread, live or online, in the colour of that meaning. | `status`, `statusSelected` |
+
+The dot is never shown alone: say the same in text, and expose selection as state or text too. In `iconSvg`, `status` is the colour of the dot.
+
+## Right to left
+
+An icon with `mirror` set points somewhere, so a right-to-left layout flips it horizontally. Every other icon stays as drawn. `iconSvg` does not flip; the product does.
 
 ## Drawing an icon
 
@@ -48,4 +76,4 @@ npm --prefix simt-icons run check
 npm --prefix simt-icons run sheet -- --range d-f --out /absolute/path/sheet.html
 ```
 
-Without `--range` the sheet holds the whole set; without `--out` it is written to `simt-icons/build/sheet.html`. A relative path is read from `simt-icons/`. The script lists the names still undrawn and the page height, for sizing a screenshot.
+Without `--range` the sheet holds the whole set; without `--out` it is written to `simt-icons/build/sheet.html`. A relative path is read from `simt-icons/`. The script lists any name still undrawn and the page height, for sizing a screenshot.
