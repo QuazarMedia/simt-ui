@@ -30,6 +30,7 @@ Compose, package `app.simt.ui.icons`:
 - `SimtIcons.Status.Bell` and `SimtIcons.StatusSelected.Bell` leave room for the dot, and `Modifier.simtStatusDot(color)` draws it, because an icon has one tint and the dot has its own colour.
 - `ImageVector.forIconSize(size: Dp)` gives a SIMT icon the heavier line below 20 dp and returns every other vector unchanged.
 - An icon that points somewhere has `autoMirror`.
+- On Android, `app.simt.ui.icons.R.drawable.simt_sun` is the icon at rest for the places that take only a resource: a tile, a complication, a widget, a notification, a shortcut. Resource shrinking removes the unused ones.
 - Each vector is built when it is first read and then kept. No vector is built at class load, so an unused icon costs nothing at run time and R8 removes it.
 
 Web, `@simt-dev/web-ui/icons`:
@@ -45,20 +46,21 @@ Web, `@simt-dev/web-ui/icons`:
 | Wave | Slices |
 | --- | --- |
 | **0: libraries** | LI01, LI02 |
-| **1: first consumers** | LI03, LI04 |
+| **1: first consumers** | LI03, LI04, LI06 |
 | **2: release** | LI05 |
 
-LI03 needs the module of LI01, and LI04 the entry of LI02. LI05 is last because it names the versions and documents what the others built.
+LI03 needs the module of LI01, LI04 the entry of LI02, and LI06 both generators. LI05 is last because it names the versions and documents what the others built.
 
 ## 4. Tracker
 
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| LI01 | The Compose module `app-icons`, generated from `simt-icons` | compose | L | `app-icons/`, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `scripts/`, `.github/workflows/publish.yml`, `simt.json` | — | Queued | — |
-| LI02 | The web entry `@simt-dev/web-ui/icons`, generated from `simt-icons` | web | L | `simt-icons/src/`, `simt-icons/tests/`, `web-ui/src/icons/`, `web-ui/scripts/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `design-site/` | — | Queued | — |
+| LI01 | The Compose module `app-icons`, generated from `simt-icons` | compose | L | `app-icons/`, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `scripts/`, `.github/workflows/publish.yml`, `simt.json` | — | In progress | — |
+| LI02 | The web entry `@simt-dev/web-ui/icons`, generated from `simt-icons` | web | L | `simt-icons/src/`, `simt-icons/tests/`, `web-ui/src/icons/`, `web-ui/scripts/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `design-site/` | — | In progress | — |
 | LI03 | `app-ui` draws SIMT Icons and drops the Material icons | compose | L | `app-ui/`, `examples/`, `gradle/libs.versions.toml` | LI01 | Queued | — |
 | LI04 | `web-ui` and the design site draw their glyphs from SIMT Icons | web | M | `web-ui/src/select.mjs`, `web-ui/src/scroll-to-top.mjs`, `web-ui/src/components/`, `web-ui/test/`, `design-site/` | LI02 | Queued | — |
-| LI05 | Version 0.4.0, the documentation and how to use the icons | release | M | `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/` | LI03, LI04 | Queued | — |
+| LI05 | Version 0.4.0, the documentation and how to use the icons | release | M | `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/` | LI03, LI04, LI06 | Queued | — |
+| LI06 | The icons the apps still lack, and Android drawables | set | M | `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `scripts/` | LI01, LI02 | Queued | — |
 
 ### LI01 — The Compose module `app-icons`, generated from `simt-icons`
 
@@ -99,3 +101,11 @@ LI03 needs the module of LI01, and LI04 the entry of LI02. LI05 is last because 
 **Files.** `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/`
 
 **Verify.** `./gradlew localQuality`
+
+### LI06 — The icons the apps still lack, and Android drawables
+
+**Accept.** Every icon that Echo, Space, Social and Work use has a name in the set. The new icons follow the drawing rules of plan 0007 and stay under its limit of 0.85 against Lucide and Material. `app-icons` carries one Android drawable for each icon, generated and held to its source like the Kotlin files, and an app that shrinks its resources ships only the ones it uses.
+
+**Files.** `simt-icons/names.json`, `simt-icons/src/drawings/`, `app-icons/`, `web-ui/src/icons/`, `scripts/`
+
+**Verify.** `npm --prefix simt-icons run check`, `npm --prefix web-ui run check`, `./gradlew :app-icons:check publicationAudit`
