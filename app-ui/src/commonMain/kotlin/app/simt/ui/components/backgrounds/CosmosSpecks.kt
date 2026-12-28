@@ -6,7 +6,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -15,6 +17,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
+import app.simt.ui.theme.isLight
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -28,7 +31,10 @@ private data class Speck(
     val speed: Float,
 )
 
-/** A deterministic field of faint stars that twinkles only when full-tier motion is enabled. */
+/**
+ * A deterministic field of faint stars that twinkles only when full-tier motion is enabled. A light
+ * theme has no stars: there it only takes its place, draws nothing and runs no animation.
+ */
 @Composable
 public fun CosmosSpecks(
     colors: List<Color>,
@@ -38,6 +44,19 @@ public fun CosmosSpecks(
     require(count >= 0) { "count must not be negative" }
     require(count == 0 || colors.isNotEmpty()) { "colors must not be empty when count is positive" }
 
+    if (MaterialTheme.colorScheme.isLight) {
+        Spacer(modifier = modifier.fillMaxSize())
+    } else {
+        TwinklingSpecks(colors, count, modifier)
+    }
+}
+
+@Composable
+private fun TwinklingSpecks(
+    colors: List<Color>,
+    count: Int,
+    modifier: Modifier = Modifier,
+) {
     val motionEnabled = LocalUiMotionEnabled.current && LocalCosmosTier.current.allowsInfiniteAnimations
     val specks =
         remember(count) {

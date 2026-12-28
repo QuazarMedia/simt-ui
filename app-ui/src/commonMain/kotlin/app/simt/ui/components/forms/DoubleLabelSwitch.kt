@@ -28,11 +28,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.simt.ui.theme.SimtSpacing
+import app.simt.ui.theme.isLight
 
+/**
+ * A two-state switch that names both states, with the caller's supporting text for the current one
+ * below it. A light theme ([isLight]) gets a solid thumb and a full-strength inactive label.
+ */
 @Composable
 public fun DoubleLabelSwitch(
     state1Label: String,
@@ -47,6 +53,17 @@ public fun DoubleLabelSwitch(
     require(currentState == 1 || currentState == 2) { "currentState must be 1 or 2" }
 
     val density = LocalDensity.current
+    val colorScheme = MaterialTheme.colorScheme
+    val isLight = colorScheme.isLight
+    // Half-strength text is too faint to read on a light track.
+    val inactiveColor = if (isLight) colorScheme.onSurfaceVariant else colorScheme.onSurface
+    val inactiveAlpha = if (isLight) 1f else 0.5f
+    val thumbFill =
+        if (isLight) {
+            SolidColor(colorScheme.primary)
+        } else {
+            Brush.linearGradient(listOf(colorScheme.primary.copy(alpha = 0.9f), colorScheme.primary.copy(alpha = 0.7f)))
+        }
     val isState1 = currentState == 1
     val activeSupportingText = if (isState1) state1SupportingText else state2SupportingText
     val disabledAlpha = if (enabled) 1f else 0.5f
@@ -56,12 +73,12 @@ public fun DoubleLabelSwitch(
         label = "switch_position",
     )
     val state1InactiveOpacity by animateFloatAsState(
-        targetValue = if (isState1) 0f else 0.5f,
+        targetValue = if (isState1) 0f else inactiveAlpha,
         animationSpec = tween(durationMillis = 300),
         label = "state1_inactive_opacity",
     )
     val state2InactiveOpacity by animateFloatAsState(
-        targetValue = if (isState1) 0.5f else 0f,
+        targetValue = if (isState1) inactiveAlpha else 0f,
         animationSpec = tween(durationMillis = 300),
         label = "state2_inactive_opacity",
     )
@@ -139,14 +156,14 @@ public fun DoubleLabelSwitch(
             Text(
                 text = state2Label,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = state2InactiveOpacity),
+                color = inactiveColor.copy(alpha = state2InactiveOpacity),
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = SimtSpacing.x16),
             )
 
             Text(
                 text = state1Label,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Normal),
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = state1InactiveOpacity),
+                color = inactiveColor.copy(alpha = state1InactiveOpacity),
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = SimtSpacing.x16),
             )
 
@@ -168,27 +185,20 @@ public fun DoubleLabelSwitch(
                             .offset(x = with(density) { thumbOffsetX.toDp() })
                             .size(width = thumbWidthDp, height = thumbHeightDp)
                             .clip(RoundedCornerShape(cornerRadius))
-                            .background(
-                                brush =
-                                    Brush.linearGradient(
-                                        colors =
-                                            listOf(
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                                                MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                                            ),
-                                    ),
-                            ),
+                            .background(brush = thumbFill),
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(width = thumbWidthDp * 0.9f, height = thumbHeightDp * 0.75f)
-                                .align(Alignment.Center)
-                                .clip(RoundedCornerShape(cornerRadius * 0.75f))
-                                .background(
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
-                                ),
-                    )
+                    if (!isLight) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(width = thumbWidthDp * 0.9f, height = thumbHeightDp * 0.75f)
+                                    .align(Alignment.Center)
+                                    .clip(RoundedCornerShape(cornerRadius * 0.75f))
+                                    .background(
+                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f),
+                                    ),
+                        )
+                    }
 
                     Text(
                         text = state1Label,

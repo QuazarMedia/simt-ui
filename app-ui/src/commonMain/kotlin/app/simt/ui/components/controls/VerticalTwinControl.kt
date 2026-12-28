@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -32,11 +33,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
+import app.simt.ui.theme.isLight
 
 private val TwinControlWidth = 56.dp
 private val TwinControlButtonHeight = 48.dp
 
-/** A compact vertical control with two independently enabled icon actions. */
+/**
+ * A compact vertical control with two independently enabled icon actions. A light theme ([isLight])
+ * shows it as a neutral surface with a hairline; a dark one tints it with the tertiary container.
+ */
 @Composable
 public fun VerticalTwinControl(
     topIcon: ImageVector,
@@ -51,15 +56,21 @@ public fun VerticalTwinControl(
     accent: Color = MaterialTheme.colorScheme.tertiary,
 ) {
     val shape = RoundedCornerShape(22.dp)
+    val colorScheme = MaterialTheme.colorScheme
+    val isLight = colorScheme.isLight
     val container =
-        Brush.verticalGradient(
-            colors =
-                listOf(
-                    MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.95f),
-                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
-                ),
-        )
-    val borderColor = accent.copy(alpha = 0.35f)
+        if (isLight) {
+            SolidColor(colorScheme.surface)
+        } else {
+            Brush.verticalGradient(
+                colors =
+                    listOf(
+                        colorScheme.tertiaryContainer.copy(alpha = 0.95f),
+                        colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
+                    ),
+            )
+        }
+    val borderColor = if (isLight) colorScheme.outlineVariant else accent.copy(alpha = 0.35f)
 
     Surface(
         modifier = modifier.width(TwinControlWidth),
