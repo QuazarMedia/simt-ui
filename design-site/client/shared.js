@@ -24,11 +24,12 @@ export function notify(message) {
   }, 2400);
 }
 
-export function copyText(value, label = value) {
-  if (!navigator.clipboard?.writeText) return notify(label);
+// A modal dialog passes its own `report`.
+export function copyText(value, label = value, report = notify) {
+  if (!navigator.clipboard?.writeText) return report(label);
   navigator.clipboard.writeText(value).then(
-    () => notify(`Copied ${label}`),
-    () => notify(label),
+    () => report(`Copied ${label}`),
+    () => report(label),
   );
 }
 

@@ -1,4 +1,5 @@
 import { copyText } from './shared.js';
+import { revealCopyButtons } from './snippets.js';
 
 // The Simt Font page. Everything on it reads without script: the tester is a
 // plain text field and the character set is a list. This module adds the
@@ -98,15 +99,8 @@ function glyphs() {
   loupe.hidden = false;
 }
 
-function copyButtons() {
-  for (const button of document.querySelectorAll('.font-page [data-copy]')) {
-    button.addEventListener('click', () => copyText(button.dataset.copy, button.dataset.copyLabel));
-    button.hidden = false;
-  }
-}
-
 export function init() {
   tester();
   glyphs();
-  copyButtons();
+  revealCopyButtons(document.querySelector('[data-font-page]'));
 }

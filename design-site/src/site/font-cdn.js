@@ -2,8 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brotliDecompressSync, crc32, deflateRawSync, inflateSync } from 'node:zlib';
+import { brotliDecompressSync, inflateSync } from 'node:zlib';
 import { canonicalUrl } from './authority.js';
+import { zipArchive } from './zip.js';
 
 /**
  * The font CDN: every font package named in fonts.json is published under
@@ -33,8 +34,11 @@ const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // font.css and the JSON manifests take the site's /*.css and /*.json rule, revalidated on
 // every request: they name the hashed files, so a release is visible at once and costs one 304.
 const LICENSE_CACHE = 'Cache-Control: public, max-age=3600, must-revalidate';
-const ALIAS_CACHE = 'Cache-Control: public, max-age=86400';
+export const ALIAS_CACHE = 'Cache-Control: public, max-age=86400';
 const IMMUTABLE_CACHE = 'Cache-Control: public, max-age=31536000, immutable';
+
+/** The _headers rule that lets any origin load the files published under `base`. */
+export const crossOriginRule = (base) => [`${base}/*`, 'Access-Control-Allow-Origin: *', 'Cross-Origin-Resource-Policy: cross-origin', 'Timing-Allow-Origin: *'];
 
 export function loadRegistry(path = resolve(siteRoot, 'fonts.json')) {
   const { fonts } = JSON.parse(readFileSync(path, 'utf8'));
@@ -265,48 +269,6 @@ function packageFaces(font) {
   return list.sort((a, b) => a.meta.family.localeCompare(b.meta.family) || a.meta.style.localeCompare(b.meta.style) || a.meta.weight[0] - b.meta.weight[0]);
 }
 
-// A store of the family a reader downloads in one file. Deflated, with a fixed
-// timestamp, so the same fonts always make the same bytes and the same hash.
-function zipArchive(entries) {
-  const locals = [];
-  const directory = [];
-  let offset = 0;
-  for (const [path, bytes] of entries) {
-    const name = Buffer.from(path, 'utf8');
-    const data = deflateRawSync(bytes, { level: 9 });
-    const fields = (header, at) => {
-      header.writeUInt16LE(20, at); // version needed: 2.0
-      header.writeUInt16LE(0x0800, at + 2); // UTF-8 names
-      header.writeUInt16LE(8, at + 4); // deflate
-      header.writeUInt16LE(0, at + 6); // 00:00
-      header.writeUInt16LE(0x21, at + 8); // 1980-01-01
-      header.writeUInt32LE(crc32(bytes), at + 10);
-      header.writeUInt32LE(data.length, at + 14);
-      header.writeUInt32LE(bytes.length, at + 18);
-      header.writeUInt16LE(name.length, at + 22);
-    };
-    const local = Buffer.alloc(30);
-    local.writeUInt32LE(0x04034b50, 0);
-    fields(local, 4);
-    const central = Buffer.alloc(46);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    fields(central, 6);
-    central.writeUInt32LE(offset, 42);
-    locals.push(local, name, data);
-    directory.push(central, name);
-    offset += local.length + name.length + data.length;
-  }
-  const size = directory.reduce((sum, part) => sum + part.length, 0);
-  const end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0);
-  end.writeUInt16LE(entries.length, 8);
-  end.writeUInt16LE(entries.length, 10);
-  end.writeUInt32LE(size, 12);
-  end.writeUInt32LE(offset, 16);
-  return Buffer.concat([...locals, ...directory, end]);
-}
-
 function desktopFiles(font, version) {
   if (!font.desktopRoot) return [];
   const files = readdirSync(font.desktopRoot)
@@ -355,7 +317,7 @@ ${rules.join('\n\n')}
  */
 export function fontCdn(registry = loadRegistry()) {
   const outputs = new Map();
-  const headerRules = [[`${FONT_BASE}/*`, 'Access-Control-Allow-Origin: *', 'Cross-Origin-Resource-Policy: cross-origin', 'Timing-Allow-Origin: *']];
+  const headerRules = [crossOriginRule(FONT_BASE)];
   const index = [];
   for (const font of registry) {
     const faces = packageFaces(font);

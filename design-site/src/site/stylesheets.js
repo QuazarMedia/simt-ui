@@ -28,6 +28,8 @@ export const STYLE_SHEETS = [
   { name: 'lab', hooks: ['lab-hero'] },
   // The Simt Font page: its specimens, tester and character set.
   { name: 'font', hooks: ['font-hero'] },
+  // The Icons page: its list, its toolbar and the panel for one icon.
+  { name: 'icons', hooks: ['icons-hero'] },
   // Fetched by client/palette.js on intent; no document links it.
   { name: 'palette', lazy: true },
 ];

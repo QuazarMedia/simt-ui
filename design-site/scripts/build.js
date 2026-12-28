@@ -9,7 +9,9 @@ import { renderScrollToTop } from '../../web-ui/src/index.mjs';
 import { latest, products, versions } from '../src/site/product.js';
 import { majorVersion, versionName } from '../../design-spec/registry.js';
 import { authority as space } from '../src/site/authority.js';
-import { documentGraph, fontGraph, galleryGraph, labGraph, libraryGraph } from '../src/site/structured-data.js';
+import { documentGraph, fontGraph, galleryGraph, iconsGraph, labGraph, libraryGraph } from '../src/site/structured-data.js';
+import { ICONS_ROUTE, iconSet } from '../src/site/icon-files.js';
+import { iconsPageBody } from '../src/site/icons-page.js';
 import { FONT_ROUTE, fontPageBody, simtFont } from '../src/site/font-page.js';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -243,7 +245,7 @@ function generateProductOutputs(PRODUCT) {
       .map((name) => `<option value="${name}" data-color="${chromeColor(name)}">${THEME_LABELS[name]}</option>`)
       .join(
         '',
-      )}</select></div><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts">${partNav({ pages, slug, pathFor })}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
+      )}</select></div><a class="header-download" href="${PRODUCT_BASE}/specification.md">Plain text <span aria-hidden="true">↗</span></a></div></div><nav class="platform-nav" aria-label="Design parts">${partNav({ pages, slug, pathFor })}${PRODUCT.isLatest ? `<a href="${PRODUCT_BASE}/libraries"${slug === 'libraries' || slug?.startsWith('library:') ? ' aria-current="page"' : ''}>Libraries</a>` : ''}<a href="${PRODUCT_BASE}/gallery"${slug === GALLERY_SLUG ? ' aria-current="page"' : ''}>Gallery</a>${PRODUCT.isLatest ? `<a href="/${FONT_ROUTE}"${slug === FONT_ROUTE ? ' aria-current="page"' : ''}>Font</a>` : ''}${PRODUCT.isLatest ? `<a href="/${ICONS_ROUTE}"${slug === ICONS_ROUTE ? ' aria-current="page"' : ''}>Icons</a>` : ''}${spec.living ? `<a href="${PRODUCT_BASE}/lab"${slug === 'lab' ? ' aria-current="page"' : ''}>Lab</a>` : ''}</nav></header>`;
   }
 
   function partPayloadNote() {
@@ -411,6 +413,24 @@ function generateProductOutputs(PRODUCT) {
     });
   }
 
+  function iconsDocument() {
+    const set = iconSet();
+    const canonical = urlFor(ICONS_ROUTE);
+    const title = `Icons | ${titleVersionName}`;
+    const description = `SIMT Icons ${set.version}: ${set.data.icons.length} light line icons on a ${set.data.grid} unit grid, each at rest, selected and with a status dot. Copy an SVG or path data, or download the set.`;
+    return pageShell({
+      title,
+      description,
+      canonical,
+      graph: iconsGraph({ canonical, title, description, release, space, set }),
+      body: iconsPageBody(set),
+      alternate: `<link rel="describedby" type="application/json" href="${set.jsonUrl}" title="SIMT Icons">`,
+      skip: 'Skip to the icons',
+      active: ICONS_ROUTE,
+      versionPath: '',
+    });
+  }
+
   function document(p = null) {
     const title = p
       ? `${p.label} | ${titleVersionName}`
@@ -538,6 +558,7 @@ function generateProductOutputs(PRODUCT) {
   if (PRODUCT.isLatest) {
     put('libraries/index.html', libraryDocument());
     put(`${FONT_ROUTE}/index.html`, fontDocument());
+    put(`${ICONS_ROUTE}/index.html`, iconsDocument());
     for (const library of publishedLibraries) {
       put(`${library.route}/index.html`, libraryDocument(library));
       if (library.kind === 'web') put(`${library.previewPath}/index.html`, libraryPreviewDocument(library));

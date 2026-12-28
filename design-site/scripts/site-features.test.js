@@ -225,7 +225,7 @@ test('the specification parts share one tab, whose map holds them all and names 
     const { trigger, panel, rest } = stripOf(page);
     assert.match(trigger, /^<button type="button" popovertarget="part-map"[^>]*>Specification/, path);
     assert.match(panel, /^<div id="part-map" class="part-map" popover>/, path);
-    assert.deepEqual(rest.map(({ label }) => label), [edition.isLatest && 'Libraries', 'Gallery', edition.isLatest && 'Font', edition.spec.living && 'Lab'].filter(Boolean), path);
+    assert.deepEqual(rest.map(({ label }) => label), [edition.isLatest && 'Libraries', 'Gallery', edition.isLatest && 'Font', edition.isLatest && 'Icons', edition.spec.living && 'Lab'].filter(Boolean), path);
     const parts = [{ href: at(), label: 'Overview' }, ...pages.map((p) => ({ href: at(p.slug), label: `${p.number} ${p.label}` }))];
     assert.deepEqual(linksIn(panel).map(({ href, label }) => ({ href, label })), parts, path);
 
@@ -258,6 +258,8 @@ test('each route links the core and only the feature sheets its body holds', () 
   assert.deepEqual(linkedSheets(outputs.get('gallery/inputs/index.html')), ['site', 'craft', 'components', 'select', 'gallery']);
   // The font page's actions are crafted, and its specimens are its own sheet.
   assert.deepEqual(linkedSheets(outputs.get('font/index.html')), ['site', 'craft', 'font']);
+  // The Icons page places a field and a dialog, then its own list.
+  assert.deepEqual(linkedSheets(outputs.get('icons/index.html')), ['site', 'craft', 'components', 'icons']);
   // The palette's sheet arrives with the palette, on intent, never with a page.
   for (const [path, page] of shells) assert(!linkedSheets(page).includes('palette'), path);
   assert.deepEqual(sheetsFor('<main class="spec-content">'), ['part']);

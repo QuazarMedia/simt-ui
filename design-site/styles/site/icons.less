@@ -1,0 +1,407 @@
+// Icons (/icons). Every drawing takes the text colour and the package's line, so
+// the list carries no paint of its own and stays small.
+.icons-page {
+  --dot: var(--cosmos-live);
+}
+.icons-page :is(.icons-list, .icons-panel, .icons-picture) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.icons-page :is(.icons-list, .icons-panel) svg {
+  .t {
+    fill: currentColor;
+    fill-opacity: var(--icon-tint);
+    stroke: none;
+  }
+  .o {
+    fill: currentColor;
+    stroke: none;
+  }
+}
+.icons-page svg circle {
+  fill: var(--dot);
+  stroke: none;
+}
+.dot-social {
+  --dot: var(--cosmos-social);
+}
+.dot-success {
+  --dot: var(--cosmos-success);
+}
+[dir='rtl'] .icons-page :is(.icons-list li, .icons-panel)[data-mirror] svg {
+  scale: -1 1;
+}
+
+// --- hero --------------------------------------------------------------------
+.icons-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  padding-block: 40px 72px;
+}
+.icons-hero h1 {
+  margin-block: 20px;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  line-height: 1;
+}
+.icons-hero .hero-lede {
+  max-inline-size: 44ch;
+  text-wrap: balance;
+}
+.icons-note {
+  margin-block-start: 16px;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+.icons-hero figure {
+  justify-self: center;
+  inline-size: min(100%, 360px);
+  margin: 0;
+}
+.icons-hero figure ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons-hero li {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.icons-hero .icons-picture {
+  color: var(--ink);
+}
+.icons-hero .icons-picture svg {
+  display: block;
+}
+.icons-page .icons-picture.is-selected {
+  color: var(--ember);
+}
+
+// --- toolbar -----------------------------------------------------------------
+.icons-all {
+  padding-block: 32px 80px;
+  border-block-start: 1px solid var(--line);
+}
+.icons-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+.icons-toolbar .simt-field {
+  flex: 1 1 260px;
+  max-inline-size: 420px;
+}
+.icons-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.icons-size output {
+  display: inline-block;
+  min-inline-size: 5ch;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.icons-size input {
+  inline-size: min(200px, 40vw);
+  min-block-size: 44px;
+  accent-color: var(--ember);
+}
+.icons-count {
+  margin-block: 20px 12px;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+// --- list --------------------------------------------------------------------
+.icons-list {
+  --icon-size: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons-list[data-small] svg {
+  stroke-width: var(--icon-line-small);
+}
+.icons-list li {
+  display: grid;
+  min-inline-size: 0;
+}
+.icons-list li[hidden] {
+  display: none;
+}
+.icons-list:not(.is-live) li,
+.icons-list button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  min-block-size: 96px;
+  padding: 20px 6px 12px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.icons-list button {
+  position: relative;
+  isolation: isolate;
+  inline-size: 100%;
+  border: 0;
+  border-radius: var(--radius-record);
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+// The quiet lift: a raised surface resolves behind the tile. Nothing travels,
+// because the site moves only what a motif names (C31).
+.icons-list button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  background: var(--hull);
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  transition: opacity var(--motion-feedback) var(--ease-standard);
+}
+.icons-list button:focus-visible::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icons-list button:hover::before {
+    opacity: 1;
+  }
+}
+.icons-list svg {
+  flex: none;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  margin-block: calc((40px - var(--icon-size)) / 2);
+  // The names are read after the drawings, so they sit back from them.
+  color: var(--ink);
+}
+.icons-list[data-state='selected'] svg {
+  color: var(--ember);
+}
+.icons-all .simt-empty {
+  margin-block-start: 12px;
+}
+.icons-all .simt-empty[hidden] {
+  display: none;
+}
+
+// --- panel -------------------------------------------------------------------
+dialog.icons-panel {
+  max-inline-size: 30rem;
+  gap: 16px;
+}
+.icons-panel form {
+  margin: 0;
+}
+.icons-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.icons-panel[data-state='selected'] :is(.icons-stage, .icons-sizes) {
+  color: var(--ember);
+}
+// The 24 unit grid the drawing was made on.
+.icons-stage {
+  --unit: calc(192px / 24);
+  justify-self: center;
+  inline-size: 192px;
+  block-size: 192px;
+  border: 1px solid var(--line);
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: var(--unit) var(--unit);
+}
+.icons-stage svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.icons-sizes {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 24px;
+}
+.icons-sizes li {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.icons-sizes span {
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+.icons-page .icons-sizes svg.is-small {
+  stroke-width: var(--icon-line-small);
+}
+.icons-states {
+  justify-content: center;
+}
+.icons-panel dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.icons-panel dl div {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 12px;
+}
+.icons-panel dl div[hidden] {
+  display: none;
+}
+.icons-panel dt {
+  color: var(--faint);
+}
+.icons-panel dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.icons-panel .simt-dialog-actions {
+  justify-content: center;
+}
+.icons-panel .icons-said {
+  min-block-size: 1.5em;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+// --- states and use ----------------------------------------------------------
+.icons-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.icons-cards li {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+}
+.icons-card-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  min-block-size: 112px;
+}
+.icons-card-art > span:not(.icons-picture) {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--faint);
+}
+.icons-card-art .icons-picture {
+  color: var(--ink);
+}
+.icons-card-art .icons-picture.is-selected {
+  color: var(--ember);
+}
+.icons-card-art svg {
+  display: block;
+  inline-size: 48px;
+  block-size: 48px;
+}
+.icons-cards p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.icons-use {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.icons-use li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.icons-use p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.icons-use .library-code {
+  max-block-size: 260px;
+}
+.icons-license {
+  margin-block-start: 32px;
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .icons-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 24px 56px;
+  }
+  .icons-cards,
+  .icons-use {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .icons-list {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
+  .icons-toolbar .simt-field {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+  .icons-toolbar .simt-segmented {
+    inline-size: 100%;
+  }
+  .icons-toolbar .simt-segmented > label {
+    padding-inline: 6px;
+  }
+  .icons-card-art {
+    gap: 24px;
+  }
+}
+
+@media (forced-colors: active) {
+  .icons-page svg circle {
+    fill: Highlight;
+  }
+  .icons-list button:is(:hover, :focus-visible)::before {
+    border-color: Highlight;
+  }
+}

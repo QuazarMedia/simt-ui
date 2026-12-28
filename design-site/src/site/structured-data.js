@@ -229,6 +229,56 @@ export function documentGraph({ canonical, title, description, release, space, p
   ];
 }
 
+// The release a standalone page belongs to, and the trail back to it.
+const releaseSystem = ({ release, space }) => ({
+  '@type': 'CreativeWork',
+  '@id': `${release.base}#system`,
+  name: `${space.name} ${release.versionName}`,
+  alternateName: release.versionName,
+  version: release.version,
+  url: release.base,
+});
+const breadcrumbTo = ({ release, space, name, canonical }) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
+    { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
+    { '@type': 'ListItem', position: 3, name, item: canonical },
+  ],
+});
+
+export function iconsGraph({ canonical, title, description, release, space, set }) {
+  return [
+    {
+      '@type': 'WebPage',
+      '@id': `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      description,
+      inLanguage: 'en',
+      dateModified: space.updated,
+      isPartOf: { '@id': `${release.base}#system` },
+      mainEntity: { '@id': `${canonical}#icons` },
+    },
+    releaseSystem({ release, space }),
+    {
+      '@type': 'CreativeWork',
+      '@id': `${canonical}#icons`,
+      genre: 'Icon set',
+      name: 'SIMT Icons',
+      description,
+      version: set.version,
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      mainEntityOfPage: { '@id': `${canonical}#webpage` },
+      associatedMedia: [
+        { '@type': 'MediaObject', name: 'SIMT Icons archive', contentUrl: set.zipUrl, encodingFormat: 'application/zip' },
+        { '@type': 'MediaObject', name: 'SIMT Icons as JSON', contentUrl: set.jsonUrl, encodingFormat: 'application/json' },
+      ],
+    },
+    breadcrumbTo({ release, space, name: 'Icons', canonical }),
+  ];
+}
+
 export function fontGraph({ canonical, title, description, release, space, manifest }) {
   return [
     {
@@ -242,14 +292,7 @@ export function fontGraph({ canonical, title, description, release, space, manif
       isPartOf: { '@id': `${release.base}#system` },
       mainEntity: { '@id': `${canonical}#font` },
     },
-    {
-      '@type': 'CreativeWork',
-      '@id': `${release.base}#system`,
-      name: `${space.name} ${release.versionName}`,
-      alternateName: release.versionName,
-      version: release.version,
-      url: release.base,
-    },
+    releaseSystem({ release, space }),
     {
       '@type': 'CreativeWork',
       '@id': `${canonical}#font`,
@@ -266,13 +309,6 @@ export function fontGraph({ canonical, title, description, release, space, manif
         { '@type': 'MediaObject', name: `${manifest.family[0]} web stylesheet`, contentUrl: manifest.stylesheet, encodingFormat: 'text/css' },
       ],
     },
-    {
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: space.name, item: `${space.origin}/` },
-        { '@type': 'ListItem', position: 2, name: 'SIMT Design', item: release.base },
-        { '@type': 'ListItem', position: 3, name: manifest.family[0], item: canonical },
-      ],
-    },
+    breadcrumbTo({ release, space, name: manifest.family[0], canonical }),
   ];
 }
