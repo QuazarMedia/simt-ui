@@ -196,6 +196,7 @@ test('Words & pictures follows typography and holds the voice and chart rules (R
   const [c25, c25Before] = [current, previous].map((edition) => rules(edition).get('C25'));
   assert.equal(current.release.revisions.C25, 'normative');
   assert.match(c25.requirement, /SIMT Icons/);
+  assert.match(c25.requirement, /turns inward/);
   assert.doesNotMatch(c25.requirement, /Lucide/);
   assert.match(c25.requirement, /status dot appears only for unread, live or online/);
   assert(c25.requirement.endsWith(c25Before.requirement.slice(c25Before.requirement.indexOf('Images show '))), 'C25 keeps 2.4.0’s images clause');

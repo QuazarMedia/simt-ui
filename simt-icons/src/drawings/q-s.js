@@ -1,17 +1,10 @@
-import { box, circle, polygon, turn } from '../geometry.js';
-
-const SHIELD = {
-  orbit: 'M15.2 4.15 19 5.6a1 1 0 0 1 .65.94V11.5c0 4.6-3 7.9-7.65 9.5-4.65-1.6-7.65-4.9-7.65-9.5V6.54A1 1 0 0 1 5 5.6L11.65 3.1a1 1 0 0 1 .7 0Z',
-  openAt: [16.89, 4.8],
-};
+import { arc, box, circle, ripple, starlight, turn } from '../geometry.js';
 
 const SCAN_FRAME =
   'M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2';
 
-const HEXAGON = Array.from({ length: 6 }, (_, corner) => {
-  const angle = ((-90 + 60 * corner) * Math.PI) / 180;
-  return [12 + 9.25 * Math.cos(angle), 12 + 9.25 * Math.sin(angle)];
-});
+// The three ends of `share`, which its tint fills.
+const SHARE_NODES = [circle(5.9, 12, 3), circle(17.6, 5.2, 2.25), circle(17.6, 18.8, 2.25)];
 
 // The satellite is drawn level and then turned to fly.
 const tilted = (d) => turn(d, 45);
@@ -29,21 +22,33 @@ export default {
   },
   scan: { lines: [SCAN_FRAME] },
   'scan-text': { lines: [SCAN_FRAME, 'M8 9.25h8M8 12.5h8M8 15.75h4.5'] },
-  search: { orbit: circle(10.5, 10.5, 7), openAt: [15.26, 5.36], lines: ['M15.7 15.7 20.5 20.5'] },
+  search: {
+    line: 'M20.75 20.75 16.6 16.6c-.8-.8-1-1.6-.55-2.44A7 7 0 1 0 12.18 16.98',
+    closing: 'M12.18 16.98A7 7 0 0 0 15.2 15.2l1.4 1.4',
+    fill: [circle(10.25, 10.25, 7)],
+  },
   send: {
-    orbit: 'M20.6 3.4 14.9 20.1a.62.62 0 0 1-1.15.05l-2.95-6.85-6.95-3a.62.62 0 0 1 .05-1.15Z',
-    openAt: [17.75, 11.75],
-    lines: ['M20.6 3.4 10.8 13.3'],
+    orbit: 'M20.1 3.2c.5-.2.9.2.7.7C18.6 9.6 16.4 14.7 14.6 20c-.3.9-1.4.9-1.8.05-1.1-2.5-1.7-3.9-3.4-5.45-1.55-1.7-2.95-2.3-5.45-3.4-.85-.4-.85-1.5.05-1.8C9.3 7.6 14.4 5.4 20.1 3.2Z',
+    openAt: [17.4, 12],
+    lines: ['M9.4 14.6l3.35-3.35'],
     mirror: true,
   },
-  settings: { orbit: polygon(HEXAGON, 2.6), openAt: [18.78, 6.84], lines: [circle(12, 12, 2.9)] },
+  settings: { orbit: ripple(12, 12, 10.6, 7.3, 8), lines: [arc(12, 12, 3, -20, 290)] },
   share: {
-    orbit: circle(6, 12, 2.75),
-    openAt: [7.27, 9.56],
-    lines: ['M8.6 10.7l6.9-3.9M8.6 13.3l6.9 3.9', circle(18, 5.5, 2.5), circle(18, 18.5, 2.5)],
+    lines: ['M15.3 5.9C11.6 7 9 8.6 7.6 9.6M7.6 14.4c1.4 1 4 2.6 7.7 3.7', ...SHARE_NODES],
+    fill: SHARE_NODES,
   },
-  shield: SHIELD,
-  'shield-check': { ...SHIELD, lines: ['M8.8 11.9l2.3 2.3 4.1-4.4'] },
+  shield: {
+    line: 'M19.35 9.25v2.1c0 4.4-2.9 7.75-7.35 9.65-4.45-1.9-7.35-5.25-7.35-9.65V5.5C7.9 5.6 10.4 4.8 12 2.9c.95 1.1 2.2 1.85 3.7 2.25',
+    closing: 'M15.7 5.15c1.1.3 2.3.4 3.65.35v3.75',
+    lines: ['M12 21c-4.6-4.75 4.6-7.1 0-12.4'],
+    fill: ['M12 21c-4.45-1.9-7.35-5.25-7.35-9.65V5.5C7.9 5.6 10.4 4.8 12 2.9c1.6 1.9 4.1 2.7 7.35 2.6v5.85c0 4.4-2.9 7.75-7.35 9.65Z'],
+  },
+  'shield-check': {
+    orbit: 'M15.2 4.15 19 5.6a1 1 0 0 1 .65.94V11.5c0 4.6-3 7.9-7.65 9.5-4.65-1.6-7.65-4.9-7.65-9.5V6.54A1 1 0 0 1 5 5.6L11.65 3.1a1 1 0 0 1 .7 0Z',
+    openAt: [16.89, 4.8],
+    lines: ['M8.8 11.9l2.3 2.3 4.1-4.4'],
+  },
   signal: {
     lines: ['M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4', 'M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14', circle(12, 12, 2)],
   },
@@ -52,4 +57,5 @@ export default {
     openAt: [14.95, 10.57],
     lines: ['M18.5 3.25v4M16.5 5.25h4'],
   },
+  star: { orbit: starlight(12, 13, 10.6, 1.9, 5), openAt: [16.3, 9.4] },
 };

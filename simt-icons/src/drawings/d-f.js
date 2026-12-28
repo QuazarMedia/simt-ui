@@ -1,19 +1,16 @@
-import { arc, box, circle, polygon, turn } from '../geometry.js';
+import { SLASH, arc, box, circle, polygon, turn } from '../geometry.js';
 
 // The four corners of a selection or viewfinder.
 const CORNERS =
   'M3.5 8V6A2.5 2.5 0 0 1 6 3.5h2M16 3.5h2A2.5 2.5 0 0 1 20.5 6v2M20.5 16v2a2.5 2.5 0 0 1-2.5 2.5h-2M8 20.5H6A2.5 2.5 0 0 1 3.5 18v-2';
 
-// The diagonal of an `-off` icon; the strokes of its base stop short of it.
-const SLASH = 'M4 4l16 16';
-
 const PLATES = [box(5, 6.5, 3.5, 11, 1.5), box(15.5, 6.5, 3.5, 11, 1.5)];
 
-const FILE = {
+const FOLDED_PAGE = {
   orbit: 'M13.5 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8.5Z',
   openAt: [8.45, 21],
 };
-const FILE_FOLD = 'M13.5 3v3.5a2 2 0 0 0 2 2H19';
+const PAGE_FOLD = 'M13.5 3v3.5a2 2 0 0 0 2 2H19';
 
 const FAST_FORWARD = [2.75, 13].map((x) =>
   polygon(
@@ -94,9 +91,9 @@ export default {
     mirror: true,
   },
   eye: {
-    orbit: 'M2.75 12C5 7.75 8.25 5.5 12 5.5S19 7.75 21.25 12C19 16.25 15.75 18.5 12 18.5S5 16.25 2.75 12Z',
-    openAt: [17.3, 7.4],
-    lines: [circle(12, 12, 3)],
+    line: 'M20.9 11.2C18.7 7.5 15.6 5.5 12 5.5c-3.9 0-7.1 2.3-9.3 6.5 2.2 4.2 5.4 6.5 9.3 6.5 4 0 6.25-3.1 5.2-5.9-.75-2.1-2.75-3.2-5.2-3.2a2.8 2.8 0 1 0 2.65 3.7',
+    closing: 'M20.9 11.2l.4.8c-1.5 2.87-3.45 4.85-5.81 5.5',
+    fill: ['M21.3 12c-2.2-4.2-5.4-6.5-9.3-6.5S4.9 7.8 2.7 12c2.2 4.2 5.4 6.5 9.3 6.5s7.1-2.3 9.3-6.5Z'],
   },
   'eye-off': {
     lines: [
@@ -125,9 +122,14 @@ export default {
     lines: ['M7.25 16.5h2.5M14.25 16.5h2.5'],
   },
   'fast-forward': { lines: FAST_FORWARD, fill: FAST_FORWARD },
-  file: { ...FILE, lines: [FILE_FOLD, 'M8.75 13h6.5M8.75 16.5h3.75'] },
-  'file-check': { ...FILE, lines: [FILE_FOLD, 'M9 14.5l2.25 2.25 4.25-4.5'] },
-  'file-down': { ...FILE, lines: [FILE_FOLD, 'M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5'] },
+  file: {
+    line: 'M19 10.25V18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h7.25A2.4 2.4 0 1 1 12.9 5.4',
+    closing: 'M15.25 3H16a3 3 0 0 1 3 3v4.25',
+    lines: ['M8.75 12.75h6.5M8.75 16.5h3.5'],
+    fill: [box(5, 3, 14, 18, 3)],
+  },
+  'file-check': { ...FOLDED_PAGE, lines: [PAGE_FOLD, 'M9 14.5l2.25 2.25 4.25-4.5'] },
+  'file-down': { ...FOLDED_PAGE, lines: [PAGE_FOLD, 'M12 11.5v6M9.5 15l2.5 2.5 2.5-2.5'] },
   filter: { lines: ['M3.5 6.5h17M6.5 12h11M9.5 17.5h5'] },
   'filter-off': { lines: ['M9.5 6.5h11', 'M6.5 12h2.7M14.8 12h2.7', 'M9.5 17.5h5', SLASH] },
   finish: {
@@ -161,9 +163,9 @@ export default {
   },
   focus: { orbit: circle(12, 12, 3.5), lines: [CORNERS] },
   folder: {
-    orbit: 'M3 7.5A2.5 2.5 0 0 1 5.5 5h3.4a2 2 0 0 1 1.5.7L11.6 7h6.9A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5Z',
-    openAt: [21, 12],
-    lines: ['M3 11h18'],
+    line: 'M6.25 13.5c3.4 0 3.6-2.75 7-2.75h5.4a2.25 2.25 0 0 1 2.2 2.7l-.85 4.3a3 3 0 0 1-2.95 2.4H5.75a3 3 0 0 1-3-3V6.75a3 3 0 0 1 3-3h2.6C11 3.75 11 6.6 13.7 6.6h2.55',
+    closing: 'M16.25 6.6a2.8 2.8 0 0 1 2.8 2.8v1.39',
+    fill: ['M5.75 20.15a3 3 0 0 1-3-3V6.75a3 3 0 0 1 3-3h2.6C11 3.75 11 6.6 13.7 6.6h2.55a2.8 2.8 0 0 1 2.8 2.8v1.4a2.25 2.25 0 0 1 1.8 2.65L20 17.75a3 3 0 0 1-2.95 2.4Z'],
   },
   food: {
     orbit: 'M18.5 3v12.5h-3.75a1 1 0 0 1-1-1V11c0-4 1.75-7 4.75-8Z',

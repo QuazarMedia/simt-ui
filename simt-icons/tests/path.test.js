@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { arc, box, circle, ellipse, ellipseArc, polygon } from '../src/geometry.js';
-import { bounds, clearOf, openAt, segments, turn } from '../src/path.js';
+import { SLASH, arc, barbs, box, circle, ellipse, ellipseArc, polygon, ripple, starlight, tick } from '../src/geometry.js';
+import { bounds, clearOf, ends as subpathEnds, gapTo, openAt, segments, turn } from '../src/path.js';
 
 const points = (d) => segments(d).map((subpath) => subpath.segments.map((segment) => segment.map((p) => p.map((v) => +v.toFixed(3)))));
 const ends = (d) => {
@@ -150,4 +150,56 @@ test('draws the shapes the helpers name', () => {
   const square = polygon([[2, 2], [10, 2], [10, 10], [2, 10]], 1);
   near(bounds(square), { minX: 2, minY: 2, maxX: 10, maxY: 10 });
   assert.ok(distanceTo(square, [2, 2]) > 0.3);
+});
+
+test('measures the gap from a point to the nearest stroke', () => {
+  const d = 'M0 0h10M0 5h10';
+  assert.ok(Math.abs(gapTo(d, [3, 1]) - 1) < 1e-6);
+  assert.ok(Math.abs(gapTo(d, [13, 9]) - 5) < 1e-6);
+  assert.ok(gapTo(circle(12, 12, 9), [12, 3]) < 0.01);
+  assert.deepEqual(subpathEnds(d), [[0, 0], [10, 0], [0, 5], [10, 5]]);
+});
+
+test('puts the tips of a starlight at the outer radius and curves its sides inward', () => {
+  const star = starlight(12, 12, 10, 2, 4);
+  const [subpath] = segments(star);
+  assert.equal(subpath.closed, true);
+  assert.deepEqual(subpath.segments.map((segment) => segment[0]), [[12, 2], [22, 12], [12, 22], [2, 12]]);
+  assert.ok(gapTo(star, [12, 12]) < 10 / Math.SQRT2 - 1);
+});
+
+test('swings a ripple between its radii', () => {
+  const ring = ripple(12, 12, 10, 7, 8);
+  const radii = sample(ring).map(([x, y]) => Math.hypot(x - 12, y - 12));
+  assert.equal(segments(ring)[0].closed, true);
+  assert.ok(Math.max(...radii) <= 10.01 && Math.min(...radii) >= 6.99);
+  assert.ok(Math.max(...radii) - Math.min(...radii) > 1);
+});
+
+for (const heading of [0, 90, -45]) {
+  test(`draws barbs symmetrical about a heading of ${heading}, through their tip`, () => {
+    const d = barbs(20, 12, heading, 5);
+    const level = turn(d, -heading, 20, 12);
+    const [subpath] = segments(level);
+    assert.equal(segments(level).length, 1);
+    const tip = subpath.segments[0].at(-1);
+    assert.ok(Math.hypot(tip[0] - 20, tip[1] - 12) < 0.02);
+    for (const [x, y] of sample(level, 20)) assert.ok(distanceTo(level, [x, 24 - y]) < 0.03);
+    assert.ok(bounds(level).maxX < 20.02);
+  });
+}
+
+test('centres a tick in a box as wide as asked', () => {
+  for (const [width, height, d] of [
+    [15.5, 12.7, tick(12, 12)],
+    [31, 25.4, tick(12, 12, 31)],
+  ]) {
+    const { minX, minY, maxX, maxY } = bounds(d);
+    for (const [actual, expected] of [[maxX - minX, width], [maxY - minY, height], [(minX + maxX) / 2, 12], [(minY + maxY) / 2, 12]])
+      assert.ok(Math.abs(actual - expected) < 0.05, `${actual} for ${expected}`);
+  }
+});
+
+test('strikes an -off icon from the upper left to the lower right', () => {
+  assert.deepEqual(subpathEnds(SLASH), [[4, 4], [20, 20]]);
 });

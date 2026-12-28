@@ -1,4 +1,4 @@
-import { arc, box, circle, polygon, turn } from '../geometry.js';
+import { SLASH, arc, box, circle, polygon, turn } from '../geometry.js';
 
 // A chain link is drawn level and then turned to climb.
 const climbing = (d) => turn(d, -45);
@@ -7,12 +7,6 @@ const LINK = [...LINK_ENDS, climbing('M8.25 12h7.5')];
 
 const LOCATE_RING = circle(12, 12, 6.5);
 const LOCATE_TICKS = 'M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3';
-
-// The one stroke of every -off icon.
-const SLASH = 'M4 4 20 20';
-
-const LOCK_BODY = { orbit: box(5, 10.5, 14, 10.5, 3), openAt: [19, 16.5] };
-const KEYHOLE = 'M12 14.75v2';
 
 const SCREEN = { orbit: box(2.5, 4, 19, 13, 2.75), openAt: [17.5, 4] };
 const STAND = 'M12 17v3.5M8 20.5h8';
@@ -58,8 +52,13 @@ export default {
   // The ring is the locate ring, broken where the slash crosses it.
   'locate-off': { lines: [arc(12, 12, 6.5, 66, 204), arc(12, 12, 6.5, 246, 24), LOCATE_TICKS, SLASH] },
   'locate-search': { orbit: LOCATE_RING, lines: [LOCATE_TICKS] },
-  lock: { ...LOCK_BODY, lines: ['M8 10.5V7a4 4 0 0 1 8 0v3.5', KEYHOLE] },
-  'lock-open': { ...LOCK_BODY, lines: ['M8 10.5V7a4 4 0 0 1 7.75-1.4', KEYHOLE] },
+  lock: {
+    line: 'M8.25 9.75v-3a3.75 3.75 0 0 1 7.5 0v1.9a1.1 1.1 0 0 0 .95 1.1A3.25 3.25 0 0 1 19 12.9v4.6a3.25 3.25 0 0 1-3.25 3.25h-7.5A3.25 3.25 0 0 1 5 17.5V13a3.25 3.25 0 0 1 3.25-3.25h4.5',
+    closing: 'M12.75 9.75h3.95',
+    dots: [circle(12, 15.25, 1)],
+    fill: [box(5, 9.75, 14, 11, 3.25)],
+  },
+  'lock-open': { orbit: box(5, 10.5, 14, 10.5, 3), openAt: [19, 16.5], lines: ['M8 10.5V7a4 4 0 0 1 7.75-1.4', 'M12 14.75v2'] },
   login: {
     lines: ['M14 3.5h3.5A2.5 2.5 0 0 1 20 6v12a2.5 2.5 0 0 1-2.5 2.5H14', 'M3.5 12h11M11 8.5l3.5 3.5-3.5 3.5'],
     mirror: true,
@@ -69,14 +68,18 @@ export default {
     mirror: true,
   },
   mail: {
-    orbit: box(2.5, 5, 19, 14, 3),
-    openAt: [17.5, 5],
-    lines: ['M6.5 9.25l4.6 3.3a1.55 1.55 0 0 0 1.8 0l4.6-3.3'],
+    line: 'M2.5 8.9V16a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3V7.4a2.4 2.4 0 0 0-4.15-1.65l-3.7 3.9a2.3 2.3 0 0 1-3.3 0L7.25 6.38',
+    closing: 'M7.25 6.38l-.6-.63A2.4 2.4 0 0 0 2.5 7.4v1.5',
+    fill: ['M2.5 7.4V16a3 3 0 0 0 3 3h13a3 3 0 0 0 3-3V7.4a2.4 2.4 0 0 0-4.15-1.65l-3.7 3.9a2.3 2.3 0 0 1-3.3 0l-3.7-3.9A2.4 2.4 0 0 0 2.5 7.4Z'],
   },
   map: {
-    orbit: 'M15.3 5.95 19.6 4.05a1 1 0 0 1 1.4.92V17.4a1 1 0 0 1-.6.92L15.1 20.7 8.9 18 4.4 19.95A1 1 0 0 1 3 19.03V6.6a1 1 0 0 1 .6-.92L8.9 3.3Z',
-    openAt: [16.96, 5.22],
-    lines: ['M8.9 3.6V18M15.1 6.1v14.4'],
+    line: 'M15.4 9.2v10.6c1.75.5 3.2.2 4.6-.75.45-.3.75-.8.75-1.4v-7.9',
+    closing: 'M18 4.75c.55-.15 1.1-.4 1.65-.75.5-.35 1.1 0 1.1.6v5.15M15.4 4.95V9.2',
+    lines: [
+      'M18 4.75c-2.2.6-4 .1-6-1.15-2.6-1.7-5.2-1.7-7.8 0-.6.4-.95.9-.95 1.6v11.9c0 .6.6.95 1.1.6 2.55-1.6 5.05-1.55 7.65.1 1.15.75 2.25 1.75 3.4 2',
+      'M8.6 2.4v14.1',
+    ],
+    fill: ['M3.25 5.2c0-.7.35-1.2.95-1.6 2.6-1.7 5.2-1.7 7.8 0s5.2 2 7.65.4c.5-.35 1.1 0 1.1.6v13.05c0 .6-.3 1.1-.75 1.4-1.4.95-2.85 1.25-4.6.75-1.15-.25-2.25-1.25-3.4-2-2.6-1.65-5.1-1.7-7.65-.1-.5.35-1.1 0-1.1-.6Z'],
   },
   'map-place': {
     lines: [

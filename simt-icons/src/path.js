@@ -242,8 +242,8 @@ function positionAt(drawn, length) {
   return drawn.length;
 }
 
-// How many units are drawn before the point nearest `target`.
-function lengthToNearest(drawn, target) {
+// The segment and parameter of the point nearest `target`, and its distance.
+function nearest(drawn, target) {
   const samples = 100;
   let best = { gap: Infinity };
   drawn.forEach((segment, i) => {
@@ -260,7 +260,19 @@ function lengthToNearest(drawn, target) {
     if (distance(pointAt(segment, low + third), target) < distance(pointAt(segment, high - third), target)) high -= third;
     else low += third;
   }
-  return totalLength(drawn.slice(0, best.i)) + lengthOf(segment, low);
+  return { i: best.i, t: low, gap: distance(pointAt(segment, low), target) };
+}
+
+/** How far `point` is from the nearest point of the path's strokes. */
+export const gapTo = (d, point) => Math.min(...segments(d).map((subpath) => nearest(subpath.segments, point).gap));
+
+/** Where each subpath starts and ends. */
+export const ends = (d) => segments(d).flatMap(({ segments: drawn }) => [drawn[0][0], drawn.at(-1).at(-1)]);
+
+// How many units are drawn before the point nearest `target`.
+function lengthToNearest(drawn, target) {
+  const { i, t } = nearest(drawn, target);
+  return totalLength(drawn.slice(0, i)) + lengthOf(drawn[i], t);
 }
 
 const returns = (drawn) => near(drawn[0][0], drawn.at(-1).at(-1));

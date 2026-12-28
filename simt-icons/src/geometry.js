@@ -1,10 +1,20 @@
 // The helpers drawings are written with. Each returns path data. Angles are in
 // degrees, clockwise, with 0 to the right.
-import { round } from './path.js';
+import { round, turn } from './path.js';
 
 export { turn } from './path.js';
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
+
+const onCircle = (cx, cy, r, degrees) => [round(cx + r * Math.cos(radians(degrees))), round(cy + r * Math.sin(radians(degrees)))];
+
+const TOP = -90;
+
+/** The one stroke of every `-off` icon. */
+export const SLASH = 'M4 4l16 16';
+
+// The box of the curve `tick` scales.
+const TICK_WIDTH = 15.5;
 
 /** An arc of an ellipse turned by `rotation`, from `from` on to `to` (less than a full turn). */
 export function ellipseArc(cx, cy, rx, ry, rotation, from, to) {
@@ -50,4 +60,34 @@ export function polygon(points, r) {
     d += `L${toward(point, before)}Q${round(point[0])} ${round(point[1])} ${toward(point, after)}`;
   }
   return `${d}Z`;
+}
+
+/** A star with sharp points, the first one up, whose sides curve inward, as light does. */
+export function starlight(cx, cy, outer, inner, points) {
+  const step = 360 / points;
+  const tip = (i) => onCircle(cx, cy, outer, TOP + i * step).join(' ');
+  const side = (i) => `Q${onCircle(cx, cy, inner, TOP + (i + 0.5) * step).join(' ')} ${tip(i + 1)}`;
+  return `M${tip(0)}${Array.from({ length: points }, (_, i) => side(i)).join('')}Z`;
+}
+
+/** A ring that swings smoothly between two radii, `waves` times round. */
+export function ripple(cx, cy, outer, inner, waves) {
+  const turns = Array.from({ length: waves * 2 }, (_, i) => onCircle(cx, cy, i % 2 ? inner : outer, TOP + (i * 180) / waves));
+  const between = (a, b) => `${round((a[0] + b[0]) / 2)} ${round((a[1] + b[1]) / 2)}`;
+  return `M${between(turns.at(-1), turns[0])}${turns.map((p, i) => `Q${p.join(' ')} ${between(p, turns[(i + 1) % turns.length])}`).join('')}Z`;
+}
+
+/** An arrowhead with its tip at x,y, pointing along `heading`, whose two sides curve inward. */
+export function barbs(x, y, heading, size = 6.25) {
+  // Drawn pointing right, in units of `size` behind and beside the tip.
+  const at = (behind, beside) => `${round(x - behind * size)} ${round(y + beside * size)}`;
+  const d = `M${at(1.04, -1)}C${at(0.928, -0.408)} ${at(0.6, -0.088)} ${at(0, 0)}C${at(0.6, 0.088)} ${at(0.928, 0.408)} ${at(1.04, 1)}`;
+  return turn(d, heading, x, y);
+}
+
+/** A curved check, `width` wide and centred on cx,cy. */
+export function tick(cx, cy, width = TICK_WIDTH) {
+  const scale = width / TICK_WIDTH;
+  const at = (dx, dy) => `${round(cx + dx * scale)} ${round(cy + dy * scale)}`;
+  return `M${at(-7.75, 1.35)}C${at(-5.45, 2.25)} ${at(-3.85, 3.85)} ${at(-2.75, 6.35)}C${at(-0.6, 0.55)} ${at(2.6, -3.45)} ${at(7.75, -6.35)}`;
 }
