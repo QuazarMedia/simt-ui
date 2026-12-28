@@ -1,6 +1,6 @@
 # Plan 0008 — SIMT Icons as a library for every platform
 
-Status: **in progress**. Opened 2026-12-28 at the owner's direction: "update all apps echo and simt space/work/social to use that library cleanly in a generic way. make sure the library is usable everywhere and generic enough and performant."
+Status: **complete**. Opened 2026-12-28 at the owner's direction: "update all apps echo and simt space/work/social to use that library cleanly in a generic way. make sure the library is usable everywhere and generic enough and performant."
 
 ## 1. Scope
 
