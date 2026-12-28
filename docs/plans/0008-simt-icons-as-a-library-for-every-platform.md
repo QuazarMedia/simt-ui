@@ -1,0 +1,101 @@
+# Plan 0008 — SIMT Icons as a library for every platform
+
+Status: **in progress**. Opened 2026-12-28 at the owner's direction: "update all apps echo and simt space/work/social to use that library cleanly in a generic way. make sure the library is usable everywhere and generic enough and performant."
+
+## 1. Scope
+
+- **Goal.** An app takes a SIMT icon the way it takes any other icon on its platform, pays only for the icons it uses, and never copies a path by hand. `app-ui` and `web-ui` draw their own icons from the set.
+- **Surface.** A new Compose module `app-icons` (`app.simt:app-icons`), a new entry `@simt-dev/web-ui/icons`, and the release of `app-ui` 0.4.0 (with `app-motion` and `app-icons`) and `web-ui` 0.4.0.
+- **Out of scope.** The apps themselves: Echo, Simt Space, Simt Social and Simt Work each have a plan in their own repository. Launcher icons, notification icons, brand marks and illustrations stay as they are.
+
+## 2. Decision basis
+
+### Owner decisions
+
+- **Releases (2026-12-28).** Publish `app-ui` 0.4.0 with `app-motion` and `app-icons`, and `@simt-dev/web-ui` 0.4.0, once every check passes.
+- **One list, a status dot only for unread, live or online, and original drawings only** (plan 0007) hold here too: no groups in the API, and a missing icon is drawn in `simt-icons`, never borrowed.
+
+### Constraints
+
+- **C25** names SIMT Icons as the one icon family, a 1.25 unit line, and 1.65 below 20 px.
+- **One source.** `simt-icons` is the only place an icon is drawn. The Kotlin and web files are generated from it, committed, and a test fails when they drift, so a consumer needs no Node and no generator.
+- **No new npm package.** npm's trusted publishing cannot make the first release of a new package, and `@simt-dev/web-ui` is already released that way and installed by every landing page. The icons are an entry of it, which a bundler loads only when it is imported.
+- **`app-icons` depends on `compose-ui` alone,** like `app-motion` without Material, so a watch app can use it. `app-ui` exposes it as part of its API.
+
+### The API
+
+Compose, package `app.simt.ui.icons`:
+
+- `SimtIcons.ArrowLeft: ImageVector` is the icon at rest. It fits every API that takes an `ImageVector`. `SimtIcons.Selected.Star` is the selected drawing: closed, with its tint.
+- `SimtIcons.Status.Bell` and `SimtIcons.StatusSelected.Bell` leave room for the dot, and `Modifier.simtStatusDot(color)` draws it, because an icon has one tint and the dot has its own colour.
+- `ImageVector.forIconSize(size: Dp)` gives a SIMT icon the heavier line below 20 dp and returns every other vector unchanged.
+- An icon that points somewhere has `autoMirror`.
+- Each vector is built when it is first read and then kept. No vector is built at class load, so an unused icon costs nothing at run time and R8 removes it.
+
+Web, `@simt-dev/web-ui/icons`:
+
+- `import { trash } from '@simt-dev/web-ui/icons'` is plain data, one export for each icon, that a bundler can drop. The same names in `@simt-dev/web-ui/icons/status` are the drawings with room for the dot, and carry the dot.
+- `iconSvg(trash, options)` returns the markup, for static pages. `iconElement(document, trash, options)` returns the element, for pages without a framework.
+- `<SimtIcon icon={trash} size={16} selected />` from `@simt-dev/web-ui/icons/react`. React is an optional peer dependency and no other entry loads it.
+- `@simt-dev/web-ui/icons.css` mirrors the icons that point somewhere in a right-to-left page and colours the dot.
+- Every entry has TypeScript declarations.
+
+## 3. Waves
+
+| Wave | Slices |
+| --- | --- |
+| **0: libraries** | LI01, LI02 |
+| **1: first consumers** | LI03, LI04 |
+| **2: release** | LI05 |
+
+LI03 needs the module of LI01, and LI04 the entry of LI02. LI05 is last because it names the versions and documents what the others built.
+
+## 4. Tracker
+
+| ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LI01 | The Compose module `app-icons`, generated from `simt-icons` | compose | L | `app-icons/`, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `scripts/`, `.github/workflows/publish.yml`, `simt.json` | — | Queued | — |
+| LI02 | The web entry `@simt-dev/web-ui/icons`, generated from `simt-icons` | web | L | `simt-icons/src/`, `simt-icons/tests/`, `web-ui/src/icons/`, `web-ui/scripts/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `design-site/` | — | Queued | — |
+| LI03 | `app-ui` draws SIMT Icons and drops the Material icons | compose | L | `app-ui/`, `examples/`, `gradle/libs.versions.toml` | LI01 | Queued | — |
+| LI04 | `web-ui` and the design site draw their glyphs from SIMT Icons | web | M | `web-ui/src/select.mjs`, `web-ui/src/scroll-to-top.mjs`, `web-ui/src/components/`, `web-ui/test/`, `design-site/` | LI02 | Queued | — |
+| LI05 | Version 0.4.0, the documentation and how to use the icons | release | M | `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/` | LI03, LI04 | Queued | — |
+
+### LI01 — The Compose module `app-icons`, generated from `simt-icons`
+
+**Accept.** The Compose API of section 2 exists for all 283 icons, for Android, `iosArm64` and `iosSimulatorArm64`, and depends on `compose-ui` alone. `node app-icons/scripts/generate.js` writes the Kotlin files from `simt-icons`, `--check` fails on drift, and `:app-icons:check` runs it. Tests prove that a name in `simt-icons` is a property, that each vector has the paths, line, tint and mirror of its drawing, that a vector is the same instance when read twice, that loading the object builds none, and that `forIconSize` changes only the line and only of a SIMT icon. The publication audit, its tests and the release workflow treat `app-icons` as a third library released with `app-ui`.
+
+**Files.** `app-icons/`, `settings.gradle.kts`, `build.gradle.kts`, `gradle/libs.versions.toml`, `scripts/`, `.github/workflows/publish.yml`, `simt.json`
+
+**Verify.** `./gradlew :app-icons:check spotlessCheck auditTests sourceAudit`, `./gradlew publicationAudit`
+
+### LI02 — The web entry `@simt-dev/web-ui/icons`, generated from `simt-icons`
+
+**Accept.** The web API of section 2 exists for all 283 icons. `node web-ui/scripts/generate-icons.mjs` writes the data and its declarations from `simt-icons`, `--check` fails on drift, and `npm --prefix web-ui run check` runs it. A bundle that imports one icon and `iconSvg` holds that icon and no other, and stays under 3 KB minified; a bundle of `@simt-dev/web-ui` alone holds no icon. `iconSvg`, `iconElement` and `SimtIcon` draw the same shapes, the heavier line below 20 px, and are hidden from assistive technology unless they are given a title. `simt-icons` and the web entry share one drawing function. The design site publishes the sources of `web-ui` within its budget without the generated data.
+
+**Files.** `simt-icons/src/`, `simt-icons/tests/`, `web-ui/src/icons/`, `web-ui/scripts/`, `web-ui/test/icons.test.mjs`, `web-ui/package.json`, `design-site/`
+
+**Verify.** `npm --prefix web-ui run check`, `npm --prefix simt-icons run check`, `npm --prefix design-site run build`, `npm --prefix design-site run check`
+
+### LI03 — `app-ui` draws SIMT Icons and drops the Material icons
+
+**Accept.** No file of `app-ui` or `examples` imports `androidx.compose.material.icons`, and the dependency is gone from the build and the version catalog. `app-ui` exposes `app-icons` in its API. A control that is on shows the selected drawing (the favourite star), and an icon drawn below 20 dp has the heavier line. The public API is otherwise unchanged, and the host captures are taken again.
+
+**Files.** `app-ui/`, `examples/`, `gradle/libs.versions.toml`
+
+**Verify.** `./gradlew :app-ui:check spotlessCheck checkSpacing`
+
+### LI04 — `web-ui` and the design site draw their glyphs from SIMT Icons
+
+**Accept.** The select, the scroll-to-top button, the overlays and the readings of `web-ui`, and the glyphs of the design site, are icons of the set, with no path written by hand where an icon exists. Marks that are not icons (the bearing dial, the logo) stay.
+
+**Files.** `web-ui/src/select.mjs`, `web-ui/src/scroll-to-top.mjs`, `web-ui/src/components/`, `web-ui/test/`, `design-site/`
+
+**Verify.** `npm --prefix web-ui run check`, `npm --prefix design-site run build`, `npm --prefix design-site run check`
+
+### LI05 — Version 0.4.0, the documentation and how to use the icons
+
+**Accept.** `app-ui` and `web-ui` are 0.4.0, each with a dated changelog section. The READMEs, `Module.md` files and the Icons page say how to take an icon in Compose, React, a static page and a page without a framework, and how to add one. The examples build against 0.4.0.
+
+**Files.** `gradle.properties`, `web-ui/package.json`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `app-icons/Module.md`, `app-ui/Module.md`, `web-ui/README.md`, `simt-icons/README.md`, `design-site/src/site/icons-page.js`, `design-site/scripts/icons-page.test.js`, `examples/`
+
+**Verify.** `./gradlew localQuality`
