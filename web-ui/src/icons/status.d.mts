@@ -116,6 +116,7 @@ export declare const grid: SimtIconData;
 export declare const grip: SimtIconData;
 export declare const hand: SimtIconData;
 export declare const handHeart: SimtIconData;
+export declare const heading: SimtIconData;
 export declare const headland: SimtIconData;
 export declare const headphones: SimtIconData;
 export declare const heart: SimtIconData;
