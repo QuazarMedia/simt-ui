@@ -2140,6 +2140,16 @@ public object SimtIcons {
                 strokes = "M4.37 10.65A7.75 7.75 0 0 1 19.63 10.65M21.84 4.54C19.61 6.08 18.9 8.02 19.63 10.65C18.17 8.35 16.25 7.58 13.62 8.2M19.63 13.35C18.97 17.05 15.76 19.74 12 19.74C8.24 19.74 5.03 17.05 4.37 13.35M2.16 19.46C4.39 17.92 5.1 15.98 4.37 13.35C5.83 15.65 7.75 16.42 10.38 15.8",
             ).also { _refresh = it }
 
+    private var _repeat: ImageVector? = null
+
+    /** @suppress */
+    public val Repeat: ImageVector
+        get() =
+            _repeat ?: simtIcon(
+                name = "SimtIcons.Repeat",
+                strokes = "M13.7 13.9C12.2 11.2 11 5.25 7.25 5.25a4.75 5.75 0 0 0 0 11.5C11.5 16.75 12.5 5.25 16.75 5.25a4.75 5.75 0 0 1 0 11.5H15.85M18.71 19.5C18.4 17.87 17.5 16.99 15.85 16.75C17.5 16.51 18.4 15.63 18.71 14",
+            ).also { _repeat = it }
+
     private var _replay: ImageVector? = null
 
     /** @suppress */

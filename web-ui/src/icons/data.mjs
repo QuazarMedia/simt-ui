@@ -207,6 +207,7 @@ export * from "./data/qr-scan.mjs";
 export * from "./data/radar.mjs";
 export * from "./data/redo.mjs";
 export * from "./data/refresh.mjs";
+export * from "./data/repeat.mjs";
 export * from "./data/replay.mjs";
 export * from "./data/rewind.mjs";
 export * from "./data/rotate.mjs";

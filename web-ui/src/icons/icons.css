@@ -10,7 +10,8 @@
   --simt-icon-line-small: 1.65;
 }
 
-/* `:where` keeps this at no specificity, so any rule of an app wins. */
+/* `:where`: no specificity, so an app's rule wins; one in a cascade layer does
+   not, and sets `--simt-icon-stroke` instead. */
 :where([data-simt-icon]) {
   stroke-width: var(--simt-icon-stroke, var(--simt-icon-line));
 }

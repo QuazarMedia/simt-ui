@@ -213,6 +213,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getRadar ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRedo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getRepeat ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getReplay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRewind ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRotate ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -510,6 +511,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getRadar ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRedo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getRepeat ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getReplay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRewind ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRotate ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -804,6 +806,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getRadar ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRedo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getRepeat ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getReplay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRewind ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRotate ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1098,6 +1101,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getRadar ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRedo ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRefresh ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getRepeat ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getReplay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRewind ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getRotate ()Landroidx/compose/ui/graphics/vector/ImageVector;

@@ -39,7 +39,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 
 ### Added
 
-- SIMT Icons as a Compose library, `app.simt:app-icons`, part of the API of `app-ui`: 289 icons as `SimtIcons.X`, their selected drawings as `SimtIcons.Selected.X`, drawings with room for a status dot (`SimtIcons.Status`, `SimtIcons.StatusSelected`) with `Modifier.simtStatusDot`, the heavier line below 20 dp through `ImageVector.forIconSize`, and Android drawables `R.drawable.simt_*` for the places that take only a resource. It depends on Compose UI alone, so a watch app can use it.
+- SIMT Icons as a Compose library, `app.simt:app-icons`, part of the API of `app-ui`: 290 icons as `SimtIcons.X`, their selected drawings as `SimtIcons.Selected.X`, drawings with room for a status dot (`SimtIcons.Status`, `SimtIcons.StatusSelected`) with `Modifier.simtStatusDot`, the heavier line below 20 dp through `ImageVector.forIconSize`, and Android drawables `R.drawable.simt_*` for the places that take only a resource. It depends on Compose UI alone, so a watch app can use it.
 - `SimtIcon`: draws an icon at a size with the line that size needs.
 - `ChoiceCard`: a large button for a start screen where a person picks one of a few things, with an icon, a title and one line that says what it means.
 - `RadarScope` in `components/instruments`: a radar dial with one sweeping beam that composes, measures and redraws nothing while it turns, and stands still without a search, in the reduced and static tiers, with animations removed and while the app is paused.
@@ -47,12 +47,13 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 - `rememberSystemCosmosTier()` (Android) in `app-motion`: the lowest motion tier that removed animations, battery saver and heat allow, followed while the lifecycle is started.
 - `TopOverlayToolAction`: a tool of `TopOverlayHeader` that is an action and no switch. `TopOverlayToolToggle` has a new `isAction` for it.
 - `SimtIconButton`: an icon button with one `label`, read by a screen reader and shown on a long press.
+- `AppMultiChoiceOption`, and so `AppSingleChoiceOption`, takes a `selectedIcon`, drawn while the option is chosen.
 
 ### Changed
 
 - **Breaking:** the Material icons no longer arrive through `app-ui`. An app that imports `androidx.compose.material.icons` declares that dependency itself, or takes the icons from `SimtIcons`.
 - **Breaking:** every component draws SIMT Icons, so screens look different and screenshot tests need new references. The default values of icon parameters are now SIMT icons.
-- **Recompile:** `TopOverlayToolToggle` (its new `isAction`) and `ActionListDialog` (its new `header`) keep their source calls but not their binary signatures. A library built against 0.3.0 that calls them has to be rebuilt.
+- **Recompile:** `TopOverlayToolToggle` (its new `isAction`), `ActionListDialog` (its new `header`) and `AppMultiChoiceOption` (its new `selectedIcon`) keep their source calls but not their binary signatures. A library built against 0.3.0 that calls them has to be rebuilt.
 - `ActionListDialog` takes a `header` that stands above its list, scrolls when it does not fit, and its rows are buttons of at least 48 dp.
 - The arrow of `ScrollEdgeEffect`, and so of `WindowedList` and every other list that uses it, moves out and back once when it appears and then stands still. It used to swing for as long as it was shown, which kept a page drawing while nobody touched it.
 - `CosmosBackground` moves only for `CosmosVariant.Home` and `CosmosVariant.Gate`. `Panel` and `Dialog` show a still sky and ask for no frames.
@@ -77,7 +78,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons`, both published for
 
 ### Added
 
-- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 289 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations. Each drawing is a module of its own, so a bundle holds only the icons it imports, and an app split by route holds each icon only in the route that draws it.
+- SIMT Icons: `@simt-dev/web-ui/icons` with one export for each of the 290 icons, `iconSvg` and `iconElement`; `@simt-dev/web-ui/icons/status` with the drawings that carry a status dot; `@simt-dev/web-ui/icons/react` with `SimtIcon` (React 19, an optional peer dependency); and `@simt-dev/web-ui/icons.css`, which flips arrows under `dir="rtl"`, colours the dot and swaps the selected drawing. All entries have TypeScript declarations. Each drawing is a module of its own, so a bundle holds only the icons it imports, and an app split by route holds each icon only in the route that draws it.
 - An icon drawn without `size` is sized by your stylesheet, and `icons.css` gives it the line in `--simt-icon-stroke`: set it to `var(--simt-icon-line-small)` for icons below 20px.
 
 ### Changed

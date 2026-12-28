@@ -13,6 +13,12 @@ const CHASE_HEAD = barbs(19.63, 10.65, 66, 4.5);
 const CHASE = [arc(12, 12, 7.75, 190, 350), CHASE_HEAD];
 const CHASE_CLEAR = [arc(12, 12, 7.75, 240, 350), CHASE_HEAD];
 
+// The lying eight of `repeat`: from just past the crossing round the left loop,
+// back through it, over the right loop and leftwards along its bottom, so that
+// the arrow points at the start of its own line. `REPEAT_GAP` leads to it.
+const REPEAT = 'M13.7 13.9C12.2 11.2 11 5.25 7.25 5.25a4.75 5.75 0 0 0 0 11.5C11.5 16.75 12.5 5.25 16.75 5.25a4.75 5.75 0 0 1 0 11.5H15.85';
+const REPEAT_GAP = 'C14.9 16.75 14.35 15.07 13.7 13.9';
+
 // A play triangle pointing left, with its tip at x.
 const backward = (x, width) =>
   `M${x + width} 6.25Q${x + width * 0.6} 10.75 ${x} 12Q${x + width * 0.6} 13.25 ${x + width} 17.75Q${x + width - 1} 12 ${x + width} 6.25Z`;
@@ -83,6 +89,12 @@ export default {
     mirror: true,
   },
   refresh: { lines: [...CHASE, ...CHASE.map(half)] },
+  repeat: {
+    line: REPEAT,
+    closing: `M15.85 16.75${REPEAT_GAP}`,
+    lines: [barbs(15.85, 16.75, 180, 2.75)],
+    fill: [`${REPEAT}${REPEAT_GAP}Z`],
+  },
   replay: {
     lines: ['M8 13c0 2.8 1.8 4.75 4.25 4.75 4 0 7.25-2.75 7.25-6.5 0-4.25-3.25-7.25-7.5-7.25-2.5 0-4.7 1-6.25 2.75', barbs(5.25, 7.25, 128, 3.5)],
   },
