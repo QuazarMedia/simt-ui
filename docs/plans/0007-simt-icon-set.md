@@ -56,7 +56,7 @@ Wave 1 landed four ranges in the first style before the owner asked for original
 | IC01 | The `simt-icons` package: names, geometry, states, SVG and contact sheet | package | L | `simt-icons/` | — | Complete | 16c3e25fdeb1138b0c0f6fe520a0ccea1920f21c |
 | IC02 | C25 names SIMT Icons as the icon family | spec | S | `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | — | Complete | dbbbacabd27e66e2a8a87aca4bba37b8cd39f911 |
 | IC03 | Draw the icons a-b (33) | draw-a-b | M | `simt-icons/src/drawings/a-b.js` | IC01 | Complete | 6b5aa74ecf584cec54b6bb2934eeda2dc6050850 |
-| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01, IC13 | In progress | — |
+| IC04 | Draw the icons c (41) | draw-c | M | `simt-icons/src/drawings/c.js` | IC01, IC13 | Complete | 524a46d378d9f9db540714e07ac6efe4e1cb7134 |
 | IC05 | Draw the icons d-f (28) | draw-d-f | M | `simt-icons/src/drawings/d-f.js` | IC01 | Complete | 7c2f064dd299c9d4847fbe0e57aa47cb1238c25c |
 | IC06 | Draw the icons g-k (28) | draw-g-k | M | `simt-icons/src/drawings/g-k.js` | IC01, IC13 | Complete | 1f382f86dd4b2c5e19a2aef4c90e1b60ccc7a649 |
 | IC07 | Draw the icons l-m (35) | draw-l-m | M | `simt-icons/src/drawings/l-m.js` | IC01 | Complete | fdce613eff33923ed2e2e9c1e6ef3e74d083ee9d |
