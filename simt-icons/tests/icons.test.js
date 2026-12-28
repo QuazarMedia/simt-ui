@@ -50,11 +50,23 @@ test('gives every state plain path data', () => {
 });
 
 test('opens the orbit at rest and closes and tints it when selected', () => {
-  const { rest, selected } = icon('compass');
+  const { rest, selected } = icon('bookmark');
   assert.ok(!rest.paths[0].endsWith('Z'));
   assert.ok(selected.paths[0].endsWith('Z'));
   assert.deepEqual(selected.fills, [selected.paths[0]]);
   assert.deepEqual(rest.fills, []);
+});
+
+test('draws the line at rest and adds its closing and tint when selected', () => {
+  const drawing = { line: 'M4 12h16', closing: 'M4 12v4h16v-4', lines: ['M4 4h4'], fill: ['M4 12h16v4z'] };
+  const [{ rest, selected }] = resolve(NAMES, { n: { nfc: drawing } }).icons;
+  assert.deepEqual(rest, { paths: [drawing.line, ...drawing.lines], fills: [], dots: [] });
+  assert.deepEqual(selected, { paths: [drawing.line, drawing.closing, ...drawing.lines], fills: drawing.fill, dots: [] });
+});
+
+test('takes a closing that reaches the line or another stroke', () => {
+  const drawing = { line: 'M4 12h8', closing: 'M12 12.1 16 4M4 4v8', lines: ['M16 4h4', 'M4 4h4'] };
+  assert.equal(resolve(NAMES, { n: { nfc: drawing } }).icons.length, 1);
 });
 
 test('keeps the strokes of a status state clear of the dot', () => {
@@ -81,7 +93,11 @@ for (const [fault, files, message, table = NAMES] of [
   ['a drawing in the wrong file', { c: { nfc: LINE_DRAWING } }, /"nfc" does not belong in c\.js/],
   ['an unknown field', { n: { nfc: { ...LINE_DRAWING, strokes: [] } } }, /"nfc" has the unknown field "strokes"/],
   ['lines that are not a list', { n: { nfc: { lines: 'M0 0h1' } } }, /"nfc" has a bad value in "lines"/],
-  ['neither orbit nor lines', { n: { nfc: { mirror: true } } }, /"nfc" has neither an orbit nor lines/],
+  ['no orbit, line or lines', { n: { nfc: { mirror: true } } }, /"nfc" needs an orbit, a line or lines/],
+  ['a line beside an orbit', { n: { nfc: { line: 'M4 4h4', orbit: 'M4 4h4v4z' } } }, /"nfc" has both a line and an orbit/],
+  ['a closing without a line', { n: { nfc: { ...LINE_DRAWING, closing: 'M4 4h4' } } }, /"nfc" has a closing without a line/],
+  ['openAt without an orbit', { n: { nfc: { ...LINE_DRAWING, openAt: [4, 4] } } }, /"nfc" has openAt without an orbit/],
+  ['a closing that ends off the drawing', { n: { nfc: { line: 'M4 4h4', closing: 'M8 4v4' } } }, /"nfc": the closing ends off the drawing at 8 8/],
   ['an orbit that is not closed', { n: { nfc: { orbit: 'M0 0h9' } } }, /"nfc": Only one closed contour/],
 ]) {
   test(`refuses ${fault}`, () => assert.throws(() => resolve(table, files), message));

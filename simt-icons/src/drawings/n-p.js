@@ -22,10 +22,9 @@ const NODES = [box(9, 3, 6, 5.5, 1.5), box(2.75, 15.5, 6, 5.5, 1.5), box(15.25, 
 const SUN = circle(12, 12, 2.5);
 const BODY = circle(3.81, 17.74, 1.9);
 
-// The pin of the place family, and the circle a family mark takes the place of.
+// The pin the place family is drawn on.
 const PIN =
   'M16.4 4.75a6.75 6.75 0 0 1 2.35 5.15c0 3.5-2.75 6.9-6.05 10.8a.95.95 0 0 1-1.4 0C8 16.8 5.25 13.4 5.25 9.9A6.75 6.75 0 0 1 16.4 4.75Z';
-const PIN_EYE = circle(12, 9.9, 2.4);
 
 // The push pin is drawn upright and then leaned over.
 const leaned = (d) => turn(d, -45);
@@ -87,8 +86,9 @@ export default {
     dots: [circle(10, 11.75, 1), circle(13, 15, 1)],
   },
   place: {
-    orbit: PIN,
-    lines: [PIN_EYE],
+    line: 'M10 10.6c.35.95 1.15 1.5 2.1 1.5 1.5 0 2.6-1.15 2.6-2.75C14.7 6.3 13.6 3 11.6 3a6.75 6.75 0 0 0-6.35 6.75c0 3.7 2.85 7.1 6.05 10.95a.95.95 0 0 0 1.4 0c3.2-3.85 6.05-7.25 6.05-10.95 0-1-.2-1.9-.6-2.75',
+    closing: 'M18.15 7A6.75 6.75 0 0 0 11.6 3',
+    fill: ['M12 3a6.75 6.75 0 0 0-6.75 6.75c0 3.7 2.85 7.1 6.05 10.95a.95.95 0 0 0 1.4 0c3.2-3.85 6.05-7.25 6.05-10.95A6.75 6.75 0 0 0 12 3Z'],
   },
   'place-add': { orbit: PIN, lines: ['M12 7.4v5M9.5 9.9h5'] },
   'place-edit': { orbit: PIN, lines: ['M9.5 12.4l.45-1.95 3.3-3.3a1.06 1.06 0 0 1 1.5 1.5l-3.3 3.3Z'] },

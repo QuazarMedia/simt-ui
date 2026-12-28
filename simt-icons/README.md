@@ -12,29 +12,34 @@ Add an entry to the file in `src/drawings/` whose letter range holds the name, i
 
 ```js
 'name': {
-  orbit: circle(12, 12, 9),       // the one closed main outline: open at rest, closed when selected
-  openAt: [12, 3],                // where it opens; by default its point nearest the status dot
+  line: 'M20 9a9 9 0 1 1-8-6',     // the one main line, drawn open
+  closing: 'M12 3a9 9 0 0 1 8 6',  // the short stroke that closes it when selected
   lines: ['M12 8.25v7.5'],        // every other stroke, drawn whole
   dots: [circle(12, 12, 0.75)],   // solid in every state, for what a line cannot say
-  fill: [box(6, 6, 12, 12, 2)],   // what the selected tint fills, if not the orbit
+  fill: [circle(12, 12, 9)],      // what the selected tint fills
   mirror: true,                   // flips in a right-to-left layout
 }
 ```
 
-An icon needs an `orbit` or `lines`. The helpers (`circle`, `ellipse`, `arc`, `ellipseArc`, `box`, `polygon`, `turn`) are in `src/geometry.js`; angles are in degrees, clockwise, with 0 to the right. Every mistake the loader can see is an error that names the icon.
+A drawing whose line cannot turn inward has, in place of `line` and `closing`, an `orbit`: a closed main outline, open at rest and closed when selected, which also is its tint unless `fill` says otherwise. `openAt: [x, y]` says where it opens; by default at its point nearest the status dot.
+
+An icon needs an `orbit`, a `line` or `lines`. Each end of each subpath of `closing` must be on `line` or `lines`. The helpers (`circle`, `ellipse`, `arc`, `ellipseArc`, `box`, `polygon`, `turn`, `starlight`, `ripple`, `barbs`, `tick`) and `SLASH` are in `src/geometry.js`; angles are in degrees, clockwise, with 0 to the right. Every mistake the loader can see is an error that names the icon.
 
 ## Drawing rules
 
 The full rules are in section 2 of [plan 0007](../docs/plans/0007-simt-icon-set.md).
 
 1. A 24 unit grid; the drawing, its line included, stays inside 1.5 to 22.5. A circle that is the whole icon is r 9 on the centre.
-2. No filled shape at rest, except a dot of r 1 or less.
-3. One orbit per icon, only where there is a closed main outline. Move `openAt` when the default would cut the part that carries the meaning.
-4. Strokes that do not touch stay 2 units apart. Five strokes are usually enough.
-5. Soft corners: r 2.5 to 3 on a box, about 0.7 on a point.
-6. An `-off` icon is its base with one diagonal from upper left to lower right, the base cut clear of it.
-7. A family shares one base and puts its mark in one place.
-8. No drawing is traced from another icon family.
+2. A 1.25 unit line, 1.65 below 20 px, round caps and joins. No filled shape at rest, except a dot of r 1 or less.
+3. One line that turns inward: the main line comes round without closing, and its loose end becomes a part that carries meaning. A curl that means nothing is left out; an icon has one at most.
+4. Points like starlight: an arrowhead, star, roof, peak or needle has sides that curve inward to a sharp tip.
+5. Selecting draws the short stroke that closes the line and tints what it encloses.
+6. A line that cannot turn inward is a closed orbit, opened at the point nearest the status dot or at a named point. An icon with no main outline has neither.
+7. Strokes that do not touch stay 2 units apart. Five strokes are usually enough.
+8. Soft corners: r 2.5 to 3 on a box. Links between things are curves.
+9. An `-off` icon is its base with `SLASH`, the base cut clear of it.
+10. A family shares one base and puts its mark in one place.
+11. No drawing is traced from, or lands on, an icon of another family.
 
 ## Looking at it
 

@@ -1,9 +1,11 @@
 // Turns authored drawings into the icons a product draws: every state as plain
 // path data, with the openings and the room for the status dot already cut.
-import { bounds, clearOf, openAt } from './path.js';
+import { bounds, clearOf, ends, gapTo, openAt, round } from './path.js';
 import { OPENING, STATUS } from './style.js';
 
 const INITIALISMS = { nfc: 'NFC', qr: 'QR' };
+// How far off the drawing an end of a closing may be.
+const JOINED = 0.15;
 const CLEARED = { cx: STATUS.cx, cy: STATUS.cy, r: STATUS.r + STATUS.clear };
 
 const isText = (value) => typeof value === 'string' && value.length > 0;
@@ -14,6 +16,8 @@ const isPoint = (value) => Array.isArray(value) && value.length === 2 && value.e
 const FIELDS = {
   orbit: isText,
   openAt: isPoint,
+  line: isText,
+  closing: isText,
   lines: isTexts,
   dots: isTexts,
   fill: isTexts,
@@ -51,7 +55,19 @@ function checkDrawing(name, drawing, range, names) {
     if (!Object.hasOwn(FIELDS, field)) throw new Error(`"${name}" has the unknown field "${field}"`);
     if (!FIELDS[field](value)) throw new Error(`"${name}" has a bad value in "${field}"`);
   }
-  if (!drawing.orbit && !drawing.lines?.length) throw new Error(`"${name}" has neither an orbit nor lines`);
+  const { orbit, openAt: at, line, closing, lines } = drawing;
+  if (!orbit && !line && !lines?.length) throw new Error(`"${name}" needs an orbit, a line or lines`);
+  if (line && orbit) throw new Error(`"${name}" has both a line and an orbit`);
+  if (closing && !line) throw new Error(`"${name}" has a closing without a line`);
+  if (at && !orbit) throw new Error(`"${name}" has openAt without an orbit`);
+}
+
+function checkClosing({ line, closing, lines = [] }) {
+  if (!closing) return;
+  const drawn = [line, ...lines];
+  for (const end of ends(closing)) {
+    if (!drawn.some((d) => gapTo(d, end) <= JOINED)) throw new Error(`the closing ends off the drawing at ${end.map(round).join(' ')}`);
+  }
 }
 
 // A filled dot cannot be cut, so one that reaches into the room goes entirely.
@@ -69,9 +85,11 @@ const withStatus = ({ paths, fills, dots }) => ({
   dots: dots.filter((d) => !reachesStatus(d)),
 });
 
-function states({ orbit, openAt: at = [STATUS.cx, STATUS.cy], lines = [], dots = [], fill }) {
-  const rest = { paths: orbit ? [openAt(orbit, at, OPENING), ...lines] : lines, fills: [], dots };
-  const selected = { paths: orbit ? [orbit, ...lines] : lines, fills: fill ?? (orbit ? [orbit] : []), dots };
+function states({ orbit, openAt: at = [STATUS.cx, STATUS.cy], line, closing, lines = [], dots = [], fill }) {
+  const open = orbit ? openAt(orbit, at, OPENING) : line;
+  const closed = orbit ? [orbit] : [line, closing];
+  const rest = { paths: [open, ...lines].filter(Boolean), fills: [], dots };
+  const selected = { paths: [...closed, ...lines].filter(Boolean), fills: fill ?? (orbit ? [orbit] : []), dots };
   return { rest, selected, status: withStatus(rest), statusSelected: withStatus(selected) };
 }
 
@@ -87,6 +105,7 @@ export function resolve(names, files) {
     for (const [name, drawing] of Object.entries(drawings)) {
       checkDrawing(name, drawing, range, names);
       try {
+        checkClosing(drawing);
         icons.push({ name, label: label(name), aliases: names[name], mirror: drawing.mirror ?? false, ...states(drawing) });
       } catch (error) {
         throw new Error(`"${name}": ${error.message}`, { cause: error });

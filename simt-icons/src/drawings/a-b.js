@@ -1,13 +1,7 @@
-import { arc, box, circle, polygon } from '../geometry.js';
+import { SLASH, arc, barbs, box, circle, polygon } from '../geometry.js';
 import { round } from '../path.js';
 
-const BELL = {
-  orbit: 'M17.63 6.25A6.5 6.5 0 0 1 18.5 9.5c0 4 1.2 5.6 2 6.6a.9.9 0 0 1-.7 1.4H4.2a.9.9 0 0 1-.7-1.4c.8-1 2-2.6 2-6.6A6.5 6.5 0 0 1 17.63 6.25Z',
-  openAt: [18.3, 7.92],
-};
 const CLAPPER = 'M9.75 20.6a2.5 2.5 0 0 0 4.5 0';
-
-const SLASH = 'M4 4l16 16';
 
 const ARCHIVE_BODY = 'M4.5 8.5h15V18a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18Z';
 
@@ -62,7 +56,7 @@ export default {
   },
   'arrow-down': { lines: ['M12 4.5v15M6 13.5l6 6 6-6'] },
   'arrow-left': { lines: ['M19.5 12h-15M10.5 6l-6 6 6 6'], mirror: true },
-  'arrow-right': { lines: ['M4.5 12h15M13.5 6l6 6-6 6'], mirror: true },
+  'arrow-right': { lines: ['M3.75 12H20', barbs(20.25, 12, 0)], mirror: true },
   'arrow-up': { lines: ['M12 19.5v-15M6 10.5l6-6 6 6'] },
   'arrow-up-right': { lines: ['M6 18 16 8M7.5 8H16v8.5'], mirror: true },
   attach: { lines: ['M19.5 11.3l-7.9 7.9a4.6 4.6 0 0 1-6.5-6.5l8.2-8.2a3.1 3.1 0 0 1 4.4 4.4l-8 8a1.55 1.55 0 0 1-2.2-2.2l7-7'] },
@@ -85,7 +79,11 @@ export default {
   bed: {
     lines: ['M2.75 5.5v14M2.75 15.75h18.5', 'M10.5 15.75V10h7.25a3.5 3.5 0 0 1 3.5 3.5v6', circle(6.6, 11.75, 1.75)],
   },
-  bell: { ...BELL, lines: [CLAPPER] },
+  bell: {
+    line: 'M8.25 17.25H4.9A1.1 1.1 0 0 1 4 15.5c1.2-1.7 1.75-3.1 1.75-6a6.25 6.25 0 0 1 12.5 0c0 2.9.55 4.3 1.75 6a1.1 1.1 0 0 1-.9 1.75h-3.35a1.25 1.25 0 0 0-1.25 1.25 2.5 2.5 0 0 1-4.6 1.35',
+    closing: 'M8.25 17.25h7.5',
+    fill: ['M4.9 17.25A1.1 1.1 0 0 1 4 15.5c1.2-1.7 1.75-3.1 1.75-6a6.25 6.25 0 0 1 12.5 0c0 2.9.55 4.3 1.75 6a1.1 1.1 0 0 1-.9 1.75Z'],
+  },
   'bell-off': {
     lines: [
       SLASH,
@@ -94,7 +92,11 @@ export default {
       CLAPPER,
     ],
   },
-  'bell-ring': { ...BELL, lines: [CLAPPER, arc(12, 9.5, 9.25, 193, 228), arc(12, 9.5, 9.25, -48, -13)] },
+  'bell-ring': {
+    orbit: 'M17.63 6.25A6.5 6.5 0 0 1 18.5 9.5c0 4 1.2 5.6 2 6.6a.9.9 0 0 1-.7 1.4H4.2a.9.9 0 0 1-.7-1.4c.8-1 2-2.6 2-6.6A6.5 6.5 0 0 1 17.63 6.25Z',
+    openAt: [18.3, 7.92],
+    lines: [CLAPPER, arc(12, 9.5, 9.25, 193, 228), arc(12, 9.5, 9.25, -48, -13)],
+  },
   bicycle: {
     lines: [
       circle(5.75, 15.75, 3.5),
@@ -134,8 +136,8 @@ export default {
     lines: ['M12 6.75v13.5'],
   },
   bookmark: {
-    orbit: 'M6 5.75A2.75 2.75 0 0 1 8.75 3h6.5A2.75 2.75 0 0 1 18 5.75V20.2a.6.6 0 0 1-.95.5L12 17.1l-5.05 3.6a.6.6 0 0 1-.95-.5Z',
-    openAt: [18, 8.75],
+    orbit: 'M8.75 3h6.5a3 3 0 0 1 3 3v13.9a.9.9 0 0 1-1.4.75C14.4 19 13.4 17.5 12 17.5s-2.4 1.5-4.85 3.15a.9.9 0 0 1-1.4-.75V6a3 3 0 0 1 3-3Z',
+    openAt: [18.25, 9],
   },
   briefcase: {
     orbit: box(3, 7.5, 18, 12.5, 3),

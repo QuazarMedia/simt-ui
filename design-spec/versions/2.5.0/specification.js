@@ -110,7 +110,7 @@ const edits = {
       .get('C25')
       .requirement.replace(
         /^.*(?=Images show )/,
-        'Use SIMT Icons, one family on every platform: one light line on a 24 unit grid, with one opening in a closed outline. Standard marks are 20–24px/dp with a 1.25 unit line, and 1.65 below 20; the target remains 44px/48dp. Selecting an icon closes its outline and tints it in the action role. The status dot appears only for unread, live or online, in the role that means it. A concept the set lacks is drawn on the same grid and added to it, and a product that still wears another family changes a whole surface at a time. ',
+        'Use SIMT Icons, one family on every platform, drawn for SIMT: one light line on a 24 unit grid that comes round without closing and turns inward to become a part of the icon, and points whose sides curve inward. Standard marks are 20–24px/dp with a 1.25 unit line, and 1.65 below 20; the target remains 44px/48dp. Selecting an icon closes its line and tints it in the action role. The status dot appears only for unread, live or online, in the role that means it. A concept the set lacks is drawn in the same way and added to it, never taken from another family, and a product that still wears another family changes a whole surface at a time. ',
       ),
     acceptance: before
       .get('C25')
@@ -708,7 +708,7 @@ export const release = {
     'Adds P15, Arrival on scroll: sections arrive once, staggered over at most eight steps, and the settled state is the static state.',
     'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label and a radial bloom along its upper edge. Its Deep Space label is a deep ember-brown in the fill’s own hue instead of Void, clearing 7:1 on every stop of every layer. Daylight carries a white label on a deeper flat ember, without the sheen. A gradient may now carry overlays, published beside its geometry in the token document.',
     'Adds the originBloom motif: a hero’s focal object comes into being once as its page arrives, core first, then its rings and disc, then each node landing along its own orbit with one flare. C27 admits that entrance beside the ambient budget, which it does not spend. Reduced and Static paint the art complete and at rest.',
-    'C25 names SIMT Icons as the one icon family on every platform, in place of Lucide or the native library: a 1.25 unit line on a 24 unit grid, 1.65 below 20px/dp, with one opening in a closed outline. A selected icon closes its outline and tints it in the action role, and the status dot means only unread, live or online.',
+    'C25 names SIMT Icons as the one icon family on every platform, in place of Lucide or the native library: drawn for SIMT, a 1.25 unit line on a 24 unit grid, 1.65 below 20px/dp, comes round without closing and turns inward to become a part of the icon, and points have sides that curve inward. A selected icon closes its line and tints it in the action role, and the status dot means only unread, live or online.',
   ],
   history: [
     ...published.release.history,
