@@ -2,7 +2,7 @@
 
 ## Development setup
 
-Use JDK 21, Android SDK 37, Node 22.20+ and Python 3. Native iOS compilation also requires a supported Xcode installation. Use the checked-in Gradle wrapper and set `ANDROID_HOME` locally; do not commit `local.properties`.
+Use JDK 21, Android SDK 37, Node 22.20+ and Python 3. Linking iOS frameworks also requires a supported Xcode installation. Use the checked-in Gradle wrapper and set `ANDROID_HOME` locally; do not commit `local.properties`.
 
 ```sh
 npm --prefix design-spec ci --ignore-scripts --no-audit --no-fund

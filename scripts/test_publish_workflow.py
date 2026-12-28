@@ -20,6 +20,16 @@ class PublishWorkflowTests(unittest.TestCase):
             with self.subTest(action=action):
                 self.assertRegex(action, r'@[0-9a-f]{40}$')
 
+    def test_every_checkout_builds_the_tag_on_push_and_on_dispatch(self):
+        self.assertIn('  workflow_dispatch:\n    inputs:\n      tag:\n', WORKFLOW)
+        refs = re.findall(r'actions/checkout@.*\n        with:\n          ref: (.*)$', WORKFLOW, re.MULTILINE)
+        self.assertEqual(len(refs), WORKFLOW.count('actions/checkout@'))
+        self.assertEqual(refs[0], 'refs/tags/${{ inputs.tag || github.ref_name }}')
+        self.assertEqual(set(refs[1:]), {'refs/tags/${{ needs.resolve.outputs.tag }}'})
+        # Only the run's own tag name may differ between the two triggers.
+        self.assertEqual(WORKFLOW.count('github.ref_name'), WORKFLOW.count('inputs.tag || github.ref_name'))
+        self.assertNotIn('github.ref }}', WORKFLOW)
+
     def test_all_release_units_have_exact_package_guards(self):
         self.assertIn('package="app.simt:app-ui"', WORKFLOW)
         self.assertIn('package="@simt-dev/web-ui"', WORKFLOW)
