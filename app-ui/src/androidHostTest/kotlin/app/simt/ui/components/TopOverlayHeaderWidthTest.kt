@@ -1,0 +1,251 @@
+package app.simt.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import app.simt.ui.icons.SimtIcons
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The header at several widths: how many tools stay on the bar, and where. */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36], qualifiers = "w900dp-h800dp")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class TopOverlayHeaderWidthTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private var width by mutableStateOf(360.dp)
+    private var title by mutableStateOf("Map")
+    private var subtitle by mutableStateOf<String?>("Online Maps")
+    private var toolCount by mutableStateOf(TOOLS)
+    private var direction by mutableStateOf(LayoutDirection.Ltr)
+    private var fontScale by mutableStateOf(1f)
+
+    @Test
+    fun buttonsAndTitleNeverOverlapAtAnyWidthDirectionOrFontSize() {
+        show()
+        for (words in listOf("Map", "A rather long title for a narrow bar")) {
+            for (scale in listOf(1f, 2f)) {
+                for (layout in LayoutDirection.entries) {
+                    var fewest = 0
+                    for (barWidth in WIDTHS) {
+                        title = words
+                        fontScale = scale
+                        direction = layout
+                        // Every width decides afresh: another number of tools forgets the one shown before.
+                        toolCount = 0
+                        width = barWidth
+                        compose.waitForIdle()
+                        toolCount = TOOLS
+                        val case = "$words scale=$scale $layout $barWidth"
+                        val tools = assertBarIsSound(case)
+                        assertTrue("$case shows $tools after $fewest", tools >= fewest)
+                        fewest = tools
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun theMenuAloneAtASmallWidthAndThreeToolsInAWideSheet() {
+        show(maxWidth = Dp.Infinity)
+        width = 200.dp
+        assertEquals(0, assertBarIsSound("200"))
+        width = 700.dp
+        assertEquals(3, assertBarIsSound("700"))
+        title = "A rather long title for a narrow bar"
+        fontScale = 2f
+        assertTrue(assertBarIsSound("700, large and long") < 3)
+        fontScale = 1f
+        assertEquals(3, assertBarIsSound("700, long"))
+    }
+
+    @Test
+    fun theHiddenToolsAreInTheMenuInTheirOrder() {
+        show()
+        for (barWidth in listOf(200.dp, 360.dp, 480.dp)) {
+            width = barWidth
+            compose.waitForIdle()
+            val onBar = toolsOnTheBar()
+            compose.onNodeWithContentDescription(MENU).performClick()
+            val tops = (onBar until TOOLS).map { compose.onNodeWithText("Tool $it").fetchSemanticsNode().boundsInRoot.top }
+            assertEquals("$barWidth", tops.sorted(), tops)
+            repeat(onBar) { compose.onAllNodesWithText("Tool $it").assertCountIsZero() }
+            compose.onNodeWithText("Tool ${TOOLS - 1}").performClick()
+        }
+    }
+
+    @Test
+    fun aSubtitleThatChangesByALittleKeepsTheCount() {
+        subtitle = "1234 m away"
+        show()
+        val tools = assertBarIsSound("start")
+        for (text in listOf("1235 m away", "987 m away", "10234 m away", "1234 m away")) {
+            subtitle = text
+            assertEquals(text, tools, assertBarIsSound(text))
+        }
+    }
+
+    @Test
+    fun aSubtitleThatGrowsALotTakesAButtonsRoom() {
+        width = 480.dp
+        show()
+        assertEquals(3, assertBarIsSound("short"))
+        subtitle = "A subtitle much longer than the one before it"
+        assertTrue(assertBarIsSound("long") < 3)
+    }
+
+    @Test
+    fun aToolComesBackOnlyWithRoomToSpare() {
+        show()
+        width = 480.dp
+        assertEquals(3, assertBarIsSound("480"))
+        var narrow = 480
+        while (assertBarIsSound("$narrow") == 3) width = (--narrow).dp
+        width = (narrow + 8).dp
+        assertEquals("8 dp more is not enough", 2, assertBarIsSound("$narrow + 8"))
+        width = (narrow + 24).dp
+        assertEquals(3, assertBarIsSound("$narrow + 24"))
+    }
+
+    @Test
+    fun anOpenMenuGoesWhenEveryToolFitsOnTheBar() {
+        toolCount = 3
+        width = 240.dp
+        show()
+        compose.onNodeWithContentDescription(MENU).performClick()
+        compose.onNodeWithText("Tool 2").assertExists()
+        width = 480.dp
+        compose.waitForIdle()
+        compose.onNodeWithText("Tool 2").assertDoesNotExist()
+        compose.onNodeWithContentDescription(MENU).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Tool 2").assertExists()
+    }
+
+    @Test
+    fun aBarWithoutAnyWidthDoesNotCrash() {
+        width = 0.dp
+        show()
+        assertEquals(0, toolsOnTheBar())
+        width = 360.dp
+        assertBarIsSound("360")
+    }
+
+    @Test
+    fun parentsMayAskForItsIntrinsicSizes() {
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.width(IntrinsicSize.Max).height(IntrinsicSize.Min).testTag("parent")) { Header(maxWidth = 480.dp) }
+            }
+        }
+        assertEquals(3, assertBarIsSound("intrinsic"))
+        val header = compose.onNodeWithTag("bar").fetchSemanticsNode().boundsInRoot
+        assertEquals(header.height, compose.onNodeWithTag("parent").fetchSemanticsNode().boundsInRoot.height, 1f)
+    }
+
+    private fun show(maxWidth: Dp = TopOverlayHeaderDefaults.MaxWidth) {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalLayoutDirection provides direction,
+                LocalDensity provides Density(density.density, fontScale),
+            ) {
+                MaterialTheme { Box(Modifier.requiredWidth(width)) { Header(maxWidth) } }
+            }
+        }
+    }
+
+    @Composable
+    private fun Header(maxWidth: Dp) {
+        TopOverlayHeader(
+            title = title,
+            onClose = {},
+            modifier = Modifier.testTag("bar"),
+            applyTopInsets = false,
+            subtitle = subtitle,
+            icon = { Icon(SimtIcons.Info, null) },
+            tools = List(toolCount) { TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Tool $it") },
+            titleModifier = Modifier.testTag("title"),
+            outerPadding = PaddingValues(0.dp),
+            maxWidth = maxWidth,
+        )
+    }
+
+    private fun toolsOnTheBar(): Int {
+        compose.waitForIdle()
+        return (0 until toolCount).count { compose.onAllNodesWithContentDescription("Tool $it").fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    /** Checks the buttons and the title against each other, and returns the number of tools on the bar. */
+    private fun assertBarIsSound(case: String): Int {
+        val onBar = toolsOnTheBar()
+        val names = List(onBar) { "Tool $it" } + if (onBar < toolCount) listOf(MENU) else emptyList()
+        assertTrue("$case: ${names.size} buttons", names.size <= 4)
+        compose.onAllNodesWithContentDescription(MENU).fetchSemanticsNodes().let { assertEquals("$case: menu", if (onBar < toolCount) 1 else 0, it.size) }
+        val close = bounds("Close")
+        val title = compose.onNodeWithTag("title").fetchSemanticsNode().boundsInRoot
+        val buttons = names.map(::bounds)
+        val all = listOf(close, title) + buttons
+        val inOrder = if (direction == LayoutDirection.Ltr) all else all.reversed()
+        inOrder.zipWithNext().forEach { (before, after) -> assertTrue("$case: $before overlaps $after", before.right <= after.left + ROUNDING) }
+        if (buttons.size >= 3) {
+            val gap = with(compose.density) { 16.dp.toPx() } - ROUNDING
+            assertTrue("$case: title too close to close", gapBetween(close, title) >= gap)
+            assertTrue("$case: title too close to tools", gapBetween(title, buttons.first()) >= gap)
+        }
+        return onBar
+    }
+
+    private fun gapBetween(
+        first: Rect,
+        second: Rect,
+    ) = if (direction == LayoutDirection.Ltr) second.left - first.right else first.left - second.right
+
+    private fun bounds(description: String) = compose.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
+
+    private fun SemanticsNodeInteractionCollection.assertCountIsZero() = assertEquals(0, fetchSemanticsNodes().size)
+
+    private companion object {
+        const val TOOLS = 5
+        const val MENU = "More tools"
+        const val ROUNDING = 0.5f
+        val WIDTHS = listOf(200.dp, 280.dp, 360.dp, 411.dp, 480.dp, 700.dp)
+    }
+}

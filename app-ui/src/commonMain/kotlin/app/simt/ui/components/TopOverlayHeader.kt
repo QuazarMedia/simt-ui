@@ -8,6 +8,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -47,7 +48,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MultiContentMeasurePolicy
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -56,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.buttons.SimtIconButton
@@ -70,6 +79,8 @@ import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.utils.fullScreenTopInsets
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -168,8 +179,12 @@ public object TopOverlayHeaderDefaults {
  * height whatever it holds: one line of title over one of subtitle, or two lines of title alone.
  * Where little room is left, [icon] goes first.
  *
- * The bar holds two buttons at its end. With more [tools] than that, the first one stays and a menu
- * lists the others, so put the most used tool first.
+ * The bar holds as many buttons at its end as its width allows, four at most: up to three [tools],
+ * then a menu that lists the others. It measures itself and the title, so it follows any screen,
+ * sheet, window and font size. A third and a fourth button show only beside the whole title; where
+ * little room is left, the menu alone holds every tool. A single tool is always on the bar. Put the
+ * most used tools first. With two tools or more, [icon] is asked for its intrinsic width, so it
+ * cannot be a `SubcomposeLayout` or a `BoxWithConstraints`.
  *
  * With [onTitleAreaClick], the middle is one button that [titleClickLabel] describes;
  * [titleTrailingIcon] shows what a tap does, such as an arrow for a list that opens.
@@ -235,11 +250,11 @@ public fun TopOverlayHeader(
                         modifier = titleModifier,
                     )
                 },
-                tools = {
+                toolCount = tools.size,
+                tools = { onBar ->
                     Row(toolsModifier, verticalAlignment = Alignment.CenterVertically) {
-                        val shown = if (tools.size > MAX_TOOLS) MAX_TOOLS - 1 else tools.size
-                        tools.take(shown).forEach { HeaderTool(it, colors) }
-                        if (shown < tools.size) HeaderToolMenu(tools.drop(shown), colors)
+                        tools.take(onBar).forEach { HeaderTool(it, colors) }
+                        if (onBar < tools.size) HeaderToolMenu(tools.drop(onBar), colors)
                     }
                 },
             )
@@ -248,33 +263,162 @@ public fun TopOverlayHeader(
     }
 }
 
-/** The title is placed after both ends are known: in the middle, or as close to it as they allow. */
+/**
+ * The number of tools that stay on the bar, all widths in pixels. Where it is below [toolCount], the
+ * menu button follows them and lists the rest.
+ *
+ * [titleWidth] is the width of the title on one line. [shownBefore] is the last answer for the same
+ * [toolCount], or null: one tool more than that needs some room to spare, so that a title that
+ * changes by a little does not make a button come and go.
+ */
+internal fun Density.toolsOnBar(
+    barWidth: Int,
+    closeWidth: Int,
+    toolWidth: Int,
+    titleWidth: Int,
+    toolCount: Int,
+    shownBefore: Int?,
+): Int {
+    if (toolCount <= 1) return toolCount
+    val canShowAll = toolCount <= MAX_TOOLS
+    val mostButtons = if (canShowAll) toolCount else MAX_TOOLS + 1
+    for (buttons in mostButtons downTo 2) {
+        // Where not every tool is shown, one of the buttons is the menu's.
+        val tools = if (canShowAll && buttons == toolCount) toolCount else buttons - 1
+        val title = if (buttons >= ROOMY_BUTTONS) titleWidth else min(titleWidth, (MinTitleRoom * fontScale).roundToPx())
+        val spare = if (shownBefore != null && tools > shownBefore) StabilityRoom.roundToPx() else 0
+        if (barWidth - closeWidth - buttons * toolWidth - 2 * titleGap(buttons) >= title + spare) return tools
+    }
+    return 0
+}
+
+private fun buttonsOnBar(
+    toolsOnBar: Int,
+    toolCount: Int,
+): Int = if (toolsOnBar < toolCount) toolsOnBar + 1 else toolsOnBar
+
+/** Between the title and the buttons on each side of it. */
+private fun Density.titleGap(buttons: Int): Int = (if (buttons >= ROOMY_BUTTONS) RoomyTitleGap else TitleGap).roundToPx()
+
+/**
+ * The bar: [navigation], [title] and as many of [toolCount] tools as [toolsOnBar] finds room for.
+ * [tools] is composed during layout, so no frame shows another number of them.
+ */
 @Composable
 private fun HeaderBar(
     navigation: @Composable () -> Unit,
     title: @Composable () -> Unit,
-    tools: @Composable () -> Unit,
+    toolCount: Int,
+    tools: @Composable (onBar: Int) -> Unit,
 ) {
+    val policy = remember(toolCount) { HeaderBarPolicy(toolCount) }
+    val toolsHost = @Composable {
+        // The bar offers the width of the tools that stay on it as the least width of their group.
+        BoxWithConstraints {
+            val toolWidth = with(LocalDensity.current) { TargetSize.roundToPx() }
+            tools(constraints.minWidth / toolWidth)
+        }
+    }
     Layout(
-        contents = listOf(navigation, title, tools),
+        contents = listOf(navigation, title, toolsHost),
         modifier = Modifier.fillMaxWidth().padding(SimtSpacing.x4),
-    ) { (navigationParts, titleParts, toolParts), constraints ->
+        measurePolicy = policy,
+    )
+}
+
+/**
+ * The title is placed after both ends are known: in the middle, or as close to it as they allow.
+ *
+ * The intrinsic sizes never ask the group of tools, which is composed during layout and has none.
+ */
+private class HeaderBarPolicy(
+    private val toolCount: Int,
+) : MultiContentMeasurePolicy {
+    private var shownBefore: Int? = null
+
+    override fun MeasureScope.measure(
+        measurables: List<List<Measurable>>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val (navigationParts, titleParts, toolParts) = measurables
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val width = constraints.maxWidth
-        val gap = SimtSpacing.x4.roundToPx()
         val start = navigationParts.first().measure(loose)
-        val end = toolParts.first().measure(loose.copy(maxWidth = (width - start.width).coerceAtLeast(0)))
+        val onBar = onBar(width, start.width, titleParts.first())
+        if (width > 0) shownBefore = onBar
+
+        val toolsWidth = onBar * TargetSize.roundToPx()
+        val room = (width - start.width).coerceAtLeast(0)
+        val end = toolParts.first().measure(loose.copy(minWidth = toolsWidth, maxWidth = max(room, toolsWidth)))
+        val gap = titleGap(buttonsOnBar(onBar, toolCount))
         val from = start.width + gap
         val until = width - end.width - if (end.width > 0) gap else 0
         val middle = titleParts.first().measure(loose.copy(maxWidth = (until - from).coerceAtLeast(0)))
         val height = maxOf(start.height, middle.height, end.height)
-        layout(width, height) {
+        return layout(width, height) {
             start.placeRelative(0, (height - start.height) / 2)
             val x = ((width - middle.width) / 2).coerceAtMost(until - middle.width).coerceAtLeast(from)
             middle.placeRelative(x, (height - middle.height) / 2)
             end.placeRelative(width - end.width, (height - end.height) / 2)
         }
     }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int = measurables[0].first().minIntrinsicWidth(height) + min(toolCount, 1) * TargetSize.roundToPx()
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<List<IntrinsicMeasurable>>,
+        height: Int,
+    ): Int {
+        val buttons = min(toolCount, MAX_TOOLS + 1)
+        return measurables[0].first().maxIntrinsicWidth(height) + measurables[1].first().maxIntrinsicWidth(height) +
+            buttons * TargetSize.roundToPx() + 2 * titleGap(buttons)
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int = intrinsicHeight(measurables, width)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int = intrinsicHeight(measurables, width)
+
+    /** A tool is as high as the first button, so that button and the title give the height. */
+    private fun IntrinsicMeasureScope.intrinsicHeight(
+        measurables: List<List<IntrinsicMeasurable>>,
+        width: Int,
+    ): Int {
+        val start = measurables[0].first()
+        val title = measurables[1].first()
+        val startWidth = start.maxIntrinsicWidth(Constraints.Infinity)
+        val titleRoom =
+            if (width == Constraints.Infinity) {
+                width
+            } else {
+                val buttons = buttonsOnBar(onBar(width, startWidth, title), toolCount)
+                (width - startWidth - buttons * TargetSize.roundToPx() - 2 * titleGap(buttons)).coerceAtLeast(0)
+            }
+        return max(start.maxIntrinsicHeight(startWidth), title.maxIntrinsicHeight(titleRoom))
+    }
+
+    private fun Density.onBar(
+        width: Int,
+        closeWidth: Int,
+        title: IntrinsicMeasurable,
+    ): Int =
+        toolsOnBar(
+            barWidth = width,
+            closeWidth = closeWidth,
+            toolWidth = TargetSize.roundToPx(),
+            // Asked only where it decides something.
+            titleWidth = if (toolCount > 1) title.maxIntrinsicWidth(Constraints.Infinity) else 0,
+            toolCount = toolCount,
+            shownBefore = shownBefore,
+        )
 }
 
 @Composable
@@ -352,10 +496,12 @@ private fun TitleRow(
         val loose = Constraints(maxWidth = constraints.maxWidth, maxHeight = constraints.maxHeight)
         val gap = SimtSpacing.x8.roundToPx()
         val last = trailingParts.firstOrNull()?.measure(loose)
-        val room = constraints.maxWidth - (last?.width ?: 0)
+        // Unbounded while the bar asks for the width of the whole title on one line.
+        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - (last?.width ?: 0) else Constraints.Infinity
         val first = iconParts.firstOrNull()?.takeIf { room >= IconRoom.roundToPx() }?.measure(loose)
         val before = if (first == null) 0 else first.width + gap
-        val words = textParts.first().measure(loose.copy(maxWidth = (room - before).coerceAtLeast(0)))
+        val wordsWidth = if (constraints.hasBoundedWidth) (room - before).coerceAtLeast(0) else room
+        val words = textParts.first().measure(loose.copy(maxWidth = wordsWidth))
         val height = maxOf(constraints.minHeight, words.height, first?.height ?: 0)
         layout(before + words.width + (last?.width ?: 0), height) {
             first?.placeRelative(0, (height - first.height) / 2)
@@ -408,7 +554,7 @@ private fun HeaderTool(
     }
 }
 
-/** The last button of a bar with too many tools: it opens a list of [tools], each with its icon and name. */
+/** The last button of a bar without room for every tool: it opens a list of [tools], each with its icon and name. */
 @Composable
 private fun HeaderToolMenu(
     tools: List<TopOverlayToolToggle>,
@@ -522,12 +668,24 @@ private fun TopOverlayHeaderContentCard(
 private const val CONTAINER_ALPHA = 0.92f
 private const val DISABLED_ALPHA = 0.3f
 
-/** The most buttons at the end of the bar, the one of the menu included. */
-private const val MAX_TOOLS = 2
+/** The most tools on the bar, the button of the menu not counted. */
+private const val MAX_TOOLS = 3
+
+/** From this many buttons on, they give way to the whole title and keep [RoomyTitleGap] from it. */
+private const val ROOMY_BUTTONS = 3
 private val TargetSize = 48.dp
 private val DiscSize = 40.dp
 private val GlyphSize = 24.dp
 private val CardCorner = 20.dp
+
+private val TitleGap = SimtSpacing.x4
+private val RoomyTitleGap = SimtSpacing.x16
+
+/** Room the title keeps beside two buttons at the normal font size, unless it is shorter. */
+private val MinTitleRoom = 96.dp
+
+/** Room to spare that one button more needs, see [toolsOnBar]. */
+private val StabilityRoom = SimtSpacing.x16
 
 /** Room for the title below which its icon is left out. */
 private val IconRoom = 144.dp
