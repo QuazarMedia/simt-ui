@@ -41,6 +41,28 @@ export const ellipse = (cx, cy, rx, ry) =>
 
 export const circle = (cx, cy, r) => ellipse(cx, cy, r, r);
 
+/**
+ * An elliptical orbit with a planet of radius `r` on it, `at` degrees round it. Returns the orbit, which ends on
+ * the planet's edge on both sides, and the planet.
+ */
+export function orbitWithPlanet(cx, cy, rx, ry, at, r) {
+  const on = (angle) => [cx + rx * Math.cos(radians(angle)), cy + ry * Math.sin(radians(angle))];
+  const [x, y] = on(at);
+  // How far round the orbit, one way or the other, it leaves the planet.
+  const reach = (way) => {
+    let inside = 0;
+    let outside = 90;
+    for (let step = 0; step < 40; step++) {
+      const middle = (inside + outside) / 2;
+      const [px, py] = on(at + way * middle);
+      if (Math.hypot(px - x, py - y) < r) inside = middle;
+      else outside = middle;
+    }
+    return inside;
+  };
+  return [ellipseArc(cx, cy, rx, ry, 0, at + reach(1), at + 360 - reach(-1)), circle(round(x), round(y), r)];
+}
+
 /** A box with corners of radius `r`. */
 export function box(x, y, w, h, r) {
   const corner = (dx, dy) => `a${r} ${r} 0 0 1 ${dx} ${dy}`;

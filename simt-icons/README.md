@@ -62,7 +62,7 @@ Add an entry to the file in `src/drawings/` whose letter range holds the name, i
 
 A drawing whose line cannot turn inward has, in place of `line` and `closing`, an `orbit`: a closed main outline, open at rest and closed when selected, which also is its tint unless `fill` says otherwise. `openAt: [x, y]` says where it opens; by default at its point nearest the status dot.
 
-An icon needs an `orbit`, a `line` or `lines`. Each end of each subpath of `closing` must be on `line` or `lines`. The helpers (`circle`, `ellipse`, `arc`, `ellipseArc`, `box`, `polygon`, `turn`, `scale`, `starlight`, `ripple`, `barbs`, `tick`), `BLADE`, `SUN_RAY` and `SLASH` are in `src/geometry.js`; angles are in degrees, clockwise, with 0 to the right. Every mistake the loader can see is an error that names the icon.
+An icon needs an `orbit`, a `line` or `lines`. Each end of each subpath of `closing` must be on `line` or `lines`. The helpers (`circle`, `ellipse`, `orbitWithPlanet`, `arc`, `ellipseArc`, `box`, `polygon`, `turn`, `scale`, `starlight`, `ripple`, `barbs`, `tick`), `BLADE`, `SUN_RAY` and `SLASH` are in `src/geometry.js`; angles are in degrees, clockwise, with 0 to the right. Every mistake the loader can see is an error that names the icon.
 
 ## Drawing rules
 

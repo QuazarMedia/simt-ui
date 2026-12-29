@@ -1,10 +1,20 @@
-import { BLADE, SLASH, arc, barbs, box, circle, polygon, scale, starlight } from '../geometry.js';
+import { BLADE, SLASH, arc, barbs, box, circle, orbitWithPlanet, polygon, scale, starlight, turn } from '../geometry.js';
 
 // `heading` is turned by a bearing about the middle of the grid, so the circle through the blade's three points
 // is centred there, and small enough to stay in the live area at every angle.
 const UPRIGHT_BLADE = scale(BLADE, 0.92, 0.96, 2.97);
 
 const GALAXY_CORE = starlight(12, 12, 3.25, 0.9, 4);
+
+// The two centres a solar system can be viewed about share one orbit, its planet at the status dot's place.
+const CENTRED_ORBIT = orbitWithPlanet(12, 12, 9, 9, -45, 1.9);
+
+// The Earth, with one meridian and one parallel.
+const EARTH = circle(12, 12, 4.1);
+
+// The Sun and its eight rays, short enough to stay clear of the status dot.
+const SUN = circle(12, 12, 2.1);
+const SUN_RAYS = [0, 45, 90, 135, 180, 225, 270, 315].map((angle) => turn('M12 7.9V6.8', angle));
 
 const GIFT_BOX = box(4.5, 10, 15, 10.75, 2.75);
 
@@ -59,6 +69,10 @@ export default {
     lines: [arc(12, 13, 9, 140, 180)],
     dots: [circle(12, 13, 1)],
     fill: [`${arc(12, 13, 9, 140, 400)}Z`],
+  },
+  geocentric: {
+    lines: [...CENTRED_ORBIT, EARTH, 'M12 7.9c-2.1 2.3-2.1 5.9 0 8.2', 'M8 12.9c2.4 1.1 5.6 1.1 8 0'],
+    fill: [EARTH],
   },
   gift: {
     orbit: GIFT_BOX,
@@ -131,6 +145,7 @@ export default {
     lines: ['M5 21q7-1.25 14 0', 'M12 7v10', barbs(12, 6.5, -90, 3.5), barbs(12, 17.5, 90, 3.5)],
     fill: ['M5 3q7 1.25 14 0q-2.5 9 0 18q-7-1.25-14 0q2.5-9 0-18Z'],
   },
+  heliocentric: { lines: [...CENTRED_ORBIT, SUN, ...SUN_RAYS], fill: [SUN] },
   help: {
     line: 'M12 3a9 9 0 1 1-7.37 3.84C5.83 5.13 8.5 7 12 7c2 0 3.5 1.3 3.5 3 0 2.2-3.5 2.2-3.5 4.25',
     closing: arc(12, 12, 9, 215, 270),
