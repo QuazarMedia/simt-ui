@@ -202,6 +202,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getPlaceShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceSnap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceWrong ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getPlaces ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlayCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -501,6 +502,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getPlaceShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceSnap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceWrong ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getPlaces ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlayCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -797,6 +799,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getPlaceShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceSnap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceWrong ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getPlaces ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlayCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1093,6 +1096,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getPlaceShare ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceSnap ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlaceWrong ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getPlaces ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlay ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getPlayCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;

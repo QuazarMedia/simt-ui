@@ -5,6 +5,7 @@
 ### Added
 
 - SIMT Icons: `sort`, for putting a list in an order: lines of falling length, the longest of which turns down into the arrow. It flips in a right-to-left layout.
+- SIMT Icons: `places`, for a list of targets: a large pin in front of two small ones. `place` stays the one pin for one target. With the status dot, the dot takes the place of the right small pin.
 
 ### Changed
 
@@ -19,6 +20,7 @@
 ### Added
 
 - SIMT Icons: `sort`, for putting a list in an order: lines of falling length, the longest of which turns down into the arrow. It flips in a right-to-left layout.
+- SIMT Icons: `places`, for a list of targets: a large pin in front of two small ones. `place` stays the one pin for one target. With the status dot, the dot takes the place of the right small pin.
 
 ### Changed
 

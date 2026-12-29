@@ -196,6 +196,7 @@ export * from "./data/place-question.mjs";
 export * from "./data/place-share.mjs";
 export * from "./data/place-snap.mjs";
 export * from "./data/place-wrong.mjs";
+export * from "./data/places.mjs";
 export * from "./data/planet.mjs";
 export * from "./data/play.mjs";
 export * from "./data/play-circle.mjs";

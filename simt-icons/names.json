@@ -196,6 +196,7 @@
   "place-share": ["ShareLocation"],
   "place-snap": ["PinInvoke"],
   "place-wrong": ["WrongLocation"],
+  "places": [],
   "planet": ["Sky", "ic_planet"],
   "play": ["PlayArrow", "Start"],
   "play-circle": ["PlayCircle"],
