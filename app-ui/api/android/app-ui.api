@@ -280,6 +280,10 @@ public final class app/simt/ui/components/chips/BetaChipKt {
 	public static final fun BetaChip-FNF3uiM (Landroidx/compose/ui/Modifier;Ljava/lang/String;JLandroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/chips/InfoChipKt {
+	public static final fun InfoChip (Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;ZLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/controls/ComposableSingletons$MapControlPanelKt {
 	public static final field INSTANCE Lapp/simt/ui/components/controls/ComposableSingletons$MapControlPanelKt;
 	public fun <init> ()V

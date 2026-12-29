@@ -205,6 +205,42 @@ class TopOverlayHeaderWidthTest {
     }
 
     @Test
+    fun theTitleAndItsTextsStartAfterTheFirstButtonWithAnyNumberOfTools() {
+        width = 480.dp
+        show()
+        for (layout in LayoutDirection.entries) {
+            for (scale in listOf(1f, 2f)) {
+                for (words in listOf("Map", "A rather long title for a narrow bar")) {
+                    for (count in listOf(0, 1, 4, 5)) {
+                        direction = layout
+                        fontScale = scale
+                        title = words
+                        toolCount = count
+                        val case = "$words scale=$scale $layout tools=$count"
+                        assertBarIsSound(case)
+                        assertTextsStartTogether(case)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun fourToolsAreAllOnAWideBarAndGiveWayToTheMenuOnANarrowOne() {
+        toolCount = 4
+        width = 411.dp
+        show()
+        for (layout in LayoutDirection.entries) {
+            direction = layout
+            width = 411.dp
+            assertEquals("$layout wide", 4, assertBarIsSound("$layout wide"))
+            compose.onNodeWithContentDescription(MENU).assertDoesNotExist()
+            width = 300.dp
+            assertEquals("$layout narrow", 1, assertBarIsSound("$layout narrow"))
+        }
+    }
+
+    @Test
     fun parentsMayAskForItsIntrinsicSizes() {
         compose.setContent {
             MaterialTheme {
@@ -244,6 +280,16 @@ class TopOverlayHeaderWidthTest {
         )
     }
 
+    /** Title and subtitle begin at the same edge, the one nearer to the first button. */
+    private fun assertTextsStartTogether(case: String) {
+        val (first, second) = listOfNotNull(title, subtitle).map { compose.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        if (direction == LayoutDirection.Ltr) {
+            assertEquals(case, first.left, second.left, ROUNDING)
+        } else {
+            assertEquals(case, first.right, second.right, ROUNDING)
+        }
+    }
+
     private fun titleWidth(): Dp =
         with(compose.density) {
             compose
@@ -267,12 +313,13 @@ class TopOverlayHeaderWidthTest {
         val close = bounds("Close")
         val title = compose.onNodeWithTag("title").fetchSemanticsNode().boundsInRoot
         val buttons = names.map(::bounds)
+        val leading = with(compose.density) { 4.dp.toPx() }
+        assertEquals("$case: title does not start after close", leading, gapBetween(close, title), ROUNDING)
         val all = listOf(close, title) + buttons
         val inOrder = if (direction == LayoutDirection.Ltr) all else all.reversed()
         inOrder.zipWithNext().forEach { (before, after) -> assertTrue("$case: $before overlaps $after", before.right <= after.left + ROUNDING) }
         if (buttons.size >= 3) {
             val gap = with(compose.density) { 16.dp.toPx() } - ROUNDING
-            assertTrue("$case: title too close to close", gapBetween(close, title) >= gap)
             assertTrue("$case: title too close to tools", gapBetween(title, buttons.first()) >= gap)
             compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
         }

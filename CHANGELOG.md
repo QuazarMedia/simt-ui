@@ -1,5 +1,17 @@
 # Changelog
 
+## app-ui Unreleased
+
+### Added
+
+- `InfoChip`, a small chip that only informs: a label with an optional icon, no click and no button role. With `isMuted` it is an outline instead of filled, for something that is off or not available.
+
+### Changed
+
+- The title of a `TopOverlayHeader`, with its icon and subtitle, starts right after the close or back button instead of in the middle of the bar, in a right-to-left layout on the right. The texts align to the start.
+- A `TopOverlayHeader` with exactly four tools shows all four without the "More tools" menu where they fit. With five or more it shows at most three and the menu, as before. Because the title needs a gap on one side only, tools come onto a narrower bar than before.
+- A clickable title of a `TopOverlayHeader` is at least 48 dp wide.
+
 ## app-ui 0.6.0 — 2026-12-29
 
 Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version.
