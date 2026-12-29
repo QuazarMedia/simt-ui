@@ -26,12 +26,18 @@ import app.simt.ui.resources.simt_ui_action_lock
 import app.simt.ui.resources.simt_ui_action_unlock
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * A button that locks and unlocks something, such as the bearing of a map. [contentDescription] is its
+ * tooltip and what a screen reader says: name what is locked for both values of [isLocked], such as
+ * "Lock bearing" and "Unlock bearing".
+ */
 @Composable
 public fun LockButton(
     isLocked: Boolean,
     onClick: () -> Unit,
     bgColor: Color = MaterialTheme.colorScheme.surface,
     modifier: Modifier = Modifier,
+    contentDescription: String = stringResource(if (isLocked) Res.string.simt_ui_action_unlock else Res.string.simt_ui_action_lock),
 ) {
     val scale by animateFloatAsState(
         targetValue = if (isLocked) 1.1f else 1.0f,
@@ -82,8 +88,7 @@ public fun LockButton(
             )
         }
 
-        val description = stringResource(if (isLocked) Res.string.simt_ui_action_unlock else Res.string.simt_ui_action_lock)
-        LongPressTooltip(description) {
+        LongPressTooltip(contentDescription) {
             IconButton(
                 onClick = onClick,
                 modifier =
@@ -107,7 +112,7 @@ public fun LockButton(
             ) {
                 SimtIcon(
                     icon = if (isLocked) SimtIcons.Selected.Lock else SimtIcons.LockOpen,
-                    contentDescription = description,
+                    contentDescription = contentDescription,
                     tint = iconColor,
                 )
             }

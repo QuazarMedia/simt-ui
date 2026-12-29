@@ -20,6 +20,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -81,6 +84,39 @@ class TopOverlayHeaderWidthTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun theIconStaysWhereItFitsBesideTheWholeTitleInLessThanItsRoom() {
+        show()
+        for (scale in listOf(1f, 2f)) {
+            for (layout in LayoutDirection.entries) {
+                fontScale = scale
+                direction = layout
+                for (barWidth in PHONE_WIDTHS) {
+                    width = barWidth
+                    val case = "scale=$scale $layout $barWidth"
+                    val tools = assertBarIsSound(case)
+                    if (scale == 1f) {
+                        assertEquals(case, 2, tools)
+                        compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
+                        assertTrue("$case: not the narrow case", titleWidth() < 144.dp)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aLongTitleLosesTheIconInTheRoomWhereAShortOneKeepsIt() {
+        width = 300.dp
+        show()
+        val tools = assertBarIsSound("short")
+        compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
+        assertTrue("not the narrow case", titleWidth() < 144.dp)
+        title = "A rather long title for a narrow bar"
+        assertEquals(tools, assertBarIsSound("long"))
+        compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsNotDisplayed()
     }
 
     @Test
@@ -200,13 +236,22 @@ class TopOverlayHeaderWidthTest {
             modifier = Modifier.testTag("bar"),
             applyTopInsets = false,
             subtitle = subtitle,
-            icon = { Icon(SimtIcons.Info, null) },
+            icon = { Icon(SimtIcons.Info, null, Modifier.testTag("icon")) },
             tools = List(toolCount) { TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Tool $it") },
             titleModifier = Modifier.testTag("title"),
             outerPadding = PaddingValues(0.dp),
             maxWidth = maxWidth,
         )
     }
+
+    private fun titleWidth(): Dp =
+        with(compose.density) {
+            compose
+                .onNodeWithTag("title")
+                .fetchSemanticsNode()
+                .boundsInRoot.width
+                .toDp()
+        }
 
     private fun toolsOnTheBar(): Int {
         compose.waitForIdle()
@@ -229,8 +274,24 @@ class TopOverlayHeaderWidthTest {
             val gap = with(compose.density) { 16.dp.toPx() } - ROUNDING
             assertTrue("$case: title too close to close", gapBetween(close, title) >= gap)
             assertTrue("$case: title too close to tools", gapBetween(title, buttons.first()) >= gap)
+            compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
         }
+        assertIconIsClear(case, title, listOf(close) + buttons)
         return onBar
+    }
+
+    /** A drawn icon is inside the title, clear of the buttons and of every text of the title. */
+    private fun assertIconIsClear(
+        case: String,
+        title: Rect,
+        buttons: List<Rect>,
+    ) {
+        val node = compose.onNodeWithTag("icon", useUnmergedTree = true)
+        if (!node.isDisplayed()) return
+        val icon = node.fetchSemanticsNode().boundsInRoot
+        assertTrue("$case: $icon leaves $title", icon.left >= title.left - ROUNDING && icon.right <= title.right + ROUNDING)
+        val texts = listOfNotNull(this.title, subtitle).map { compose.onNodeWithText(it, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        (buttons + texts).forEach { assertTrue("$case: $icon overlaps $it", !icon.overlaps(it.deflate(ROUNDING))) }
     }
 
     private fun gapBetween(
@@ -246,6 +307,9 @@ class TopOverlayHeaderWidthTest {
         const val TOOLS = 5
         const val MENU = "More tools"
         const val ROUNDING = 0.5f
+
+        /** A bar on a phone of about 411 dp, between the paddings of its screen. */
+        val PHONE_WIDTHS = listOf(371.dp, 375.dp, 379.dp)
         val WIDTHS = listOf(200.dp, 280.dp, 360.dp, 411.dp, 480.dp, 700.dp)
     }
 }
