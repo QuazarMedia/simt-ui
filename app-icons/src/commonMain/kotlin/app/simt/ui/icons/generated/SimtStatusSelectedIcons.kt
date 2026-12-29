@@ -1061,9 +1061,16 @@ public object SimtStatusSelectedIcons {
                 tints = listOf("M12 5.86c-.67-2.02-1.95-3.11-3.52-3.11-1.95 0-3.42 1.54-3.42 3.56 0 3.45 3.45 6.15 6.15 8.18a1.31 1.31 0 0 0 1.58 0c2.7-2.03 6.15-4.73 6.15-8.18 0-2.02-1.46-3.56-3.41-3.56-1.58 0-2.85 1.09-3.53 3.11Z"),
             ).also { _heartPulse = it }
 
+    private var _height: ImageVector? = null
+
     /** @suppress */
     public val Height: ImageVector
-        get() = SimtIcons.Status.Height
+        get() =
+            _height ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Height",
+                strokes = "M5 3C8.43 3.61 11.86 3.77 15.29 3.49M5 3C6.67 9 6.67 15 5 21M17.86 9.36C17.54 13.24 17.92 17.12 19 21M5 21q7-1.25 14 0M12 7v10M8.5 10.14C10.57 9.75 11.69 8.6 12 6.5C12.31 8.6 13.43 9.75 15.5 10.14M15.5 13.86C13.43 14.25 12.31 15.4 12 17.5C11.69 15.4 10.57 14.25 8.5 13.86",
+                tints = listOf("M5 3q7 1.25 14 0q-2.5 9 0 18q-7-1.25-14 0q2.5-9 0-18Z"),
+            ).also { _height = it }
 
     private var _help: ImageVector? = null
 
@@ -2081,6 +2088,10 @@ public object SimtStatusSelectedIcons {
     /** @suppress */
     public val Snowflake: ImageVector
         get() = SimtIcons.Status.Snowflake
+
+    /** @suppress */
+    public val Sort: ImageVector
+        get() = SimtIcons.Status.Sort
 
     private var _sparkle: ImageVector? = null
 

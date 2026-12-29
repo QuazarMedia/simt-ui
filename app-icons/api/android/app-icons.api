@@ -245,6 +245,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getSkipForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSmileAdd ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSnowflake ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSort ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSparkle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStairs ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -542,6 +543,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getSkipForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSmileAdd ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSnowflake ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSort ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSparkle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStairs ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -837,6 +839,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getSkipForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSmileAdd ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSnowflake ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSort ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSparkle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStairs ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1132,6 +1135,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getSkipForward ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSmileAdd ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSnowflake ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getSort ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getSparkle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStairs ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getStar ()Landroidx/compose/ui/graphics/vector/ImageVector;
