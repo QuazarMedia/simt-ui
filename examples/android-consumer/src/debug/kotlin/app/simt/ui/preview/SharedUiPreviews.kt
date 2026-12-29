@@ -36,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.TopOverlayHeader
+import app.simt.ui.components.TopOverlayToolAction
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.WindowedList
 import app.simt.ui.components.forms.CityCountryFields
@@ -188,6 +189,8 @@ internal fun TopOverlayHeaderPreview() {
             tools =
                 listOf(
                     TopOverlayToolToggle(selected, SimtIcons.Selected.Star, iconOff = SimtIcons.Star, onClick = { selected = !it }, contentDescription = "Selected tool"),
+                    TopOverlayToolAction(SimtIcons.Info, contentDescription = "Details tool", onClick = {}),
+                    TopOverlayToolAction(SimtIcons.Share, contentDescription = "Share tool", onClick = {}),
                     TopOverlayToolToggle(unselected, SimtIcons.Selected.Star, iconOff = SimtIcons.Star, onClick = { unselected = !it }, contentDescription = "Unselected tool"),
                     TopOverlayToolToggle(false, SimtIcons.Star, onClick = {}, contentDescription = "Disabled tool", disabled = true),
                 ),

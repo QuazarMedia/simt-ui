@@ -360,13 +360,14 @@ class TopOverlayHeaderTest {
     }
 
     @Test
-    fun moreThanTwoToolsKeepTheFirstAndListTheOthersInAMenu() {
+    fun aNarrowBarKeepsTheFirstOfThreeToolsAndListsTheOthersInAMenu() {
         val calls = mutableListOf<String>()
         compose.setContent {
             MaterialTheme {
                 TopOverlayHeader(
                     title = "Title",
                     onClose = {},
+                    modifier = Modifier.width(NARROW),
                     applyTopInsets = false,
                     tools =
                         listOf(
@@ -406,7 +407,7 @@ class TopOverlayHeaderTest {
             )
         compose.setContent {
             MaterialTheme {
-                TopOverlayHeader("Title", {}, applyTopInsets = false, tools = tools.value)
+                TopOverlayHeader("Title", {}, Modifier.width(NARROW), applyTopInsets = false, tools = tools.value)
             }
         }
         val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
@@ -524,4 +525,9 @@ class TopOverlayHeaderTest {
     private fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
     private fun px(size: Dp) = with(compose.density) { size.toPx() }
+
+    private companion object {
+        /** Holds one tool and the menu beside a short title, and no more. */
+        val NARROW = 240.dp
+    }
 }
