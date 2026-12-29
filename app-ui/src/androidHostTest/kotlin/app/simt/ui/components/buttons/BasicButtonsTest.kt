@@ -103,6 +103,26 @@ class BasicButtonsTest {
     }
 
     @Test
+    fun lockButtonSaysTheCallersDescriptionInBothStates() {
+        var locked by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme {
+                LockButton(
+                    isLocked = locked,
+                    onClick = { locked = !locked },
+                    contentDescription = if (locked) "Unlock bearing" else "Lock bearing",
+                )
+            }
+        }
+
+        compose.onNodeWithContentDescription("Lock bearing").performTouchInput { longClick() }
+        compose.onNodeWithText("Lock bearing").assertExists()
+        compose.onNodeWithContentDescription("Lock bearing").performTouchInput { click() }
+        compose.onNodeWithContentDescription("Unlock bearing").assertExists()
+        compose.onNodeWithContentDescription("Unlock").assertDoesNotExist()
+    }
+
+    @Test
     fun favoriteButtonUsesCurrentStateAndShowsTooltipWithoutToggling() {
         var favorite by mutableStateOf(false)
         val calls = mutableListOf<Boolean>()

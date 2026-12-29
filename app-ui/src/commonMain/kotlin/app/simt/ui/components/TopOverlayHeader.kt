@@ -196,7 +196,8 @@ public object TopOverlayHeaderDefaults {
  *
  * The title stays in the middle of the bar until the tools need the room, and the bar keeps its
  * height whatever it holds: one line of title over one of subtitle, or two lines of title alone.
- * Where little room is left, [icon] goes first.
+ * Where little room is left, [icon] goes first: it is left out where it does not fit beside the whole
+ * title on one line and would leave the title less than 144 dp.
  *
  * The bar holds as many buttons at its end as its width allows, four at most: up to three [tools],
  * then a menu that lists the others. It measures itself and the title, so it follows any screen,
@@ -500,7 +501,7 @@ private fun HeaderTitle(
     )
 }
 
-/** [icon] is left out where the text would keep less than [IconRoom] beside it. */
+/** [icon] is left out where the text would keep less than [IconRoom] and does not fit beside it on one line. */
 @Composable
 private fun TitleRow(
     icon: (@Composable () -> Unit)?,
@@ -517,7 +518,11 @@ private fun TitleRow(
         val last = trailingParts.firstOrNull()?.measure(loose)
         // Unbounded while the bar asks for the width of the whole title on one line.
         val room = if (constraints.hasBoundedWidth) constraints.maxWidth - (last?.width ?: 0) else Constraints.Infinity
-        val first = iconParts.firstOrNull()?.takeIf { room >= IconRoom.roundToPx() }?.measure(loose)
+        // The text is asked for its width on one line only where that decides whether the icon stays.
+        val first =
+            iconParts.firstOrNull()?.measure(loose)?.takeIf {
+                room >= IconRoom.roundToPx() || it.width + gap + textParts.first().maxIntrinsicWidth(Constraints.Infinity) <= room
+            }
         val before = if (first == null) 0 else first.width + gap
         val wordsWidth = if (constraints.hasBoundedWidth) (room - before).coerceAtLeast(0) else room
         val words = textParts.first().measure(loose.copy(maxWidth = wordsWidth))
@@ -706,5 +711,5 @@ private val MinTitleRoom = 96.dp
 /** Room to spare that one button more needs, see [toolsOnBar]. */
 private val StabilityRoom = SimtSpacing.x16
 
-/** Room for the title below which its icon is left out. */
+/** Room for the title from which its icon stays, however long the text is. */
 private val IconRoom = 144.dp
