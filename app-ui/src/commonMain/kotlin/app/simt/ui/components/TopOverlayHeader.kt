@@ -121,10 +121,29 @@ public fun TopOverlayToolAction(
         isAction = true,
     )
 
-/** What the first button of a [TopOverlayHeader] says: leave this screen, or go one step back in it. */
+/** What the first button of a [TopOverlayHeader] says: leave this screen or surface, or go one step back in it. */
 public enum class TopOverlayNavigation {
+    /** Leave this screen: an X. */
     Close,
+
+    /** Go one step back: an arrow to the start, mirrored in a right-to-left layout. */
     Back,
+
+    /** Close a surface that leaves downward: an arrow down. */
+    CloseDown,
+
+    /** Close a surface that leaves upward: an arrow up. */
+    CloseUp,
+    ;
+
+    internal val icon: ImageVector
+        get() =
+            when (this) {
+                Close -> SimtIcons.Close
+                Back -> SimtIcons.ArrowLeft
+                CloseDown -> SimtIcons.ArrowDown
+                CloseUp -> SimtIcons.ArrowUp
+            }
 }
 
 /** Every color of a [TopOverlayHeader], so that a screen with a palette of its own can lend it. */
@@ -230,7 +249,7 @@ public fun TopOverlayHeader(
             HeaderBar(
                 navigation = {
                     SimtIconButton(
-                        icon = if (navigation == TopOverlayNavigation.Back) SimtIcons.ArrowLeft else SimtIcons.Close,
+                        icon = navigation.icon,
                         label = closeContentDescription,
                         onClick = onClose,
                         modifier = Modifier.size(TargetSize),

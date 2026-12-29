@@ -80,6 +80,8 @@ final enum class app.simt.ui.components.forms/AppMultiChoiceLayout : kotlin/Enum
 final enum class app.simt.ui.components/TopOverlayNavigation : kotlin/Enum<app.simt.ui.components/TopOverlayNavigation> { // app.simt.ui.components/TopOverlayNavigation|null[0]
     enum entry Back // app.simt.ui.components/TopOverlayNavigation.Back|null[0]
     enum entry Close // app.simt.ui.components/TopOverlayNavigation.Close|null[0]
+    enum entry CloseDown // app.simt.ui.components/TopOverlayNavigation.CloseDown|null[0]
+    enum entry CloseUp // app.simt.ui.components/TopOverlayNavigation.CloseUp|null[0]
 
     final val entries // app.simt.ui.components/TopOverlayNavigation.entries|#static{}entries[0]
         final fun <get-entries>(): kotlin.enums/EnumEntries<app.simt.ui.components/TopOverlayNavigation> // app.simt.ui.components/TopOverlayNavigation.entries.<get-entries>|<get-entries>#static(){}[0]

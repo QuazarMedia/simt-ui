@@ -449,6 +449,26 @@ class TopOverlayHeaderTest {
     }
 
     @Test
+    @Config(qualifiers = "xxxhdpi")
+    fun eachNavigationHasItsOwnDrawingAndTheDefaultIsTheX() {
+        val navigation = mutableStateOf<TopOverlayNavigation?>(null)
+        compose.setContent {
+            MaterialTheme {
+                navigation.value?.let { TopOverlayHeader("Title", {}, applyTopInsets = false, navigation = it, closeContentDescription = "First") }
+                    ?: TopOverlayHeader("Title", {}, applyTopInsets = false, closeContentDescription = "First")
+            }
+        }
+
+        fun drawn() = compose.onNodeWithContentDescription("First").drawnNavigation(compose.density)
+        assertEquals(setOf(TopOverlayNavigation.Close), drawn())
+        TopOverlayNavigation.entries.forEach {
+            navigation.value = it
+            compose.waitForIdle()
+            assertEquals(setOf(it), drawn())
+        }
+    }
+
+    @Test
     fun wideScreensCapTheBarInTheMiddle() {
         compose.setContent {
             MaterialTheme {

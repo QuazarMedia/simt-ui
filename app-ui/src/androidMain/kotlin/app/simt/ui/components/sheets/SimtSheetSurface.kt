@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.TopOverlayHeader
+import app.simt.ui.components.TopOverlayNavigation
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.backgrounds.GradientBackground
 import app.simt.ui.components.buttons.DialogActionButtons
@@ -83,7 +84,7 @@ public enum class SheetEdge {
  *
  * The sheet rises from [edge] with its dark layer, as `sheetRise` says for its tier, and leaves the
  * same way backwards before [onDismissRequest] is called once. [LocalSurfaceLeaving] is `true` for
- * the content meanwhile.
+ * the content meanwhile. The close button of the header is an arrow that points to [edge].
  *
  * It can be pulled back to its edge by its header, and by its content once that cannot scroll
  * further that way. Letting go past a third of its height, or with a clear fling, closes it. It
@@ -264,6 +265,7 @@ public fun SimtSheetSurface(
                                     title = title,
                                     subtitle = subtitle,
                                     onClose = { requestDismiss() },
+                                    navigation = if (edge == SheetEdge.Bottom) TopOverlayNavigation.CloseDown else TopOverlayNavigation.CloseUp,
                                     icon = headerIcon,
                                     tools = headerTools,
                                     toolsModifier = headerToolsModifier,

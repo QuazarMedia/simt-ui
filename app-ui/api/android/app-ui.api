@@ -56,6 +56,8 @@ public final class app/simt/ui/components/TopOverlayHeaderKt {
 public final class app/simt/ui/components/TopOverlayNavigation : java/lang/Enum {
 	public static final field Back Lapp/simt/ui/components/TopOverlayNavigation;
 	public static final field Close Lapp/simt/ui/components/TopOverlayNavigation;
+	public static final field CloseDown Lapp/simt/ui/components/TopOverlayNavigation;
+	public static final field CloseUp Lapp/simt/ui/components/TopOverlayNavigation;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lapp/simt/ui/components/TopOverlayNavigation;
 	public static fun values ()[Lapp/simt/ui/components/TopOverlayNavigation;

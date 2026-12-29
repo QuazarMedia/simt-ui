@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import app.simt.ui.components.TopOverlayNavigation
+import app.simt.ui.components.drawnNavigation
 import app.simt.ui.effects.CosmosTier
 import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalSurfaceLeaving
@@ -119,6 +121,28 @@ class SimtSheetSurfaceTest {
         assertTrue(leaving)
 
         compose.mainClock.advanceTimeBy(160)
+        compose.waitForIdle()
+
+        assertEquals(1, dismissals)
+    }
+
+    @Test
+    @Config(qualifiers = "+xxxhdpi")
+    fun `a bottom sheet closes with an arrow down`() = assertClosesWith(SheetEdge.Bottom, TopOverlayNavigation.CloseDown)
+
+    @Test
+    @Config(qualifiers = "+xxxhdpi")
+    fun `a top sheet closes with an arrow up`() = assertClosesWith(SheetEdge.Top, TopOverlayNavigation.CloseUp)
+
+    private fun assertClosesWith(
+        edge: SheetEdge,
+        navigation: TopOverlayNavigation,
+    ) {
+        setSheet(edge = edge)
+        val close = compose.onNodeWithContentDescription("Close")
+
+        assertEquals(setOf(navigation), close.drawnNavigation(compose.density))
+        close.performClick()
         compose.waitForIdle()
 
         assertEquals(1, dismissals)
