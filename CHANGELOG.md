@@ -1,5 +1,25 @@
 # Changelog
 
+## app-ui Unreleased
+
+### Added
+
+- SIMT Icons: `sort`, for putting a list in an order: lines of falling length, the longest of which turns down into the arrow. It flips in a right-to-left layout.
+
+### Changed
+
+- SIMT Icons: `height` has a selected state of its own: two sides close it and it is tinted. Its drawing at rest is unchanged.
+
+## web-ui Unreleased
+
+### Added
+
+- SIMT Icons: `sort`, for putting a list in an order: lines of falling length, the longest of which turns down into the arrow. It flips in a right-to-left layout.
+
+### Changed
+
+- SIMT Icons: `height` has a selected state of its own: two sides close it and it is tinted. Its drawing at rest is unchanged.
+
 ## Repository Unreleased
 
 ### Added

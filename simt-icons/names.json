@@ -238,6 +238,7 @@
   "skip-forward": ["SkipNext"],
   "smile-add": ["SmilePlus"],
   "snowflake": ["AcUnit"],
+  "sort": ["Sort"],
   "sparkle": ["AutoAwesome", "Sparkles", "ic_shortcut_add_automation", "ic_target_celestial"],
   "stairs": ["ic_trail_marker_stairs"],
   "star": ["Star", "StarBorder", "StarOutline", "ic_target_star"],

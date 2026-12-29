@@ -240,6 +240,7 @@ export declare const skipBack: SimtIconData;
 export declare const skipForward: SimtIconData;
 export declare const smileAdd: SimtIconData;
 export declare const snowflake: SimtIconData;
+export declare const sort: SimtIconData;
 export declare const sparkle: SimtIconData;
 export declare const stairs: SimtIconData;
 export declare const star: SimtIconData;

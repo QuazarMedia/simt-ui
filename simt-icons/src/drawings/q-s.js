@@ -222,6 +222,10 @@ export default {
     fill: [circle(11.25, 12.75, 8.75)],
   },
   snowflake: { lines: [0, 60, 120, 180, 240, 300].flatMap((angle) => SNOW_ARM.map((d) => turn(d, angle))) },
+  sort: {
+    lines: ['M3 6h8c4.4 0 7 2.9 7 7.5V20', 'M3 12h8.5M3 18h5', barbs(18, 20.25, 90, 3.5)],
+    mirror: true,
+  },
   sparkle: {
     orbit: BIG_SPARK,
     openAt: [13, 11],

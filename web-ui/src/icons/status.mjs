@@ -238,6 +238,7 @@ export * from "./status/skip-back.mjs";
 export * from "./status/skip-forward.mjs";
 export * from "./status/smile-add.mjs";
 export * from "./status/snowflake.mjs";
+export * from "./status/sort.mjs";
 export * from "./status/sparkle.mjs";
 export * from "./status/stairs.mjs";
 export * from "./status/star.mjs";
