@@ -10,6 +10,10 @@
 
 - SIMT Icons: `height` has a selected state of its own: two sides close it and it is tinted. Its drawing at rest is unchanged.
 
+### Fixed
+
+- A `SimtSheetSurface` that does not scroll is as tall as what it holds, up to 90 % of the window, instead of always that tall.
+
 ## web-ui Unreleased
 
 ### Added

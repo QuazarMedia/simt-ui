@@ -77,8 +77,9 @@ public enum class SheetEdge {
 
 /**
  * Canonical edge-sheet surface (Layer 1). Renders a glass sheet anchored to the top or bottom
- * edge with a [TopOverlayHeader], a scrollable body, and an optional action row — the single
- * source of truth for both bottom and top sheets.
+ * edge with a [TopOverlayHeader], a body, and an optional action row — the single source of truth
+ * for both bottom and top sheets. With [isScrollable] the body scrolls and the sheet takes 90 % of
+ * the window; without it the sheet is as tall as what it holds, up to that limit.
  *
  * The sheet rises from [edge] with its dark layer, as `sheetRise` says for its tier, and leaves the
  * same way backwards before [onDismissRequest] is called once. [LocalSurfaceLeaving] is `true` for
@@ -284,8 +285,9 @@ public fun SimtSheetSurface(
                                             // the previous "wrap content" behavior.
                                             .weight(1f, fill = isScrollable),
                                 ) {
+                                    // Covers the content box without deciding its height.
                                     GradientBackground(
-                                        modifier = Modifier.fillMaxSize(),
+                                        modifier = Modifier.matchParentSize(),
                                     )
 
                                     if (isScrollable) {
