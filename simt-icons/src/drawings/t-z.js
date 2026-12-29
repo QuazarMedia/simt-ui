@@ -1,4 +1,4 @@
-import { SLASH, arc, barbs, box, circle, starlight, tick, turn } from '../geometry.js';
+import { SLASH, arc, barbs, box, circle, ellipse, orbitWithPlanet, starlight, tick, turn } from '../geometry.js';
 
 // The tags lie pointing left and are turned into place. Pointing upper right, as
 // `tag-off` does, the slash is the vertical through x 12.
@@ -49,6 +49,12 @@ const BRICKS = [
   box(2.75, 16, 8.25, 4, 1.25),
   box(13, 16, 8.25, 4, 1.25),
 ];
+
+// A system of two orbits about its star, from above or, flattened, from the side. Selecting tints the inner orbit.
+const system = (rx, ry, innerRx, innerRy) => {
+  const inner = ellipse(12, 12, innerRx, innerRy);
+  return { lines: [...orbitWithPlanet(12, 12, rx, ry, 137.7, 1.7), inner], dots: [circle(12, 12, 1)], fill: [inner] };
+};
 
 export default {
   tag: {
@@ -178,6 +184,8 @@ export default {
     fill: [circle(12, 12, 9)],
   },
   'user-remove': person('M16.25 11h5.5'),
+  'view-side': system(9.75, 5.2, 5, 2.5),
+  'view-top': system(9.2, 9.2, 4.6, 4.6),
   volume: {
     line: `${HORN}${HORN_BACK}V8`,
     closing: 'M12.5 8V4.5',

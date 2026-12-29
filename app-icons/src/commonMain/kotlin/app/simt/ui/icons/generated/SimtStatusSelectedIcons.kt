@@ -943,6 +943,17 @@ public object SimtStatusSelectedIcons {
                 dots = "M13 13A1 1 0 1 1 11 13A1 1 0 1 1 13 13Z",
             ).also { _gauge = it }
 
+    private var _geocentric: ImageVector? = null
+
+    /** @suppress */
+    public val Geocentric: ImageVector
+        get() =
+            _geocentric ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Geocentric",
+                strokes = "M20.41 8.78C21.78 12.35 20.74 16.5 17.66 19C14.08 21.89 8.89 21.62 5.64 18.36C2.38 15.11 2.11 9.92 5 6.34C7.5 3.26 11.65 2.22 15.22 3.59M16.1 12A4.1 4.1 0 1 1 7.9 12A4.1 4.1 0 1 1 16.1 12ZM12 7.9c-2.1 2.3-2.1 5.9 0 8.2M8 12.9c2.4 1.1 5.6 1.1 8 0",
+                tints = listOf("M16.1 12A4.1 4.1 0 1 1 7.9 12A4.1 4.1 0 1 1 16.1 12Z"),
+            ).also { _geocentric = it }
+
     private var _gift: ImageVector? = null
 
     /** @suppress */
@@ -1071,6 +1082,17 @@ public object SimtStatusSelectedIcons {
                 strokes = "M5 3C8.43 3.61 11.86 3.77 15.29 3.49M5 3C6.67 9 6.67 15 5 21M17.86 9.36C17.54 13.24 17.92 17.12 19 21M5 21q7-1.25 14 0M12 7v10M8.5 10.14C10.57 9.75 11.69 8.6 12 6.5C12.31 8.6 13.43 9.75 15.5 10.14M15.5 13.86C13.43 14.25 12.31 15.4 12 17.5C11.69 15.4 10.57 14.25 8.5 13.86",
                 tints = listOf("M5 3q7 1.25 14 0q-2.5 9 0 18q-7-1.25-14 0q2.5-9 0-18Z"),
             ).also { _height = it }
+
+    private var _heliocentric: ImageVector? = null
+
+    /** @suppress */
+    public val Heliocentric: ImageVector
+        get() =
+            _heliocentric ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Heliocentric",
+                strokes = "M20.41 8.78C21.78 12.35 20.74 16.5 17.66 19C14.08 21.89 8.89 21.62 5.64 18.36C2.38 15.11 2.11 9.92 5 6.34C7.5 3.26 11.65 2.22 15.22 3.59M14.1 12A2.1 2.1 0 1 1 9.9 12A2.1 2.1 0 1 1 14.1 12ZM12 7.9L12 6.8M14.9 9.1L15.68 8.32M16.1 12L17.2 12M14.9 14.9L15.68 15.68M12 16.1L12 17.2M9.1 14.9L8.32 15.68M7.9 12L6.8 12M9.1 9.1L8.32 8.32",
+                tints = listOf("M14.1 12A2.1 2.1 0 1 1 9.9 12A2.1 2.1 0 1 1 14.1 12Z"),
+            ).also { _heliocentric = it }
 
     private var _help: ImageVector? = null
 
@@ -2468,6 +2490,30 @@ public object SimtStatusSelectedIcons {
     /** @suppress */
     public val UserRemove: ImageVector
         get() = SimtIcons.Selected.UserRemove
+
+    private var _viewSide: ImageVector? = null
+
+    /** @suppress */
+    public val ViewSide: ImageVector
+        get() =
+            _viewSide ?: simtIcon(
+                name = "SimtIcons.StatusSelected.ViewSide",
+                strokes = "M3.43 14.48C1.07 12.15 2.36 9.25 6.43 7.74C8.97 6.79 12.09 6.58 14.88 7.04M19.99 9.02C22.58 10.98 22.32 13.68 19.23 15.5C15.91 17.46 10.35 17.77 6.32 16.23M6.49 15.5A1.7 1.7 0 1 1 3.09 15.5A1.7 1.7 0 1 1 6.49 15.5ZM17 12A5 2.5 0 1 1 7 12A5 2.5 0 1 1 17 12Z",
+                tints = listOf("M17 12A5 2.5 0 1 1 7 12A5 2.5 0 1 1 17 12Z"),
+                dots = "M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z",
+            ).also { _viewSide = it }
+
+    private var _viewTop: ImageVector? = null
+
+    /** @suppress */
+    public val ViewTop: ImageVector
+        get() =
+            _viewTop ?: simtIcon(
+                name = "SimtIcons.StatusSelected.ViewTop",
+                strokes = "M4.17 16.83C1.68 12.78 2.68 7.51 6.47 4.65C9.09 2.68 12.45 2.31 15.33 3.43M20.58 8.66C21.81 11.84 21.22 15.56 18.79 18.21C15.59 21.72 10.24 22.21 6.45 19.34M6.9 18.19A1.7 1.7 0 1 1 3.5 18.19A1.7 1.7 0 1 1 6.9 18.19ZM16.6 12A4.6 4.6 0 1 1 7.4 12A4.6 4.6 0 1 1 16.6 12Z",
+                tints = listOf("M16.6 12A4.6 4.6 0 1 1 7.4 12A4.6 4.6 0 1 1 16.6 12Z"),
+                dots = "M13 12A1 1 0 1 1 11 12A1 1 0 1 1 13 12Z",
+            ).also { _viewTop = it }
 
     private var _volume: ImageVector? = null
 

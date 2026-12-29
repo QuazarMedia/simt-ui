@@ -113,6 +113,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -126,6 +127,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeartPulse ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeight ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeliocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHelp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHike ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -289,6 +291,8 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getUserCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserRemove ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewSide ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewTop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolume ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolumeOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getWalk ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -413,6 +417,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -426,6 +431,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeartPulse ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeight ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeliocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHelp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHike ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -586,6 +592,8 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getUserCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserRemove ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewSide ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewTop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolume ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolumeOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getWalk ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -710,6 +718,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -723,6 +732,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeartPulse ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeight ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeliocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHelp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHike ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -883,6 +893,8 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getUserCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserRemove ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewSide ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewTop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolume ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolumeOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getWalk ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1007,6 +1019,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getGalaxy ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1020,6 +1033,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getHeart ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeartPulse ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHeight ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getHeliocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHelp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHike ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getHistory ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1180,6 +1194,8 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getUserCheck ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserCircle ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getUserRemove ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewSide ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getViewTop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolume ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getVolumeOff ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getWalk ()Landroidx/compose/ui/graphics/vector/ImageVector;

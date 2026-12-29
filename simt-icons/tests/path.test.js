@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { SLASH, arc, barbs, box, circle, ellipse, ellipseArc, polygon, ripple, starlight, tick } from '../src/geometry.js';
+import { SLASH, arc, barbs, box, circle, ellipse, ellipseArc, orbitWithPlanet, polygon, ripple, starlight, tick } from '../src/geometry.js';
 import { bounds, clearOf, ends as subpathEnds, gapTo, openAt, scale, segments, turn } from '../src/path.js';
 
 const points = (d) => segments(d).map((subpath) => subpath.segments.map((segment) => segment.map((p) => p.map((v) => +v.toFixed(3)))));
@@ -156,6 +156,14 @@ test('draws the shapes the helpers name', () => {
   const square = polygon([[2, 2], [10, 2], [10, 10], [2, 10]], 1);
   near(bounds(square), { minX: 2, minY: 2, maxX: 10, maxY: 10 });
   assert.ok(distanceTo(square, [2, 2]) > 0.3);
+});
+
+test('ends an orbit on the edge of its planet', () => {
+  const [ring, planet] = orbitWithPlanet(12, 12, 10, 5, 135, 1.7);
+  const { minX, minY, maxX, maxY } = bounds(planet);
+  const centre = [(minX + maxX) / 2, (minY + maxY) / 2];
+  for (const [x, y] of ends(ring)) assert.ok(Math.abs(Math.hypot(x - centre[0], y - centre[1]) - 1.7) < 0.02);
+  assert.ok(gapTo(ellipse(12, 12, 10, 5), centre) < 0.01);
 });
 
 test('measures the gap from a point to the nearest stroke', () => {
