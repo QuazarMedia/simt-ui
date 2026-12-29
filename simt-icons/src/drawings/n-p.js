@@ -1,4 +1,4 @@
-import { BLADE, SLASH, arc, barbs, box, circle, ellipse, ellipseArc, turn } from '../geometry.js';
+import { BLADE, SLASH, arc, barbs, box, circle, ellipse, ellipseArc, scale, turn } from '../geometry.js';
 
 // The navigation blade is turned to the upper right.
 const TILTED_BLADE = turn(BLADE, 45);
@@ -27,12 +27,29 @@ const leaned = (d) => turn(d, -45);
 const PIN_HEAD =
   'M8.75 2.75h6.5a1.25 1.25 0 0 1 0 2.5h-.75c-.5 2-.25 3.25 1 4.25 1.4.8 2 1.85 2 3.2a.8.8 0 0 1-.8.8H7.3a.8.8 0 0 1-.8-.8c0-1.35.6-2.4 2-3.2 1.25-1 1.5-2.25 1-4.25h-.75a1.25 1.25 0 0 1 0-2.5Z';
 
+// The two halves of a pin's outline, each from the middle of the head to the tip.
+const PIN_RIGHT = 'M12 3a6.25 6.25 0 0 1 4.8 10.25C14.1 16.2 12.5 18.5 12 21.5';
+const PIN_LEFT = 'c-.5-3-2.1-5.3-4.8-8.25A6.25 6.25 0 0 1 12 3';
+
 // The place family shares one body, drawn out to a fine point: `place` with its spiral, the rest without.
 const PIN = {
   line: 'M17.63 6.52c.4.82.62 1.74.62 2.73 0 1.55-.55 2.9-1.45 4C14.1 16.2 12.5 18.5 12 21.5c-.5-3-2.1-5.3-4.8-8.25A6.25 6.25 0 0 1 14.2 3.4',
   closing: arc(12, 9.25, 6.25, -69.4, -26),
-  fill: ['M12 3a6.25 6.25 0 0 1 4.8 10.25C14.1 16.2 12.5 18.5 12 21.5c-.5-3-2.1-5.3-4.8-8.25A6.25 6.25 0 0 1 12 3Z'],
+  fill: [`${PIN_RIGHT}${PIN_LEFT}Z`],
 };
+
+const PLACE = {
+  line: 'M10 10.1c.35.95 1.15 1.5 2.1 1.5 1.5 0 2.6-1.15 2.6-2.75C14.7 5.9 13.6 3 11.6 3a6.25 6.25 0 0 0-5.85 6.25c0 1.55.55 2.9 1.45 4C9.9 16.2 11.5 18.5 12 21.5c.5-3 2.1-5.3 4.8-8.25a6.25 6.25 0 0 0 1.45-4c0-.99-.22-1.91-.62-2.73',
+  closing: 'M17.63 6.52A6.25 6.25 0 0 0 11.6 3',
+  fill: PIN.fill,
+};
+
+// A pin of the family at another size, its tip moved to x,y.
+const pinAt = (d, factor, x, y) => scale(d, factor, x - 12 * factor, y - 21.5 * factor);
+
+const frontPin = (d) => pinAt(d, 0.8, 12, 21.75);
+// Outlined in halves, so that nothing is left of the right one under the status dot: a single outline keeps its tip.
+const smallPin = (x) => pinAt(`${PIN_RIGHT}M12 21.5${PIN_LEFT}`, 0.43, x, 10.2);
 
 export default {
   navigation: { orbit: TILTED_BLADE, openAt: [9.5, 14.5] },
@@ -110,11 +127,7 @@ export default {
     dots: [circle(10.25, 12.75, 1), circle(13.25, 15, 1)],
     fill: ['M12 21.5C10 15.75 7.25 11.25 3.5 7.25 8.25 2.75 15.75 2.75 20.5 7.25 17 11.25 14 15.75 12 21.5Z'],
   },
-  place: {
-    line: 'M10 10.1c.35.95 1.15 1.5 2.1 1.5 1.5 0 2.6-1.15 2.6-2.75C14.7 5.9 13.6 3 11.6 3a6.25 6.25 0 0 0-5.85 6.25c0 1.55.55 2.9 1.45 4C9.9 16.2 11.5 18.5 12 21.5c.5-3 2.1-5.3 4.8-8.25a6.25 6.25 0 0 0 1.45-4c0-.99-.22-1.91-.62-2.73',
-    closing: 'M17.63 6.52A6.25 6.25 0 0 0 11.6 3',
-    fill: PIN.fill,
-  },
+  place: PLACE,
   'place-add': { ...PIN, lines: ['M12 6.75v5M9.5 9.25h5'] },
   'place-edit': { ...PIN, lines: ['M9.25 12l.6-2.2 3.7-3.7a1.13 1.13 0 0 1 1.6 1.6l-3.7 3.7Z'] },
   'place-off': {
@@ -131,6 +144,12 @@ export default {
     lines: [circle(12, 10, 1.25), 'M2.75 9.5C2.75 5.25 5.25 2.75 9.5 2.75', 'M21.25 14.5c0 4.25-2.5 6.75-6.75 6.75'],
   },
   'place-wrong': { ...PIN, lines: ['M10 7.25l4 4M14 7.25l-4 4'] },
+  places: {
+    line: frontPin(PLACE.line),
+    closing: frontPin(PLACE.closing),
+    lines: [smallPin(4.9), smallPin(19.1)],
+    fill: PLACE.fill.map(frontPin),
+  },
   planet: {
     orbit: circle(12, 12, 6),
     lines: [ellipseArc(12, 12, 10.5, 3.6, -22, -61, 241)],

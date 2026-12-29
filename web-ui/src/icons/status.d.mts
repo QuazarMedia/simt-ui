@@ -198,6 +198,7 @@ export declare const placeQuestion: SimtIconData;
 export declare const placeShare: SimtIconData;
 export declare const placeSnap: SimtIconData;
 export declare const placeWrong: SimtIconData;
+export declare const places: SimtIconData;
 export declare const planet: SimtIconData;
 export declare const play: SimtIconData;
 export declare const playCircle: SimtIconData;
