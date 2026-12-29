@@ -4,6 +4,8 @@
 
 ### Changed
 
+- `TopOverlayNavigation` has `CloseDown` and `CloseUp`, which close and say with an arrow which way the surface leaves. An exhaustive `when` over `TopOverlayNavigation` needs the new values.
+- The close button of a `SimtSheetSurface` is an arrow down, or up for a top sheet, instead of an X.
 - `TopOverlayHeader` shows as many tools as its width allows instead of at most two buttons: up to three tools and the "More tools" menu, beside the whole title. On a narrow bar, or with a large font or a long title, it can also keep the menu alone, with every tool in it. Put the most used tools first. With two tools or more, `icon` must answer intrinsic measurements.
 
 ## app-ui 0.5.0 — 2026-12-29
