@@ -46,7 +46,15 @@ import app.simt.ui.effects.steadyVerticalScroll
 import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
 
-/** Theme-owned modal sheet for live settings with caller-owned header, accent and content. */
+private val BodySpacing = Arrangement.spacedBy(SimtSpacing.x20)
+
+/**
+ * Theme-owned modal sheet for live settings with caller-owned header, accent and content.
+ *
+ * @param isScrollable `true` scrolls the header and the content together. `false` keeps the header
+ *   in place and gives [content] the height left below it, to fill or to scroll by itself, as
+ *   [app.simt.ui.components.layout.AppTabPages] does. The sheet stays as low as a short content.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun SettingsBottomSheet(
@@ -57,6 +65,7 @@ public fun SettingsBottomSheet(
     titleIcon: ImageVector? = SimtIcons.Settings,
     accentColor: Color = MaterialTheme.colorScheme.secondary,
     skipPartiallyExpanded: Boolean = true,
+    isScrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = skipPartiallyExpanded)
@@ -115,6 +124,7 @@ public fun SettingsBottomSheet(
             sheetShape = sheetShape,
             onSurface = onSurface,
             onSurfaceVariant = onSurfaceVariant,
+            isScrollable = isScrollable,
             content = content,
         )
     }
@@ -131,6 +141,7 @@ private fun SettingsSheetPanel(
     sheetShape: RoundedCornerShape,
     onSurface: Color,
     onSurfaceVariant: Color,
+    isScrollable: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Box(
@@ -149,35 +160,60 @@ private fun SettingsSheetPanel(
             Box(
                 modifier = Modifier.fillMaxWidth().height(1.dp).background(accentLineBrush),
             )
-            val bodyScrollState = rememberScrollState()
-            ScrollEdgeEffect(
-                state = bodyScrollState,
-                orientation = Orientation.Vertical,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .steadyVerticalScroll(bodyScrollState)
-                            .padding(horizontal = SimtSpacing.x24)
-                            .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x32)
-                            .navigationBarsPadding(),
-                    verticalArrangement = Arrangement.spacedBy(SimtSpacing.x20),
+            val header: @Composable () -> Unit = {
+                Header(
+                    title = title,
+                    overline = overline,
+                    titleIcon = titleIcon,
+                    accentColor = accentColor,
+                    onSurface = onSurface,
+                    onSurfaceVariant = onSurfaceVariant,
+                )
+            }
+            if (isScrollable) {
+                val bodyScrollState = rememberScrollState()
+                ScrollEdgeEffect(
+                    state = bodyScrollState,
+                    orientation = Orientation.Vertical,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Header(
-                        title = title,
-                        overline = overline,
-                        titleIcon = titleIcon,
-                        accentColor = accentColor,
-                        onSurface = onSurface,
-                        onSurfaceVariant = onSurfaceVariant,
+                    SheetBody(modifier = Modifier.steadyVerticalScroll(bodyScrollState)) {
+                        header()
+                        content()
+                    }
+                }
+            } else {
+                SheetBody {
+                    header()
+                    // Weighted, so it is measured last and gets what the header and the end spacing leave.
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalArrangement = BodySpacing,
+                        content = content,
                     )
-                    content()
-                    Spacer(modifier = Modifier.height(SimtSpacing.x8))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SheetBody(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .then(modifier)
+                .padding(horizontal = SimtSpacing.x24)
+                .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x32)
+                .navigationBarsPadding(),
+        verticalArrangement = BodySpacing,
+    ) {
+        content()
+        Spacer(modifier = Modifier.height(SimtSpacing.x8))
     }
 }
 

@@ -1105,7 +1105,7 @@ public final class app/simt/ui/components/permissions/RequirementStatus : java/l
 }
 
 public final class app/simt/ui/components/sheets/SettingsBottomSheetKt {
-	public static final fun SettingsBottomSheet-1YH7lEI (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun SettingsBottomSheet-Ccamzx0 (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JZZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/sheets/SheetEdge : java/lang/Enum {

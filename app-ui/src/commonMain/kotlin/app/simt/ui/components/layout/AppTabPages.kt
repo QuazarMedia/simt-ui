@@ -26,7 +26,7 @@ import kotlin.math.abs
  * flips through the pages in between and would pull the indicator back on its way.
  *
  * It fills the height it is given, so its parent must not scroll; a page that can be longer scrolls
- * by itself.
+ * by itself. In a `SettingsBottomSheet` or a `SimtSheetSurface`, pass `isScrollable = false`.
  *
  * @param onTabSelected told of the first tab and of every one chosen after it.
  * @param beyondViewportPageCount how many neighbours are kept drawn, for pages slow to build.
