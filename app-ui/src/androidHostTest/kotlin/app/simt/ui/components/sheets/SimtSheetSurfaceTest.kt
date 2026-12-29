@@ -49,11 +49,15 @@ class SimtSheetSurfaceTest {
     private var leaving = false
     private lateinit var sheetView: View
 
+    /** The close button of a sheet at its limit: under a tenth of the 800 dp window, in its header. */
+    private val closeTopAtLimit = 101.dp
+
     private fun setSheet(
         edge: SheetEdge = SheetEdge.Bottom,
         tier: CosmosTier = CosmosTier.FULL,
         rows: Int = 3,
         isBlocking: Boolean = false,
+        isScrollable: Boolean = true,
         confirm: () -> Boolean = { true },
         onSave: (() -> Unit)? = null,
     ) {
@@ -65,6 +69,7 @@ class SimtSheetSurfaceTest {
                             title = "Sheet",
                             edge = edge,
                             isBlocking = isBlocking,
+                            isScrollable = isScrollable,
                             confirmDismiss = confirm,
                             onSave = onSave,
                             onDismissRequest = {
@@ -221,6 +226,40 @@ class SimtSheetSurfaceTest {
 
         val close = compose.onNodeWithContentDescription("Close").getUnclippedBoundsInRoot()
         assertTrue("${close.top}", close.top >= 24.dp + SimtSpacing.x16)
+    }
+
+    @Test
+    fun `a short sheet that does not scroll is as tall as its content`() {
+        setSheet(isScrollable = false)
+
+        val lastRow = compose.onNodeWithText("Row 2").getUnclippedBoundsInRoot()
+        assertEquals((800.dp - SimtSpacing.x8).value, lastRow.bottom.value, 1f)
+    }
+
+    @Test
+    fun `a tall sheet that does not scroll stops at the limit`() {
+        setSheet(rows = 20, isScrollable = false, onSave = {})
+
+        val close = compose.onNodeWithContentDescription("Close").getUnclippedBoundsInRoot()
+        val save = compose.onNodeWithText("Save").getUnclippedBoundsInRoot()
+        assertEquals(closeTopAtLimit.value, close.top.value, 1f)
+        assertTrue("${save.bottom}", save.bottom <= 800.dp)
+    }
+
+    @Test
+    fun `a tall top sheet that does not scroll keeps its actions above the limit`() {
+        setSheet(edge = SheetEdge.Top, rows = 20, isScrollable = false, onSave = {})
+
+        val save = compose.onNodeWithText("Save").getUnclippedBoundsInRoot()
+        assertTrue("${save.bottom}", save.bottom <= 720.dp)
+    }
+
+    @Test
+    fun `a short sheet that scrolls keeps the full height`() {
+        setSheet()
+
+        val close = compose.onNodeWithContentDescription("Close").getUnclippedBoundsInRoot()
+        assertEquals(closeTopAtLimit.value, close.top.value, 1f)
     }
 
     @Test
