@@ -1,5 +1,6 @@
 package app.simt.ui.components.sheets
 
+import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,10 +16,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -27,6 +31,9 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.espresso.Espresso.pressBack
 import app.simt.ui.components.layout.AppTabItem
 import app.simt.ui.components.layout.AppTabPages
@@ -146,7 +153,7 @@ class SettingsBottomSheetTest {
     }
 
     @Test
-    fun aShortContentKeepsTheSheetAsLowAsWhenItScrolls() {
+    fun aShortContentKeepsTheSheetLowWithoutTheEndSpacingOfAScrollingOne() {
         var isScrollable by mutableStateOf(true)
         compose.setContent {
             MaterialTheme {
@@ -163,7 +170,36 @@ class SettingsBottomSheetTest {
         isScrollable = false
         compose.waitForIdle()
 
-        assertEquals(scrolling, tops())
+        // The end padding, the gap before the end spacer and the spacer.
+        val endSpacing = with(compose.density) { (32.dp + 20.dp + 8.dp).toPx() }
+        assertEquals(scrolling.map { it + endSpacing }, tops())
+    }
+
+    @Test
+    fun aFillingContentEndsAtTheNavigationBarInset() {
+        val navigationBar = 48
+        lateinit var window: View
+        compose.setContent {
+            MaterialTheme {
+                SettingsBottomSheet(title = "Settings", onDismiss = {}, isScrollable = false) {
+                    window = LocalView.current.rootView
+                    Box(modifier = Modifier.fillMaxSize().testTag("content"))
+                }
+            }
+        }
+
+        compose.runOnUiThread {
+            val insets =
+                WindowInsetsCompat
+                    .Builder()
+                    .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, navigationBar))
+                    .build()
+            ViewCompat.dispatchApplyWindowInsets(window, insets)
+        }
+        compose.waitForIdle()
+
+        val content = compose.onNodeWithTag("content").fetchSemanticsNode()
+        assertEquals((window.height - navigationBar).toFloat(), content.positionOnScreen.y + content.size.height)
     }
 
     @Test

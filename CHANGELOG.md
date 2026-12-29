@@ -5,7 +5,7 @@
 ### Added
 
 - `LockButton` takes a `contentDescription`, its tooltip and what a screen reader says, so a caller can name what is locked. The default stays "Lock" or "Unlock".
-- `SettingsBottomSheet` takes `isScrollable`. With `false` the header stays in place and the content gets the height left below it, so `AppTabPages` or another content that scrolls by itself can be used in the sheet.
+- `SettingsBottomSheet` takes `isScrollable`. With `false` the header stays in place and the content gets the height left below it, so `AppTabPages` or another content that scrolls by itself can be used in the sheet. Such a content reaches down to the navigation bar inset and brings its own end spacing.
 
 ### Changed
 

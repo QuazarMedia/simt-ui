@@ -54,6 +54,8 @@ private val BodySpacing = Arrangement.spacedBy(SimtSpacing.x20)
  * @param isScrollable `true` scrolls the header and the content together. `false` keeps the header
  *   in place and gives [content] the height left below it, to fill or to scroll by itself, as
  *   [app.simt.ui.components.layout.AppTabPages] does. The sheet stays as low as a short content.
+ *   The content reaches down to the navigation bar inset and brings its own end spacing, as it
+ *   brings its own scrolling.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -177,15 +179,19 @@ private fun SettingsSheetPanel(
                     orientation = Orientation.Vertical,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    SheetBody(modifier = Modifier.steadyVerticalScroll(bodyScrollState)) {
+                    SheetBody(
+                        modifier = Modifier.steadyVerticalScroll(bodyScrollState),
+                        bottomPadding = SimtSpacing.x32,
+                    ) {
                         header()
                         content()
+                        Spacer(modifier = Modifier.height(SimtSpacing.x8))
                     }
                 }
             } else {
                 SheetBody {
                     header()
-                    // Weighted, so it is measured last and gets what the header and the end spacing leave.
+                    // Weighted, so it gets no more than the header leaves.
                     Column(
                         modifier = Modifier.weight(1f, fill = false),
                         verticalArrangement = BodySpacing,
@@ -200,6 +206,7 @@ private fun SettingsSheetPanel(
 @Composable
 private fun SheetBody(
     modifier: Modifier = Modifier,
+    bottomPadding: Dp = 0.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -208,12 +215,11 @@ private fun SheetBody(
                 .fillMaxWidth()
                 .then(modifier)
                 .padding(horizontal = SimtSpacing.x24)
-                .padding(top = SimtSpacing.x16, bottom = SimtSpacing.x32)
+                .padding(top = SimtSpacing.x16, bottom = bottomPadding)
                 .navigationBarsPadding(),
         verticalArrangement = BodySpacing,
     ) {
         content()
-        Spacer(modifier = Modifier.height(SimtSpacing.x8))
     }
 }
 
