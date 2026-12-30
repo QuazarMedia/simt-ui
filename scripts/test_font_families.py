@@ -1,5 +1,6 @@
 """Behavior tests for the family records and the drawings a family replaces."""
 
+from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
@@ -15,6 +16,7 @@ try:
     import latin
     import latin_lower
     from arabic_base import A
+    from geom import bbox
     from latin_base import B
     from outline import finalize
 except ImportError:
@@ -80,6 +82,20 @@ class ReplacedDrawingTests(unittest.TestCase):
             self.assertEqual(contours(pen, lean), 1)
             self.assertEqual(contours(pen, lean, *other), 1)
             self.assertEqual(contours(pen, lean, *side), 2)   # closed: a ring and its counter
+
+    def test_a_hamza_inside_a_letter_is_sized_apart_from_one_over_it(self):
+        def height(over, size=None):
+            design = replace(self.params["design"], arabic_hamza=over)
+            a = A(dict(self.params, design=design))
+            a.hamza(0, 0, size=size)
+            _, y0, _, y1 = bbox(a.c)
+            return y1 - y0
+
+        plain = height(1.0)
+        for larger in (height(1.5), height(1.0, size=1.5)):
+            self.assertGreater(larger, 1.35 * plain)
+            self.assertLess(larger, 1.5 * plain)   # the pen grows less
+        self.assertEqual(height(1.5, size=1.0), plain)
 
     def test_arabic_drawings_are_replaced_by_name(self):
         own = arabic_build.drawings({"meem_family": latin_lower.g_o})

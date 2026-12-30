@@ -642,14 +642,41 @@ def head_opening(piece: list[Point]) -> float:
     return max((b - a for a, b in zip(ys[1::2], ys[2::2])), default=0.0)
 
 
+def smallest_piece(glyphset: GlyphSet, name: str) -> list[Point]:
+    """The smallest separate piece of ink: the hamza of a letter or a mark."""
+    return min(outer_contours(glyphset, name), key=lambda c: abs(signed_area(c)))
+
+
+def hamza_names(glyphset: GlyphSet) -> tuple[list[str], list[str]]:
+    """The glyphs with a small hamza over or under a letter, and those with one
+    inside: kaf, and yeh where it is a bowl."""
+    carriers = ("uni0623", "uni0624", "uni0625", "uni0644_uni0623", "uni0644_uni0625")
+    return (["uni0654", "uni0655", "uni0626.init", "uni0626.medi", *forms_of(glyphset, carriers)],
+            ["uni0643", "uni0643.fina", "uni0626", "uni0626.fina"])
+
+
+def check_hamza_size(glyphset: GlyphSet, style: str, family: Family) -> None:
+    """Every small hamza is as tall, against the alef, as the family's record
+    asks of one over or under a letter, or inside one."""
+    over, inside = hamza_names(glyphset)
+    _, y0, _, y1 = bounds(glyphset, "uni0627")
+    small = []
+    for names, share in ((over, family.design.arabic_hamza_least),
+                         (inside, family.design.arabic_inside_hamza_least)):
+        least = share * (y1 - y0)
+        for name in names:
+            ys = [y for _, y in smallest_piece(glyphset, name)]
+            if max(ys) - min(ys) < least:
+                small.append(f"{name} {max(ys) - min(ys):.0f}/{least:.0f}")
+    check(f"{style} hamzas on letters have the family's size", not small, ", ".join(small))
+
+
 def check_open_heads(glyphset: GlyphSet, style: str) -> None:
     """The small shapes that fill first: the hamza on a letter keeps an
     opening in its head, and the head of a joined ain or ghain a counter."""
     shut = []
-    for name in ("uni0654", "uni0655", *forms_of(glyphset, ("uni0623", "uni0624", "uni0625", "uni0626")),
-                 "uni0643", "uni0643.fina"):
-        mark = min(outer_contours(glyphset, name), key=lambda c: abs(signed_area(c)))
-        opening = head_opening(mark)
+    for name in [n for names in hamza_names(glyphset) for n in names]:
+        opening = head_opening(smallest_piece(glyphset, name))
         if opening < HAMZA_OPENING:
             shut.append(f"{name} {opening:.0f}")
     check(f"{style} small hamzas keep their heads open by {HAMZA_OPENING}", not shut, ", ".join(shut))
@@ -712,6 +739,7 @@ def check_weight(built: BuiltWeight, style: str, family: Family) -> None:
     check_kerning(font, glyphset, style, path)
     check_arabic_joins(font, glyphset, style)
     check_arabic_marks(font, glyphset, style)
+    check_hamza_size(glyphset, style, family)
     check_open_heads(glyphset, style)
     check_arabic_digits(font, glyphset, style, family)
 

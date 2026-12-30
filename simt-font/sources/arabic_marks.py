@@ -86,11 +86,12 @@ def mark_glyphs(P: Params, damma_ratio: float = 1.0) -> list[Glyph]:
     mk("uni0651", 0x651, a, "top", 60 + w)                       # shadda
 
     a, w = pen()
+    rise = 0.8 * 140 * a.design.arabic_hamza                     # a hamza mark's height
     a.hamza(0, 0, s=0.8)
-    mk("uni0654", 0x654, a, "top", 0.8 * 140 + w / 2)            # hamza above
+    mk("uni0654", 0x654, a, "top", rise + w / 2)                 # hamza above
     a, w = pen()
-    a.hamza(0, -0.8 * 140 - w / 2, s=0.8)
-    mk("uni0655", 0x655, a, "bottom", 0.8 * 140 + w / 2)         # hamza below
+    a.hamza(0, -rise - w / 2, s=0.8)
+    mk("uni0655", 0x655, a, "bottom", rise + w / 2)              # hamza below
     a, w = pen()
     a.madda(0, w / 2)
     mk("uni0653", 0x653, a, "top", 60 + w)                       # madda

@@ -14,7 +14,7 @@ import math
 from collections.abc import Callable, Mapping
 from typing import Optional
 
-from arabic_base import BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A
+from arabic_base import BOWL, HAMZA_CREST, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A
 from geom import Cap
 from latin_base import Glyph, oval_arc_path
 
@@ -149,11 +149,12 @@ def yeh_family(P: Params, name: str, uni: int, n_joined: int = 2, n_alone: int =
         if n_alone:
             a.dots(n_alone, xm + 20, YEH, below=True, gap=60)
         if hamza:
-            # alone, in the lap between the bowl's tip and the S head; over the bowl at the end
+            # in the lap before the S head, or over the bowl; a larger one stands a little higher
+            size, larger = a.design.arabic_yeh_hamza, a.design.arabic_yeh_hamza - 1
             if form == "isol":
-                a.hamza(xr - 225 - a.e * 0.5, h, s=0.76, w=0.52, gap=90)
+                a.hamza(xr - 225 - a.e * 0.5, h, s=0.76, w=0.52, gap=90 + 20 * larger, size=size)
             else:
-                a.hamza(xm - 16, h, s=0.76, w=0.52, gap=64)
+                a.hamza(xm - 16, h, s=0.76, w=0.52, gap=64 + 64 * larger, size=size)
         a.ax = xm + 20
         out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T", right)
     return out
@@ -669,7 +670,8 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.join(xs, right)
                 a.square_foot(xs)
             xm = xs * 0.44
-            a.hamza(xm, h, s=0.66, w=0.45, gap=92)
+            a.hamza(xm, h, s=0.66, w=0.45, gap=92 + 40 * (a.design.arabic_kaf_hamza - 1),
+                    size=a.design.arabic_kaf_hamza)
             a.ax = xm
         if not dots3:
             a.freeze()
@@ -710,11 +712,18 @@ def _alef_top(a: A, mark: Optional[str]) -> float:
     return a.alef if mark in ("hamza_above", "madda", "wasla") else a.tall
 
 
+# A hamza over alef goes no higher (centre line): its pen ends under the typographic ascender.
+HAMZA_CEILING = 948
+
+
 def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
     if mark == "hamza_above":
-        a.hamza(x + 8, a.alef, s=0.8, gap=88)
+        room = HAMZA_CEILING - a.alef * a.s - a.hamza_height(0.8)
+        a.hamza(x + 8 * a.design.arabic_hamza, a.alef, s=0.8, gap=min(88, room))
     elif mark == "hamza_below":
-        a.hamza(x + 8, 0, s=0.8, gap=-118 - 140 * 0.8 - a.e * 0.6)
+        # a larger hamza grows downward: its top stays where the first size put it
+        drop = HAMZA_CREST * 0.8 * (a.design.arabic_hamza - 1)
+        a.hamza(x + 8, 0, s=0.8, gap=-118 - 140 * 0.8 - a.e * 0.6 - drop)
     elif mark == "madda":
         a.madda(x, a.alef, gap=90, s=0.84)   # narrower: off the dots of the teeth beside it
     elif mark == "wasla":
