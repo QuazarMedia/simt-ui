@@ -35,6 +35,8 @@ ZONE_NEAR = 3
 # One advance for the operator block (+ - = x / < >), so comparisons and
 # arithmetic tabulate together.
 OPS_ADV = 580
+# Where an open orbit opens, degrees above the horizontal.
+ORBIT_MIDDLE = 52
 # The Regular stem, against which a weight's heft is measured.
 REG_W = 86
 
@@ -226,6 +228,16 @@ class B:
         h = w * self.ratio
         p = oval_arc_path(self.x(cx), cy, self.x(rx) - w / 2, ry - h / 2, a0, a1, k)
         self.stroke(p, w, start=start, end=end, profile=profile)
+
+    def orbit(self, cx: float, cy: float, rx: float, ry: float, gap: float,
+              middle: float = ORBIT_MIDDLE, k: float = ROUND_K, lean: int = 1) -> None:
+        """An `oval` that never closes: its line is left open for `gap` units
+        round the angle `middle`, both ends cut on the bearing (lean -1 mirrors
+        it, for Arabic)."""
+        half = math.degrees(gap / (rx + ry))
+        at = middle if lean > 0 else 180 - middle
+        cut = ("cut", lean * self.design.cut)
+        self.oval_arc(cx, cy, rx, ry, at + half, at + 360 - half, start=cut, end=cut, k=k)
 
     def dot(self, xc: float, yc: float, size: Optional[float] = None, lean: int = 1) -> None:
         """The nuqta: a parallelogram centred on (xc, yc), its top and bottom

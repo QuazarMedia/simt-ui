@@ -14,7 +14,9 @@ try:
     import arabic_build
     import latin
     import latin_lower
+    from arabic_base import A
     from latin_base import B
+    from outline import finalize
 except ImportError:
     latin = None
 
@@ -64,6 +66,20 @@ class ReplacedDrawingTests(unittest.TestCase):
     def test_a_drawing_must_return_the_glyph_it_replaces(self):
         with self.assertRaisesRegex(ValueError, "the drawing for n made o"):
             self.drawn({"n": latin_lower.g_o})
+
+    def test_an_orbit_opens_at_the_upper_right_and_mirrored_in_arabic(self):
+        def contours(pen, lean, *patch):
+            b = pen(self.params)
+            b.orbit(200, 200, 200, 200, 60, lean=lean)
+            if patch:
+                b.oval_arc(200, 200, 200, 200, *patch)
+            return len(finalize(b.c))
+
+        right, left = (0, 90), (90, 180)
+        for pen, lean, side, other in ((B, 1, right, left), (A, -1, left, right)):
+            self.assertEqual(contours(pen, lean), 1)
+            self.assertEqual(contours(pen, lean, *other), 1)
+            self.assertEqual(contours(pen, lean, *side), 2)   # closed: a ring and its counter
 
     def test_arabic_drawings_are_replaced_by_name(self):
         own = arabic_build.drawings({"meem_family": latin_lower.g_o})
