@@ -9,24 +9,18 @@ tail and keeps its point upright. Operators share one advance so they tabulate.
 import math
 
 from geom import Contour, _arc_segs, bbox, contour_from_segments, mirror_x, shift
-from latin_base import (ASC, B, CAP, CUT, OPS_ADV, OV, OVC, Glyph, X, centre, point_h, refit,
-                        rotated180, scaled)
+from latin_base import B, CAP, OPS_ADV, OV, OVC, Glyph, centre, refit, rotated180, scaled
 from latin_lower import bowl, g_a, g_o, s_path, vee
 from latin_upper import g_C, g_M, g_R, g_T
 
 MATH = 300            # centre of the operators
 DASH = 280            # centre of the hyphen and the dashes
-TOP, FOOT = ASC, -150  # brackets, parentheses and braces
+FOOT = -150           # the foot of brackets, parentheses and braces; they top at the ascender
 TAIL = 150            # how far a comma's tail falls below its dot
 
 
 def _wd(b):
     return b.W / b.sx
-
-
-def dot_y(d):
-    """Centre height at which a nuqta of size d stands on the baseline."""
-    return d * 0.5 + d * math.tan(math.radians(CUT)) / 2
 
 
 def small(P, fn, scale, weight=0.82):
@@ -61,7 +55,7 @@ def comma_at(b, x, y_base, turned=False):
     turned, the tail rises to the right instead, and the point's top falls
     away from it: rising, it would stand up beside the tail as a spike."""
     d = b.P["dot"]
-    h = point_h(d)
+    h = b.point_h(d)
     b.point(x, y_base, lean=-1 if turned else 1)
     xr = b.x(x) + d / 2
     yc = y_base + h / 2
@@ -85,14 +79,14 @@ def g_comma(P, name="comma", uni=0x2C, y=0):
 def g_colon(P):
     b = B(P)
     b.point(0, 0)
-    b.point(0, X - point_h(P["dot"]))
+    b.point(0, b.design.x_height - b.point_h(P["dot"]))
     return b.fit("colon", 0x3A, "S", "S")
 
 
 def g_semicolon(P):
     b = B(P)
     comma_at(b, 0, 0)
-    b.point(0, X - point_h(P["dot"]))
+    b.point(0, b.design.x_height - b.point_h(P["dot"]))
     return b.fit("semicolon", 0x3B, "S", "S")
 
 
@@ -107,14 +101,14 @@ def g_ellipsis(P):
 
 def g_periodcentered(P):
     b = B(P)
-    b.point(0, X / 2 + 20 - point_h(P["dot"]) / 2)
+    b.point(0, b.design.x_height / 2 + 20 - b.point_h(P["dot"]) / 2)
     return b.fit("periodcentered", 0xB7, "S", "S")
 
 
 def g_bullet(P):
     b = B(P)
     d = P["dot"] * 1.55
-    b.point(0, MATH - point_h(d) / 2, d)
+    b.point(0, MATH - b.point_h(d) / 2, d)
     return b.fit("bullet", 0x2022, "S", "S")
 
 
@@ -137,12 +131,12 @@ def g_question(P):
     return b.fit("question", 0x3F, "T", "O")
 
 
-def _turned(g, name, uni):
+def _turned(g, x_height, name, uni):
     """¡ and ¿: turned, so the dot stands at the x-height and the stroke falls
     below the baseline. The dot, drawn last, takes its place there upright."""
     x0, _, x1, _ = bbox(g.contours)
     point = g.contours[-1:]
-    g.contours = shift(rotated180(g.contours, (x0 + x1) / 2, CAP / 2), 0, -(CAP - X))
+    g.contours = shift(rotated180(g.contours, (x0 + x1) / 2, CAP / 2), 0, -(CAP - x_height))
     there, here = bbox(g.contours[-1:]), bbox(point)
     g.contours[-1:] = shift(point, there[0] - here[0], there[1] - here[1])
     g.name, g.uni = name, [uni]
@@ -150,11 +144,11 @@ def _turned(g, name, uni):
 
 
 def g_exclamdown(P):
-    return _turned(g_exclam(P), "exclamdown", 0xA1)
+    return _turned(g_exclam(P), P["design"].x_height, "exclamdown", 0xA1)
 
 
 def g_questiondown(P):
-    return _turned(g_question(P), "questiondown", 0xBF)
+    return _turned(g_question(P), P["design"].x_height, "questiondown", 0xBF)
 
 
 # ---------------------------------------------------------------- quotes
@@ -163,7 +157,7 @@ def _quotes(P, name, uni, n=1, turned=False, base=False):
     b = B(P)
     gap = P["dot"] / b.sx + 60
     # a comma whose dot, or whose rising tail, tops out at the cap height
-    foot = CAP - point_h(P["dot"]) - (TAIL if turned else 0)
+    foot = CAP - b.point_h(P["dot"]) - (TAIL if turned else 0)
     for i in range(n):
         comma_at(b, i * gap, foot, turned)
     if base:
@@ -280,8 +274,9 @@ def g_underscore(P):
 
 def g_paren(P, name="parenleft", uni=0x28, flip=False):
     b = B(P)
-    mid = (TOP + FOOT) / 2
-    p = b.spline([(130, TOP, -116), (0, mid, -90), (130, FOOT, -64)], 1.0)
+    top = b.design.ascender
+    mid = (top + FOOT) / 2
+    p = b.spline([(130, top, -116), (0, mid, -90), (130, FOOT, -64)], 1.0)
     b.stroke(p, start=("cut", 0), end=("cut", 0),
              profile=[(0.0, 0.78), (0.5, 1.0), (1.0, 0.78)])
     if flip:
@@ -296,8 +291,9 @@ def g_parenright(P):
 def g_bracket(P, name="bracketleft", uni=0x5B, flip=False):
     b = B(P)
     W, H = _wd(b), b.H
-    b.stem(W / 2, FOOT, TOP)
-    b.bar(0, 200, TOP - H)
+    top = b.design.ascender
+    b.stem(W / 2, FOOT, top)
+    b.bar(0, 200, top - H)
     b.bar(0, 200, FOOT)
     if flip:
         b.c = mirror_x(b.c, 0)
@@ -311,10 +307,10 @@ def g_bracketright(P):
 def g_brace(P, name="braceleft", uni=0x7B, flip=False):
     b = B(P)
     H = b.H
-    mid = (TOP + FOOT) / 2
+    mid = (b.design.ascender + FOOT) / 2
     xr, xm, xl = 230, 120, 0
     r = 70
-    top, bot = TOP - H / 2, FOOT + H / 2
+    top, bot = b.design.ascender - H / 2, FOOT + H / 2
     for sgn, end in ((1, top), (-1, bot)):
         p = b.path((xr, end)).L((xm + r, end))
         p.C((xm + r * 0.45, end), (xm, end - sgn * r * 0.55), (xm, end - sgn * r))
@@ -333,9 +329,10 @@ def g_braceright(P):
 
 def g_slash(P, name="slash", uni=0x2F, back=False):
     b = B(P)
-    p0, p1 = (0, FOOT + 20), (330, TOP - 20)
+    top = b.design.ascender - 20
+    p0, p1 = (0, FOOT + 20), (330, top)
     if back:
-        p0, p1 = (330, FOOT + 20), (0, TOP - 20)
+        p0, p1 = (330, FOOT + 20), (0, top)
     b.diag(p0, p1, b.W * 0.92)
     return b.fit(name, uni, 10, 10)
 
@@ -346,7 +343,7 @@ def g_backslash(P):
 
 def g_bar(P):
     b = B(P)
-    b.stem(0, -200, TOP, w=b.W * 0.9)
+    b.stem(0, -200, b.design.ascender, w=b.W * 0.9)
     return b.fit("bar", 0x7C, "S", "S")
 
 
@@ -395,7 +392,7 @@ def g_divide(P):
     _hbar(b, MATH)
     gap = b.H / 2 + 50
     b.point(290, MATH + gap)
-    b.point(290, MATH - gap - point_h(d))
+    b.point(290, MATH - gap - b.point_h(d))
     return _ops(b, "divide", 0xF7)
 
 
@@ -521,8 +518,9 @@ def g_dollar(P):
 def g_cent(P):
     b = B(P)
     rx = 228
-    b.oval_arc(rx, X / 2 + 60, rx, X / 2 + OV, 46, 316, start=("tilt", 14), end=("tilt", -14))
-    b.stem(rx + 10, -40, X + 160, w=b.W * 0.82)
+    x = b.design.x_height
+    b.oval_arc(rx, x / 2 + 60, rx, x / 2 + OV, 46, 316, start=("tilt", 14), end=("tilt", -14))
+    b.stem(rx + 10, -40, x + 160, w=b.W * 0.82)
     return b.fit("cent", 0xA2, "O", "T")
 
 

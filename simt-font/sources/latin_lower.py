@@ -8,15 +8,12 @@ descender flat and fine (g j y).
 import math
 
 from geom import bbox, meet, poly
-from latin_base import ASC, B, DESC, OV, ROUND_K, X, oval_arc_path, rotated180
+from latin_base import B, OV, ROUND_K, oval_arc_path, rotated180
 
 
 # Centre-to-centre distance between the stems of n, and of each m arch.
 N_SPAN = 334
 M_SPAN = 296
-# Where an arch or a bowl leaves its stem, and how thin it is there.
-JOIN_SCALE = 0.4
-ARCH_FROM = X - 205
 
 
 def _wd(b):
@@ -24,18 +21,24 @@ def _wd(b):
     return b.W / b.sx
 
 
+def _arch_from(b):
+    """The height at which an arch leaves its stem."""
+    return b.design.x_height - 205
+
+
 def arch(b, xl, xr, leg=True, end=None, end_cap="butt"):
     """The n arch: leaves the stem centred on xl thinly, crests just right of
     the middle, and runs down the stem at xr (or stops at `end`)."""
     W = _wd(b)
-    yA = X + OV - b.H / 2
-    s = (xl + W * 0.12, ARCH_FROM)
+    x = b.design.x_height
+    yA = x + OV - b.H / 2
+    s = (xl + W * 0.12, _arch_from(b))
     xm = xl + (xr - xl) * 0.5 + 10
 
     def line(leg, end):
         p = b.path(s).C((s[0] + 6, s[1] + 105), (xm - (xm - s[0]) * 0.62, yA), (xm, yA))
         if end is None:
-            yR = X - 215
+            yR = x - 215
             p.C((xm + (xr - xm) * 0.6, yA), (xr, yR + (yA - yR) * 0.6), (xr, yR))
             return p.L((xr, 0)) if leg else p
         ex, ey = end
@@ -44,13 +47,14 @@ def arch(b, xl, xr, leg=True, end=None, end_cap="butt"):
     # the pen reaches its full width as far from the stem as in n, however
     # short the arch: any sooner and the crotch under it bulges
     full = 0.24 * line(True, None).length() / p.length()
-    b.stroke(p, start="butt", end=end_cap, profile=[(0.0, JOIN_SCALE), (full, 1.0)])
+    b.stroke(p, start="butt", end=end_cap, profile=[(0.0, b.design.join_pen), (full, 1.0)])
 
 
 def g_n(P, name="n", uni=0x6E, asc=False):
     b = B(P)
     xl = _wd(b) / 2
-    b.stem(xl, 0, (ASC if asc else X) + 6, top="cut")
+    top = b.design.ascender if asc else b.design.x_height
+    b.stem(xl, 0, top + 6, top="cut")
     arch(b, xl, xl + N_SPAN)
     return b.fit(name, uni, "S", "S")
 
@@ -62,7 +66,7 @@ def g_h(P):
 def g_m(P):
     b = B(P)
     xl = _wd(b) / 2
-    b.stem(xl, 0, X + 6, top="cut")
+    b.stem(xl, 0, b.design.x_height + 6, top="cut")
     arch(b, xl, xl + M_SPAN)
     arch(b, xl + M_SPAN, xl + 2 * M_SPAN)
     return b.fit("m", 0x6D, "S", "S")
@@ -70,10 +74,11 @@ def g_m(P):
 
 def g_r(P):
     b = B(P)
+    x = b.design.x_height
     xl = _wd(b) / 2
-    b.stem(xl, 0, X + 6, top="cut")
+    b.stem(xl, 0, x + 6, top="cut")
     # n's shoulder, cut short: the same crest and the same notch at the stem
-    arch(b, xl, xl + N_SPAN, end=(xl + 260, X - 70), end_cap=("tilt", -12))
+    arch(b, xl, xl + N_SPAN, end=(xl + 260, x - 70), end_cap=("tilt", -12))
     return b.fit("r", 0x72, "S", "T")
 
 
@@ -84,9 +89,10 @@ def g_u(P):
     xr = xl + N_SPAN
     t = B(P)
     arch(t, xl, xr, leg=False)
-    b.c += _turned(t.c, b.x((xl + xr) / 2), X / 2)
-    b.stem(xr, 0, X + 6, top="cut")
-    b.stem(xl, X - ARCH_FROM - 30, X + 6, top="cut")
+    x = b.design.x_height
+    b.c += _turned(t.c, b.x((xl + xr) / 2), x / 2)
+    b.stem(xr, 0, x + 6, top="cut")
+    b.stem(xl, x - _arch_from(b) - 30, x + 6, top="cut")
     return b.fit("u", 0x75, "S", "S")
 
 
@@ -97,9 +103,10 @@ def _turned(contours, cx, cy):
 def g_i(P, dotted=True, name="i", uni=0x69):
     b = B(P)
     xl = _wd(b) / 2
-    b.stem(xl, 0, X + 6, top="cut")
+    x = b.design.x_height
+    b.stem(xl, 0, x + 6, top="cut")
     if dotted:
-        b.dot(xl, X + 160)
+        b.dot(xl, x + 160)
     return b.fit(name, uni, "S", "S")
 
 
@@ -107,11 +114,11 @@ def g_dotless(P):
     return g_i(P, False, "dotlessi", 0x131)
 
 
-def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10, w=None):
+def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None):
     """A descender: down the stem at x, round into a flat run that tapers to
     a fine tip at x_tip. The same ending as an Arabic final. w: the stem's
     width, when it is not the nib's."""
-    yb = depth + b.H / 2
+    yb = (b.design.descender if depth is None else depth) + b.H / 2
     r = min(150, abs(x - x_tip) * 0.55)
     p = b.path((x, y_from)).L((x, yb + r))
     sgn = -1 if x_tip < x else 1
@@ -119,17 +126,18 @@ def horizon_tail(b, x, y_from, x_tip, depth=DESC, rise=10, w=None):
     p.C((x + sgn * (r + (abs(x_tip - x) - r) * 0.5), yb), (x_tip - sgn * 20, yb + rise * 0.4), (x_tip, yb + rise))
     # a light pen thins only past the straight, whose edge would bow a unit
     thins = max(0.6, (y_from - yb - r) / p.length()) if b.heft < 0 else 0.6
-    b.stroke(p, w, profile=[(0.0, 1.0), (thins, 1.0), (1.0, 0.42)])
+    b.stroke(p, w, profile=[(0.0, 1.0), (thins, 1.0), (1.0, b.design.tail_tip_pen)])
 
 
 def g_j(P, dotted=True, name="j", uni=0x6A):
     b = B(P)
     W = _wd(b)
     xl = 170
-    b.stem(xl, X - 60, X + 6, top="cut")
-    horizon_tail(b, xl, X - 40, xl - 190)
+    x = b.design.x_height
+    b.stem(xl, x - 60, x + 6, top="cut")
+    horizon_tail(b, xl, x - 40, xl - 190)
     if dotted:
-        b.dot(xl, X + 160)
+        b.dot(xl, x + 160)
     # The column (stem and dot) is spaced like the i, not from the tail's
     # tip: fitted to the tip, the j left the tail's whole reach open before
     # its stem. The tail tucks under the letter before it instead, below the
@@ -151,14 +159,14 @@ def foot(b, x, y_top, x_end, y_end=None, top="cut"):
     p = b.path((x, y_top)).L((x, yb + r))
     p.C((x, yb + r * 0.4), (x + r * 0.42, yb), (x + r, yb))
     p.C((x_end - 40, yb), (x_end - 12, y_end - 3), (x_end, y_end))
-    b.stroke(p, end=("tilt", 10), profile=[(0.0, 1.0), (0.75, 1.0), (1.0, 0.78)])
+    b.stroke(p, end=("tilt", 10), profile=[(0.0, 1.0), (0.75, 1.0), (1.0, b.design.foot_tip_pen)])
 
 
 def g_l(P):
     b = B(P)
     xl = _wd(b) / 2
-    b.stem(xl, 200, ASC + 6, top="cut")
-    foot(b, xl, 260, xl + 175)
+    b.stem(xl, 200, b.design.ascender + 6, top="cut")
+    foot(b, xl, 260, xl + b.design.l_foot_reach)
     return b.fit("l", 0x6C, "S", "T")
 
 
@@ -166,20 +174,21 @@ def g_t(P):
     b = B(P)
     xl = 120
     b.stem(xl, 200, 660, top="cut")
-    foot(b, xl, 260, xl + 195)
-    b.bar(xl - 118, xl + 172, X - b.H)
+    foot(b, xl, 260, xl + b.design.t_foot_reach)
+    b.bar(xl - 118, xl + 172, b.design.x_height - b.H)
     return b.fit("t", 0x74, "T", "T")
 
 
 def g_f(P):
     b = B(P)
     xl = 122
-    yt = ASC + OV - b.H / 2
-    p = b.path((xl, 0)).L((xl, ASC - 190))
-    p.C((xl, ASC - 70), (xl + 50, yt), (xl + 130, yt))
+    asc = b.design.ascender
+    yt = asc + OV - b.H / 2
+    p = b.path((xl, 0)).L((xl, asc - 190))
+    p.C((xl, asc - 70), (xl + 50, yt), (xl + 130, yt))
     p.C((xl + 175, yt), (xl + 205, yt - 8), (xl + 226, yt - 26))
     b.stroke(p, end=("tilt", -12))
-    b.bar(xl - 120, xl + 172, X - b.H)
+    b.bar(xl - 120, xl + 172, b.design.x_height - b.H)
     # The crossbar spaces the f, not the hook: fitted to the hook, the f left
     # the hook's whole reach open beside its stem, a hole after every f.
     # Three fifths of the hook hang over the next letter instead, which ends
@@ -192,7 +201,7 @@ def g_f(P):
 
 # ---------------------------------------------------------------- bowls
 
-def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None,
+def bowl(b, xs, toward, top=None, bottom=0, width=338, join_top=None, join_bot=None,
          thin_top=True, thin_bot=True, flush_top=False, w=None):
     """A bowl that leaves the stem centred on xs and returns to it.
 
@@ -202,7 +211,10 @@ def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None
     that stops at the overshoot (flat, or cut so the cut runs on into the
     bowl), one corner instead of a join a few units under the stem's top.
     w: the nib width (font units), when it is not the weight's.
+    top: the bowl's top, the x-height unless given.
     """
+    top = b.design.x_height if top is None else top
+    join_pen = b.design.join_pen
     W = (w or b.W) / b.sx
     sgn = -1 if toward == "L" else 1
     h = (w or b.W) * b.ratio
@@ -230,8 +242,8 @@ def bowl(b, xs, toward, top=X, bottom=0, width=338, join_top=None, join_bot=None
     # a flush top starts without its join, so the rest of the line is shorter:
     # the pen still thins over the same length at the foot
     foot = 0.79 if flush_top else 0.83
-    prof = [(0.0, JOIN_SCALE if thin_top else 1.0), (0.17, 1.0), (foot, 1.0),
-            (1.0, JOIN_SCALE if thin_bot else 1.0)]
+    prof = [(0.0, join_pen if thin_top else 1.0), (0.17, 1.0), (foot, 1.0),
+            (1.0, join_pen if thin_bot else 1.0)]
     b.stroke(p, w, profile=prof)
 
 
@@ -240,9 +252,9 @@ def g_d(P, name="d", uni=0x64, desc=False):
     W = _wd(b)
     xs = 338
     if desc:
-        b.stem(xs, DESC, X + OV)
+        b.stem(xs, b.design.descender, b.design.x_height + OV)
     else:
-        b.stem(xs, 0, ASC + 6, top="cut")
+        b.stem(xs, 0, b.design.ascender + 6, top="cut")
     bowl(b, xs, "L", flush_top=desc)
     return b.fit(name, uni, "O", "S")
 
@@ -255,9 +267,9 @@ def g_b(P, name="b", uni=0x62, desc=False):
     b = B(P)
     xs = _wd(b) / 2
     if desc:
-        b.stem(xs, DESC, X + OV, top="cut")
+        b.stem(xs, b.design.descender, b.design.x_height + OV, top="cut")
     else:
-        b.stem(xs, 0, ASC + 6, top="cut")
+        b.stem(xs, 0, b.design.ascender + 6, top="cut")
     bowl(b, xs, "R", flush_top=desc)
     return b.fit(name, uni, "S", "O")
 
@@ -271,7 +283,7 @@ def g_g(P):
     W = _wd(b)
     xs = 338
     bowl(b, xs, "L", join_bot=120, flush_top=True)
-    horizon_tail(b, xs, X + OV, xs - 300, rise=14)
+    horizon_tail(b, xs, b.design.x_height + OV, xs - b.design.g_tail_reach, rise=b.design.g_tail_rise)
     return b.fit("g", 0x67, "O", "S")
 
 
@@ -281,12 +293,13 @@ def g_a(P):
     H = b.H
     xs = 342                        # stem centre
     xl = W / 2                      # bowl's left side, centre line
-    yA = X + OV - H / 2
+    x = b.design.x_height
+    yA = x + OV - H / 2
     yb = -OV + H / 2
     # the top arch: a terminal at the upper left, over the crest, down the stem
-    yt = X * 0.56 - (H - 72) * 0.6          # bowl top, lower as the weight grows
-    yterm = X - 120 + (H - 72) * 0.3        # terminal, clear of the bowl in every weight
-    p = b.spline([(xl + 26, yterm, 58), (xl + 150, yA, 0), (xs, X - 175, -90)], 1.05)
+    yt = x * 0.56 - (H - 72) * 0.6          # bowl top, lower as the weight grows
+    yterm = x - 120 + (H - 72) * 0.3        # terminal, clear of the bowl in every weight
+    p = b.spline([(xl + 26, yterm, 58), (xl + 150, yA, 0), (xs, x - 175, -90)], 1.05)
     p.L((xs, 0))
     b.stroke(p, start=("tilt", 10))
     # the bowl: out of the stem along its top, round the left, back up thinly
@@ -294,37 +307,41 @@ def g_a(P):
                   (xs - W * 0.14, 125, 72)], 1.08)
     # a heavy pen thins only once it rises to the stem, or the counter's floor dips
     thins = 0.92 if b.heft > 0.4 else 0.8
-    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0), (1.0, JOIN_SCALE)])
+    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0), (1.0, b.design.join_pen)])
     return b.fit("a", 0x61, "O", "S")
 
 
 # ---------------------------------------------------------------- ovals
 
 O_RX = 241          # half the o's ink width (Regular design units)
-O_RY = X / 2 + OV
+
+
+def o_ry(b):
+    """Half the o's ink height."""
+    return b.design.x_height / 2 + OV
 
 
 def g_o(P):
     b = B(P)
-    b.oval(O_RX, X / 2, O_RX, O_RY)
+    b.oval(O_RX, b.design.x_height / 2, O_RX, o_ry(b))
     return b.fit("o", 0x6F, "O", "O")
 
 
 def g_c(P):
     b = B(P)
     rx = O_RX - 12
-    b.oval_arc(rx, X / 2, rx, O_RY, 46, 316, start=("tilt", 14), end=("tilt", -14))
+    b.oval_arc(rx, b.design.x_height / 2, rx, o_ry(b), 46, 316, start=("tilt", 14), end=("tilt", -14))
     return b.fit("c", 0x63, "O", "T")
 
 
 def _angle_at_y(b, rx, ry, y):
     """The angle (below the east point) at which the centre line of a bowl
-    `oval_arc(rx, X/2, rx, ry, ...)` passes through height y."""
+    `oval_arc(rx, x-height/2, rx, ry, ...)` passes through height y."""
     w, h = b.W, b.H
     lo, hi = -60.0, 0.0
     for _ in range(60):
         mid = (lo + hi) / 2
-        p = oval_arc_path(b.x(rx), X / 2, b.x(rx) - w / 2, ry - h / 2, mid, mid + 1, ROUND_K)
+        p = oval_arc_path(b.x(rx), b.design.x_height / 2, b.x(rx) - w / 2, ry - h / 2, mid, mid + 1, ROUND_K)
         lo, hi = (mid, hi) if p.start[1] < y else (lo, mid)
     return (lo + hi) / 2
 
@@ -333,11 +350,12 @@ def g_e(P):
     b = B(P)
     rx = O_RX - 4
     H = b.H * 0.94
-    yb = X / 2 + 12 - H / 2
+    mid = b.design.x_height / 2
+    yb = mid + 12 - H / 2
     # the bowl starts cut level with the bar's underside, so the right side
     # is one curve down to one corner, and the bar ends inside the stroke
-    a0 = _angle_at_y(b, rx, O_RY, yb)
-    b.oval_arc(rx, X / 2, rx, O_RY, a0, 318, start=("cut", 0), end=("tilt", -14))
+    a0 = _angle_at_y(b, rx, o_ry(b), yb)
+    b.oval_arc(rx, mid, rx, o_ry(b), a0, 318, start=("cut", 0), end=("tilt", -14))
     b.bar(_wd(b) / 2, 2 * rx - _wd(b) / 2, yb, H)
     return b.fit("e", 0x65, "O", "T")
 
@@ -364,7 +382,7 @@ def s_path(b, x0, x1, top, bottom, ov=OV):
 
 def g_s(P):
     b = B(P)
-    b.stroke(s_path(b, 0, 392, X, 0), start=("tilt", 12), end=("tilt", -12))
+    b.stroke(s_path(b, 0, 392, b.design.x_height, 0), start=("tilt", 12), end=("tilt", -12))
     return b.fit("s", 0x73, "O", "O")
 
 
@@ -407,15 +425,16 @@ def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None, top_l=None, top_r=None,
 
 def g_v(P):
     b = B(P)
-    vee(b, 0, 452, 226, X, 0)
+    vee(b, 0, 452, 226, b.design.x_height, 0)
     return b.fit("v", 0x76, "V", "V")
 
 
 def g_w(P):
     b = B(P)
     w = b.W * 0.9
-    vee(b, 0, 352, 176, X, 0, w=w)
-    vee(b, 352, 704, 528, X, 0, w=w)
+    x = b.design.x_height
+    vee(b, 0, 352, 176, x, 0, w=w)
+    vee(b, 352, 704, 528, x, 0, w=w)
     return b.fit("w", 0x77, "V", "V")
 
 
@@ -423,29 +442,31 @@ def g_y(P):
     b = B(P)
     w = b.W * 0.94
     xl, xr, xv = 0, 456, 228
+    x = b.design.x_height
     # left arm down to the right arm's outer edge on the baseline: the two
     # meet in a crotch, with no ledge of the left arm's foot showing
-    edge = xv - b.across(math.degrees(math.atan2(X, b.x(xr - xv))), w)
-    b.c += poly(*b.slant((xl, X), (edge, 0), w, bottom_edge=-1))
+    edge = xv - b.across(math.degrees(math.atan2(x, b.x(xr - xv))), w)
+    b.c += poly(*b.slant((xl, x), (edge, 0), w, bottom_edge=-1))
     # right arm straight on past the baseline, rounding into a horizon tail
-    dx = (xv - xr) / X                 # x per unit of drop along the arm
-    yb = DESC + b.H / 2
+    dx = (xv - xr) / x                 # x per unit of drop along the arm
+    yb = b.design.descender + b.H / 2
     yk = -95                           # where the arm starts to round off
-    xk = xr + dx * (X - yk) + 0
+    xk = xr + dx * (x - yk) + 0
     ang = math.degrees(math.atan2(-1, dx * b.sx))
-    p = b.path((xr, X)).L((xk, yk))
+    p = b.path((xr, x)).L((xk, yk))
     tail = b.spline([(xk, yk, ang), (xk - 120, yb, 180), (xk - 230, yb + 12, 174)], 1.0)
     p.segs += tail.segs
     p.cur = tail.cur
-    b.stroke(p, w, start=("cut", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, 0.42)])
+    b.stroke(p, w, start=("cut", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, b.design.tail_tip_pen)])
     return b.fit("y", 0x79, "V", "V")
 
 
 def g_x(P):
     b = B(P)
     w = b.W * 0.92
-    b.diag((0, X), (430, 0), w)
-    b.diag((430, X), (0, 0), w)
+    x = b.design.x_height
+    b.diag((0, x), (430, 0), w)
+    b.diag((430, x), (0, 0), w)
     return b.fit("x", 0x78, "V", "V")
 
 
@@ -454,10 +475,11 @@ def g_z(P):
     H = b.H
     w = b.W * 0.98
     x0, x1 = 0, 400
-    b.bar(x0 + 18, x1, X - H)
+    x = b.design.x_height
+    b.bar(x0 + 18, x1, x - H)
     b.bar(x0, x1, 0)
     # the diagonal's edges land on the bars' outer corners
-    b.c += poly(*b.slant((x1, X - H), (x0, H), w, top_edge=1, bottom_edge=-1))
+    b.c += poly(*b.slant((x1, x - H), (x0, H), w, top_edge=1, bottom_edge=-1))
     return b.fit("z", 0x7A, "T", "T")
 
 
@@ -465,15 +487,16 @@ def g_k(P):
     b = B(P)
     W = _wd(b)
     xs = W / 2
-    b.stem(xs, 0, ASC + 6, top="cut")
+    b.stem(xs, 0, b.design.ascender + 6, top="cut")
+    x = b.design.x_height
     w = b.W * 0.92
     # arm from the x-height to the stem, leg from the arm to the baseline
     # the arm runs on along its line to the stem's centre, so its end is
     # buried in the stem and its lower edge meets the stem in a clean crotch
-    run = (X - 175) / (330 - W * 0.25)
-    arm = b.path((xs + 330, X)).L((xs, 175 - W * 0.25 * run))
+    run = (x - 175) / (330 - W * 0.25)
+    arm = b.path((xs + 330, x)).L((xs, 175 - W * 0.25 * run))
     b.stroke(arm, w, start=("cut", 0))
-    jx, jy = xs + 330 - (330 - W * 0.25) * 0.48, X - (X - 175) * 0.48
+    jx, jy = xs + 330 - (330 - W * 0.25) * 0.48, x - (x - 175) * 0.48
     leg = b.path((jx, jy)).L((xs + 372, 0))
     b.stroke(leg, w, end=("cut", 0))
     return b.fit("k", 0x6B, "S", "V")

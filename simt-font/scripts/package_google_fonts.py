@@ -8,21 +8,18 @@ import re
 import shutil
 import sys
 
-
 MODULE = Path(__file__).resolve().parents[1]
-FONT_FILES = ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-SemiBold.ttf", "SimtFont-Bold.ttf")
+sys.path.insert(0, str(MODULE / "sources"))
+
+from families import family  # noqa: E402
+
+# Google Fonts takes Simt Font alone.
+FAMILY = family("SimtFont")
+FONT_FILES = tuple(f"{FAMILY.id}-{style}.ttf" for style in FAMILY.styles)
 ARTICLE_FILES = (
     MODULE / "google-fonts" / "article" / "ARTICLE.en_us.html",
     MODULE / "documentation" / "previews" / "latin-arabic-matched.png",
 )
-
-
-def font_version():
-    source = (MODULE / "sources" / "build.py").read_text()
-    match = re.search(r'^VERSION = "([0-9]+\.[0-9]+)"$', source, re.MULTILINE)
-    if not match:
-        raise ValueError("VERSION in sources/build.py must look like 1.000")
-    return match.group(1)
 
 
 def package(destination, commit, date_added, font_dir=None):
@@ -32,7 +29,7 @@ def package(destination, commit, date_added, font_dir=None):
         raise ValueError("date-added must look like YYYY-MM-DD")
     date.fromisoformat(date_added)
 
-    family_dir = destination / "ofl" / "simtfont"
+    family_dir = destination / "ofl" / FAMILY.id.lower()
     if family_dir.exists():
         raise ValueError(f"refusing to overwrite existing {family_dir}")
 
@@ -67,14 +64,13 @@ def main():
         family_dir = package(
             args.destination, args.commit, args.date_added, args.font_dir
         )
-        version = font_version()
     except (OSError, ValueError) as error:
         parser.exit(1, f"error: {error}\n")
 
     if args.github_output:
         with args.github_output.open("a") as output:
-            output.write(f"version={version}\n")
-    print(f"Packaged Simt Font {version} at {family_dir}")
+            output.write(f"version={FAMILY.version}\n")
+    print(f"Packaged {FAMILY.name} {FAMILY.version} at {family_dir}")
     return 0
 
 

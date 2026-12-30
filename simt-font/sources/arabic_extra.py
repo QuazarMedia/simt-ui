@@ -15,8 +15,8 @@ from arabic import FORMS, Forms, Params, form_name, form_uni, split_loop
 from arabic_base import BOWL, TOOTH, A
 from arabic_marks import DIGIT, DIGITW
 from geom import bbox, mirror_x, poly, shift
-from latin_base import CUT, B, Glyph, centre_ink, point_h
-from latin_signs import FOOT, TOP
+from latin_base import B, Glyph, centre_ink
+from latin_signs import FOOT
 
 DOTTED_CIRCLE = "uni25CC"
 
@@ -77,12 +77,12 @@ def yeh_barree(P: Params) -> Forms:
         if form == "isol":
             xr = 440 + a.e
             a.nodes([(xr - 150, TOOTH - h / 2, 188), (xl, 60, 270), (xl + 210, yb, 0), (xr, yb, 0)],
-                    start=("tilt", 0), end=("cut", 90 - CUT))
+                    start=("tilt", 0), end=("cut", 90 - a.design.cut))
             right: object = "T"
         else:
             right = 470 + a.e
             a.nodes([(right, h / 2, 180), (xl + 190, h / 2, 180), (xl, (h / 2 + yb) / 2, 270),
-                     (xl + 190, yb, 0), (right - 40, yb, 0)], end=("cut", 90 - CUT))
+                     (xl + 190, yb, 0), (right - 40, yb, 0)], end=("cut", 90 - a.design.cut))
         a.freeze()
         a.ax = 200 + a.e * 0.5
         out[form] = a.finish(form_name("uni06D2", form), form_uni(0x6D2, form), "O", right)
@@ -185,7 +185,7 @@ def arabic_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
         a = A(P, letters=False)
         d = a.d * 0.92
         a.line((0, 0), (300 + a.e, DIGIT), w=a.v * 0.9, start=("cut", 0), end=("cut", 0))
-        a.point(20, DIGIT - point_h(d), d)
+        a.point(20, DIGIT - a.point_h(d), d)
         x = 284 + a.e
         for i in range(below):
             a.point(x + i * d * 1.3, 0, d)
@@ -213,19 +213,21 @@ def arabic_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
     put("uni066D", 0x66D, a, sp["O"], sp["O"])
 
     a = A(P, letters=False)                           # Urdu full stop
-    a.line((0, a.h / 2), (210 + a.e * 0.5, a.h / 2), start=("cut", 90 - CUT), end=("cut", 90 - CUT))
+    slant = ("cut", 90 - a.design.cut)
+    a.line((0, a.h / 2), (210 + a.e * 0.5, a.h / 2), start=slant, end=slant)
     put("uni06D4", 0x6D4, a, sp["S"], sp["S"])
 
     for name, uni, flip in (("uniFD3E", 0xFD3E, False), ("uniFD3F", 0xFD3F, True)):
         # two arcs from one pair of points, and a full point at the back of the bow
         a = A(P, letters=False)
-        mid, e = (TOP + FOOT) / 2, a.e
+        high = a.design.ascender
+        mid, e = (high + FOOT) / 2, a.e
         tip = 210 + e
         for x, w in ((0.0, 0.74), (100 + e * 0.8, 0.5)):
             turn = 24 if x == 0 else 12
-            a.nodes([(tip, TOP, -90 - turn), (x, mid, -90), (tip, FOOT, -90 + turn)], w=a.small_pen(w),
+            a.nodes([(tip, high, -90 - turn), (x, mid, -90), (tip, FOOT, -90 + turn)], w=a.small_pen(w),
                     start=("cut", 0), end=("cut", 0))
-        a.point(-a.d * 0.5 - 44 - e * 0.4, mid - point_h(a.d * 0.7) / 2, a.d * 0.7)
+        a.point(-a.d * 0.5 - 44 - e * 0.4, mid - a.point_h(a.d * 0.7) / 2, a.d * 0.7)
         if flip:
             a.c = mirror_x(a.c, 0)
         put(name, uni, a, sp["O"], sp["O"])

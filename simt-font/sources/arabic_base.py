@@ -4,16 +4,17 @@ The Arabic is written with the Latin's elliptical nib, turned so its
 horizontals (the line Arabic is written along) are a little heavier than its
 verticals, where the Latin's are lighter: a line of mixed text keeps one
 colour. Every stroke that rises to an end is cut at the Latin's bearing,
-mirrored, so it stands high on the left, the way the script reads.
+mirrored, so it stands high on the left, the way the script reads. How much
+heavier, at what angle, and the sizes below are the family's (`Design`).
 
-The letters are drawn at 1/SCALE of their size, with the nib at 1/SCALE too,
-and set at SCALE: the letter grows and its strokes keep the Latin's weight.
-Set, a tooth stands at BODY, a little over the Latin x-height, and alef at the
-capital height: the short letters stand near the tall ones, and every short
-letter rises to the teeth, as El Messiri's do, so a line reads at small sizes.
-The drawing runs WIDE times wider than it stands. Below the baseline the drawing
-grows only by DEPTH, so bowls and tails widen with the letter but hang no
-lower than they were drawn.
+The letters are drawn at one scale under their size, with the nib at that
+scale too, and set at full size: the letter grows and its strokes keep the
+Latin's weight. Set, a tooth stands at the body height, a little over the
+Latin x-height, and alef at the capital height: the short letters stand near
+the tall ones, and every short letter rises to the teeth, as El Messiri's do,
+so a line reads at small sizes. The drawing runs wider than it stands. Below
+the baseline it grows only by DEPTH, so bowls and tails widen with the letter
+but hang no lower than they were drawn.
 
 Glyphs are drawn left to right. A joining form meets the letter before it at
 its right edge (x = advance) and the letter after it at x = 0, on one baseline
@@ -26,18 +27,10 @@ from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
 from geom import Cap, Path, Point, bbox, poly, shift, spline
-from latin_base import ASC, B, CAP, CUT, REG_W, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
+from latin_base import B, CAP, REG_W, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
-V_SCALE = 0.86   # vertical stroke, against the Latin stem
-RATIO = 1.08     # horizontal stroke over vertical stroke
-DOT = 0.9        # nuqta, against the Latin dot
 TOOTH = 360      # beh, noon and yeh teeth, as drawn: the height the short letters rise to
-BODY = 580       # where a tooth stands, in font units: 0.83 of alef
-SCALE = BODY / TOOTH  # drawing to font units
-DEPTH = 1.0      # drawing to font units under the baseline, where SCALE does not apply
-WIDE = 1.2       # the drawing's width against its height; the nib does not widen
-ALEF = CAP / SCALE  # kaf, tah, and alef under a hamza or madda, drawn to stand at the capital height
-TALL = (ASC + 6) / SCALE  # alef and lam, the tallest strokes: their high corner level with the Latin l's
+DEPTH = 1.0      # drawing to font units under the baseline, where the letters' scale does not apply
 SEEN = 300       # seen teeth, a little under beh's
 TIP = 230        # the rising tip that ends beh, feh and kaf
 HEAD = 345       # centre line of the hah head, its top just over the teeth
@@ -55,29 +48,35 @@ class A(B):
     """Arabic glyph builder: the Latin builder with the Arabic nib and no
     horizontal stretch, plus the join, bowl and nuqta helpers.
 
-    letters: draw at SCALE and WIDE. The harakat, digits and punctuation
-    are drawn at their size and width."""
+    letters: draw at the letters' scale and width. The harakat, digits and
+    punctuation are drawn at their size and width."""
 
     def __init__(self, P: Mapping[str, object], letters: bool = True) -> None:
         super().__init__(P)
         self.sx = 1.0
-        scale = SCALE if letters else 1.0
+        design = self.design
+        body_scale = design.arabic_body / TOOTH  # drawing to font units
+        scale = body_scale if letters else 1.0
         self.s = scale
-        self.wx = WIDE if letters else 1.0
+        self.wx = design.arabic_width if letters else 1.0
         self.k = DEPTH / scale              # what a depth keeps, drawn under the baseline
-        self.v = self.W = P["W"] * V_SCALE / scale
-        self.ratio = RATIO
-        self.h = self.H = self.v * RATIO
-        self.d = P["dot"] * DOT / scale
-        self.e = (P["W"] - 86) * V_SCALE / scale   # the extra room a bolder weight needs
+        self.v = self.W = P["W"] * design.arabic_vertical / scale
+        self.ratio = design.arabic_horizontal
+        self.h = self.H = self.v * self.ratio
+        self.d = P["dot"] * design.arabic_dot / scale
+        self.e = (P["W"] - REG_W) * design.arabic_vertical / scale   # the extra room a bolder weight needs
+        # kaf, tah, and alef under a hamza or madda, drawn to stand at the capital height
+        self.alef = CAP / body_scale
+        # alef and lam, the tallest strokes: their high corner level with the Latin l's
+        self.tall = (design.ascender + 6) / body_scale
         self.f = self.v * 0.9 + 16          # radius of a foot turning into the join
         self.ax: Optional[float] = None
         self.body: Optional[tuple[float, float, float, float]] = None
 
     # ------------------------------------------------------------ width and depth
     def pt(self, p: Point) -> Point:
-        """Where a point of the drawing goes: WIDE times further across, and
-        under the baseline only DEPTH of its depth, not SCALE. Paths and
+        """Where a point of the drawing goes: the letters' width times further
+        across, and under the baseline only DEPTH of its depth, unscaled. Paths and
         splines drawn with the pen's own methods pass through it."""
         return (p[0] * self.wx, p[1] * self.k if p[1] < 0 else p[1])
 
@@ -125,11 +124,11 @@ class A(B):
     @property
     def rise(self) -> Cap:
         """The cap of a stroke that rises to its end: the bearing, mirrored."""
-        return ("cut", -CUT)
+        return ("cut", -self.design.cut)
 
     def top(self, y: float) -> float:
         """Centre line height of a rising end whose high (left) corner is y."""
-        return y - self.v / 2 * math.tan(math.radians(CUT))
+        return y - self.v / 2 * math.tan(math.radians(self.design.cut))
 
     # ------------------------------------------------------------ strokes
     def join(self, x0: float, x1: float) -> None:
@@ -147,7 +146,7 @@ class A(B):
         """Upright from y0 to y1, its top cut at the mirrored bearing."""
         (xc, y0), (_, y1) = self.pt((xc, y0)), self.pt((xc, y1))
         a, b = xc - self.v / 2, xc + self.v / 2
-        self.c += poly((a, y0), (b, y0), (b, y1 - self.v * math.tan(math.radians(CUT))), (a, y1))
+        self.c += poly((a, y0), (b, y0), (b, y1 - self.v * math.tan(math.radians(self.design.cut))), (a, y1))
 
     def tooth(self, xc: float, top: float, exit: Optional[float] = None, toward: int = -1,
               back: bool = False) -> None:
@@ -239,7 +238,7 @@ class A(B):
         size: the nuqta's width, if not the weight's own."""
         d = size or self.d
         g = d * 0.3
-        s = d * math.tan(math.radians(CUT)) / 2
+        s = d * math.tan(math.radians(self.design.cut)) / 2
         sign = -1 if below else 1
         xc, y = self.pt((xc, y))
         y0 = y + sign * (gap / self.s + d / 2 + s)
@@ -280,7 +279,7 @@ class A(B):
         head = spline([(x + 50 * s, y + (142 + lift) * s, 165),
                        (x - 28 * s, y + (108 + lift / 3) * s, 268), (x + 44 * s, y + 62 * s, -72)])
         foot = Path((x + 44 * s, y + 62 * s)).L((x - 62 * s, y))
-        self.stroke(self.chain(head, foot), pen, start=("tilt", 0), end=("cut", -CUT))
+        self.stroke(self.chain(head, foot), pen, start=("tilt", 0), end=self.rise)
 
     def small_tah(self, x: float, y: float, gap: float = 0, s: float = 1.0) -> None:
         """The small tah of the Urdu retroflex letters: a flat loop with an
@@ -294,7 +293,7 @@ class A(B):
         self.c += closed_stroke(oval_path(x, y + ry, rx - w / 2, ry - h / 2, 0.64), w, self.ratio)
         a, b = x - rx * 0.42 - w / 2, x - rx * 0.42 + w / 2
         foot, top = y + 2 * ry - h, y + 226 * u
-        self.c += poly((a, foot), (b, foot), (b, top - w * math.tan(math.radians(CUT))), (a, top))
+        self.c += poly((a, foot), (b, foot), (b, top - w * math.tan(math.radians(self.design.cut))), (a, top))
 
     def wasla(self, x: float, y: float, gap: float = 0) -> None:
         """The wasla over an alef: a small sad's head, its loop to the right of
@@ -320,7 +319,7 @@ class A(B):
         u = 1 / self.s
         wave = spline([(x - 105 * u * s, y + 12 * u, 55), (x - 52 * u * s, y + 60 * u, 0),
                        (x + 52 * u * s, y, 0), (x + 105 * u * s, y + 48 * u, 55)])
-        self.stroke(wave, w, start=("cut", -CUT), end=("cut", -CUT))
+        self.stroke(wave, w, start=self.rise, end=self.rise)
 
     # ------------------------------------------------------------ placing
     def freeze(self) -> None:

@@ -27,6 +27,8 @@ Segment = tuple
 # A stroke end: "butt", "round", ("cut", degrees) or ("tilt", degrees).
 Cap = Union[str, tuple[str, float]]
 
+# How far a corner's point may stand from the centre line, in half widths;
+# past it the corner is drawn blunt.
 MITER_LIMIT = 1.6
 # Largest distance, in font units, between a fitted offset curve and the true
 # offset of the centre line.
@@ -478,7 +480,8 @@ def _cut_dir(cap, forward):
 
 def stroke(path: Path, w: float, w_end: Optional[float] = None, taper_from: float = 0.0,
            cap_start: Cap = "butt", cap_end: Cap = "butt", ratio: float = 1.0, angle: float = 0.0,
-           profile: Optional[Sequence[tuple[float, float]]] = None) -> list[Contour]:
+           profile: Optional[Sequence[tuple[float, float]]] = None,
+           miter_limit: float = MITER_LIMIT) -> list[Contour]:
     """Expand an open centre-line path into closed outlines.
 
     w: nib width, the thickness of a vertical stroke. ratio: the nib's height
@@ -487,7 +490,8 @@ def stroke(path: Path, w: float, w_end: Optional[float] = None, taper_from: floa
     the length. profile: [(fraction, scale), ...] eased width scale instead.
     cap_start / cap_end: 'butt', 'round', ('cut', degrees) for an end cut
     along a line at that angle from the horizontal, or ('tilt', degrees) for
-    a cut that many degrees off square to the stroke.
+    a cut that many degrees off square to the stroke. miter_limit: see
+    MITER_LIMIT; at 1 every corner is blunt.
     """
     nib = Nib(w, ratio, angle)
     segs = _split_at_extrema(path.segs)
@@ -577,7 +581,7 @@ def stroke(path: Path, w: float, w_end: Optional[float] = None, taper_from: floa
                 t = ((q2[0] - q1[0]) * d2[1] - (q2[1] - q1[1]) * d2[0]) / den
                 m = (q1[0] + d1[0] * t, q1[1] + d1[1] * t)
                 hw = max(math.hypot(*o1), math.hypot(*o2))
-                if 0 < t and math.dist(m, c) <= MITER_LIMIT * hw:
+                if 0 < t and math.dist(m, c) <= miter_limit * hw:
                     pts.append(m)
             pts.append(q2)
             out += poly(*pts)

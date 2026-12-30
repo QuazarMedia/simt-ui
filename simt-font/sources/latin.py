@@ -7,21 +7,25 @@ nuqtas, the acute and grave are wedges that thin toward the letter.
 """
 import unicodedata as _ud
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 
+from families import Design
 from geom import Contour, bbox, flatten, shift
-from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, ZONES, X, B, Glyph, point_h
+from latin_base import LATIN_CORE_CODEPOINTS, ZONE_NEAR, B, Glyph, zones
 from outline import finalize
 from latin_extended import EXTENDED
 from latin_figures import FIGURES
 from latin_lower import LOWER
-from latin_signs import SIGNS, comma_at, dot_y
+from latin_signs import SIGNS, comma_at
 from latin_upper import CW, UPPER
 
 # Air between a mark's ink and its base's advance on each side, and the gap
 # between a base's top and the mark above it.
 AIR = 10
 GAP = 56
+
+# A glyph's drawing: what a family's module gives in place of the shared one.
+Drawing = Callable[[Mapping[str, object]], Glyph]
 
 
 # ---------------------------------------------------------------- accents
@@ -45,11 +49,12 @@ def _grave(b):
 
 def _chevron(b, up=True):
     """The circumflex (the caron turned): a bolder weight spreads and raises
-    it, so the notch between its arms stays open."""
+    it, so the notch between its arms stays open. Its corner is blunt: a point
+    would reach the letter under a caron."""
     half, h = 80 + 24 * b.heft, 120 + 20 * b.heft
     y0, y1 = (0, h) if up else (h, 0)
     p = b.path((-half, y0)).L((0, y1)).L((half, y0))
-    b.stroke(p, b.light(0.84), start=("cut", 0), end=("cut", 0))
+    b.stroke(p, b.light(0.84), start=("cut", 0), end=("cut", 0), miter_limit=1.0)
 
 
 def _circ(b):
@@ -63,18 +68,18 @@ def _caron(b):
 def _caron_alt(b):
     """The vertical caron of ď ľ ť Ľ: a raised comma, its top at y=0."""
     d = b.P["dot"]
-    comma_at(b, 0, -point_h(d))
+    comma_at(b, 0, -b.point_h(d))
 
 
 def _dier(b):
     d = b.P["dot"] * 0.92
     gap = (d + 72) / 2 / b.sx
     for x in (-gap, gap):
-        b.dot(x, dot_y(d), d)
+        b.dot(x, b.dot_y(d), d)
 
 
 def _dot(b):
-    b.dot(0, dot_y(b.P["dot"]))
+    b.dot(0, b.dot_y(b.P["dot"]))
 
 
 def _ring(b):
@@ -137,7 +142,7 @@ def _comma(b):
     Q["dot"] = d
     c = B(Q)
     # clear of the round letters' overshoot below the baseline
-    comma_at(c, 0, -point_h(d) - 44)
+    comma_at(c, 0, -c.point_h(d) - 44)
     b.c += c.c
 
 
@@ -184,7 +189,7 @@ def spacing_accent(P, name, uni, fn):
     g = acc(P, name, uni, fn)
     bb = bbox(g.contours)
     below = name in ("cedilla", "ogonek")
-    g.contours = shift(g.contours, 60 - bb[0], 0 if below else X + GAP)
+    g.contours = shift(g.contours, 60 - bb[0], 0 if below else P["design"].x_height + GAP)
     g.adv = round(bb[2] - bb[0] + 120)
     g.kind = "base"
     return g
@@ -269,7 +274,7 @@ def stem_half(base: str, W: float) -> float:
     return W * (CW if base.isupper() else 1) / 2
 
 
-def _placement(bg, ag, base_char, base, W, accent):
+def _placement(bg, ag, base_char, base, P, accent):
     """Where a mark goes over (or under) a base, as (dx, dy)."""
     bx, ax = bbox(bg.contours), bbox(ag.contours)
     cx = (bx[0] + bx[2]) / 2
@@ -279,40 +284,57 @@ def _placement(bg, ag, base_char, base, W, accent):
     if base_char == "a" and accent not in BELOW:
         cx = bx[0] + (bx[2] - bx[0]) * 0.46
     elif base in STEM_CENTRED:
-        cx = bx[0] + stem_half(base, W)
+        cx = bx[0] + stem_half(base, P["W"])
     if accent == "caroncomb.alt":
         x = bx[2] + 34 - ax[0]
-        top = {"t": X + 120}.get(base_char, bx[3])
+        top = {"t": P["design"].x_height + 120}.get(base_char, bx[3])
         return round(x), round(top)
     if accent in BELOW:
         return round(cx), 0
     return round(cx), round(bx[3] + GAP)
 
 
-def _clear_of_zones(ag, dy):
-    """The mark's height nudged by a few units so that none of its points
-    lands just off a zone: on one, or clear of it."""
-    ys = {y for c in ag.contours for _, y, on in c.pts if on}
+def _clear_of_zones(ink: Sequence[Contour], dy: int, design: Design) -> int:
+    """A mark's height nudged by a few units so that none of its points lands
+    just off a zone: on one, or clear of it."""
+    ys = {y for c in ink for _, y, on in c.pts if on}
+    heights = zones(design)
     for d in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7):
-        if all(abs(y + dy + d - z) > ZONE_NEAR or y + dy + d == z for y in ys for z in ZONES):
+        if all(abs(y + dy + d - z) > ZONE_NEAR or y + dy + d == z for y in ys for z in heights):
             return dy + d
     return dy
 
 
-def build_latin(P):
-    glyphs = [f(P) for f in LATIN_FUNCS]
+def build_latin(P: Mapping[str, object], own: Mapping[str, Drawing] = {}) -> list[Glyph]:
+    """Every Latin glyph of a weight. own: a family's drawings by glyph name,
+    taken in place of the shared ones before anything is composed from them,
+    so a replaced letter carries into its accented forms."""
+    unused = set(own)
+
+    def drawn(g: Glyph) -> Glyph:
+        if g.name not in own:
+            return g
+        unused.discard(g.name)
+        replacement = own[g.name](P)
+        if replacement.name != g.name:
+            raise ValueError(f"the drawing for {g.name} made {replacement.name}")
+        return replacement
+
+    glyphs = [drawn(f(P)) for f in LATIN_FUNCS]
     marks = [acc(P, name, u, fn) for name, (u, fn) in ACCENTS.items()]
     marks.append(acc(P, "caroncomb.alt", None, _caron_alt))
+    marks = [drawn(m) for m in marks]
     for m in marks:
         # placed from their final outline, so the offsets below are exact
         m.contours = finalize(m.contours, ())
     glyphs += marks
     for name, u, fn in SPACING_ACCENTS:
-        glyphs.append(spacing_accent(P, name, u, fn))
+        glyphs.append(drawn(spacing_accent(P, name, u, fn)))
     by = {g.name: g for g in glyphs}
 
     comps = []
     W = P["W"]
+    design = P["design"]
     for cp in sorted(LATIN_CORE_CODEPOINTS):
         ch = chr(cp)
         decomposed = _ud.normalize("NFD", ch)
@@ -341,15 +363,19 @@ def build_latin(P):
             ink = bg.contours + shift(turned, cx - (tb[0] + tb[2]) / 2, bx[3] + GAP - tb[1])
             comps.append(Glyph(_name_for(ch), cp, bg.adv, ink))
             continue
-        dx, dy = _placement(bg, ag, base_char, base, W, accent)
-        dy = _clear_of_zones(ag, dy)
+        dx, dy = _placement(bg, ag, base_char, base, P, accent)
+        attached = accent in ("cedillacomb", "ogonekcomb")
+        # a mark that stays a piece of its own is put on the zones where it is
+        # drawn, before it is moved: its points are read there as well
+        built = [] if attached else finalize(ag.contours, zones(design))
+        dy = _clear_of_zones([*ag.contours, *built], dy, design)
         ax = bbox(ag.contours)
         # a mark wider than a narrow letter widens the letter on both sides:
         # the base moves right, and the mark keeps its place on the base, the
         # same place the mark feature gives it in decomposed text
         lead = max(0, round(AIR - ax[0] - dx))
         adv = max(bg.adv + lead, round(lead + dx + ax[2] + AIR))
-        if accent in ("cedillacomb", "ogonekcomb"):
+        if attached:
             # attached marks are merged into the letter's own outline
             ink = shift(bg.contours, lead) + shift(ag.contours, lead + dx, dy)
             comps.append(Glyph(_name_for(ch), cp, adv, ink))
@@ -357,7 +383,7 @@ def build_latin(P):
                 # the soft-dotted į loses its dot under a mark above (ccmp):
                 # ı's own ink takes the ogonek on its own foot
                 dl = by["dotlessi"]
-                ddx, _ = _placement(dl, ag, base_char, "dotlessi", W, accent)
+                ddx, _ = _placement(dl, ag, base_char, "dotlessi", P, accent)
                 ink = shift(dl.contours, lead) + shift(ag.contours, lead + ddx, dy)
                 comps.append(Glyph("iogonek.dotless", None, max(dl.adv + lead, adv), ink))
         else:
@@ -376,7 +402,9 @@ def build_latin(P):
     comps.append(join("o", "e", "oe", 0x153, W))
     comps.append(join("a", "e", "ae", 0xE6, W))
     comps.append(join("O", "E", "OE", 0x152, W * 1.06))
-    glyphs += comps
+    glyphs += [drawn(g) for g in comps]
+    if unused:
+        raise ValueError(f"no Latin glyph named {', '.join(sorted(unused))}")
     covered = {u for g in glyphs for u in g.uni}
     missing = LATIN_CORE_CODEPOINTS - covered
     if missing:

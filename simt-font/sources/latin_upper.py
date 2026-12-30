@@ -8,7 +8,7 @@ construction.
 import math
 
 from geom import poly
-from latin_base import B, CAP, CUT, OVC, oval_arc_path, scaled
+from latin_base import B, CAP, OVC, oval_arc_path, scaled
 from latin_lower import s_path, vee
 
 CW = 1.06          # capital stem over lowercase stem
@@ -83,7 +83,7 @@ def g_T(P):
     h = b.H
     # the bar is the nuqta drawn long: its ends lean on the bearing. It spans
     # 520, narrower than a square bar would, so T leaves less hole either side
-    lean = h * math.tan(math.radians(CUT)) / 2 / b.sx
+    lean = h * math.tan(math.radians(b.design.cut)) / 2 / b.sx
     x0, x1 = 0, 520 - 2 * lean
     y0 = CAP - h
     b.poly((x0 - lean, y0), (x1 - lean, y0), (x1 + lean, CAP), (x0 + lean, CAP))

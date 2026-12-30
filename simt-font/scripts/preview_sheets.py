@@ -1,29 +1,37 @@
 #!/usr/bin/env python3
 """Draw the release preview images from the built fonts.
 
-    python scripts/preview_sheets.py [--font-dir fonts/ttf] [--out documentation/previews]
+    python scripts/preview_sheets.py [--family ID] [--font-dir fonts/ttf] [--out documentation/previews]
 
-Writes seven PNGs: a character-set overview for each weight, the matched
-Latin and Arabic hero the README shows, and the Arabic joining-forms sheet.
-Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
+Writes for each family a character-set overview for each weight, the matched
+Latin and Arabic hero the README shows and the Arabic joining-forms sheet,
+and for each family but Simt Font a sheet of running text set in both, Simt
+Font above. Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
 text is shaped by the browser exactly as a reader sees it.
 """
 
 import argparse
 import base64
 import html
-import re
 import subprocess
+import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "sources"))
+
+from families import Family, add_family_option, chosen_families, family as family_record  # noqa: E402
+
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-VERSION = re.search(r'^VERSION = "([^"]+)"', (ROOT / "sources" / "build.py").read_text(), re.M).group(1)
-STYLES = {"Light": 300, "Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
+# What running text is compared with, from the committed fonts.
+REFERENCE = family_record("SimtFont")
+REFERENCE_DIR = ROOT / "fonts" / "ttf"
+RUNNING_SIZES = (12, 14, 16, 22)
 
 CSS = """
-body{margin:0;background:#EEF1F5;color:#15233F;font-family:'Simt Font';width:1600px}
+body{margin:0;background:#EEF1F5;color:#15233F;width:1600px}
 .page{padding:56px 64px}
 .tag{font:500 20px -apple-system,'Helvetica Neue',sans-serif;color:#56657D;display:flex;justify-content:space-between;
      border-bottom:2px solid #C9D2DE;padding-bottom:14px;margin-bottom:28px}
@@ -39,6 +47,9 @@ body{margin:0;background:#EEF1F5;color:#15233F;font-family:'Simt Font';width:160
 .pairs{display:grid;grid-template-columns:1fr 1fr;gap:8px 56px;direction:rtl;margin-top:36px}
 .pairs p{font-size:60px;line-height:1.5;margin:0;border-top:1px solid #C9D2DE;padding-top:10px}
 .pairs p span{color:#56657D;font:500 18px -apple-system,'Helvetica Neue',sans-serif;display:block;direction:ltr;text-align:right}
+.run{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;line-height:1.5;border-top:1px solid #C9D2DE}
+.run .h{grid-column:1/-1;font:500 15px -apple-system,'Helvetica Neue',sans-serif;color:#56657D;margin-top:10px}
+.run p{margin:6px 0 10px}
 """
 
 LATIN = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>"
@@ -56,52 +67,69 @@ PAIRS = [("نحن  نعن", "hah and ain, medial"), ("حب  عب", "hah and ain,
          ("محمد شجرة خبز چای", "the hah family in words")]
 
 
-def faces(font_dir: Path) -> str:
+def faces(family: Family, font_dir: Path) -> str:
     out = []
-    for style, weight in STYLES.items():
-        data = base64.b64encode((font_dir / f"SimtFont-{style}.ttf").read_bytes()).decode()
-        out.append(f"@font-face{{font-family:'Simt Font';font-weight:{weight};"
+    for style in family.styles:
+        data = base64.b64encode((font_dir / f"{family.id}-{style}.ttf").read_bytes()).decode()
+        out.append(f"@font-face{{font-family:'{family.name}';font-weight:{family.weights[style]['wght']};"
                    f"src:url(data:font/ttf;base64,{data}) format('truetype')}}")
     return "\n".join(out)
 
 
-def tag(left: str) -> str:
-    return f'<div class="tag"><span>{left}</span><span>Simt Font · version {VERSION}</span></div>'
+def tag(family: Family, left: str) -> str:
+    return f'<div class="tag"><span>{left}</span><span>{family.name} · version {family.version}</span></div>'
 
 
-def overview(style: str) -> tuple[str, int]:
-    w = STYLES[style]
-    body = (f'<div class="page" style="font-weight:{w}">{tag(style + " · Latin and Arabic")}'
+def overview(family: Family, style: str) -> tuple[str, int]:
+    w = family.weights[style]["wght"]
+    body = (f'<div class="page" style="font-weight:{w}">{tag(family, style + " · Latin and Arabic")}'
             f'<div class="hero"><span>Simt<span class="needle">.</span></span><span lang="ar">سمت</span></div>'
             f'<p class="set">{LATIN}</p><p class="set ar" lang="ar">{ARABIC}</p>'
             f'<div class="text"><p>{html.escape(TEXT_LA)}</p><p class="ar" lang="ar">{TEXT_AR}</p></div></div>')
     return body, 1170
 
 
-def matched() -> tuple[str, int]:
+def matched(family: Family) -> tuple[str, int]:
     rows = []
-    for style, w in STYLES.items():
-        rows.append(f'<div class="hero" style="font-weight:{w};font-size:120px">'
+    for style in family.styles:
+        rows.append(f'<div class="hero" style="font-weight:{family.weights[style]["wght"]};font-size:120px">'
                     f'<span>Bearing</span><span lang="ar">سمت الطريق</span></div>')
-    body = (f'<div class="page">{tag("Latin and Arabic on one baseline · Light, Regular, Medium, SemiBold and Bold")}{"".join(rows)}'
+    names = f'{", ".join(family.styles[:-1])} and {family.styles[-1]}'
+    body = (f'<div class="page">{tag(family, "Latin and Arabic on one baseline · " + names)}{"".join(rows)}'
             f'<div class="text" style="font-size:30px"><p>Hold the bearing, keep the line.</p>'
             f'<p class="ar" lang="ar">احفظ السمت تحفظ الطريق.</p></div></div>')
     return body, 980
 
 
-def forms() -> tuple[str, int]:
+def forms(family: Family) -> tuple[str, int]:
     cells = [f'<div class="h">{n}</div>' for n in ("isolated", "initial", "medial", "final")]
     for ch in FORMS:
         cells += [f"<div>{ch}</div>", f"<div>{ch}ـ</div>",
                   f"<div>ـ{ch}ـ</div>", f"<div>ـ{ch}</div>"]
     pairs = "".join(f'<p lang="ar">{t}<span>{html.escape(n)}</span></p>' for t, n in PAIRS)
-    body = (f'<div class="page">{tag("Arabic joining forms · Regular")}'
+    body = (f'<div class="page">{tag(family, "Arabic joining forms · Regular")}'
             f'<div class="forms" lang="ar">{"".join(cells)}</div><div class="pairs">{pairs}</div></div>')
     return body, 1560
 
 
-def shoot(body: str, height: int, out: Path, font_dir: Path) -> None:
-    page = f"<!doctype html><meta charset=utf-8><style>{faces(font_dir)}{CSS}</style>{body}"
+def running(family: Family) -> tuple[str, int]:
+    rows = []
+    for size in RUNNING_SIZES:
+        for shown in (REFERENCE, family):
+            rows.append(f'<div class="run" style="font-family:\'{shown.name}\';font-size:{size}px">'
+                        f'<div class="h">{shown.name} · {size} px</div><p>{html.escape(TEXT_LA)}</p>'
+                        f'<p class="ar" lang="ar">{TEXT_AR}</p></div>')
+    body = f'<div class="page">{tag(family, "Running text beside " + REFERENCE.name)}{"".join(rows)}</div>'
+    return body, 1160
+
+
+def shoot(sheet: tuple[str, int], out: Path, shown: Sequence[tuple[Family, Path]]) -> None:
+    """Shoot a sheet set in the first of the `shown` families; each comes with
+    the directory of its TTFs."""
+    body, height = sheet
+    fonts = "\n".join(faces(family, font_dir) for family, font_dir in shown)
+    page = (f"<!doctype html><meta charset=utf-8><style>{fonts}{CSS}"
+            f"body{{font-family:'{shown[0][0].name}'}}</style>{body}")
     work = Path(tempfile.mkdtemp())
     (work / "sheet.html").write_text(page)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -114,13 +142,19 @@ def shoot(body: str, height: int, out: Path, font_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_family_option(parser)
     parser.add_argument("--font-dir", type=Path, default=ROOT / "fonts" / "ttf")
     parser.add_argument("--out", type=Path, default=ROOT / "documentation" / "previews")
     args = parser.parse_args()
-    for style in STYLES:
-        shoot(*overview(style), args.out / f"SimtFont-{style}-overview.png", args.font_dir)
-    shoot(*matched(), args.out / "latin-arabic-matched.png", args.font_dir)
-    shoot(*forms(), args.out / "simt-arabic-forms.png", args.font_dir)
+    for family in chosen_families(args):
+        own = [(family, args.font_dir)]
+        for style in family.styles:
+            shoot(overview(family, style), args.out / f"{family.id}-{style}-overview.png", own)
+        shoot(matched(family), args.out / f"{family.sheet_prefix}latin-arabic-matched.png", own)
+        shoot(forms(family), args.out / f"{family.sheet_prefix}simt-arabic-forms.png", own)
+        if family != REFERENCE:
+            shoot(running(family), args.out / f"{family.id}-running-text.png",
+                  [*own, (REFERENCE, REFERENCE_DIR)])
 
 
 if __name__ == "__main__":

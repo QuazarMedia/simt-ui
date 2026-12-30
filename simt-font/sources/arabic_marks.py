@@ -9,7 +9,7 @@ from collections.abc import Mapping, Sequence
 
 from arabic_base import A
 from geom import bbox, mirror_x
-from latin_base import B, CUT, Glyph, X, centre_ink, closed_stroke, oval_arc_path, point_h
+from latin_base import B, Glyph, centre_ink, closed_stroke, oval_arc_path
 from latin_signs import comma_at
 
 Params = Mapping[str, object]
@@ -35,7 +35,7 @@ def mark_glyphs(P: Params) -> list[Glyph]:
         return a, a.v * 0.66
 
     def slash(a: A, w: float, y: float) -> None:
-        a.line((-56, y), (56, y + 52), w=w, start=("cut", -CUT), end=("cut", -CUT))
+        a.line((-56, y), (56, y + 52), w=w, start=a.rise, end=a.rise)
 
     a, w = pen()
     slash(a, w, w / 2)
@@ -80,7 +80,7 @@ def mark_glyphs(P: Params) -> list[Glyph]:
     u = 16 + w * 0.6
     for x0 in (-2 * u, 0):
         a.nodes([(x0, a.top(60 + w), -90), (x0 + u, w / 2, 0), (x0 + 2 * u, a.top(60 + w), 90)],
-                w=w, start=("cut", -CUT), end=("cut", -CUT))
+                w=w, start=a.rise, end=a.rise)
     mk("uni0651", 0x651, a, "top", 60 + w)                       # shadda
 
     a, w = pen()
@@ -184,7 +184,7 @@ def arabic_digits(P: Params) -> list[Glyph]:
         x = 120 + a.e * 0.5
         flag = a.spline([(-56, T - 150, 72), (10, T - a.h / 2 - 4, 8), (x, T - a.h / 2, 0)])
         down = a.path((x, T - a.h / 2)).L((x, 0))
-        a.stroke(a.chain(flag, down), start=("cut", -CUT))
+        a.stroke(a.chain(flag, down), start=a.rise)
 
     def seven(a: A) -> None:
         s = 128 + a.e * 0.5
@@ -216,11 +216,11 @@ def arabic_punct(P: Params, latin_by: Mapping[str, Glyph]) -> list[Glyph]:
     rising from the dot and the semicolon's point on the baseline under its
     comma. Their points stay upright, cut the Arabic way. The Arabic question
     mark is the Latin one mirrored."""
-    h = point_h(P["dot"])
     comma = B(P)
+    h = comma.point_h(P["dot"])
     comma_at(comma, 0, 280 - h, turned=True)
     semicolon = B(P)
-    comma_at(semicolon, 0, X - h, turned=True)
+    comma_at(semicolon, 0, semicolon.design.x_height - h, turned=True)
     semicolon.point(0, 0, lean=-1)
     q = latin_by["question"]
     return [comma.fit("uni060C", 0x60C, "S", "S"), semicolon.fit("uni061B", 0x61B, "S", "S"),

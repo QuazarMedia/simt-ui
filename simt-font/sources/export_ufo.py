@@ -26,6 +26,7 @@ from fontTools.ufoLib import UFOWriter
 from fontTools.ufoLib.glifLib import Glyph
 
 import build as font_build
+from families import Family, add_family_option, chosen_families
 from outline import draw_points as draw_contour_points
 
 MODULE = Path(__file__).resolve().parents[1]
@@ -134,18 +135,18 @@ def ufo_info(font, style):
     )
 
 
-def source_features(style):
-    P = font_build.WEIGHTS[style]
-    glyphs, arabic_features = font_build.collect(P, with_arabic=True)
+def source_features(family: Family, style: str) -> str:
+    P = family.params(style)
+    glyphs, arabic_features = font_build.collect(family, style)
     return font_build.features(glyphs, arabic_features, P["W"], P["sp"]["O"])
 
 
-def export_font(font_path, style, ufo_path):
+def export_font(font_path: Path, family: Family, style: str, ufo_path: Path) -> None:
     font = TTFont(font_path, recalcTimestamp=False)
     try:
         order = font.getGlyphOrder()
         unicodes = glyph_unicodes(font)
-        drawn, _ = font_build.final_glyphs(style)
+        drawn, _ = font_build.final_glyphs(family, style)
         by_name = {g.name: g for g in drawn}
         missing = [n for n in order if n not in by_name]
         if missing:
@@ -171,27 +172,27 @@ def export_font(font_path, style, ufo_path):
         glyph_set.writeContents()
         writer.writeLayerContents()
         writer.writeInfo(ufo_info(font, style))
-        writer.writeFeatures(source_features(style))
+        writer.writeFeatures(source_features(family, style))
         writer.writeLib({"public.glyphOrder": order})
         writer.close()
     finally:
         font.close()
 
 
-def write_designspace(source_dir):
+def write_designspace(family: Family, source_dir: Path) -> None:
     document = DesignSpaceDocument()
     axis = AxisDescriptor()
     axis.name = "Weight"
     axis.tag = "wght"
-    axis.minimum = min(P["wght"] for P in font_build.WEIGHTS.values())
+    axis.minimum = min(P["wght"] for P in family.weights.values())
     axis.default = 400
-    axis.maximum = max(P["wght"] for P in font_build.WEIGHTS.values())
+    axis.maximum = max(P["wght"] for P in family.weights.values())
     document.addAxis(axis)
 
-    for style, P in font_build.WEIGHTS.items():
+    for style, P in family.weights.items():
         source = SourceDescriptor()
-        source.filename = f"SimtFont-{style}.ufo"
-        source.familyName = font_build.FAMILY
+        source.filename = f"{family.id}-{style}.ufo"
+        source.familyName = family.name
         source.styleName = style
         source.location = {"Weight": P["wght"]}
         source.copyInfo = style == "Regular"
@@ -199,46 +200,49 @@ def write_designspace(source_dir):
         source.copyFeatures = style == "Regular"
         document.addSource(source)
 
-    document.write(source_dir / "SimtFont.designspace")
+    document.write(source_dir / f"{family.id}.designspace")
 
 
-def export(font_dir, source_dir):
+def export(family: Family, font_dir: Path, source_dir: Path) -> None:
+    """Replace one family's masters in `source_dir`, leaving any other's."""
     font_dir = font_dir.resolve()
     source_dir = source_dir.resolve()
-    for style in font_build.WEIGHTS:
-        if not (font_dir / f"SimtFont-{style}.ttf").is_file():
-            raise FileNotFoundError(f"missing {font_dir / f'SimtFont-{style}.ttf'}")
+    for style in family.styles:
+        if not (font_dir / f"{family.id}-{style}.ttf").is_file():
+            raise FileNotFoundError(f"missing {font_dir / f'{family.id}-{style}.ttf'}")
 
-    source_dir.parent.mkdir(parents=True, exist_ok=True)
+    source_dir.mkdir(parents=True, exist_ok=True)
     temporary = Path(tempfile.mkdtemp(prefix=".simt-ufo-", dir=source_dir.parent))
     try:
-        for style in font_build.WEIGHTS:
+        for style in family.styles:
             export_font(
-                font_dir / f"SimtFont-{style}.ttf",
+                font_dir / f"{family.id}-{style}.ttf",
+                family,
                 style,
-                temporary / f"SimtFont-{style}.ufo",
+                temporary / f"{family.id}-{style}.ufo",
             )
-        write_designspace(temporary)
-        temporary.chmod(0o755)
-        if source_dir.exists():
-            shutil.rmtree(source_dir)
-        temporary.replace(source_dir)
+        write_designspace(family, temporary)
+        for old in source_dir.glob(f"{family.id}-*.ufo"):
+            shutil.rmtree(old)
+        for new in temporary.iterdir():
+            new.replace(source_dir / new.name)
     finally:
-        if temporary.exists():
-            shutil.rmtree(temporary)
+        shutil.rmtree(temporary)
 
-    for style in font_build.WEIGHTS:
-        print(f"exported {source_dir / f'SimtFont-{style}.ufo'}")
-    print(f"exported {source_dir / 'SimtFont.designspace'}")
+    for style in family.styles:
+        print(f"exported {source_dir / f'{family.id}-{style}.ufo'}")
+    print(f"exported {source_dir / f'{family.id}.designspace'}")
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_family_option(parser)
     parser.add_argument("--font-dir", type=Path, default=DEFAULT_FONT_DIR)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_SOURCE_DIR)
     args = parser.parse_args()
     try:
-        export(args.font_dir, args.output_dir)
+        for family in chosen_families(args):
+            export(family, args.font_dir, args.output_dir)
     except (OSError, ValueError) as error:
         parser.exit(1, f"error: {error}\n")
     return 0

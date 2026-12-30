@@ -1,7 +1,6 @@
 """Static and packaging invariants for the Google Fonts contribution workflow."""
 
 from pathlib import Path
-import ast
 import json
 import re
 import subprocess
@@ -16,41 +15,12 @@ PACKAGER = ROOT / "simt-font/scripts/package_google_fonts.py"
 REPORT_GATE = ROOT / "simt-font/scripts/check_fontspector_report.py"
 FONT_SOURCES = ROOT / "simt-font/sources"
 sys.path.insert(0, str(FONT_SOURCES))
+import families
 import latin
 
 
-def constant_value(node):
-    if isinstance(node, ast.Constant):
-        return node.value
-    if isinstance(node, ast.Dict):
-        return {
-            constant_value(key): constant_value(value)
-            for key, value in zip(node.keys, node.values)
-        }
-    if (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id == "dict"
-        and len(node.args) % 2 == 0
-        and all(keyword.arg is not None for keyword in node.keywords)
-    ):
-        pairs = [
-            (node.args[i], node.args[i + 1])
-            for i in range(0, len(node.args), 2)
-        ]
-        pairs += [(ast.Constant(keyword.arg), keyword.value) for keyword in node.keywords]
-        return {constant_value(key): constant_value(value) for key, value in pairs}
-    raise ValueError(f"unsupported constant expression: {ast.dump(node)}")
-
-
-BUILD_TREE = ast.parse((FONT_SOURCES / "build.py").read_text())
-WEIGHTS_NODE = next(
-    node
-    for node in BUILD_TREE.body
-    if isinstance(node, ast.Assign)
-    and any(isinstance(target, ast.Name) and target.id == "WEIGHTS" for target in node.targets)
-)
-WEIGHTS = constant_value(WEIGHTS_NODE.value)
+SIMT_FONT = families.family("SimtFont")
+WEIGHTS = {style: SIMT_FONT.params(style) for style in SIMT_FONT.styles}
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 DATE_ADDED = "2026-11-27"
 
@@ -264,12 +234,8 @@ class GoogleFontsWorkflowTests(unittest.TestCase):
             self.assertNotIn("mailto:", article)
             for image in re.findall(r'<img[^>]* src="([^"]+)"', article):
                 self.assertTrue((family / "article" / image).is_file(), image)
-            declared = re.search(
-                r'^VERSION = "([0-9.]+)"$',
-                (FONT_SOURCES / "build.py").read_text(),
-                re.MULTILINE,
-            ).group(1)
-            self.assertEqual(output.read_text(), f"version={declared}\n")
+            self.assertRegex(SIMT_FONT.version, r"^[0-9]+\.[0-9]+$")
+            self.assertEqual(output.read_text(), f"version={SIMT_FONT.version}\n")
 
     def test_workflow_packages_fresh_source_builds(self):
         package_job, submit_job = WORKFLOW.split("\n  submit:\n", 1)

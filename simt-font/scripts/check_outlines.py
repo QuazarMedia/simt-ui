@@ -36,7 +36,8 @@ from fontTools.ufoLib import UFOReader
 MODULE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MODULE / "sources"))
 
-import build as font_build  # noqa: E402
+from families import Design, Family, add_family_option, chosen_families  # noqa: E402
+from latin_base import zones  # noqa: E402
 
 Point = tuple[float, float]
 Segment = tuple[str, list]
@@ -54,11 +55,8 @@ SMOOTH_DEG = 8.0       # segments meeting within this angle are one smooth curve
 SAMPLES = 24           # points read along each curve when looking for ripples
 
 
-def zones(style: str) -> list[float]:
-    from latin_base import ASC, CAP, DESC, OV, OVC, X
-    del style
-    heights = {0, X, CAP, ASC, DESC}
-    return sorted(heights | {-OV, X + OV, CAP + OVC, -OVC})
+def zone_heights(design: Design) -> list[float]:
+    return sorted(set(zones(design)))
 
 
 def contours_of(recording: Sequence[tuple[str, tuple]]) -> list[list[Segment]]:
@@ -239,10 +237,10 @@ def ripples(contour: list[Segment]) -> list[tuple[Point, Point]]:
     return found
 
 
-def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
+def check_style(family: Family, style: str, font_dir: Path, source_dir: Path) -> list[str]:
     problems = []
-    zone_list = zones(style)
-    font = TTFont(font_dir / f"SimtFont-{style}.ttf", recalcTimestamp=False)
+    zone_list = zone_heights(family.design)
+    font = TTFont(font_dir / f"{family.id}-{style}.ttf", recalcTimestamp=False)
     glyph_set = font.getGlyphSet()
     for name in font.getGlyphOrder():
         rec = DecomposingRecordingPen(glyph_set)
@@ -255,7 +253,7 @@ def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
         check_contours(name, contours_of(rec.value), zone_list, problems)
     font.close()
 
-    reader = UFOReader(source_dir / f"SimtFont-{style}.ufo")
+    reader = UFOReader(source_dir / f"{family.id}-{style}.ufo")
     ufo_glyphs = reader.getGlyphSet()
     for name in ufo_glyphs.keys():
         rec = RecordingPen()
@@ -275,20 +273,22 @@ def check_style(style: str, font_dir: Path, source_dir: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    add_family_option(parser)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf")
     parser.add_argument("--source-dir", type=Path, default=MODULE / "sources" / "ufo")
     parser.add_argument("--limit", type=int, default=40)
     args = parser.parse_args()
-    print("Simt Font outline check")
     failed = 0
-    for style in font_build.WEIGHTS:
-        problems = check_style(style, args.font_dir, args.source_dir)
-        glyphs = sorted({p.split(":")[0].split(" ")[0] for p in problems})
-        status = "ok" if not problems else "FAIL"
-        print(f"  [{status}] {style}: {len(problems)} problem(s) in {len(glyphs)} glyph(s)")
-        for p in problems[: args.limit]:
-            print(f"      {p}")
-        failed += len(problems)
+    for family in chosen_families(args):
+        print(f"{family.name} outline check")
+        for style in family.styles:
+            problems = check_style(family, style, args.font_dir, args.source_dir)
+            glyphs = sorted({p.split(":")[0].split(" ")[0] for p in problems})
+            status = "ok" if not problems else "FAIL"
+            print(f"  [{status}] {style}: {len(problems)} problem(s) in {len(glyphs)} glyph(s)")
+            for p in problems[: args.limit]:
+                print(f"      {p}")
+            failed += len(problems)
     print()
     if failed:
         print(f"FAILED: {failed} outline problem(s)")

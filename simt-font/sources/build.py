@@ -1,11 +1,14 @@
 """Build Simt fonts.
 
 Usage: python3 build.py  ->  writes fonts to ./fonts/
+       python3 build.py --family SimtText --out build  ->  one family, elsewhere
 """
 
+import argparse
+import importlib
 import os
-import sys
 import unicodedata
+from collections.abc import Mapping
 from fontTools.fontBuilder import FontBuilder
 from fontTools.misc.timeTools import timestampSinceEpoch
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -15,15 +18,13 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import buildStatTable
 
 from clearance import clearance_pairs, eased_pairs, spaced_shapes
+from families import Family, add_family_option, chosen_families
 from geom import bbox, Contour, poly, shift
 import latin
 from latin import GAP, STEM_CENTRED, stem_half
-from latin_base import Glyph, X, CAP, ZONES
+from latin_base import Glyph, CAP, zones
 from outline import draw_truetype, finalize
 
-VERSION = "2.301"
-FAMILY = "Simt Font"
-PS_FAMILY = "SimtFont"
 AUTHOR = "Said Elimam"
 AUTHOR_URL = "https://saidelimam.com"
 COPYRIGHT = (
@@ -37,30 +38,6 @@ LICENSE_DESCRIPTION = (
 LICENSE_URL = "https://openfontlicense.org"
 SOURCE_DATE_EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1795737600"))
 BUILD_TIMESTAMP = timestampSinceEpoch(SOURCE_DATE_EPOCH)
-
-# One nib per weight: W is a vertical stem, H a horizontal stroke. sx widens
-# a bolder design so its counters keep their room. sp is the spacing table:
-# the sidebearing of a straight, round, diagonal or terminal side. Medium
-# stands on the line from Regular to Bold, a third of the way as 500 is
-# between 400 and 700, and SemiBold two thirds, rounded so that shared advances
-# are whole units and the dot is an even number wider than the stem it is
-# centred on: half a unit there rounds two ways and leaves a nick in the j.
-# SemiBold's nib is a unit or two off its two thirds, W=122 and H=100, which
-# leave slivers in the joins of the braces, ٢ and ٣ and a ripple in ª.
-# Light goes the other way from Regular: a thinner nib in a slightly narrower
-# design with more air around it.
-WEIGHTS = {
-    "Light": dict(W=62, H=52, dot=78, sx=0.98, wght=300, g=20, k=50,
-                  sp=dict(S=64, O=43, V=14, T=33)),
-    "Regular": dict(W=86, H=72, dot=100, sx=1.0, wght=400, g=22, k=62,
-                    sp=dict(S=60, O=40, V=12, T=30)),
-    "Medium": dict(W=104, H=86, dot=116, sx=1.024, wght=500, g=23, k=71,
-                   sp=dict(S=57, O=38, V=11, T=28)),
-    "SemiBold": dict(W=120, H=101, dot=134, sx=1.047, wght=600, g=25, k=79,
-                     sp=dict(S=55, O=36, V=9, T=26)),
-    "Bold": dict(W=140, H=114, dot=150, sx=1.07, wght=700, g=26, k=88,
-                 sp=dict(S=52, O=34, V=8, T=24)),
-}
 
 TYPO_ASC, TYPO_DESC, TYPO_GAP = 980, -400, 0
 WIN_ASC, WIN_DESC = 1100, 600
@@ -81,14 +58,21 @@ def notdef(P):
     return Glyph(".notdef", None, 560, c + [inner])
 
 
-def collect(P, with_arabic=True):
-    glyphs = [notdef(P)]
-    glyphs += latin.build_latin(P)
+def own_drawings(module: str | None) -> Mapping:
+    """The drawings a family's module replaces the shared ones with."""
+    return importlib.import_module(module).GLYPHS if module else {}
+
+
+def collect(family: Family, style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
+    """A weight's glyphs as drawn, and the Arabic feature code."""
+    P = family.params(style)
+    latin_glyphs = latin.build_latin(P, own_drawings(family.latin))
+    glyphs = [notdef(P), *latin_glyphs]
     feats = ""
     if with_arabic:
         from arabic_build import build_arabic
 
-        ag, feats = build_arabic(P)
+        ag, feats = build_arabic(P, {g.name: g for g in latin_glyphs}, own_drawings(family.arabic))
         glyphs += ag
     # zero-width controls, and the line and paragraph separators
     for name, u in (
@@ -103,18 +87,19 @@ def collect(P, with_arabic=True):
     return glyphs, feats
 
 
-def final_glyphs(style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
+def final_glyphs(family: Family, style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
     """Every glyph of a weight with its drawing merged into one clean outline."""
-    glyphs, arabic_fea = collect(WEIGHTS[style], with_arabic)
+    glyphs, arabic_fea = collect(family, style, with_arabic)
+    heights = zones(family.design)
     for g in glyphs:
         if g.contours and not g.components:
-            g.contours = finalize(g.contours, ZONES)
+            g.contours = finalize(g.contours, heights)
     return glyphs, arabic_fea
 
 
-def build(style, out_dir, with_arabic=True, extra_cmap=None):
-    P = WEIGHTS[style]
-    glyphs, arabic_fea = final_glyphs(style, with_arabic)
+def build(family, style, out_dir, with_arabic=True, extra_cmap=None):
+    P = family.params(style)
+    glyphs, arabic_fea = final_glyphs(family, style, with_arabic)
     order = [g.name for g in glyphs]
     assert len(order) == len(set(order)), [n for n in order if order.count(n) > 1]
     by = {g.name: g for g in glyphs}
@@ -164,25 +149,25 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     # Regular of a family of its own there, and names its place in this family
     # in IDs 16 and 17.
     style_linked = style in ("Regular", "Bold")
-    psname = f"{PS_FAMILY}-{style}"
+    psname = f"{family.id}-{style}"
     typographic = {} if style_linked else {
-        "typographicFamily": FAMILY,
+        "typographicFamily": family.name,
         "typographicSubfamily": style,
     }
     fb.setupNameTable(
         {
             "copyright": COPYRIGHT,
-            "familyName": FAMILY if style_linked else f"{FAMILY} {style}",
+            "familyName": family.name if style_linked else f"{family.name} {style}",
             "styleName": style if style_linked else "Regular",
-            "uniqueFontIdentifier": f"{VERSION};NONE;{psname}",
-            "fullName": f"{FAMILY} {style}",
-            "version": f"Version {VERSION}",
+            "uniqueFontIdentifier": f"{family.version};NONE;{psname}",
+            "fullName": f"{family.name} {style}",
+            "version": f"Version {family.version}",
             "psName": psname,
             "manufacturer": AUTHOR,
             "designer": AUTHOR,
             "designerURL": AUTHOR_URL,
             "vendorURL": AUTHOR_URL,
-            "description": "Simt Font: a Latin and Arabic typeface on the theme of direction, compass and space.",
+            "description": f"{family.name}: a Latin and Arabic typeface on the theme of direction, compass and space.",
             "sampleText": "Simt \u0633\u0645\u062a",
             "licenseDescription": LICENSE_DESCRIPTION,
             "licenseInfoURL": LICENSE_URL,
@@ -204,7 +189,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
         sTypoLineGap=TYPO_GAP,
         usWinAscent=WIN_ASC,
         usWinDescent=WIN_DESC,
-        sxHeight=X,
+        sxHeight=family.design.x_height,
         sCapHeight=CAP,
         usDefaultChar=0,
         usBreakChar=32,
@@ -229,7 +214,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     fb.font["OS/2"].recalcCodePageRanges(fb.font)
     fb.setupPost(keepGlyphNames=True, underlinePosition=-120, underlineThickness=60)
     fb.font["head"].macStyle = 1 if is_bold else 0
-    fb.font["head"].fontRevision = float(VERSION)
+    fb.font["head"].fontRevision = float(family.version)
     set_unhinted(fb.font)
     # meta: design / supported languages
     meta = newTable("meta")
@@ -243,7 +228,7 @@ def build(style, out_dir, with_arabic=True, extra_cmap=None):
     # font names only its own, or Windows lists the weights twice), and upright
     weight = dict(value=P["wght"], name=style)
     if style == "Regular":
-        weight.update(flags=0x2, linkedValue=WEIGHTS["Bold"]["wght"])
+        weight.update(flags=0x2, linkedValue=family.weights["Bold"]["wght"])
     buildStatTable(fb.font, [
         dict(tag="wght", name="Weight", values=[weight]),
         dict(tag="ital", name="Italic", values=[dict(value=0, name="Roman", flags=0x2)]),
@@ -454,18 +439,29 @@ def latin_kerning(glyphs: list[Glyph], clear: float) -> str:
     return "\n".join(out) + f"\nfeature kern {{\n  script latn;\n{body}\n}} kern;\n"
 
 
-if __name__ == "__main__":
-    with_ar = "--latin-only" not in sys.argv
-    ttf_dir = "fonts/ttf"
-    woff_dir = "fonts/webfonts"
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_family_option(parser)
+    parser.add_argument("--out", default="fonts",
+                        help="directory that takes ttf/ and webfonts/ (default: %(default)s)")
+    parser.add_argument("--latin-only", action="store_true", help="leave the Arabic out")
+    args = parser.parse_args()
+    ttf_dir = os.path.join(args.out, "ttf")
+    woff_dir = os.path.join(args.out, "webfonts")
     os.makedirs(woff_dir, exist_ok=True)
-    for style in WEIGHTS:
-        p, fea = build(style, ttf_dir, with_arabic=with_ar)
-        open(f"fonts/features-{style}.fea", "w").write(fea)
-        print("built", p)
+    for family in chosen_families(args):
+        for style in family.styles:
+            p, fea = build(family, style, ttf_dir, with_arabic=not args.latin_only)
+            with open(os.path.join(args.out, f"features-{family.id}-{style}.fea"), "w") as out:
+                out.write(fea)
+            print("built", p)
 
-        f = TTFont(p, recalcTimestamp=False)
-        f.flavor = "woff"
-        woff = os.path.join(woff_dir, os.path.basename(p).replace(".ttf", ".woff"))
-        f.save(woff)
-        print("built", woff)
+            f = TTFont(p, recalcTimestamp=False)
+            f.flavor = "woff"
+            woff = os.path.join(woff_dir, os.path.basename(p).replace(".ttf", ".woff"))
+            f.save(woff)
+            print("built", woff)
+
+
+if __name__ == "__main__":
+    main()

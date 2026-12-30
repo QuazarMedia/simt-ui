@@ -282,9 +282,13 @@ def _merge_lines(segs):
     return out
 
 
-def _drop_tiny(segs, eps=3.5):
-    """Remove segments shorter than eps, closing the gap at the next point."""
-    out = [s for s in segs if _seg_len(s) >= eps or (s[0] == "C" and math.dist(s[1], s[4]) >= eps)]
+def _chord(s):
+    return math.dist(s[1], s[-1])
+
+
+def _drop_tiny(segs, eps=3.5, size=_seg_len):
+    """Remove segments smaller than eps, closing the gap at the next point."""
+    out = [s for s in segs if size(s) >= eps]
     if len(out) < 2:
         return segs
     fixed = []
@@ -457,7 +461,9 @@ def finalize(contours: Sequence[Contour], zones: Sequence[float] = ()) -> list[C
         if len(segs) < 2:
             continue
         segs = _round_segs(segs, zones)
-        segs = _drop_tiny(segs, 3.0)
+        # by its ends: a curve that stops where it started is a sliver of the
+        # merge, however far its handles reach
+        segs = _drop_tiny(segs, 3.0, _chord)
         segs = _merge_lines(segs)
         segs = _smooth_extremes(segs)
         segs = [_clamp_handles(sg) for sg in segs]

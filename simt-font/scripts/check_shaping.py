@@ -24,6 +24,9 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.ttGlyphSet import _TTGlyphSet as GlyphSet
 
 MODULE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MODULE / "sources"))
+
+from families import Family, add_family_option, chosen_families  # noqa: E402
 
 CLEAR = 12          # least room between two glyphs' ink, in font units
 JOINT = 14          # half the width of the band two joined neighbours share
@@ -135,8 +138,8 @@ def collisions(run: list[Placed]) -> list[str]:
     return found
 
 
-def check_style(style: str, font_dir: Path) -> list[str]:
-    path = font_dir / f"SimtFont-{style}.ttf"
+def check_style(family: Family, style: str, font_dir: Path) -> list[str]:
+    path = font_dir / f"{family.id}-{style}.ttf"
     tt = TTFont(path)
     glyph_set = tt.getGlyphSet()
     classes = tt["GDEF"].table.GlyphClassDef.classDefs
@@ -158,17 +161,19 @@ def check_style(style: str, font_dir: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    add_family_option(parser)
     parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf")
     args = parser.parse_args()
-    print("Simt Font shaping check")
     total = 0
-    for style in ("Light", "Regular", "Medium", "SemiBold", "Bold"):
-        problems = check_style(style, args.font_dir)
-        total += len(problems)
-        mark = "ok" if not problems else "FAIL"
-        print(f"  [{mark}] {style}: {len(problems)} problem(s) in {len(STRINGS)} strings")
-        for p in problems:
-            print(f"      {p}")
+    for family in chosen_families(args):
+        print(f"{family.name} shaping check")
+        for style in family.styles:
+            problems = check_style(family, style, args.font_dir)
+            total += len(problems)
+            mark = "ok" if not problems else "FAIL"
+            print(f"  [{mark}] {style}: {len(problems)} problem(s) in {len(STRINGS)} strings")
+            for p in problems:
+                print(f"      {p}")
     if total:
         print(f"\nFAILED: {total} shaping problem(s)")
         return 1
