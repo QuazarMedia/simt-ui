@@ -17,7 +17,7 @@ export const FAMILIES = [
     use: 'Headings and display lines, from about 24 px up.',
     cut: 30,
     sizes: [24, 32, 48, 72, 96],
-    heights: { ascender: 750, cap: 700, teeth: 580, 'x-height': 520, baseline: 0, descender: -220 },
+    heights: { ascender: 750, cap: 700, teeth: 406, 'x-height': 520, baseline: 0, descender: -220 },
   },
   {
     id: 'simt-text',
@@ -25,7 +25,7 @@ export const FAMILIES = [
     use: 'Body and interface text, below about 24 px.',
     cut: 9,
     sizes: [12, 14, 16, 18, 20, 22],
-    heights: { ascender: 756, cap: 700, teeth: 560, 'x-height': 540, baseline: 0, descender: -224 },
+    heights: { ascender: 756, cap: 700, teeth: 406, 'x-height': 540, baseline: 0, descender: -224 },
   },
   {
     id: FONT_ID,

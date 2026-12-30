@@ -24,6 +24,7 @@
 
 - Simt Display and Simt Text 1.000, two Latin and Arabic families made to be set together. Use Simt Display for headings from about 24 px up, in Regular, SemiBold and Bold, and Simt Text for body and interface text, in Regular, Medium, SemiBold and Bold.
 - Simt Display cuts its strokes at 30° and opens `o`, `O`, `Q` and the Arabic meem. Simt Text cuts at 9°, keeps them closed, stands on a taller x-height with more open spacing, and has a plain, narrow zero.
+- In the Arabic of both families the teeth and dots sit low, the letters that end a word are short, and ح ج خ alone and at the end have a pointed head over an open bowl.
 - Each new family comes as TTF, WOFF and UFO sources, and the specimen page shows all three.
 
 ### Unchanged

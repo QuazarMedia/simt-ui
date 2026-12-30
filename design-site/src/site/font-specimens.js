@@ -15,8 +15,9 @@ const METRICS = [
 ];
 
 // The two words stand at the two ends of one measure, wider than any family
-// sets them, so no advance width has to be known.
-const ANATOMY = { latin: 'Hxgl', arabic: 'سمت', width: 5200 };
+// sets them, so no advance width has to be known. The Arabic word is one whose
+// teeth and alef reach the guides.
+const ANATOMY = { latin: 'Hxgl', arabic: 'سمتنا', width: 5200 };
 
 // The character set, grouped the way a reader looks for a character. A code
 // point falls in the first group whose test it passes; spaces, joiners and
@@ -43,9 +44,11 @@ const signed = (value) => (value < 0 ? `−${-value}` : String(value));
 // every guide sits exactly where the font puts it.
 function anatomy({ id, name, heights }) {
   const { latin, arabic, width } = ANATOMY;
-  const guides = METRICS.map(([metric]) => `<line class="guide guide-${metric}" x1="-80" x2="${width + 80}" y1="${-heights[metric]}" y2="${-heights[metric]}"/>`).join('');
-  const legend = METRICS.map(([metric, label]) => `<li class="guide-${metric}"><i aria-hidden="true"></i>${label} <b>${signed(heights[metric])}</b></li>`).join('');
-  return `<figure class="font-anatomy"><svg viewBox="-120 -860 ${width + 240} 1180" role="img" aria-labelledby="${id}-anatomy"><title id="${id}-anatomy">${latin} and ${arabic} in ${esc(name)} on its guides: ${METRICS.map(([metric, label]) => `${label} ${heights[metric]}`).join(', ')}.</title>${guides}<text class="anatomy-word" x="0" y="0">${latin}</text><text class="anatomy-word" lang="ar" x="${width}" y="0" text-anchor="end">${arabic}</text></svg><figcaption><ul class="anatomy-legend">${legend}</ul></figcaption></figure>`;
+  // Listed from the highest down: where the teeth stand differs between families.
+  const metrics = METRICS.toSorted(([a], [b]) => heights[b] - heights[a]);
+  const guides = metrics.map(([metric]) => `<line class="guide guide-${metric}" x1="-80" x2="${width + 80}" y1="${-heights[metric]}" y2="${-heights[metric]}"/>`).join('');
+  const legend = metrics.map(([metric, label]) => `<li class="guide-${metric}"><i aria-hidden="true"></i>${label} <b>${signed(heights[metric])}</b></li>`).join('');
+  return `<figure class="font-anatomy"><svg viewBox="-120 -860 ${width + 240} 1180" role="img" aria-labelledby="${id}-anatomy"><title id="${id}-anatomy">${latin} and ${arabic} in ${esc(name)} on its guides: ${metrics.map(([metric, label]) => `${label} ${heights[metric]}`).join(', ')}.</title>${guides}<text class="anatomy-word" x="0" y="0">${latin}</text><text class="anatomy-word" lang="ar" x="${width}" y="0" text-anchor="end">${arabic}</text></svg><figcaption><ul class="anatomy-legend">${legend}</ul></figcaption></figure>`;
 }
 
 function waterfall({ name, sizes, faces }) {
