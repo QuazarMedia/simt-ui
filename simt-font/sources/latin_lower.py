@@ -8,7 +8,7 @@ descender flat and fine (g j y).
 import math
 
 from geom import bbox, meet, poly
-from latin_base import B, OV, ROUND_K, oval_arc_path, rotated180
+from latin_base import B, OV, ROUND_K, oval_arc_path, refit, rotated180
 
 
 # Centre-to-centre distance between the stems of n, and of each m arch.
@@ -87,17 +87,19 @@ def g_u(P):
     W = _wd(b)
     xl = W / 2
     xr = xl + N_SPAN
-    t = B(P)
-    arch(t, xl, xr, leg=False)
-    x = b.design.x_height
-    b.c += _turned(t.c, b.x((xl + xr) / 2), x / 2)
-    b.stem(xr, 0, x + 6, top="cut")
-    b.stem(xl, x - _arch_from(b) - 30, x + 6, top="cut")
+    turned_arch(b, xl, xr)
+    b.stem(xr, 0, b.design.x_height + 6, top="cut")
     return b.fit("u", 0x75, "S", "S")
 
 
-def _turned(contours, cx, cy):
-    return rotated180(contours, cx, cy)
+def turned_arch(b, xl, xr):
+    """The arch of n turned over, from the left stem into the foot of a stem at
+    xr: what u is before that stem is drawn."""
+    x = b.design.x_height
+    t = B(b.P)
+    arch(t, xl, xr, leg=False)
+    b.c += rotated180(t.c, b.x((xl + xr) / 2), x / 2)
+    b.stem(xl, x - _arch_from(b) - 30, x + 6, top="cut")
 
 
 def g_i(P, dotted=True, name="i", uni=0x69):
@@ -114,10 +116,13 @@ def g_dotless(P):
     return g_i(P, False, "dotlessi", 0x131)
 
 
-def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None):
+def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None, *, end="butt", tip=None,
+                 past_straight=False):
     """A descender: down the stem at x, round into a flat run that tapers to
     a fine tip at x_tip. The same ending as an Arabic final. w: the stem's
-    width, when it is not the nib's."""
+    width, when it is not the nib's. end: the tip's cap; tip: the pen there,
+    the record's `tail_tip_pen` unless given; past_straight: thin only once the
+    stem has turned, which a light weight always does."""
     yb = (b.design.descender if depth is None else depth) + b.H / 2
     r = min(150, abs(x - x_tip) * 0.55)
     p = b.path((x, y_from)).L((x, yb + r))
@@ -125,8 +130,9 @@ def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None):
     p.C((x, yb + r * 0.45), (x + sgn * r * 0.45, yb), (x + sgn * r, yb))
     p.C((x + sgn * (r + (abs(x_tip - x) - r) * 0.5), yb), (x_tip - sgn * 20, yb + rise * 0.4), (x_tip, yb + rise))
     # a light pen thins only past the straight, whose edge would bow a unit
-    thins = max(0.6, (y_from - yb - r) / p.length()) if b.heft < 0 else 0.6
-    b.stroke(p, w, profile=[(0.0, 1.0), (thins, 1.0), (1.0, b.design.tail_tip_pen)])
+    thins = max(0.6, (y_from - yb - r) / p.length()) if past_straight or b.heft < 0 else 0.6
+    tip = b.design.tail_tip_pen if tip is None else tip
+    b.stroke(p, w, end=end, profile=[(0.0, 1.0), (thins, 1.0), (1.0, tip)])
 
 
 def _j_body(b, x):
@@ -202,6 +208,15 @@ def g_f(P):
     # kerning opens the pair against a bracket, a quote or an accented i.
     hook = bbox(b.c)[2] - b.x(xl + 172)
     return b.fit("f", 0x66, "T", b.P["sp"]["T"] - 0.6 * hook)
+
+
+def spaced_as_t(t, f):
+    """The f placed so that its crossbar stands as far from the next letter as
+    the t's does; its hook hangs over that letter by what is left. Both draw
+    their crossbar last."""
+    left, _, right, _ = bbox(f.contours)
+    t_bar, f_bar = (bbox(g.contours[-1:])[2] for g in (t, f))
+    return refit(f, left, t.adv - t_bar + f_bar - right)
 
 
 # ---------------------------------------------------------------- bowls
@@ -297,28 +312,32 @@ def g_a(P, *, floor=150, join=None, thins=None):
     where the bowl meets the stem, the record's `join_pen` unless given; thins:
     how far along the bowl the pen starts to thin towards it."""
     b = B(P)
-    W = _wd(b)
     H = b.H
     xs = 342                        # stem centre
-    xl = W / 2                      # bowl's left side, centre line
+    xl = _wd(b) / 2                 # bowl's left side, centre line
     x = b.design.x_height
     yA = x + OV - H / 2
-    yb = -OV + H / 2
     # the top arch: a terminal at the upper left, over the crest, down the stem
-    yt = x * 0.56 - (H - 72) * 0.6          # bowl top, lower as the weight grows
     yterm = x - 120 + (H - 72) * 0.3        # terminal, clear of the bowl in every weight
     p = b.spline([(xl + 26, yterm, 58), (xl + 150, yA, 0), (xs, x - 175, -90)], 1.05)
     p.L((xs, 0))
     b.stroke(p, start=("tilt", 10))
-    # the bowl: out of the stem along its top, round the left, back up thinly
+    a_bowl(b, xs, xl, floor=floor, join=join, thins=thins)
+    return b.fit("a", 0x61, "O", "S")
+
+
+def a_bowl(b, xs, xl, *, floor=150, join=None, thins=None):
+    """The bowl of a: out of the stem at xs along its top, round the left side
+    at xl and back up thinly. The other arguments are those of `g_a`."""
+    yt = b.design.x_height * 0.56 - (b.H - 72) * 0.6   # bowl top, lower as the weight grows
+    yb = -OV + b.H / 2
     p = b.spline([(xs, yt, 180), (xl + 150, yt, 180, 0.9), (xl, 145, -90), (xl + floor, yb, 0),
-                  (xs - W * 0.14, 125, 72)], 1.08)
+                  (xs - _wd(b) * 0.14, 125, 72)], 1.08)
     # a heavy pen thins only once it rises to the stem, or the counter's floor dips
     if thins is None:
         thins = 0.92 if b.heft > 0.4 else 0.8
     b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0),
                         (1.0, b.design.join_pen if join is None else join)])
-    return b.fit("a", 0x61, "O", "S")
 
 
 # ---------------------------------------------------------------- ovals

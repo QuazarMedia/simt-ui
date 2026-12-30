@@ -127,10 +127,11 @@ def _cedilla(b):
     b.stroke(p, b.W * 0.78, end=("tilt", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, 0.6)])
 
 
-def _ogonek(b):
+def _ogonek(b, heading=-104):
     """Hangs from the baseline: its top is cut level at y=0, so attached to a
-    letter it continues the letter's foot with no step (see _placement)."""
-    p = b.spline([(9, 0, -104), (-34, -118, -86), (52, -206, 8)], 1.0)
+    letter it continues the letter's foot with no step (see _placement).
+    heading: the angle at which it leaves that foot."""
+    p = b.spline([(9, 0, heading), (-34, -118, -86), (52, -206, 8)], 1.0)
     b.stroke(p, b.W * 0.8, start=("cut", 0), end=("tilt", 0),
              profile=[(0.0, 1.0), (0.55, 1.0), (1.0, 0.5)])
 
@@ -305,6 +306,22 @@ def _clear_of_zones(ink: Sequence[Contour], dy: int, design: Design) -> int:
     return dy
 
 
+def mark_room(bg: Glyph, ag: Glyph, dx: int) -> tuple[int, int]:
+    """(how far the base moves right, the advance) for a mark placed dx over
+    it: a mark wider than a narrow letter widens the letter on both sides. The
+    base moves right, and the mark keeps its place on the base, the same place
+    the mark feature gives it in decomposed text."""
+    ax = bbox(ag.contours)
+    lead = max(0, round(AIR - ax[0] - dx))
+    return lead, max(bg.adv + lead, round(lead + dx + ax[2] + AIR))
+
+
+def merged(bg: Glyph, ag: Glyph, lead: int, dx: int, dy: int) -> list[Contour]:
+    """The outline of a letter and the mark attached to it, the letter moved
+    right by `lead`."""
+    return shift(bg.contours, lead) + shift(ag.contours, lead + dx, dy)
+
+
 def ligature(first: Glyph, second: Glyph, name: str, uni: int, overlap: float) -> Glyph:
     """Two letters merged into one outline: the second's stem side sits on the
     first's right side, `overlap` units in."""
@@ -376,23 +393,17 @@ def build_latin(P: Mapping[str, object], own: Mapping[str, Drawing] = {}) -> lis
         # drawn, before it is moved: its points are read there as well
         built = [] if attached else finalize(ag.contours, zones(design))
         dy = _clear_of_zones([*ag.contours, *built], dy, design)
-        ax = bbox(ag.contours)
-        # a mark wider than a narrow letter widens the letter on both sides:
-        # the base moves right, and the mark keeps its place on the base, the
-        # same place the mark feature gives it in decomposed text
-        lead = max(0, round(AIR - ax[0] - dx))
-        adv = max(bg.adv + lead, round(lead + dx + ax[2] + AIR))
+        lead, adv = mark_room(bg, ag, dx)
         if attached:
             # attached marks are merged into the letter's own outline
-            ink = shift(bg.contours, lead) + shift(ag.contours, lead + dx, dy)
-            comps.append(Glyph(_name_for(ch), cp, adv, ink))
+            comps.append(Glyph(_name_for(ch), cp, adv, merged(bg, ag, lead, dx, dy)))
             if base_char == "i":
                 # the soft-dotted į loses its dot under a mark above (ccmp):
                 # ı's own ink takes the ogonek on its own foot
                 dl = by["dotlessi"]
                 ddx, _ = _placement(dl, ag, base_char, "dotlessi", P, accent)
-                ink = shift(dl.contours, lead) + shift(ag.contours, lead + ddx, dy)
-                comps.append(Glyph("iogonek.dotless", None, max(dl.adv + lead, adv), ink))
+                comps.append(Glyph("iogonek.dotless", None, max(dl.adv + lead, adv),
+                                   merged(dl, ag, lead, ddx, dy)))
         else:
             comps.append(Glyph(_name_for(ch), cp, adv,
                                components=[(base, lead, 0), (accent, lead + dx, dy)]))
