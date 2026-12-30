@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
@@ -89,7 +90,10 @@ public fun GuideOverlay(
                 ).semantics {
                     liveRegion = LiveRegionMode.Polite
                     if (count > 1) stateDescription = stepOfCount
-                }.drawGuide(stage, motion, GuideColors(colors.background, colors.primary, colors.onPrimary, hasGlow = !colors.isRed))
+                }
+                // A layer of its own: a frame of a flight then records the guide alone, not the screen below it.
+                .graphicsLayer()
+                .drawGuide(stage, motion, GuideColors(colors.background, colors.primary, colors.onPrimary, hasGlow = !colors.isRed))
     }
     GuideLayout(stage, motion, steps, anchors, overlay) {
         if (target != null && words != null) {

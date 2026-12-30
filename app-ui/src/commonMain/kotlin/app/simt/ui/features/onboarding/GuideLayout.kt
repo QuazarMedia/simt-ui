@@ -21,7 +21,9 @@ import app.simt.ui.theme.SimtSpacing
 import kotlin.math.roundToInt
 
 private val MARGIN = SimtSpacing.x16
-private val GAP = SimtSpacing.x40
+
+/** Between the light and the card, where the star stands. */
+internal val GUIDE_GAP = SimtSpacing.x40
 private val LIGHT_PADDING = SimtSpacing.x8
 private val LIGHT_EDGE = SimtSpacing.x4
 private val LIGHT_CORNER = 20.dp
@@ -112,7 +114,7 @@ private fun Density.place(
     area: Rect,
     light: Rect,
 ): GuidePlacement {
-    val metrics = GuideMetrics(GAP.toPx(), Size(MINIMUM_CARD_WIDTH.toPx(), MINIMUM_CARD_HEIGHT.toPx()), CARD_CORNER.toPx())
+    val metrics = GuideMetrics(GUIDE_GAP.toPx(), Size(MINIMUM_CARD_WIDTH.toPx(), MINIMUM_CARD_HEIGHT.toPx()), CARD_CORNER.toPx())
 
     fun placeAt(width: Float): GuidePlacement {
         val height = card.maxIntrinsicHeight(width.roundToInt()).toFloat()

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.unit.dp
@@ -35,7 +36,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /** In the gap under [TOP], off the arms of the star and within its glow. */
-private const val BESIDE_STAR_X = 98
+private const val BESIDE_STAR_X = 92
 private const val BESIDE_STAR_Y = 156
 
 @RunWith(RobolectricTestRunner::class)
@@ -92,6 +93,30 @@ class GuideOverlayDrawingTest {
         host.moveThePart()
         assertEquals(0, host.settle())
         assertTrue(changedPixels(before, host.picture()) > 1_000)
+    }
+
+    @Test
+    fun theScreenBelowIsNotDrawnAgainDuringAFlight() {
+        var draws = 0
+        val host =
+            show {
+                Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().drawBehind { draws++ })
+                    Box(Modifier.offset(TOP.x, TOP.y).size(80.dp, 48.dp).guideAnchor(anchors, "top"))
+                    GuideOverlay(listOf(step("top")), anchors, onEnd = {})
+                }
+            }
+        host.frames(3)
+        host.record()
+        val before = draws
+        assertTrue(host.asksForFrames)
+
+        repeat(10) {
+            host.frames(1)
+            host.record()
+        }
+
+        assertEquals(before, draws)
     }
 
     @Test

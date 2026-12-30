@@ -2,6 +2,7 @@ package app.simt.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.RenderNode
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +70,17 @@ internal class FrameClockHost(
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         return bitmap.asImageBitmap().toPixelMap()
+    }
+
+    /**
+     * Draws as a window does, on a hardware canvas: only what was invalidated is recorded again.
+     * [picture] draws everything every time.
+     */
+    fun record() {
+        val node = RenderNode("host")
+        node.setPosition(0, 0, view.width, view.height)
+        view.draw(node.beginRecording())
+        node.endRecording()
     }
 
     fun close() = scope.cancel()

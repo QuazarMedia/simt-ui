@@ -30,23 +30,15 @@ private const val TAIL_FADE = 4f
 
 /** The star of the app icon, in the units of its 108 viewport. Its core is at (54, 54). */
 private val STAR_POINTS =
-    floatArrayOf(
-        54f,
-        21f,
-        58.8f,
-        49.2f,
-        69f,
-        54f,
-        58.8f,
-        58.8f,
-        54f,
-        73.5f,
-        49.2f,
-        58.8f,
-        39f,
-        54f,
-        49.2f,
-        49.2f,
+    listOf(
+        Offset(54f, 21f),
+        Offset(58.8f, 49.2f),
+        Offset(69f, 54f),
+        Offset(58.8f, 58.8f),
+        Offset(54f, 73.5f),
+        Offset(49.2f, 58.8f),
+        Offset(39f, 54f),
+        Offset(49.2f, 49.2f),
     )
 private const val STAR_CENTER_X = 54f
 private const val STAR_CORE_Y = 54f
@@ -59,7 +51,9 @@ private const val STAR_MIDDLE_Y = (STAR_TOP + STAR_BOTTOM) / 2f
 private const val STAR_CORE_RADIUS = 2.9f
 
 private val STAR_SIZE = 32.dp
-private val GLOW_RADIUS = 28.dp
+
+/** The glow is centred on the core and stays in the gap the star stands in, off card and light. */
+private val GLOW_RADIUS = GUIDE_GAP / 2 - STAR_SIZE * ((STAR_CORE_Y - STAR_MIDDLE_Y) / STAR_HEIGHT)
 private val TAIL_RADIUS = 4.dp
 private val RING_STROKE = 2.dp
 private val RING_REACH = 24.dp
@@ -126,10 +120,10 @@ internal fun Modifier.drawGuide(
 
 private fun starPath(): Path =
     Path().apply {
-        for (at in STAR_POINTS.indices step 2) {
-            val x = STAR_POINTS[at] - STAR_CENTER_X
-            val y = STAR_POINTS[at + 1] - STAR_MIDDLE_Y
-            if (at == 0) moveTo(x, y) else lineTo(x, y)
+        STAR_POINTS.forEachIndexed { index, point ->
+            val x = point.x - STAR_CENTER_X
+            val y = point.y - STAR_MIDDLE_Y
+            if (index == 0) moveTo(x, y) else lineTo(x, y)
         }
         close()
     }
