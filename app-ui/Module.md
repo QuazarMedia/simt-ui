@@ -72,21 +72,11 @@ The header owns its outer padding (`TopOverlayHeaderDefaults.OuterPadding`) and 
 
 ## Onboarding feature
 
-`app.simt.ui.features.onboarding` holds the guide, the one to use in new code, and the older spotlight `OnboardingOverlay`.
-
-### Guide
-
-`GuideOverlay(steps, anchors, onEnd)` (commonMain) leads a new user across a screen: the star of the app icon flies to a part, the light opens there and a card beside it says one thing. Give each part to a `GuideAnchors` with `Modifier.guideAnchor(anchors, part)` and describe it with a `GuideStep(part, title, text, isRound)`. Put the overlay over the whole window, after the content and without insets; it keeps the card clear of the system bars and works in a dialog or with any offset, because parts are told by their window bounds.
+`app.simt.ui.features.onboarding` holds the guide. `GuideOverlay(steps, anchors, onEnd)` (commonMain) leads a new user across a screen: the star of the app icon flies to a part, the light opens there and a card beside it says one thing. Give each part to a `GuideAnchors` with `Modifier.guideAnchor(anchors, part)` and describe it with a `GuideStep(part, title, text, isRound)`. Put the overlay over the whole window, after the content and without insets; it keeps the card clear of the system bars and works in a dialog or with any offset, because parts are told by their window bounds.
 
 A tap or "Next" goes to the next step, "Done" or a tap on the last one and "Skip" end the guide, and system Back goes one step back, on the first step it ends the guide too. The end fades the whole guide out in 150 ms and then calls `onEnd`, once; while it fades, taps and Back are caught and do nothing. Without motion `onEnd` is called at once, and a caller that removes the guide during the fade is not called. A part is brought into view before the flight. A step without a registered part is passed and not counted; a part that has no place for half a second is passed too. Until a part appears nothing is drawn and no tap or Back is caught, so a guide never counts as seen when it was not seen. The step and the end survive a configuration change. The overlay never removes itself from its caller.
 
 Colors come from the theme; a red-light scheme gets no glow. The Cosmos tier sets the motion: a flight in Full, a short cross-fade in Reduced, everything at once in Static or with `LocalUiMotionEnabled` false. At rest no frame is asked for.
-
-### Spotlight
-
-`OnboardingOverlay` (androidMain) dims the screen with a scrim, punches a circular or rounded-rect cutout around a highlighted region given in window coordinates, and shows an animated arrow plus an uppercase title and a description. Tapping anywhere invokes `onDismiss`; the overlay never removes itself.
-
-The scrim cutout composites through the native canvas layer (`saveLayer` + `BlendMode.Clear`), which is why the feature lives in `androidMain`. The `enabled` flag (default true) gates rendering: applications with a "show tips" preference pass it in, so the library depends on no host settings types. Copy (title, description) arrives as plain strings — callers resolve their own resources. The text block sits above the highlight when the highlight is in the bottom half of the overlay and below it otherwise.
 
 ## Notifications feature
 
@@ -236,7 +226,7 @@ The animated header background is a caller slot (`headerBackground` on the gate 
 
 ### Placement
 
-The `dialogs`, `loader`, `permissions` and `toasts` packages and `SimtSheetSurface` live in `androidMain` because they use Android/JVM-only APIs (`java.time` pickers, `LocalConfiguration`, `DialogProperties.decorFitsSystemWindows`, haptics, `DialogWindowProvider` window flags), the `GlobalBlockingLoaderHost` effect is `androidMain` for the same dialog-window reason, `SettingsBottomSheet` is in `commonMain` because its production surface uses only cross-platform Compose APIs, `OnboardingOverlay` of `features.onboarding` is `androidMain` for its native-canvas scrim compositing, `features.notifications` is `androidMain` because it is pure Android platform work (`NotificationCompat`, channels, vibrator), `features.auth` is `androidMain` because it builds on Android Credential Manager and Google ID, and `features.qr` is `androidMain` because its full-screen presentation builds on the androidMain modal foundation and Android `LocalConfiguration`; `components.forms.TLEField` is `androidMain` because it uses Android clipboard access and `java.time`; the remaining components are in `commonMain`. The consumers of this extraction batch are Android-only (simt-app). `@Preview` functions from the source files were not carried over — simt-ui has no preview-tooling dependency.
+The `dialogs`, `loader`, `permissions` and `toasts` packages and `SimtSheetSurface` live in `androidMain` because they use Android/JVM-only APIs (`java.time` pickers, `LocalConfiguration`, `DialogProperties.decorFitsSystemWindows`, haptics, `DialogWindowProvider` window flags), the `GlobalBlockingLoaderHost` effect is `androidMain` for the same dialog-window reason, `SettingsBottomSheet` is in `commonMain` because its production surface uses only cross-platform Compose APIs, `features.notifications` is `androidMain` because it is pure Android platform work (`NotificationCompat`, channels, vibrator), `features.auth` is `androidMain` because it builds on Android Credential Manager and Google ID, and `features.qr` is `androidMain` because its full-screen presentation builds on the androidMain modal foundation and Android `LocalConfiguration`; `components.forms.TLEField` is `androidMain` because it uses Android clipboard access and `java.time`; the remaining components are in `commonMain`. The consumers of this extraction batch are Android-only (simt-app). `@Preview` functions from the source files were not carried over — simt-ui has no preview-tooling dependency.
 
 ## Compatibility evidence and limits
 

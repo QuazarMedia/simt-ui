@@ -4,11 +4,16 @@
 
 ### Added
 
-- A guide in `features.onboarding`, in common code: `GuideOverlay` with `GuideStep`, `GuideAnchors` and `Modifier.guideAnchor`. The star of the app icon flies from part to part, the light opens on the part and a card beside it says one thing, with "Skip", "Next" and "Done" in English, Arabic, Spanish and French. It stands still once it has arrived and follows the Cosmos tier, and it fades out before `onEnd` is called. `OnboardingOverlay` stays; use the guide in new code.
+- A guide in `features.onboarding`, in common code: `GuideOverlay` with `GuideStep`, `GuideAnchors` and `Modifier.guideAnchor`. The star of the app icon flies from part to part, the light opens on the part and a card beside it says one thing, with "Skip", "Next" and "Done" in English, Arabic, Spanish and French. It stands still once it has arrived and follows the Cosmos tier, and it fades out before `onEnd` is called.
 
 ### Changed
 
 - The `overlay` of a `ContentDialog` lies over the whole window, with the status and the navigation bar, instead of between them. Content that must stay clear of them brings its own insets.
+
+### Removed
+
+- `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
+- `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.
 
 ## app-ui 0.7.0 — 2026-12-30
 
