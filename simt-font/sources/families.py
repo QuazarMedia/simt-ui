@@ -55,7 +55,6 @@ class Family:
     weights: Weights            # style -> the values its drawings take
     latin: Optional[str]        # module of its own Latin drawings
     arabic: Optional[str]       # module of its own Arabic drawings
-    released: bool              # whether its font files are committed
     marked_zero: bool           # whether the zero carries a dot the O lacks
     sheet_prefix: str           # begins the preview sheets every family has
 
@@ -111,7 +110,6 @@ SIMT_FONT = Family(
     },
     latin=None,
     arabic=None,
-    released=True,
     marked_zero=True,
     sheet_prefix="",
 )
@@ -140,7 +138,6 @@ SIMT_DISPLAY = Family(
     },
     latin="display_latin",
     arabic="display_arabic",
-    released=False,
     marked_zero=True,
     sheet_prefix="SimtDisplay-",
 )
@@ -171,7 +168,6 @@ SIMT_TEXT = Family(
     },
     latin="text_latin",
     arabic="text_arabic",
-    released=False,
     marked_zero=False,
     sheet_prefix="SimtText-",
 )
@@ -186,11 +182,6 @@ def family(family_id: str) -> Family:
     return FAMILIES[family_id]
 
 
-def released_families() -> tuple[Family, ...]:
-    """The families whose font files are committed."""
-    return tuple(f for f in FAMILIES.values() if f.released)
-
-
 def _family_argument(value: str) -> Family:
     try:
         return family(value)
@@ -202,9 +193,9 @@ def add_family_option(parser: argparse.ArgumentParser) -> None:
     """The `--family` option every build and gate script takes."""
     parser.add_argument("--family", dest="families", action="append", type=_family_argument,
                         metavar="ID", help=f"one of {', '.join(FAMILIES)}; repeat for several "
-                        "(default: every released family)")
+                        "(default: every family)")
 
 
 def chosen_families(args: argparse.Namespace) -> Sequence[Family]:
-    """The families named by `--family`, or every released one."""
-    return args.families or released_families()
+    """The families named by `--family`, or every one."""
+    return args.families or tuple(FAMILIES.values())

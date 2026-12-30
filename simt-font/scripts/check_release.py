@@ -218,7 +218,7 @@ def compare_fonts(released_root, rebuilt_root):
     except ImportError:
         check("fontTools is installed", False, "install simt-font/requirements.txt")
         return
-    for family in load_families(MODULE).released_families():
+    for family in load_families(MODULE).FAMILIES.values():
         for style in family.styles:
             stem = f"{family.id}-{style}"
             rebuilt = rebuilt_root / "ttf" / f"{stem}.ttf"

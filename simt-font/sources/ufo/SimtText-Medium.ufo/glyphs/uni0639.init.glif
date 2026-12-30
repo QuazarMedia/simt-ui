@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0639.init" format="2">
+  <advance width="576"/>
+  <outline>
+    <contour>
+      <point x="-6" y="0" type="line"/>
+      <point x="328" y="0" type="line"/>
+      <point x="328" y="89" type="line"/>
+      <point x="226" y="89"/>
+      <point x="184" y="196"/>
+      <point x="184" y="283" type="curve" smooth="yes"/>
+      <point x="184" y="370"/>
+      <point x="226" y="477"/>
+      <point x="328" y="477" type="curve" smooth="yes"/>
+      <point x="382" y="477"/>
+      <point x="422" y="445"/>
+      <point x="446" y="398" type="curve"/>
+      <point x="526" y="439" type="line"/>
+      <point x="487" y="516"/>
+      <point x="416" y="566"/>
+      <point x="328" y="566" type="curve" smooth="yes"/>
+      <point x="174" y="566"/>
+      <point x="94" y="421"/>
+      <point x="94" y="283" type="curve" smooth="yes"/>
+      <point x="94" y="214"/>
+      <point x="114" y="143"/>
+      <point x="153" y="89" type="curve"/>
+      <point x="-6" y="89" type="line"/>
+    </contour>
+  </outline>
+</glyph>

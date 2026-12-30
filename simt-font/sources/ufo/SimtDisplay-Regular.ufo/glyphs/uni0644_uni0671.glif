@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0644_uni0671" format="2">
+  <advance width="719"/>
+  <outline>
+    <contour>
+      <point x="169" y="780" type="curve" smooth="yes"/>
+      <point x="205" y="780"/>
+      <point x="241" y="797"/>
+      <point x="241" y="838" type="curve" smooth="yes"/>
+      <point x="241" y="879"/>
+      <point x="205" y="896"/>
+      <point x="169" y="896" type="curve" smooth="yes"/>
+      <point x="137" y="896"/>
+      <point x="106" y="883"/>
+      <point x="99" y="851" type="curve"/>
+      <point x="94" y="858"/>
+      <point x="90" y="865"/>
+      <point x="88" y="874" type="curve"/>
+      <point x="56" y="893" type="line"/>
+      <point x="62" y="837"/>
+      <point x="90" y="793"/>
+      <point x="149" y="782" type="curve" smooth="yes"/>
+      <point x="155" y="781"/>
+      <point x="162" y="780"/>
+    </contour>
+    <contour>
+      <point x="338" y="0" type="line"/>
+      <point x="542" y="0" type="line" smooth="yes"/>
+      <point x="615" y="0"/>
+      <point x="681" y="53"/>
+      <point x="681" y="129" type="curve" smooth="yes"/>
+      <point x="681" y="714" type="line"/>
+      <point x="613" y="756" type="line"/>
+      <point x="613" y="129" type="line" smooth="yes"/>
+      <point x="613" y="98"/>
+      <point x="567" y="83"/>
+      <point x="542" y="83" type="curve" smooth="yes"/>
+      <point x="380" y="83" type="line"/>
+      <point x="140" y="641" type="line"/>
+      <point x="38" y="700" type="line"/>
+    </contour>
+    <contour>
+      <point x="169" y="815" type="curve" smooth="yes"/>
+      <point x="152" y="815"/>
+      <point x="126" y="820"/>
+      <point x="126" y="838" type="curve" smooth="yes"/>
+      <point x="126" y="858"/>
+      <point x="155" y="861"/>
+      <point x="169" y="861" type="curve" smooth="yes"/>
+      <point x="183" y="861"/>
+      <point x="212" y="858"/>
+      <point x="212" y="838" type="curve" smooth="yes"/>
+      <point x="212" y="818"/>
+      <point x="183" y="815"/>
+    </contour>
+  </outline>
+</glyph>

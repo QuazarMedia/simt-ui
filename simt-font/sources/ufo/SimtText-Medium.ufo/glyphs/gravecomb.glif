@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="gravecomb" format="2">
+  <unicode hex="0300"/>
+  <outline>
+    <contour>
+      <point x="10" y="-12" type="curve"/>
+      <point x="60" y="13" type="line"/>
+      <point x="34" y="64"/>
+      <point x="21" y="118"/>
+      <point x="-5" y="169" type="curve"/>
+      <point x="-79" y="131" type="line"/>
+      <point x="-53" y="82"/>
+      <point x="-16" y="37"/>
+    </contour>
+  </outline>
+</glyph>

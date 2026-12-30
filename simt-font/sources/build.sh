@@ -3,7 +3,7 @@
 #
 #   build.sh [--family ID]... [--out DIR]
 #
-# Without arguments: every released family, into the committed fonts, UFOs and
+# Without arguments: every family, into the committed fonts, UFOs and
 # specimen. With --out, DIR takes ttf/, webfonts/ and ufo/, and nothing
 # committed is touched.
 set -euo pipefail

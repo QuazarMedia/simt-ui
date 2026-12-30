@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="exclam" format="2">
+  <advance width="274"/>
+  <unicode hex="0021"/>
+  <outline>
+    <contour>
+      <point x="67" y="0" type="line"/>
+      <point x="207" y="0" type="line"/>
+      <point x="207" y="151" type="line"/>
+      <point x="67" y="129" type="line"/>
+    </contour>
+    <contour>
+      <point x="93" y="230" type="curve"/>
+      <point x="181" y="230" type="line"/>
+      <point x="181" y="387"/>
+      <point x="199" y="543"/>
+      <point x="199" y="700" type="curve"/>
+      <point x="75" y="700" type="line"/>
+      <point x="75" y="543"/>
+      <point x="93" y="387"/>
+    </contour>
+  </outline>
+</glyph>

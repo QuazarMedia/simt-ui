@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="plus" format="2">
+  <advance width="638"/>
+  <unicode hex="002B"/>
+  <outline>
+    <contour>
+      <point x="249" y="80" type="line"/>
+      <point x="389" y="80" type="line"/>
+      <point x="389" y="243" type="line"/>
+      <point x="561" y="243" type="line"/>
+      <point x="561" y="357" type="line"/>
+      <point x="389" y="357" type="line"/>
+      <point x="389" y="520" type="line"/>
+      <point x="249" y="520" type="line"/>
+      <point x="249" y="357" type="line"/>
+      <point x="77" y="357" type="line"/>
+      <point x="77" y="243" type="line"/>
+      <point x="249" y="243" type="line"/>
+    </contour>
+  </outline>
+</glyph>

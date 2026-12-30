@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Eogonek" format="2">
+  <advance width="607"/>
+  <unicode hex="0118"/>
+  <outline>
+    <contour>
+      <point x="539" y="-230" type="curve" smooth="yes"/>
+      <point x="549" y="-230" type="line"/>
+      <point x="563" y="-229" type="line"/>
+      <point x="557" y="-183" type="line"/>
+      <point x="536" y="-181"/>
+      <point x="531" y="-168"/>
+      <point x="529" y="-157" type="curve"/>
+      <point x="526" y="-144"/>
+      <point x="523" y="-127"/>
+      <point x="522" y="-115" type="curve" smooth="yes"/>
+      <point x="521" y="-102"/>
+      <point x="529" y="-90"/>
+      <point x="535" y="-80" type="curve" smooth="yes"/>
+      <point x="551" y="-52"/>
+      <point x="563" y="-31"/>
+      <point x="569" y="0" type="curve"/>
+      <point x="569" y="120" type="line"/>
+      <point x="224" y="120" type="line"/>
+      <point x="224" y="296" type="line"/>
+      <point x="516" y="296" type="line"/>
+      <point x="516" y="416" type="line"/>
+      <point x="224" y="416" type="line"/>
+      <point x="224" y="580" type="line"/>
+      <point x="556" y="580" type="line"/>
+      <point x="556" y="700" type="line"/>
+      <point x="76" y="700" type="line"/>
+      <point x="76" y="0" type="line"/>
+      <point x="456" y="0" type="line"/>
+      <point x="452" y="-13"/>
+      <point x="442" y="-27"/>
+      <point x="435" y="-38" type="curve"/>
+      <point x="421" y="-62"/>
+      <point x="409" y="-85"/>
+      <point x="409" y="-113" type="curve" smooth="yes"/>
+      <point x="409" y="-185"/>
+      <point x="471" y="-230"/>
+    </contour>
+  </outline>
+</glyph>

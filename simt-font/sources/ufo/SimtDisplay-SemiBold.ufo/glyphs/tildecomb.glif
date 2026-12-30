@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="tildecomb" format="2">
+  <unicode hex="0303"/>
+  <outline>
+    <contour>
+      <point x="51" y="7" type="curve" smooth="yes"/>
+      <point x="110" y="7"/>
+      <point x="128" y="37"/>
+      <point x="150" y="83" type="curve"/>
+      <point x="81" y="120" type="line"/>
+      <point x="72" y="103"/>
+      <point x="66" y="84"/>
+      <point x="55" y="69" type="curve"/>
+      <point x="51" y="64" type="line"/>
+      <point x="45" y="68"/>
+      <point x="40" y="74"/>
+      <point x="35" y="79" type="curve" smooth="yes"/>
+      <point x="10" y="105"/>
+      <point x="-13" y="121"/>
+      <point x="-51" y="121" type="curve" smooth="yes"/>
+      <point x="-110" y="121"/>
+      <point x="-128" y="91"/>
+      <point x="-150" y="45" type="curve"/>
+      <point x="-81" y="8" type="line"/>
+      <point x="-72" y="25"/>
+      <point x="-66" y="44"/>
+      <point x="-55" y="59" type="curve"/>
+      <point x="-51" y="63" type="line"/>
+      <point x="-45" y="59"/>
+      <point x="-40" y="53"/>
+      <point x="-35" y="48" type="curve" smooth="yes"/>
+      <point x="-10" y="22"/>
+      <point x="13" y="7"/>
+    </contour>
+  </outline>
+</glyph>

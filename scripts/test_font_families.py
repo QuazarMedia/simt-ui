@@ -1,14 +1,19 @@
 """Behavior tests for the family records and the drawings a family replaces."""
 
+import argparse
 from dataclasses import replace
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "simt-font/sources"))
+sys.path.insert(0, str(ROOT / "simt-font/scripts"))
 
+import embed_specimen
 import families
 
 try:
@@ -28,6 +33,12 @@ class FamilyRecordTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SimtDisplay"):
             families.family("Nowhere")
 
+    def test_without_the_option_a_script_covers_every_family(self):
+        parser = argparse.ArgumentParser()
+        families.add_family_option(parser)
+        chosen = families.chosen_families(parser.parse_args([]))
+        self.assertEqual(list(chosen), list(families.FAMILIES.values()))
+
     def test_file_stems_and_sheets_do_not_collide(self):
         records = families.FAMILIES.values()
         self.assertEqual([record.id for record in records], list(families.FAMILIES))
@@ -38,6 +49,19 @@ class FamilyRecordTests(unittest.TestCase):
         for record in families.FAMILIES.values():
             for style in record.styles:
                 self.assertIs(record.params(style)["design"], record.design)
+
+
+class SpecimenTests(unittest.TestCase):
+    def test_a_page_that_lacks_a_face_of_a_family_is_refused(self):
+        page = embed_specimen.PAGE.read_text()
+        dropped = embed_specimen.BLOCK.search(page).group(0)
+        name, weight = embed_specimen.face(dropped)
+        with tempfile.TemporaryDirectory() as temporary:
+            copy = Path(temporary) / "specimen.html"
+            copy.write_text(page.replace(dropped, ""))
+            with mock.patch.object(embed_specimen, "PAGE", copy):
+                with self.assertRaisesRegex(SystemExit, f"missing: {name} {weight};"):
+                    embed_specimen.main()
 
 
 @unittest.skipUnless(latin is not None, "the font requirements are needed to draw")
