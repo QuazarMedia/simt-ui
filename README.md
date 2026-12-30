@@ -9,7 +9,7 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | `app-motion` | `app.simt:app-motion` on Maven Central | `0.6.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `app-icons` | `app.simt:app-icons` on Maven Central | `0.6.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.6.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `web-ui` | `@simt-dev/web-ui` on npm | `0.4.0` | Dependency-free ESM and CSS for static sites |
+| `web-ui` | `@simt-dev/web-ui` on npm | `0.5.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.8.1` (font software `2.301`) | Latin and Arabic, Light, Regular, Medium, SemiBold and Bold; Google Fonts submission stays a separate workflow |
 | `simt-icons` | SVG, path data and a ZIP at `https://design.simt.app/icons`, written by `design-site` | `0.1.0` | One family of light line icons drawn for SIMT, as plain path data for every state; not on npm itself, and published as `app-icons` and `@simt-dev/web-ui/icons` |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
@@ -32,7 +32,7 @@ implementation("app.simt:app-ui:0.6.0")
 For web projects using Node 22.20+:
 
 ```sh
-npm install @simt-dev/web-ui@0.4.0
+npm install @simt-dev/web-ui@0.5.0
 ```
 
 ```js
