@@ -22,9 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.SubcomposeLayout
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
@@ -45,7 +43,6 @@ public data class IconLabelAction(
     val isSelected: Boolean = false,
     val isPremium: Boolean = false,
     val tooltipText: String? = null,
-    val onPositioned: ((LayoutCoordinates) -> Unit)? = null,
 )
 
 /** Uses a centered row while actions fit and a horizontal lazy list when they overflow. */
@@ -156,18 +153,11 @@ internal fun ActionButton(
     compact: Boolean = false,
     forMeasurement: Boolean = false,
 ) {
-    val positionModifier =
-        if (action.onPositioned != null && !forMeasurement) {
-            Modifier.onGloballyPositioned(action.onPositioned)
-        } else {
-            Modifier
-        }
-    val measuredModifier = if (forMeasurement) positionModifier.clearAndSetSemantics {} else positionModifier
     val actionModifier =
         if (forMeasurement) {
-            measuredModifier
+            Modifier.clearAndSetSemantics {}
         } else {
-            measuredModifier.semantics {
+            Modifier.semantics {
                 if (action.isSelected) selected = true
             }
         }

@@ -146,11 +146,10 @@ public final class app/simt/ui/components/buttons/FavoriteToggleButtonKt {
 
 public final class app/simt/ui/components/buttons/IconLabelAction {
 	public static final field $stable I
-	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component10 ()Ljava/lang/String;
-	public final fun component11 ()Lkotlin/jvm/functions/Function1;
 	public final fun component2 ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun component3 ()Ljava/lang/String;
 	public final fun component4 ()Lkotlin/jvm/functions/Function0;
@@ -159,8 +158,8 @@ public final class app/simt/ui/components/buttons/IconLabelAction {
 	public final fun component7-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component8 ()Z
 	public final fun component9 ()Z
-	public final fun copy-1umqKc4 (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;)Lapp/simt/ui/components/buttons/IconLabelAction;
-	public static synthetic fun copy-1umqKc4$default (Lapp/simt/ui/components/buttons/IconLabelAction;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lapp/simt/ui/components/buttons/IconLabelAction;
+	public final fun copy-Rhg8lNc (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;)Lapp/simt/ui/components/buttons/IconLabelAction;
+	public static synthetic fun copy-Rhg8lNc$default (Lapp/simt/ui/components/buttons/IconLabelAction;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ZLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;ZZLjava/lang/String;ILjava/lang/Object;)Lapp/simt/ui/components/buttons/IconLabelAction;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBackgroundColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun getColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
@@ -169,7 +168,6 @@ public final class app/simt/ui/components/buttons/IconLabelAction {
 	public final fun getKey ()Ljava/lang/String;
 	public final fun getLabel ()Ljava/lang/String;
 	public final fun getOnClick ()Lkotlin/jvm/functions/Function0;
-	public final fun getOnPositioned ()Lkotlin/jvm/functions/Function1;
 	public final fun getTooltipText ()Ljava/lang/String;
 	public fun hashCode ()I
 	public final fun isPremium ()Z
@@ -1413,10 +1411,6 @@ public final class app/simt/ui/features/onboarding/GuideStep {
 	public final fun getText ()Ljava/lang/String;
 	public final fun getTitle ()Ljava/lang/String;
 	public final fun isRound ()Z
-}
-
-public final class app/simt/ui/features/onboarding/OnboardingOverlayKt {
-	public static final fun OnboardingOverlay (ZLandroidx/compose/ui/geometry/Rect;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;ZZZLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/features/qr/QRScannerOverlayKt {

@@ -220,24 +220,6 @@ class IconLabelButtonsTest {
     }
 
     @Test
-    fun iconLabelRowReportsActionPosition() {
-        var positioned = false
-        compose.setContent {
-            MaterialTheme {
-                IconLabelButtonRow(
-                    actions =
-                        listOf(
-                            action("map", "Map", onPositioned = { positioned = true }) {},
-                        ),
-                    modifier = Modifier.width(320.dp).height(64.dp),
-                )
-            }
-        }
-
-        compose.runOnIdle { assertTrue(positioned) }
-    }
-
-    @Test
     fun toolbarRendersSlotsAndInvokesCentralAction() {
         var calls = 0
         compose.setContent {
@@ -262,7 +244,6 @@ class IconLabelButtonsTest {
         enabled: Boolean = true,
         isSelected: Boolean = false,
         tooltipText: String? = null,
-        onPositioned: ((androidx.compose.ui.layout.LayoutCoordinates) -> Unit)? = null,
         onClick: () -> Unit,
     ): IconLabelAction =
         IconLabelAction(
@@ -273,6 +254,5 @@ class IconLabelButtonsTest {
             enabled = enabled,
             isSelected = isSelected,
             tooltipText = tooltipText,
-            onPositioned = onPositioned,
         )
 }
