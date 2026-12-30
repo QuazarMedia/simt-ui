@@ -46,7 +46,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version
 
 - A `SimtSheetSurface` that does not scroll is as tall as what it holds, up to 90 % of the window, instead of always that tall.
 
-## web-ui Unreleased
+## web-ui 0.5.0 — 2026-12-30
 
 ### Added
 

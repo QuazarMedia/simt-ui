@@ -5,7 +5,7 @@ Framework-agnostic motion, preference, pointer and static-site primitives for SI
 | | |
 | --- | --- |
 | Package | `@simt-dev/web-ui` on [npm](https://www.npmjs.com/package/@simt-dev/web-ui) |
-| Current version | `0.4.0` |
+| Current version | `0.5.0` |
 | License | Apache-2.0 |
 | Dependencies | None; React 19 is an optional peer of `icons/react` |
 | Format | ES modules + standalone stylesheets, consumed as source |
