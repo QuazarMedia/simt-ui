@@ -4,7 +4,7 @@
 
 | Component | Supported version |
 | --- | --- |
-| `app.simt:app-ui`, `app.simt:app-motion` and `app.simt:app-icons` | Latest published `0.6.x` release |
+| `app.simt:app-ui`, `app.simt:app-motion` and `app.simt:app-icons` | Latest published `0.7.x` release |
 | `@simt-dev/web-ui` | Latest published `0.5.x` release |
 | `design-site` | Current deployment of `design.simt.app` |
 
