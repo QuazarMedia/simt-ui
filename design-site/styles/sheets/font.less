@@ -1,4 +1,4 @@
-// The Font page: the pair and Simt Font in specimens, a type tester, each
+// The Font page: the pair and the earlier family in specimens, a type tester, each
 // family in detail and the CDN and download instructions. The fonts themselves
 // arrive from the CDN stylesheets the page links, the same way a reader's site
 // loads them.
@@ -8,14 +8,4 @@
   @import '../site/showcase.less';
   @import '../site/font.less';
   @import '../site/responsive/font.less';
-}
-
-// The core sets Arabic text in El Messiri from the modes layer, which wins over
-// any rule in the site layer. On this page Arabic is the specimen, so it takes
-// the family around it, in the same layer and one class more specific.
-@layer modes {
-  .font-page :lang(ar) {
-    font-family: inherit;
-    line-height: inherit;
-  }
 }

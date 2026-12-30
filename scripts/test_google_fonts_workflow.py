@@ -16,7 +16,11 @@ REPORT_GATE = ROOT / "simt-font/scripts/check_fontspector_report.py"
 FONT_SOURCES = ROOT / "simt-font/sources"
 sys.path.insert(0, str(FONT_SOURCES))
 import families
-import latin
+
+try:
+    import latin
+except ImportError:
+    latin = None
 
 
 SIMT_FONT = families.family("SimtFont")
@@ -25,6 +29,7 @@ COMMIT = "0123456789abcdef0123456789abcdef01234567"
 DATE_ADDED = "2026-11-27"
 
 
+@unittest.skipUnless(latin is not None, "the font requirements are needed to draw")
 class LatinCoreSourceTests(unittest.TestCase):
     def test_every_weight_covers_the_official_core_without_duplicate_names(self):
         self.assertEqual(len(latin.LATIN_CORE_CODEPOINTS), 319)

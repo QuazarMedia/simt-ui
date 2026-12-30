@@ -42,10 +42,10 @@
     <g transform="translate(-174 82)" stroke="#ff7e8a"><circle r="7" fill="#ff7e8a"/><circle r="17" opacity=".35"/></g>
     <g transform="translate(176 177)" stroke="#c9a0ff"><circle r="8" fill="#c9a0ff"/><circle r="19" opacity=".35"/></g>
   </g>
-  <g font-family="Space Grotesk, Arial, sans-serif">
-    <text x="76" y="84" fill="#ffb27c" font-family="El Messiri, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="3">SIMT · CROSS-PLATFORM REFERENCE</text>
-    <text x="76" y="240" fill="url(#spectrum)" font-size="108" font-weight="600">Design</text>
-    <text x="76" y="326" fill="#fff8f2" font-size="74" font-weight="500">SIMT Design System</text>
+  <g font-family="'Simt Text', Arial, sans-serif">
+    <text x="76" y="84" fill="#ffb27c" font-size="18" font-weight="600" letter-spacing="3">SIMT · CROSS-PLATFORM REFERENCE</text>
+    <text x="76" y="240" fill="url(#spectrum)" font-family="'Simt Display', Arial, sans-serif" font-size="108">Design</text>
+    <text x="76" y="326" fill="#fff8f2" font-family="'Simt Display', Arial, sans-serif" font-size="74">SIMT Design System</text>
     <text x="80" y="382" fill="#bbaebb" font-size="25">Warm spatial interfaces for every platform.</text>
     <rect x="80" y="455" width="440" height="10" rx="5" fill="url(#spectrum)"/>
     <text x="80" y="515" fill="#90839a" font-size="17" letter-spacing="2">COLOR · TYPE · SIGNAL · MOTION · ACCESS</text>

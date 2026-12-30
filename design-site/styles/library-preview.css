@@ -1,18 +1,3 @@
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url('/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-  src: url('/fonts/source-sans-3-latin-wght-normal.woff2') format('woff2');
-}
-
 /* web-ui counts --space-* in steps of 4px, and the token sheet, which loads later,
    names them in pixels. Inside the playground the package's scale wins. */
 html:root {
@@ -25,7 +10,6 @@ html:root {
   --space-10: 40px;
 }
 :root {
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
   --fast: var(--motion-feedback, 150ms);
   --medium: var(--motion-state, 300ms);
   --text: var(--ink, #fff8f2);
@@ -45,7 +29,7 @@ html:root {
   color-scheme: dark;
   background: var(--void, #120a14);
   color: var(--text);
-  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-family: var(--font-text);
 }
 
 * {
@@ -91,10 +75,39 @@ h2,
 h3,
 .preview-brand {
   margin-block: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.12;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+h3,
+.preview-brand {
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+b,
+strong {
+  font-weight: 600;
+}
+/* web-ui's page parts set small text in --font-display and weights the site
+   does not load. */
+.button,
+.brand,
+.faq-item__q,
+.marquee__item {
+  --font-display: var(--font-text);
+}
+.brand__simt {
+  font-weight: 600;
+}
+.brand__product,
+.site-nav a,
+.locale-switch__select,
+.marquee__item {
+  font-weight: 400;
 }
 h1 {
   font-size: clamp(2.8rem, 8vw, 5.8rem);
@@ -392,6 +405,8 @@ code {
 }
 .preview-pointer-tilt h3 {
   margin-block: 14px 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: 2rem;
 }
 .preview-pointer-tilt p:not(.preview-kicker) {
@@ -425,7 +440,7 @@ code {
 }
 .preview-runtime dd {
   margin: 10px 0 0;
-  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 1.25rem;
   text-transform: capitalize;
 }

@@ -6,10 +6,13 @@ import { moon } from '../../../web-ui/src/icons/data/moon.mjs';
 import { pause } from '../../../web-ui/src/icons/data/pause.mjs';
 import { play } from '../../../web-ui/src/icons/data/play.mjs';
 import { sun } from '../../../web-ui/src/icons/data/sun.mjs';
+import { siteStylesheets } from '../site/font-families.js';
 import { codeBlock, downGlyph, esc, glyph } from '../site/html.js';
 import { loadNativeLibrary, nativeCoverage, nativeLibraryPage } from './native-library.js';
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+// The site's two font properties and what they need, for a document of its own.
+const typeStyle = readFileSync(resolve(siteRoot, 'styles/type.less'), 'utf8');
 const registry = JSON.parse(readFileSync(resolve(siteRoot, 'libraries.json'), 'utf8'));
 const featureExports = {
   theme: ['initTheme', 'shiftProfile'],
@@ -257,6 +260,6 @@ export function libraryPreviewDocument(library) {
     .join('');
   return `<!DOCTYPE html>
 <!-- Generated from ${esc(library.metadata.name)} package metadata and preview.manifest.js. -->
-<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>${library.bootstrap.replaceAll('<', '\\u003c')}</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark light"><title>${esc(library.metadata.name)} playground</title><meta name="description" content="${esc(library.manifest.description)}"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${library.stylesheet}">${library.componentStylesheets.map((href) => `<link rel="stylesheet" href="${href}">`).join('')}<link rel="stylesheet" href="/styles/library-preview.css">${library.tokenStylesheet ? `<link rel="stylesheet" href="${library.tokenStylesheet}">` : ''}</head>
+<html lang="en" data-motion="system"><head><meta charset="UTF-8"><script>${library.bootstrap.replaceAll('<', '\\u003c')}</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark light"><title>${esc(library.metadata.name)} playground</title><meta name="description" content="${esc(library.manifest.description)}"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">${siteStylesheets().map((href) => `<link rel="stylesheet" href="${href}">`).join('')}<link rel="stylesheet" href="${library.stylesheet}">${library.componentStylesheets.map((href) => `<link rel="stylesheet" href="${href}">`).join('')}<link rel="stylesheet" href="/styles/library-preview.css"><style>${typeStyle}</style>${library.tokenStylesheet ? `<link rel="stylesheet" href="${library.tokenStylesheet}">` : ''}</head>
 <body class="preview-page" data-preview-library="${esc(library.id)}"><a class="preview-skip" href="#preview-main">Skip to playground</a>${previewChrome(library)}<nav class="preview-nav" aria-label="Playground components">${navigation}</nav><main class="preview-shell" id="preview-main"><section class="preview-hero"><p class="preview-kicker">LIVE PACKAGE SOURCE · v${esc(library.metadata.version)}</p><h1>Motion with a contract.</h1><p>Real ${esc(library.metadata.name)} modules and CSS, running locally. Toggle theme or motion, scroll the examples and move a fine pointer across the scene.</p><div class="preview-hero-actions"><a class="button button--primary" href="#actions">Explore controls <span aria-hidden="true">↓</span></a><a class="button button--ghost" href="${library.url}" target="_top">Read the catalog <span aria-hidden="true">↗</span></a></div></section>${library.manifest.components.map((component) => component.markup).join('\n')}</main><footer class="preview-footer"><span>${esc(library.metadata.name)} v${esc(library.metadata.version)}</span><a href="${library.url}" target="_top">Back to the Design catalog ↗</a></footer><script type="application/json" data-preview-config>${configJson}</script><script type="module" src="/assets/library-preview.js"></script></body></html>\n`;
 }

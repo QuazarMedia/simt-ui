@@ -346,10 +346,10 @@ export function createProduct(spec, { isLatest = false } = {}) {
           {
             path: 'font',
             relativePath: 'font',
-            label: 'Simt Font',
+            label: 'Simt Display and Simt Text',
             updated: authority.updated,
             summary:
-              'Simt Font, the Latin and Arabic typeface of SIMT: a type tester, its anatomy and character set, and the CDN links and downloads to use it.',
+              'Simt Display and Simt Text, the Latin and Arabic typefaces of SIMT for headings and body text: a type tester, their anatomy and character set, and the CDN links and downloads to use them.',
             inSitemap: true,
           },
           {

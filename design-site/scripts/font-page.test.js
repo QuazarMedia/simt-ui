@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { generatedOutputs } from './build.js';
-import { FAMILIES, cdnFont, pageFamilies } from '../src/site/font-families.js';
+import { unloadedWeights } from './verify.js';
+import { cssRules } from './aliveness.js';
+import { FAMILIES, SITE_FACES, cdnFont, pageFamilies, siteFaceFile } from '../src/site/font-families.js';
 import { fontCdn, fontTables } from '../src/site/font-cdn.js';
 
 const outputs = generatedOutputs();
@@ -127,21 +129,38 @@ test('the heights and the cut of every record are those of its family', () => {
   }
 });
 
-test('Arabic specimens are set in the family around them, not in the site’s Arabic face', () => {
-  const css = source('dist/styles/font.css');
-  // The core's Arabic setting lives in the modes layer, so the page's answer must too.
-  assert.match(css, /@layer modes\s*\{\s*\.font-page :lang\(ar\)\s*\{\s*font-family: inherit;/);
-  assert.match(page, /<main id="main-content" class="font-page" data-font-page style="--display:/);
-});
-
-// The site's own header and footer wear the font the CDN publishes, so every
-// page links the CDN stylesheet once and the chrome names its family.
-test('every page sets its header and footer in Simt Font from the CDN', () => {
-  const pages = [...outputs].filter(([path]) => path.endsWith('.html'));
+// The site's own pages are set in the pair, from the CDN.
+test('every page links the stylesheets of the pair once and preloads its two regular faces', () => {
+  const pages = [...outputs].filter(([path, html]) => path.endsWith('.html') && html.includes('src="/assets/'));
   assert(pages.length > 5);
   for (const [path, html] of pages) {
-    if (!html.includes('class="design-header"')) continue;
-    assert.equal(html.split('<link rel="stylesheet" href="/font/simt-font/font.css">').length - 1, 1, `${path} links the CDN font once`);
+    for (const font of pair) assert.equal(html.split(`<link rel="stylesheet" href="${font.stylesheet}">`).length - 1, 1, `${path} links ${font.id} once`);
+    assert.equal(html.includes('href="/font/simt-font/font.css"'), path === 'font/index.html', `${path}: only the Font page loads Simt Font`);
+    if (html.includes('class="design-header"'))
+      for (const font of pair) assert(html.includes(`<link rel="preload" href="${font.preload.href}" as="font"`), `${path} preloads ${font.id}`);
   }
-  assert.match(source('dist/styles/site.css'), /\.design-header,\s*\.design-footer\s*\{[^}]*font-family:\s*'Simt Font'/);
+  for (const face of SITE_FACES) assert(cdn.has(siteFaceFile(face).slice(1)), `${face.id} ${face.weight} is published`);
+});
+
+test('each fallback takes the line its font takes', () => {
+  const css = source('styles/type.less');
+  const rules = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map(([, body]) => Object.fromEntries([...body.matchAll(/([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value])));
+  assert.equal(rules.length, SITE_FACES.length);
+  for (const { id, weight } of SITE_FACES) {
+    const { name, faces } = cdnFont(id);
+    const rule = rules.find((candidate) => candidate['font-family'] === `'${name} Fallback'` && (candidate['font-weight'] ?? '400') === weight);
+    assert(rule, `${name} ${weight}: fallback face`);
+    const tables = fontTables(cdn.get(`font/${id}/${faces.find((face) => face.weight === weight).files[0].url.split('/').pop()}`));
+    const [head, hhea] = [tables.get('head'), tables.get('hhea')];
+    const share = (units) => (Math.abs(units) / head.readUInt16BE(18)) * 100;
+    const scale = Number.parseFloat(rule['size-adjust']) / 100;
+    for (const [property, at] of [['ascent-override', 4], ['descent-override', 6], ['line-gap-override', 8]])
+      assert(Math.abs(Number.parseFloat(rule[property]) * scale - share(hhea.readInt16BE(at))) < 0.05, `${name} ${weight}: ${property}`);
+  }
+});
+
+test('a weight the site does not load fails, unless the site answers its selector', () => {
+  const asked = '@layer site, modes; @layer site { .a { font: 500 1rem serif; } .b { font-weight: 700 } .c { font-weight: var(--weight) } }';
+  assert.deepEqual(unloadedWeights(cssRules(asked)), ['.a', '.b']);
+  assert.deepEqual(unloadedWeights(cssRules(`${asked} @layer modes { .a { font-weight: 400 } }`)), ['.b']);
 });

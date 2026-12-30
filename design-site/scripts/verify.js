@@ -7,6 +7,7 @@ import { build, generatedOutputs } from './build.js';
 import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, budgetOf, latest, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { publishedLibraries, webLibraries } from '../src/design/library-previews.js';
+import { SITE_FACES, siteFaceFile } from '../src/site/font-families.js';
 import { CORE_SHEET, STYLE_SHEETS, sheetPath, sheetsFor } from '../src/site/stylesheets.js';
 import { previousRelease } from '../src/site/rule-changes.js';
 import { alivenessViolations, cssRules } from './aliveness.js';
@@ -425,11 +426,35 @@ function checkAssets(outputs) {
   checkStyleBudgets(outputs);
   checkClientBudgets(outputs);
   assert.deepEqual(undefinedCustomProperties(), [], 'every custom property a stylesheet reads must be defined');
-  const initialFonts = [
-    'dist/fonts/space-grotesk-latin-wght-normal.woff2',
-    'dist/fonts/source-sans-3-latin-wght-normal.woff2',
-  ].reduce((sum, path) => sum + statSync(join(root, path)).size, 0);
+  checkFonts();
+}
+
+// A page loads at most these faces: no more than three, within the byte budget,
+// and no compiled sheet may ask for another weight. web-ui's sheets are inlined
+// as they are, so a weight of theirs passes where the site answers the same
+// selector with one it does load (styles/type.less).
+const MAX_SITE_FACES = 3;
+const askedWeight = (property, value) =>
+  property === 'font-weight' ? value : property === 'font' ? /(?:^|\s)([1-9]\d\d|bold|bolder|lighter)(?=\s)/.exec(value)?.[1] : undefined;
+export function unloadedWeights(rules) {
+  const loaded = new Set([...SITE_FACES.map(({ weight }) => weight), 'normal', 'inherit']);
+  const off = ([property, value]) => {
+    const weight = askedWeight(property, value);
+    return weight !== undefined && !weight.startsWith('var(') && !loaded.has(weight);
+  };
+  const answered = new Set(
+    rules.filter((rule) => rule.layer === 'modes' && rule.declarations.some(([property, value]) => property === 'font-weight' && loaded.has(value))).map((rule) => rule.selector),
+  );
+  return rules.filter((rule) => rule.declarations.some(off) && !answered.has(rule.selector)).map((rule) => rule.selector);
+}
+
+function checkFonts() {
+  assert(SITE_FACES.length <= MAX_SITE_FACES, `a page may load ${MAX_SITE_FACES} faces, not ${SITE_FACES.length}`);
+  const initialFonts = SITE_FACES.reduce((sum, face) => sum + statSync(join(root, 'dist', siteFaceFile(face))).size, 0);
   assert(initialFonts <= budgetOf('initialFontsBytes'), `initial font budget: ${initialFonts}`);
+  const sheets = [CORE_SHEET, ...STYLE_SHEETS.map(({ name }) => name), 'library-preview'];
+  const rules = sheets.flatMap((name) => cssRules(readFileSync(join(root, 'dist', sheetPath(name)), 'utf8')));
+  assert.deepEqual(unloadedWeights(rules), [], 'compiled sheets ask only for the weights the site loads');
 }
 
 // The site client: an entry, the modules it imports statically, the features it

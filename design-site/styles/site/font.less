@@ -27,17 +27,6 @@
 .font-page :is(.family-head p, .anatomy-legend, .waterfall-weight, .waterfall-size, .character-note, .glyph-group h4, .glyph-loupe-hint, .font-voice figcaption) {
   font-family: var(--text, sans-serif);
 }
-// The header keeps the site's own face. What it and the skip link would fetch
-// from the site's other faces is not worth a font on this page.
-.design-page:has(.font-page) {
-  .design-header kbd {
-    font-family: inherit;
-    font-weight: normal;
-  }
-  .skip-link {
-    font-family: system-ui, sans-serif;
-  }
-}
 // Below the second section a specimen and its fonts wait until it is near.
 .font-page .showcase-section:not(.font-voices) {
   content-visibility: auto;
@@ -531,8 +520,9 @@
   margin-block-start: 64px;
 }
 .character-set > h3,
-.download-family h3 {
+.font-page .download-family h3 {
   margin-block-end: 8px;
+  font-family: var(--font-display);
   font-size: 1.5rem;
 }
 .glyph-groups {

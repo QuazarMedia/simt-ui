@@ -26,7 +26,7 @@ export const STYLE_SHEETS = [
   { name: 'gallery', hooks: ['gallery-hero'] },
   // The living lab, published by an edition with a living layer (plan 0003).
   { name: 'lab', hooks: ['lab-hero'] },
-  // The Simt Font page: its specimens, tester and character set.
+  // The Font page: its specimens, tester and character set.
   { name: 'font', hooks: ['font-hero'] },
   // The Icons page: its list, its toolbar and the panel for one icon.
   { name: 'icons', hooks: ['icons-hero'] },

@@ -165,10 +165,15 @@ def glyph_cells(glyph_set: _TTGlyphSet, name: str) -> int:
     return filled_cells(boxed(pen.contours))
 
 
+def cell_count(cells: int) -> int:
+    """The set bits of a grid; int.bit_count needs Python 3.10."""
+    return bin(cells).count("1")
+
+
 def overlap(first: int, second: int) -> float:
     """Shared area over covered area; 0 when neither glyph has any."""
-    covered = (first | second).bit_count()
-    return (first & second).bit_count() / covered if covered else 0.0
+    covered = cell_count(first | second)
+    return cell_count(first & second) / covered if covered else 0.0
 
 
 def load_faces(path: Path) -> list[TTFont]:
