@@ -39,6 +39,7 @@ YEH = -195       # the yeh bowl is a little wider and shallower than noon's
 YEH_TIP = 175    # its left side rises to half the teeth, a round bowl and not a flat line
 TAIL = -215      # where the reh, waw and meem tails end
 JOIN_OVL = 6     # a join runs this far into the next glyph
+HAMZA_CREST = 156  # a full hamza's centre line on a letter, from its foot to its crest
 
 Side = Union[str, float]
 Node = tuple[float, ...]
@@ -265,18 +266,29 @@ class A(B):
         stem, or the mark's own counter would fill."""
         return w * self.v * (1 + 0.35 * self.heavier) / (1 + self.heavier)
 
+    def hamza_height(self, s: float) -> float:
+        """How high the centre line of a hamza of size s on a letter rises
+        from its foot, sized as the family and the weight have it."""
+        size = self.design.arabic_hamza
+        return HAMZA_CREST * s * size * (1 + self.design.arabic_hamza_growth * self.heavier)
+
     def hamza(self, x: float, y: float, s: float = 1.0, w: float = 0.55,
-              gap: float = 0, letter: bool = False) -> None:
+              gap: float = 0, letter: bool = False, size: Optional[float] = None) -> None:
         """The hamza: an open head over a slanting foot, drawn whole at its own
         size. (x, y): the bottom of the foot's centre line, gap font units
         above y; s: its size in font units against a full hamza; w: its pen
         against the upright's. letter: the hamza that stands alone, at the
         letters' own weight. On a letter it is small, so its head is drawn
-        more open and a bolder weight grows it a little."""
+        more open. There the family sizes it and says how far a bolder
+        weight grows it, and its pen grows as the root of that size: the head
+        opens and the mark stays lighter than the letter. size: the family's
+        factor for a hamza inside a letter, which has room there; over or under
+        one, where the line's height limits it, the family's `arabic_hamza`."""
         pen, lift = w * self.v, 0.0
         if not letter:
-            pen, lift = self.small_pen(w), 14.0
-            s *= 1 + 0.2 * self.heavier
+            size = size or self.design.arabic_hamza
+            pen, lift = self.small_pen(w) * size ** 0.5, 14.0
+            s *= size * (1 + self.design.arabic_hamza_growth * self.heavier)
         x, y = self.pt((x, y))
         y += gap / self.s
         s /= self.s

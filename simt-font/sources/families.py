@@ -33,6 +33,12 @@ class Design:
     arabic_horizontal: float    # Arabic horizontal stroke over its vertical
     arabic_dot: float           # Arabic nuqta, against the Latin dot
     arabic_dot_air: int         # least air between two nuqtas, in font units
+    arabic_hamza: float         # a hamza over or under a letter, against its first drawn size
+    arabic_kaf_hamza: float     # the one inside kaf, against its own
+    arabic_yeh_hamza: float     # the one inside yeh's bowl, against its own
+    arabic_hamza_growth: float  # how much of the stem's growth every such size follows
+    arabic_hamza_least: float   # least height over or under a letter, against the alef's
+    arabic_inside_hamza_least: float  # least height inside a letter likewise
     arabic_body: int            # where an Arabic tooth stands, in font units
     arabic_width: float         # Arabic drawing's width against its height
 
@@ -87,6 +93,8 @@ SIMT_FONT = Family(
         join_pen=0.4, tail_tip_pen=0.42, foot_tip_pen=0.78,
         g_tail_reach=300, g_tail_rise=14, l_foot_reach=175, t_foot_reach=195,
         arabic_vertical=0.86, arabic_horizontal=1.08, arabic_dot=0.9, arabic_dot_air=0,
+        arabic_hamza=1.0, arabic_kaf_hamza=1.0, arabic_yeh_hamza=1.0,
+        arabic_hamza_growth=0.2, arabic_hamza_least=0.17, arabic_inside_hamza_least=0.15,
         arabic_body=580, arabic_width=1.2,
     ),
     weights={
@@ -118,6 +126,8 @@ SIMT_DISPLAY = Family(
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
         g_tail_reach=372, g_tail_rise=14, l_foot_reach=214, t_foot_reach=236,
         arabic_vertical=0.8, arabic_horizontal=1.2, arabic_dot=1.0, arabic_dot_air=0,
+        arabic_hamza=1.26, arabic_kaf_hamza=1.85, arabic_yeh_hamza=1.46,
+        arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
         arabic_body=580, arabic_width=1.2,
     ),
     weights={
@@ -145,6 +155,8 @@ SIMT_TEXT = Family(
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
         g_tail_reach=318, g_tail_rise=34, l_foot_reach=175, t_foot_reach=195,
         arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98, arabic_dot_air=56,
+        arabic_hamza=1.36, arabic_kaf_hamza=1.9, arabic_yeh_hamza=1.56,
+        arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
         arabic_body=560, arabic_width=1.3,
     ),
     weights={
