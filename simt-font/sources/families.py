@@ -32,6 +32,7 @@ class Design:
     arabic_vertical: float      # Arabic vertical stroke, against the Latin stem
     arabic_horizontal: float    # Arabic horizontal stroke over its vertical
     arabic_dot: float           # Arabic nuqta, against the Latin dot
+    arabic_dot_air: int         # least air between two nuqtas, in font units
     arabic_body: int            # where an Arabic tooth stands, in font units
     arabic_width: float         # Arabic drawing's width against its height
 
@@ -85,7 +86,7 @@ SIMT_FONT = Family(
         cut=22, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.42, foot_tip_pen=0.78,
         g_tail_reach=300, g_tail_rise=14, l_foot_reach=175, t_foot_reach=195,
-        arabic_vertical=0.86, arabic_horizontal=1.08, arabic_dot=0.9,
+        arabic_vertical=0.86, arabic_horizontal=1.08, arabic_dot=0.9, arabic_dot_air=0,
         arabic_body=580, arabic_width=1.2,
     ),
     weights={
@@ -116,7 +117,7 @@ SIMT_DISPLAY = Family(
         cut=30, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
         g_tail_reach=372, g_tail_rise=14, l_foot_reach=214, t_foot_reach=236,
-        arabic_vertical=0.8, arabic_horizontal=1.2, arabic_dot=1.0,
+        arabic_vertical=0.8, arabic_horizontal=1.2, arabic_dot=1.0, arabic_dot_air=0,
         arabic_body=580, arabic_width=1.2,
     ),
     weights={
@@ -143,7 +144,7 @@ SIMT_TEXT = Family(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
         g_tail_reach=318, g_tail_rise=34, l_foot_reach=175, t_foot_reach=195,
-        arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98,
+        arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98, arabic_dot_air=56,
         arabic_body=560, arabic_width=1.3,
     ),
     weights={

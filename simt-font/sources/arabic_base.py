@@ -235,15 +235,20 @@ class A(B):
         units away; the bottom of dots above it or the top of dots below it.
         Three make a triangle pointing away from the letter; its far dot leans
         with the dots' own slant, so the sloped corners keep clear of the pair.
-        size: the nuqta's width, if not the weight's own."""
+        size: the nuqta's width, if not the weight's own. A family's least air
+        between two nuqtas opens the pair and moves the far dot off it."""
         d = size or self.d
-        g = d * 0.3
-        s = d * math.tan(math.radians(self.design.cut)) / 2
+        air = self.design.arabic_dot_air / self.s
+        g = max(d * 0.3, air)
+        cut = math.radians(self.design.cut)
+        s = d * math.tan(cut) / 2
         sign = -1 if below else 1
         xc, y = self.pt((xc, y))
         y0 = y + sign * (gap / self.s + d / 2 + s)
         pair = [(xc - (d + g) / 2, y0), (xc + (d + g) / 2, y0)]
-        far = (xc + sign * d * 0.25, y0 + sign * d * 1.45)
+        # the far dot's edge runs beside its neighbour's, sloped alike: the air is across both
+        clear = d + air / math.cos(cut) + math.tan(cut) * ((d + g) / 2 - d * 0.25)
+        far = (xc + sign * d * 0.25, y0 + sign * max(d * 1.45, clear))
         spots = {1: [(xc, y0)], 2: pair, 3: pair + [far]}[n]
         for x, yc in spots:
             super().dot(x, yc, d, -1)
