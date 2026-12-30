@@ -272,7 +272,7 @@ The owner found the hamza of letters such as ك and ئ far too small, and the me
 
 **Accept.**
 
-- In both new families and every weight the mark of ك is at least 28% of the alef, and the hamza of ئ, ؤ, أ and إ at least 25%, lam-alef and the combining hamzas included. The other faces give the size only: the shape stays the hamza of Simt Font, or a better one of our own.
+- In both new families and every weight a hamza inside a letter, in ك and in ئ alone and at the end, is at least 28% of the alef. One over or under a letter is at least 25%: ئ joined on, ؤ, أ, إ, lam-alef and the combining hamzas. The other faces give the size only: the shape stays the hamza of Simt Font, or a better one of our own.
 - The size comes from the family record. Simt Font's value leaves its ten binaries as they are.
 - A larger hamza still clears its letter, keeps its head open, and stays off the letters, dots and harakat beside it. The ink of أ stays under the typographic ascender of 980.
 - `check_design.py` holds every hamza on a letter to the size its family's record asks for.
