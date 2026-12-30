@@ -23,6 +23,7 @@ Status: **queued**. Opened 2026-12-30 at the owner's direction: "Make the simt f
 - **Weights (2026-12-30).** Simt Display has Regular, SemiBold and Bold. Simt Text has Regular, Medium, SemiBold and Bold.
 - **Simt Font stays (2026-12-30).** Version 2.301 remains available and unchanged, so nothing that uses it breaks.
 - **The products follow (2026-12-30).** Every SIMT product that uses Simt Font moves to the pair, each family where it belongs: Simt Display from about 24 px up, Simt Text below.
+- **One rule of length for the Arabic (2026-12-30).** Seen in use, د and ذ stood too close to the next letter, الا and a final ي or ى ran too wide, ح ج خ alone and at the end were far from the letter people know, and the teeth of ن ت ث stood so high that their dots made them too tall. The owner asked for rules of length that hold for every letter, not for these alone. DT20 draws them.
 - **Original drawings (2026-12-28).** "Don't copy designs from known designs, create better ones." It holds for type too, and is measured (*Numbers to hold*).
 
 ### Why one font cannot do both
@@ -59,6 +60,8 @@ The prototypes were built from these values. Rows marked † were not built and 
 | Text SemiBold | 120 | 101 | 140 | 1.075 | 67, 47, 18, 34 |
 | Text Bold † | 140 | 114 | 156 | 1.10 | 64, 44, 17, 32 |
 
+DT20 replaces the last two rows for the two new families, by the values under *Lengths of the Arabic letters*.
+
 Shapes the values do not say, in the units and helpers of `simt-font/sources`:
 
 - **The open orbit.** `oval_arc` round the oval's own centre line, its middle at 52°, both ends cut on the bearing. The gap between them is 30 units and a tenth of the stem. Each end stands a further 4° back. In Arabic it is mirrored, so meem opens at the upper left. A needle turned inside the counter was tried and looked like a drawing fault; a tapered start disagreed with the even `n` beside it.
@@ -67,6 +70,25 @@ Shapes the values do not say, in the units and helpers of `simt-font/sources`:
 - **Display capitals.** A stem that stands free at the top takes the cut: `H`, `I`, `K`, `L`, `U`.
 - **Text zero.** No mark inside, 444 units wide with a handle of 0.68, against 692 for `O`.
 - **Text initial heh.** One stroke: along the baseline, up the right side, over a dome 14 units under the teeth, down the left side, and round into a small loop inside the foot. As nodes of x, y and direction: `(0, h/2, 0)`, `(xr−74, h/2, 0)`, `(xr, 122, 90)`, `(xl+128, yt, 180)`, `(xl+6, 218, −96)`, `(xl+92, 96, −14)`, `(xl+172, 176, 96)`, `(xl+96, yt−4, 150)`, where `xl` is 34 and half the vertical, `xr` is 286 and half the vertical, and `yt` is 14 and half the horizontal under the teeth.
+
+### Lengths of the Arabic letters
+
+Measured 2026-12-30 against the height of the alef, in Regular. The last column is the lowest, the middle and the highest of nine system fonts (Geeza Pro, SF Arabic, Arial, Tahoma, Times New Roman, Al Nile, Damascus, Microsoft Sans Serif, Arial Unicode). They say what a reader expects of a length and nothing about a shape.
+
+| Length over the alef | Display before, after | Text before, after | Nine system fonts |
+| --- | --- | --- | --- |
+| Tooth of ب ن ت | 0.77, 0.54 | 0.73, 0.53 | 0.40, 0.46, 0.62 |
+| Joined ث with its dots | 1.29, 1.06 | 1.22, 1.02 | 0.80, 0.99, 1.02 |
+| Head of ح | 0.79, 0.68 | 0.75, 0.67 | 0.42, 0.62, 0.70 |
+| Head of د | 0.75, 0.66 | 0.72, 0.65 | 0.59, 0.62, 0.75 |
+| Bowl of ن ل س ق under the line | 0.33, 0.28 | 0.33, 0.28 | 0.01 to 0.49 |
+| White between د and ا | 0.08, 0.15 | 0.12, 0.16 | 0.12, 0.16, 0.24 |
+| Width of لا | 0.85, 0.63 | 0.86, 0.67 | 0.55, 0.63, 0.83 |
+| Width of لى | 1.47, 1.21 | 1.56, 1.32 | 0.99, 1.23, 1.54 |
+| Width of ح alone | 1.16, 0.67 | 1.23, 0.72 | 0.65, 0.72, 1.06 |
+| Width of ف alone | 1.42, 1.15 | 1.50, 1.24 | 0.95, 1.08, 1.22 |
+
+One cause lay under most of it: the frame the short letters are drawn in was too tall for the alef beside it, so every letter stood too high and ran too wide by the same share. The frame goes from 580 and 560 to 508 in both families, and the short uprights to 0.8 of it. Only the letters the frame does not settle are changed one by one.
 
 ### Numbers to hold
 
@@ -87,7 +109,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 
 - **Simt Display, Latin:** at least 0.03 lower in Regular, at least 0.02 lower in SemiBold and Bold; `o`, `O`, `Q`, `e` and `g` each at most 0.90 in Regular.
 - **Simt Text, Latin:** no higher than Simt Font in any weight. Its character comes from the endings, the `a`, the `g`, the `y` and the tail of `Q`, not from the cut.
-- **Arabic, both families:** no higher than Simt Font in any weight.
+- **Arabic, both families:** until DT20, no higher than Simt Font in any weight. From DT20 the limit is what known faces score against each other, because letters of the usual lengths share more area with every other font: 0.60 for SF Arabic against Geeza Pro, 0.61 for Arial against Damascus, 0.69 for Tahoma against SF Arabic, and in Bold 0.68 for Arial against Geeza Pro and 0.73 for Tahoma against SF Arabic. The pair stays under all of them: at most 0.59 in Regular, 0.62 in Medium, 0.64 in SemiBold and 0.66 in Bold (0.58, 0.61, 0.63 and 0.65 in the prototype).
 - **Look-alikes in Simt Text:** `g` against `q` at most 0.80 (0.83 today, 0.78 in the prototype); the initial heh against the zero at most 0.40 in Regular (0.51 today, 0.35 in the prototype) and 0.50 in the heavier weights (0.63 today in SemiBold, 0.44 in the prototype); the zero at most 0.68 of the width of `O`.
 - **Length of a line of Simt Text:** at most 8% over Simt Font in either script (6.8% and 7.2% in the prototype).
 
@@ -111,8 +133,9 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | **1d: one letter that misreads** | DT19 |
 | **2: the pair** | DT08 |
 | **3: release, page and rules** | DT09, DT10, DT11 |
-| **4: in use** | DT12, DT13, DT14 |
-| **5: products on the published fonts** | DT15, DT16 |
+| **4: in use** | DT12, DT13, DT20 |
+| **5: the redrawn pair** | DT21 |
+| **6: products** | DT14, DT15, DT16 |
 
 - **Wave 1 waits for DT01 and DT02** because every drawing is written in the family record and accepted by the measurement. Each drawing has its own module and its own checks. Where a family needs a shared drawing with one value changed, the shared function takes that value as a parameter whose default leaves Simt Font as it is, so no family copies a function. DT04, DT05 and DT07 change different shared files.
 - **DT06 lands after DT04** because it draws with the parameters that DT04 adds to `latin.py` and `latin_lower.py`, and adds its own to the same files.
@@ -121,8 +144,10 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 - **DT19 follows DT18** because both change `arabic.py`. It was found while DT08 was reviewed, and it lands before DT08 so that the font files are committed once.
 - **DT08 is alone** because one TTF holds the Latin and the Arabic of a family, so the drawings meet in the same binaries. It waits for DT03 because the CDN would otherwise publish the new faces as part of Simt Font.
 - **Wave 3 waits for DT08** because a release, a page and an edition must not name a font that has no files yet. Its three slices share no file.
-- **DT12 is last** because it changes `design-site/scripts/build.js` and the style sheets after DT10 does, and it is set in the fonts DT11 names. It also carries the final checks of this repository. DT13 and DT14 share its wave because they are in other repositories and need only the files and checksums of DT09.
-- **Wave 5 starts when the owner has released 0.9.0 and deployed the design site.** The website loads its fonts from the CDN, and the blog installs them from the release with DT13, so before that both would ask for files that do not exist.
+- **DT12 is last** because it changes `design-site/scripts/build.js` and the style sheets after DT10 does, and it is set in the fonts DT11 names. DT13 shares its wave because it is in another repository and needs only the files and checksums of DT09. DT20 shares it because it changes the sources and gates of the Arabic, which DT12 does not touch, and commits no font.
+- **DT21 waits for DT12 and DT20** because it commits the redrawn font files once, and with them what the design site measures from them: the heights on the Font page, the fallback faces and the picture DT12 draws. It carries the final checks of this repository.
+- **DT14 waits for DT21** because the extension ships a copy of the font files. It was begun in wave 4 and takes the redrawn files before it lands.
+- **DT15 and DT16 start when the owner has released 0.9.0 and deployed the design site.** The website loads its fonts from the CDN, and the blog installs them from the release with DT13, so before that both would ask for files that do not exist.
 
 ## 4. Tracker
 
@@ -143,8 +168,10 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | DT10 | The Font page presents the pair | site | L | `design-site/fonts.json`, `design-site/src/site/font-page.js`, `design-site/src/site/font-families.js`, `design-site/src/site/font-specimens.js`, `design-site/src/site/font-use.js`, `design-site/src/site/structured-data.js`, `design-site/client/font.js`, `design-site/scripts/build.js`, `design-site/scripts/site.js`, `design-site/scripts/font-page.test.js`, `design-site/scripts/font-cdn.test.js`, `design-site/styles/sheets/font.less`, `design-site/styles/site/font.less`, `design-site/styles/site/responsive/font.less` | DT08 | Complete | 5fe9d136899fb729a4faea3d8af9f5821f89f73b |
 | DT11 | SIMT Design names the pair | spec | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | DT08 | Complete | 71a5f7e8422a9099ec979794a94e68572224049b |
 | DT12 | The design site is set in the pair | site | L | `design-site/styles/`, `design-site/scripts/build.js`, `design-site/scripts/verify.js`, `design-site/scripts/font-page.test.js`, `design-site/src/site/product.js`, `design-site/src/site/stylesheets.js`, `design-site/src/site/font-families.js`, `design-site/src/design/library-previews.js`, `design-site/static/images/simt-design-system.svg`, `design-site/static/images/simt-design-system.png`, `simt-font/scripts/measure_shapes.py`, `scripts/test_measure_shapes.py`, `scripts/test_google_fonts_workflow.py` | DT10, DT11 | In progress | — |
-| DT13 | `/simt:font` of SIMT Dev installs the pair | installer | M | `../simt-dev/plugins/simt/scripts/font-addon.sh`, `../simt-dev/plugins/simt/skills/font/SKILL.md`, `../simt-dev/plugins/simt/skills/adopt/SKILL.md`, `../simt-dev/plugins/simt/README.md`, `../simt-dev/plugins/simt/.claude-plugin/plugin.json`, `../simt-dev/.claude-plugin/marketplace.json`, `../simt-dev/docs/getting-started.md`, `../simt-dev/test/claude-plugin.test.mjs`, `../simt-dev/CHANGELOG.md` | DT09 | Queued | — |
-| DT14 | The SIMT Work extension is set in Simt Text | work | M | `../simt-work/brands/simt/`, `../simt-work/docs/brand/simt-brand.md`, `../simt-work/scripts/tests/` | DT09 | Queued | — |
+| DT13 | `/simt:font` of SIMT Dev installs the pair | installer | M | `../simt-dev/plugins/simt/scripts/font-addon.sh`, `../simt-dev/plugins/simt/skills/font/SKILL.md`, `../simt-dev/plugins/simt/skills/adopt/SKILL.md`, `../simt-dev/plugins/simt/README.md`, `../simt-dev/plugins/simt/.claude-plugin/plugin.json`, `../simt-dev/.claude-plugin/marketplace.json`, `../simt-dev/docs/getting-started.md`, `../simt-dev/test/claude-plugin.test.mjs`, `../simt-dev/CHANGELOG.md` | DT09 | Complete | ed4c7a9e71fcbb37c61274d3d57c074921d90185 |
+| DT20 | One rule of length for the Arabic of the pair | arabic-lengths | L | `simt-font/sources/families.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_loops.py`, `simt-font/sources/arabic_extra.py`, `simt-font/sources/arabic_heh.py`, `simt-font/sources/arabic_pair.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/arabic_lengths.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py`, `simt-font/README.md`, `scripts/test_font_families.py` | DT08 | Queued | — |
+| DT21 | The redrawn pair built, committed and shown | redrawn | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `CHANGELOG.md`, `design-site/src/site/font-families.js`, `design-site/static/images/simt-design-system.png`, `design-site/scripts/font-page.test.js` | DT12, DT20 | Queued | — |
+| DT14 | The SIMT Work extension is set in Simt Text | work | M | `../simt-work/brands/simt/`, `../simt-work/docs/brand/simt-brand.md`, `../simt-work/scripts/tests/` | DT09, DT21 | Queued | — |
 | DT15 | The SIMT Work website is set in the pair | work-site | M | `../simt-work/landing/` | DT10 | Queued | — |
 | DT16 | The SIMT Space blog is set in the pair | blog | M | `../simt-space/simt-space-blog/public/fonts/`, `../simt-space/simt-space-blog/.simt/addons.lock`, `../simt-space/simt-space-blog/styles/`, `../simt-space/simt-space-blog/scripts/` | DT13 | Queued | — |
 
@@ -360,11 +387,10 @@ In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 unit
 - Longer lines wrap or clip nowhere: the home page, a rule page, the gallery, the Lab, the Icons page and the Font page have been looked at from 360 to 1440 px, in both themes, in English and in Arabic.
 - The files under `design-site/static/fonts` stay at their public addresses with their licenses, because other pages may load them. Removing them is a separate decision.
 - `./gradlew auditTests` passes with the Python 3.9 of macOS as well: a test that needs the font packages is skipped where they are missing, as the other font tests are, and `measure_shapes.py` can be imported there.
-- The final checks of the plan pass on this tree.
 
 **Files.** As in the tracker.
 
-**Verify.** `npm --prefix design-site run build`, `npm --prefix design-site run check`, `bash simt-font/sources/build.sh`, `./gradlew check auditTests sourceAudit`
+**Verify.** `npm --prefix design-site run build`, `npm --prefix design-site run check`, `./gradlew auditTests`
 
 ### DT13 — `/simt:font` of SIMT Dev installs the pair
 
@@ -380,11 +406,42 @@ In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 unit
 
 **Verify.** `node --test test/claude-plugin.test.mjs` and `npm run lint`, both in `../simt-dev`
 
+### DT20 — One rule of length for the Arabic of the pair
+
+**Accept.**
+
+- Both new families stand on the lengths of *Lengths of the Arabic letters* in every weight, from values in the family record: the height of the frame, the share of it the short uprights take, the depth of the bowls and the room beside an upright. No letter of the pair keeps a length of its own outside that rule.
+- A tooth is at most 0.56 of the alef, a head or a point at most 0.72, and a joined tooth with three dots at most 1.10. د and ذ leave at least 0.14 before an alef, and as much as an alef leaves.
+- ح ج خ چ alone and at the end have the head they have when joined: it runs right to a point and falls back under itself into an open bowl. At the end of a word the join turns up into that point, so the bowl stays open and ج keeps a dot of full size inside it. ع and غ end in the same bowl.
+- لا, a final ي or ى, ف and ق are drawn closer, and ط ظ ص ض have a wider loop.
+- The dots of neighbouring teeth stand apart in both families, no dot or hamza is closer to its letter than the gates ask, and the bold initial heh keeps its eye.
+- What both families draw alike is written once, in `arabic_pair.py`. A shared drawing takes a parameter whose default leaves Simt Font as it is, and the ten files of Simt Font do not change by a byte.
+- A check of both families, `arabic_lengths.py`, reads these lengths from the built fonts in every weight and fails on the fonts of DT08.
+- The Arabic limits of *Numbers to hold* are met, and a line of Simt Text is at most 8% longer than one of Simt Font.
+
+**Files.** As in the tracker. It commits no font: DT21 does.
+
+**Verify.** `sources/build.py`, `export_ufo.py`, `check_ufo_sources.py`, `check_outlines.py`, `check_design.py`, `check_shaping.py` and the shape measurement for both families in a folder outside the tree; a rebuild of Simt Font against the committed files; `simt-font/.venv/bin/python -B -m unittest scripts/test_font_families.py`
+
+### DT21 — The redrawn pair built, committed and shown
+
+**Accept.**
+
+- The TTF, WOFF and UFO files of the seven faces of the pair, their checksums, the previews and the specimen are those the sources of DT20 build. The files of Simt Font are unchanged.
+- The release is still 0.9.0 and both families are still 1.000, because neither has been published. The changelog says what the Arabic of the pair looks like, not that it was drawn twice.
+- The heights the Font page names, the fallback faces of the design site and its picture for shared links are those of the redrawn files.
+- The home page and the Font page have been looked at in Arabic from 360 to 1440 px.
+- The final checks of the plan pass on this tree.
+
+**Files.** As in the tracker.
+
+**Verify.** `bash simt-font/sources/build.sh`, `simt-font/.venv/bin/python simt-font/scripts/check_release.py --tag-version 0.9.0`, `npm --prefix design-site run build`, `npm --prefix design-site run check`, `./gradlew check auditTests sourceAudit`
+
 ### DT14 — The SIMT Work extension is set in Simt Text
 
 **Accept.**
 
-- The brand pack ships Simt Text in Regular, Medium and Bold, the weights its theme asks for (400, 500 and 700), as WOFF2 converted from the TTFs whose checksums DT09 lists. Simt Font leaves the pack, and `LICENSE.txt` still travels with the fonts.
+- The brand pack ships Simt Text in Regular, Medium and Bold, the weights its theme asks for (400, 500 and 700), as WOFF2 converted from the TTFs whose checksums DT21 lists. Simt Font leaves the pack, and `LICENSE.txt` still travels with the fonts.
 - The panel is set at 12, 14 and 16 px, with one figure at 24 px, so it takes Simt Text alone. The pack's `font` field keeps its one family, and no Simt Display file is added to the extension for one figure.
 - Everything generated is regenerated, never edited by hand. The wordmark does not change, and the notes on how it was outlined still name the font and version it came from.
 - The panel has been looked at in English and in Arabic, in both modes: no label is cut or wraps where it did not before.
@@ -422,9 +479,9 @@ In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 unit
 
 ## 5. Open for the owner
 
-The release holds wave 5 back; the rest holds nothing.
+The release holds DT15 and DT16 back; the rest holds nothing.
 
 - **Google Fonts.** Issue 11525, where version 1.000 was declined, is about Simt Font. Once the pair exists it may be the better submission. Until the owner decides, nothing changes there.
-- **Release and deployment.** After DT12: push `main`, tag `simt-font-v0.9.0`, which publishes a GitHub release, and deploy the design site, which is what puts the new families on the CDN. DT11 and DT12 should not be deployed without DT10.
+- **Release and deployment.** After DT21: push `main`, tag `simt-font-v0.9.0`, which publishes a GitHub release, and deploy the design site, which is what puts the new families on the CDN. DT11 and DT12 should not be deployed without DT10, nor the pair without DT21.
 - **Publishing the products.** After their slices: a release of SIMT Dev with DT13, a build of the SIMT Work extension for the stores, and a deployment each of the SIMT Work website and the blog.
 - **The SIMT Work wordmark.** It could be drawn again from Simt Display Bold. That changes a logo in the stores, so it is not part of this plan.
