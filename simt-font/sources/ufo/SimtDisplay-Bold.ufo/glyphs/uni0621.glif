@@ -1,34 +1,31 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni0621" format="2">
-  <advance width="403"/>
+  <advance width="374"/>
   <unicode hex="0621"/>
   <outline>
     <contour>
       <point x="135" y="-12" type="line"/>
-      <point x="379" y="131" type="line"/>
-      <point x="363" y="181" type="line" smooth="yes"/>
-      <point x="343" y="243"/>
-      <point x="291" y="253"/>
-      <point x="235" y="263" type="curve"/>
-      <point x="227" y="264"/>
-      <point x="215" y="266"/>
-      <point x="206" y="269" type="curve"/>
-      <point x="215" y="288"/>
-      <point x="251" y="291"/>
-      <point x="268" y="291" type="curve" smooth="yes"/>
-      <point x="284" y="291"/>
-      <point x="301" y="289"/>
-      <point x="317" y="285" type="curve"/>
-      <point x="347" y="396" type="line"/>
-      <point x="321" y="403"/>
-      <point x="295" y="407"/>
-      <point x="268" y="407" type="curve" smooth="yes"/>
-      <point x="177" y="407"/>
-      <point x="108" y="356"/>
-      <point x="108" y="260" type="curve" smooth="yes"/>
-      <point x="108" y="196"/>
-      <point x="145" y="167"/>
-      <point x="198" y="153" type="curve"/>
+      <point x="350" y="114" type="line"/>
+      <point x="334" y="163" type="line" smooth="yes"/>
+      <point x="314" y="225"/>
+      <point x="259" y="232"/>
+      <point x="203" y="242" type="curve"/>
+      <point x="215" y="249"/>
+      <point x="237" y="250"/>
+      <point x="245" y="250" type="curve" smooth="yes"/>
+      <point x="259" y="250"/>
+      <point x="273" y="248"/>
+      <point x="286" y="245" type="curve"/>
+      <point x="315" y="356" type="line"/>
+      <point x="292" y="362"/>
+      <point x="269" y="366"/>
+      <point x="245" y="366" type="curve" smooth="yes"/>
+      <point x="161" y="366"/>
+      <point x="98" y="318"/>
+      <point x="98" y="230" type="curve" smooth="yes"/>
+      <point x="98" y="177"/>
+      <point x="125" y="150"/>
+      <point x="166" y="135" type="curve"/>
       <point x="24" y="52" type="line"/>
     </contour>
   </outline>

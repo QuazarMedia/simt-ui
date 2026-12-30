@@ -5,18 +5,18 @@
     <contour>
       <point x="-28" y="0" type="line"/>
       <point x="-28" y="85" type="line"/>
-      <point x="-113" y="99" type="line"/>
-      <point x="-113" y="13" type="line"/>
+      <point x="-114" y="99" type="line"/>
+      <point x="-114" y="13" type="line"/>
     </contour>
     <contour>
-      <point x="64" y="150" type="line"/>
-      <point x="64" y="235" type="line"/>
-      <point x="-21" y="248" type="line"/>
-      <point x="-21" y="163" type="line"/>
+      <point x="64" y="151" type="line"/>
+      <point x="64" y="236" type="line"/>
+      <point x="-21" y="249" type="line"/>
+      <point x="-21" y="164" type="line"/>
     </contour>
     <contour>
-      <point x="113" y="0" type="line"/>
-      <point x="113" y="85" type="line"/>
+      <point x="114" y="0" type="line"/>
+      <point x="114" y="85" type="line"/>
       <point x="28" y="99" type="line"/>
       <point x="28" y="13" type="line"/>
     </contour>

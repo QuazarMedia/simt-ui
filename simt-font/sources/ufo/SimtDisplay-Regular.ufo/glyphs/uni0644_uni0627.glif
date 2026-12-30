@@ -1,22 +1,22 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni0644_uni0627" format="2">
-  <advance width="717"/>
+  <advance width="587"/>
   <outline>
     <contour>
-      <point x="336" y="0" type="line"/>
-      <point x="540" y="0" type="line" smooth="yes"/>
-      <point x="613" y="0"/>
-      <point x="679" y="53"/>
-      <point x="679" y="129" type="curve" smooth="yes"/>
-      <point x="679" y="714" type="line"/>
-      <point x="610" y="756" type="line"/>
-      <point x="610" y="129" type="line" smooth="yes"/>
-      <point x="610" y="98"/>
-      <point x="565" y="83"/>
-      <point x="540" y="83" type="curve" smooth="yes"/>
-      <point x="380" y="83" type="line"/>
-      <point x="136" y="700" type="line"/>
-      <point x="38" y="756" type="line"/>
+      <point x="264" y="0" type="line"/>
+      <point x="396" y="0" type="line" smooth="yes"/>
+      <point x="467" y="0"/>
+      <point x="532" y="52"/>
+      <point x="532" y="126" type="curve" smooth="yes"/>
+      <point x="532" y="714" type="line"/>
+      <point x="463" y="756" type="line"/>
+      <point x="463" y="126" type="line" smooth="yes"/>
+      <point x="463" y="97"/>
+      <point x="419" y="83"/>
+      <point x="396" y="83" type="curve" smooth="yes"/>
+      <point x="314" y="83" type="line"/>
+      <point x="141" y="706" type="line"/>
+      <point x="55" y="756" type="line"/>
     </contour>
   </outline>
 </glyph>

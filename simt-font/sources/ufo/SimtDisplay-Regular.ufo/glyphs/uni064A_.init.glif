@@ -1,19 +1,19 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni064A.init" format="2">
-  <advance width="318"/>
+  <advance width="336"/>
   <outline>
     <contour>
       <point x="-6" y="0" type="line"/>
-      <point x="141" y="0" type="line" smooth="yes"/>
-      <point x="214" y="0"/>
-      <point x="281" y="53"/>
-      <point x="281" y="129" type="curve" smooth="yes"/>
-      <point x="281" y="540" type="line"/>
-      <point x="212" y="580" type="line"/>
-      <point x="212" y="129" type="line" smooth="yes"/>
-      <point x="212" y="98"/>
-      <point x="166" y="83"/>
-      <point x="141" y="83" type="curve" smooth="yes"/>
+      <point x="145" y="0" type="line" smooth="yes"/>
+      <point x="216" y="0"/>
+      <point x="281" y="52"/>
+      <point x="281" y="126" type="curve" smooth="yes"/>
+      <point x="281" y="367" type="line"/>
+      <point x="212" y="406" type="line"/>
+      <point x="212" y="126" type="line" smooth="yes"/>
+      <point x="212" y="97"/>
+      <point x="168" y="83"/>
+      <point x="145" y="83" type="curve" smooth="yes"/>
       <point x="-6" y="83" type="line"/>
     </contour>
     <contour>

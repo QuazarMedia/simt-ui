@@ -1,22 +1,22 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni0639.medi" format="2">
-  <advance width="641"/>
+  <advance width="566"/>
   <outline>
     <contour>
       <point x="-6" y="0" type="line"/>
-      <point x="647" y="0" type="line"/>
-      <point x="647" y="83" type="line"/>
-      <point x="448" y="83" type="line"/>
-      <point x="582" y="516" type="line"/>
-      <point x="69" y="516" type="line"/>
-      <point x="203" y="83" type="line"/>
+      <point x="572" y="0" type="line"/>
+      <point x="572" y="83" type="line"/>
+      <point x="404" y="83" type="line"/>
+      <point x="521" y="452" type="line"/>
+      <point x="59" y="452" type="line"/>
+      <point x="176" y="83" type="line"/>
       <point x="-6" y="83" type="line"/>
     </contour>
     <contour>
-      <point x="276" y="83" type="line"/>
-      <point x="168" y="433" type="line"/>
-      <point x="483" y="433" type="line"/>
-      <point x="375" y="83" type="line"/>
+      <point x="250" y="83" type="line"/>
+      <point x="159" y="369" type="line"/>
+      <point x="422" y="369" type="line"/>
+      <point x="331" y="83" type="line"/>
     </contour>
   </outline>
 </glyph>

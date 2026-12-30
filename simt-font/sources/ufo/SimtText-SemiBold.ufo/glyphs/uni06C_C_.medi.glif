@@ -1,31 +1,31 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <glyph name="uni06CC.medi" format="2">
-  <advance width="449"/>
+  <advance width="501"/>
   <outline>
     <contour>
       <point x="-6" y="0" type="line"/>
-      <point x="455" y="0" type="line"/>
-      <point x="455" y="103" type="line"/>
-      <point x="373" y="103" type="line"/>
-      <point x="373" y="544" type="line"/>
-      <point x="270" y="560" type="line"/>
-      <point x="270" y="169" type="line" smooth="yes"/>
-      <point x="270" y="124"/>
-      <point x="204" y="103"/>
-      <point x="168" y="103" type="curve" smooth="yes"/>
+      <point x="507" y="0" type="line"/>
+      <point x="507" y="103" type="line"/>
+      <point x="360" y="103" type="line"/>
+      <point x="360" y="390" type="line"/>
+      <point x="257" y="406" type="line"/>
+      <point x="257" y="167" type="line" smooth="yes"/>
+      <point x="257" y="123"/>
+      <point x="194" y="103"/>
+      <point x="159" y="103" type="curve" smooth="yes"/>
       <point x="-6" y="103" type="line"/>
     </contour>
     <contour>
-      <point x="277" y="-229" type="line"/>
-      <point x="277" y="-92" type="line"/>
-      <point x="140" y="-70" type="line"/>
-      <point x="140" y="-207" type="line"/>
+      <point x="266" y="-229" type="line"/>
+      <point x="266" y="-92" type="line"/>
+      <point x="129" y="-70" type="line"/>
+      <point x="129" y="-207" type="line"/>
     </contour>
     <contour>
-      <point x="470" y="-229" type="line"/>
-      <point x="470" y="-92" type="line"/>
-      <point x="333" y="-70" type="line"/>
-      <point x="333" y="-207" type="line"/>
+      <point x="460" y="-229" type="line"/>
+      <point x="460" y="-92" type="line"/>
+      <point x="323" y="-70" type="line"/>
+      <point x="323" y="-207" type="line"/>
     </contour>
   </outline>
 </glyph>
