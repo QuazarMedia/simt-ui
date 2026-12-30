@@ -88,6 +88,7 @@ class TopOverlayHeaderWidthTest {
 
     @Test
     fun theIconStaysWhereItFitsBesideTheWholeTitleInLessThanItsRoom() {
+        width = PHONE_WIDTHS.first()
         show()
         for (scale in listOf(1f, 2f)) {
             for (layout in LayoutDirection.entries) {
@@ -98,7 +99,7 @@ class TopOverlayHeaderWidthTest {
                     val case = "scale=$scale $layout $barWidth"
                     val tools = assertBarIsSound(case)
                     if (scale == 1f) {
-                        assertEquals(case, 2, tools)
+                        assertEquals(case, 3, tools)
                         compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
                         assertTrue("$case: not the narrow case", titleWidth() < 144.dp)
                     }
@@ -176,7 +177,7 @@ class TopOverlayHeaderWidthTest {
         var narrow = 480
         while (assertBarIsSound("$narrow") == 3) width = (--narrow).dp
         width = (narrow + 8).dp
-        assertEquals("8 dp more is not enough", 2, assertBarIsSound("$narrow + 8"))
+        assertEquals("less than 8 dp to spare is not enough", 2, assertBarIsSound("$narrow + 8"))
         width = (narrow + 24).dp
         assertEquals(3, assertBarIsSound("$narrow + 24"))
     }
@@ -238,6 +239,19 @@ class TopOverlayHeaderWidthTest {
             width = 300.dp
             assertEquals("$layout narrow", 1, assertBarIsSound("$layout narrow"))
         }
+    }
+
+    @Test
+    fun fourToolsFitOnAPhoneAlsoAfterALongerSubtitle() {
+        toolCount = 4
+        width = PHONE_411
+        show()
+        assertEquals(4, assertBarIsSound("start"))
+        subtitle = "A subtitle much longer than the one before it"
+        assertTrue(assertBarIsSound("longer") < 4)
+        subtitle = "Online Maps"
+        assertEquals(4, assertBarIsSound("back"))
+        compose.onNodeWithContentDescription(MENU).assertDoesNotExist()
     }
 
     @Test
@@ -319,8 +333,7 @@ class TopOverlayHeaderWidthTest {
         val inOrder = if (direction == LayoutDirection.Ltr) all else all.reversed()
         inOrder.zipWithNext().forEach { (before, after) -> assertTrue("$case: $before overlaps $after", before.right <= after.left + ROUNDING) }
         if (buttons.size >= 3) {
-            val gap = with(compose.density) { 16.dp.toPx() } - ROUNDING
-            assertTrue("$case: title too close to tools", gapBetween(title, buttons.first()) >= gap)
+            assertTrue("$case: title too close to tools", gapBetween(title, buttons.first()) >= leading - ROUNDING)
             compose.onNodeWithTag("icon", useUnmergedTree = true).assertIsDisplayed()
         }
         assertIconIsClear(case, title, listOf(close) + buttons)
@@ -354,6 +367,9 @@ class TopOverlayHeaderWidthTest {
         const val TOOLS = 5
         const val MENU = "More tools"
         const val ROUNDING = 0.5f
+
+        /** The bar on a screen 411 dp wide, between the paddings of its screen. */
+        val PHONE_411 = 379.dp
 
         /** A bar on a phone of about 411 dp, between the paddings of its screen. */
         val PHONE_WIDTHS = listOf(371.dp, 375.dp, 379.dp)

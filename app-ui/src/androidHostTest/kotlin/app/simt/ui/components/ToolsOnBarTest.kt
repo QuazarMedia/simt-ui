@@ -23,8 +23,7 @@ class ToolsOnBarTest {
             assertTrue(case, buttons <= 4)
             if (count == 1) assertEquals(case, 1, tools)
             if (count >= 2 && buttons >= 2) {
-                val gap = if (buttons >= 3) 16 else 4
-                val room = width - CLOSE - 4 - buttons * TOOL - gap
+                val room = width - CLOSE - 4 - buttons * TOOL - 4
                 val needed = if (buttons >= 3) title else minOf(title, (96 * density.fontScale).toInt())
                 assertTrue(case, room >= needed)
             }
@@ -42,25 +41,25 @@ class ToolsOnBarTest {
     fun stepsWithAShortTitle() {
         val density = Density(1f)
         // Close 48 and 4 after it, then the title, the gap before the tools and the buttons:
-        // one tool and the menu 40 + 4 + 96, two and the menu 40 + 16 + 144, three and the menu 40 + 16 + 192.
-        assertSteps(density, title = 40, count = 5, steps = mapOf(0 to 0, 192 to 1, 252 to 2, 300 to 3))
+        // one tool and the menu 40 + 4 + 96, two and the menu 40 + 4 + 144, three and the menu 40 + 4 + 192.
+        assertSteps(density, title = 40, count = 5, steps = mapOf(0 to 0, 192 to 1, 240 to 2, 288 to 3))
         // Four tools need no menu where all of them fit.
-        assertSteps(density, title = 40, count = 4, steps = mapOf(0 to 0, 192 to 1, 252 to 2, 300 to 4))
+        assertSteps(density, title = 40, count = 4, steps = mapOf(0 to 0, 192 to 1, 240 to 2, 288 to 4))
         // Two tools need no menu.
         assertSteps(density, title = 40, count = 2, steps = mapOf(0 to 0, 192 to 2))
         // Three tools show all or one and the menu.
-        assertSteps(density, title = 40, count = 3, steps = mapOf(0 to 0, 192 to 1, 252 to 3))
+        assertSteps(density, title = 40, count = 3, steps = mapOf(0 to 0, 192 to 1, 240 to 3))
     }
 
     @Test
     fun stepsWithALongerTitle() {
-        assertSteps(Density(1f), title = 120, count = 5, steps = mapOf(0 to 0, 248 to 1, 332 to 2, 380 to 3))
-        assertSteps(Density(1f), title = 120, count = 4, steps = mapOf(0 to 0, 248 to 1, 332 to 2, 380 to 4))
+        assertSteps(Density(1f), title = 120, count = 5, steps = mapOf(0 to 0, 248 to 1, 320 to 2, 368 to 3))
+        assertSteps(Density(1f), title = 120, count = 4, steps = mapOf(0 to 0, 248 to 1, 320 to 2, 368 to 4))
     }
 
     @Test
     fun aLongTitleIsShortenedBesideTwoButtonsAndWholeBesideMore() {
-        assertSteps(Density(1f), title = 300, count = 5, steps = mapOf(0 to 0, 248 to 1, 512 to 2, 560 to 3))
+        assertSteps(Density(1f), title = 300, count = 5, steps = mapOf(0 to 0, 248 to 1, 500 to 2, 548 to 3))
     }
 
     @Test
@@ -71,17 +70,17 @@ class ToolsOnBarTest {
     @Test
     fun oneToolMoreNeedsRoomToSpareAndTheCountStaysWhileItFits() {
         val density = Density(1f)
-        assertEquals(2, density.tools(width = 299, title = 40, count = 5, before = null))
+        assertEquals(2, density.tools(width = 287, title = 40, count = 5, before = null))
         assertEquals(3, density.tools(width = 360, title = 40, count = 5, before = 2))
-        assertEquals(2, density.tools(width = 315, title = 40, count = 5, before = 2))
-        assertEquals(3, density.tools(width = 316, title = 40, count = 5, before = 2))
-        assertEquals(3, density.tools(width = 300, title = 40, count = 5, before = 3))
-        assertEquals(2, density.tools(width = 299, title = 40, count = 5, before = 3))
-        assertEquals(2, density.tools(width = 315, title = 40, count = 4, before = 2))
-        assertEquals(4, density.tools(width = 316, title = 40, count = 4, before = 2))
-        assertEquals(4, density.tools(width = 300, title = 40, count = 4, before = 4))
-        assertEquals(0, density.tools(width = 207, title = 40, count = 5, before = 0))
-        assertEquals(1, density.tools(width = 208, title = 40, count = 5, before = 0))
+        assertEquals(2, density.tools(width = 295, title = 40, count = 5, before = 2))
+        assertEquals(3, density.tools(width = 296, title = 40, count = 5, before = 2))
+        assertEquals(3, density.tools(width = 288, title = 40, count = 5, before = 3))
+        assertEquals(2, density.tools(width = 287, title = 40, count = 5, before = 3))
+        assertEquals(2, density.tools(width = 295, title = 40, count = 4, before = 2))
+        assertEquals(4, density.tools(width = 296, title = 40, count = 4, before = 2))
+        assertEquals(4, density.tools(width = 288, title = 40, count = 4, before = 4))
+        assertEquals(0, density.tools(width = 199, title = 40, count = 5, before = 0))
+        assertEquals(1, density.tools(width = 200, title = 40, count = 5, before = 0))
         assertEquals(1, density.tools(width = 192, title = 40, count = 5, before = 1))
     }
 

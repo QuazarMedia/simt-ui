@@ -305,7 +305,7 @@ internal fun Density.toolsOnBar(
         val tools = if (buttons == toolCount) toolCount else buttons - 1
         val title = if (buttons >= ROOMY_BUTTONS) titleWidth else min(titleWidth, (MinTitleRoom * fontScale).roundToPx())
         val spare = if (shownBefore != null && tools > shownBefore) StabilityRoom.roundToPx() else 0
-        if (titleRoom(barWidth, closeWidth, buttons * toolWidth, buttons) >= title + spare) return tools
+        if (titleRoom(barWidth, closeWidth, buttons * toolWidth) >= title + spare) return tools
     }
     return 0
 }
@@ -316,21 +316,17 @@ private fun buttonsOnBar(
 ): Int = if (toolsOnBar < toolCount) toolsOnBar + 1 else toolsOnBar
 
 /**
- * The widest the title may be, between the first button and [buttons] that are [buttonsWidth] wide.
+ * The widest the title may be, between the first button and buttons that are [buttonsWidth] wide.
  * It may be below zero.
  */
 private fun Density.titleRoom(
     barWidth: Int,
     closeWidth: Int,
     buttonsWidth: Int,
-    buttons: Int,
-): Int = barWidth - closeWidth - LeadingGap.roundToPx() - buttonsRoom(buttonsWidth, buttons)
+): Int = barWidth - closeWidth - LeadingGap.roundToPx() - buttonsRoom(buttonsWidth)
 
 /** What the buttons at the end take from the title: their own width and the gap before them. */
-private fun Density.buttonsRoom(
-    buttonsWidth: Int,
-    buttons: Int,
-): Int = if (buttons == 0) 0 else buttonsWidth + (if (buttons >= ROOMY_BUTTONS) RoomyTitleGap else TitleGap).roundToPx()
+private fun Density.buttonsRoom(buttonsWidth: Int): Int = if (buttonsWidth == 0) 0 else buttonsWidth + TitleGap.roundToPx()
 
 /**
  * The bar: [navigation], [title] and as many of [toolCount] tools as [toolsOnBar] finds room for.
@@ -382,7 +378,7 @@ private class HeaderBarPolicy(
         val toolsWidth = onBar * TargetSize.roundToPx()
         val room = (width - start.width).coerceAtLeast(0)
         val end = toolParts.first().measure(loose.copy(minWidth = toolsWidth, maxWidth = max(room, toolsWidth)))
-        val titleRoom = titleRoom(width, start.width, end.width, buttonsOnBar(onBar, toolCount))
+        val titleRoom = titleRoom(width, start.width, end.width)
         val title = titleParts.first().measure(loose.copy(maxWidth = titleRoom.coerceAtLeast(0)))
         val height = maxOf(start.height, title.height, end.height)
         return layout(width, height) {
@@ -403,7 +399,7 @@ private class HeaderBarPolicy(
     ): Int {
         val buttons = min(toolCount, MAX_BUTTONS)
         return measurables[0].first().maxIntrinsicWidth(height) + LeadingGap.roundToPx() + measurables[1].first().maxIntrinsicWidth(height) +
-            buttonsRoom(buttons * TargetSize.roundToPx(), buttons)
+            buttonsRoom(buttons * TargetSize.roundToPx())
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
@@ -429,7 +425,7 @@ private class HeaderBarPolicy(
                 width
             } else {
                 val buttons = buttonsOnBar(onBar(width, startWidth, title), toolCount)
-                titleRoom(width, startWidth, buttons * TargetSize.roundToPx(), buttons).coerceAtLeast(0)
+                titleRoom(width, startWidth, buttons * TargetSize.roundToPx()).coerceAtLeast(0)
             }
         return max(start.maxIntrinsicHeight(startWidth), title.maxIntrinsicHeight(titleRoom))
     }
@@ -705,7 +701,7 @@ private const val DISABLED_ALPHA = 0.3f
 /** The most buttons at the end of the bar, that of the menu among them. */
 private const val MAX_BUTTONS = 4
 
-/** From this many buttons on, they give way to the whole title and keep [RoomyTitleGap] from it. */
+/** From this many buttons on, they give way to the whole title. */
 private const val ROOMY_BUTTONS = 3
 private val TargetSize = 48.dp
 private val DiscSize = 40.dp
@@ -717,13 +713,12 @@ private val LeadingGap = SimtSpacing.x4
 
 /** Between the title and the tools. */
 private val TitleGap = SimtSpacing.x4
-private val RoomyTitleGap = SimtSpacing.x16
 
 /** Room the title keeps beside two buttons at the normal font size, unless it is shorter. */
 private val MinTitleRoom = 96.dp
 
 /** Room to spare that one button more needs, see [toolsOnBar]. */
-private val StabilityRoom = SimtSpacing.x16
+private val StabilityRoom = SimtSpacing.x8
 
 /** Room for the title from which its icon stays, however long the text is. */
 private val IconRoom = 144.dp
