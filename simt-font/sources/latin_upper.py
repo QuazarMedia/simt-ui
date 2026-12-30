@@ -103,13 +103,18 @@ def g_O(P, name="O", uni=0x4F):
     return _fit(b, name, uni, "O", "O")
 
 
-def g_Q(P):
-    b = _cb(P)
-    b.oval(O_RX, CAP / 2, O_RX, O_RY, k=0.6)
+def q_tail(b):
+    """Q's tail, under a round capital's bowl."""
     # a horizon tail leaves the bowl's foot and runs out below the baseline
     yb = -OVC + b.H / 2
     p = b.spline([(O_RX - 34, yb - 2, -20), (O_RX + 150, -110, -22), (O_RX + 330, -150, -6)], 1.0)
     b.stroke(p, profile=[(0.0, 1.0), (0.45, 1.0), (1.0, 0.42)])
+
+
+def g_Q(P):
+    b = _cb(P)
+    b.oval(O_RX, CAP / 2, O_RX, O_RY, k=0.6)
+    q_tail(b)
     return _fit(b, "Q", 0x51, "O", "V")
 
 
@@ -240,13 +245,15 @@ def g_thorn_cap(P):
 
 # ---------------------------------------------------------------- diagonals
 
-def g_A(P):
+def g_A(P, *, share=0.96, flat=0.62, taper=(1.0, 1.0)):
+    """share: the legs' pen against the stem; flat: the apex against that pen;
+    taper: a leg's width at its foot and at the apex."""
     b = _cb(P)
-    w = b.W * 0.96
+    w = b.W * share
     span = 640
     t = B(P)
     t.W, t.H, t.ratio = b.W, b.H, b.ratio
-    vee(t, 0, span, span / 2, CAP, 0, w, flat=w * 0.62)
+    vee(t, 0, span, span / 2, CAP, 0, w, flat=w * flat, taper_l=taper, taper_r=taper)
     # the vee turned upside down is the A; the bar sits low, near a third
     b.c += [c for c in scaled(t.c, 1, -1, 0, CAP)]
     yb = CAP * 0.27
@@ -256,9 +263,11 @@ def g_A(P):
     return _fit(b, "A", 0x41, "V", "V")
 
 
-def g_V(P):
+def g_V(P, *, share=0.96, flat=0.6, taper=(1.0, 1.0)):
+    """share: the arms' pen against the stem; flat: the vertex against the
+    stem; taper: an arm's width at its top and at the vertex."""
     b = _cb(P)
-    vee(b, 0, 640, 320, CAP, 0, b.W * 0.96, flat=b.W * 0.6)
+    vee(b, 0, 640, 320, CAP, 0, b.W * share, flat=b.W * flat, taper_l=taper, taper_r=taper)
     return _fit(b, "V", 0x56, "V", "V")
 
 

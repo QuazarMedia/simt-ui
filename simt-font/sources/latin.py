@@ -305,6 +305,13 @@ def _clear_of_zones(ink: Sequence[Contour], dy: int, design: Design) -> int:
     return dy
 
 
+def ligature(first: Glyph, second: Glyph, name: str, uni: int, overlap: float) -> Glyph:
+    """Two letters merged into one outline: the second's stem side sits on the
+    first's right side, `overlap` units in."""
+    dx = round(bbox(first.contours)[2] - overlap - bbox(second.contours)[0])
+    return Glyph(name, uni, dx + second.adv, first.contours + shift(second.contours, dx))
+
+
 def build_latin(P: Mapping[str, object], own: Mapping[str, Drawing] = {}) -> list[Glyph]:
     """Every Latin glyph of a weight. own: a family's drawings by glyph name,
     taken in place of the shared ones before anything is composed from them,
@@ -390,18 +397,10 @@ def build_latin(P: Mapping[str, object], own: Mapping[str, Drawing] = {}) -> lis
             comps.append(Glyph(_name_for(ch), cp, adv,
                                components=[(base, lead, 0), (accent, lead + dx, dy)]))
 
-    # ligated vowels, merged into one outline: the second letter's stem side
-    # sits on the first letter's right side (Æ is drawn whole, in latin_upper)
-    def join(n1, n2, name, uni, overlap):
-        a, b2 = by[n1], by[n2]
-        ab, bb = bbox(a.contours), bbox(b2.contours)
-        dx = round(ab[2] - overlap - bb[0])
-        ink = a.contours + shift(b2.contours, dx)
-        return Glyph(name, uni, dx + b2.adv, ink)
-
-    comps.append(join("o", "e", "oe", 0x153, W))
-    comps.append(join("a", "e", "ae", 0xE6, W))
-    comps.append(join("O", "E", "OE", 0x152, W * 1.06))
+    # ligated vowels (Æ is drawn whole, in latin_upper)
+    comps.append(ligature(by["o"], by["e"], "oe", 0x153, W))
+    comps.append(ligature(by["a"], by["e"], "ae", 0xE6, W))
+    comps.append(ligature(by["O"], by["E"], "OE", 0x152, W * 1.06))
     glyphs += [drawn(g) for g in comps]
     if unused:
         raise ValueError(f"no Latin glyph named {', '.join(sorted(unused))}")
