@@ -13,6 +13,7 @@ from latin_base import Glyph
 # The initial heh, in drawing units: where the left side and the right side
 # stand, and how wide its eye is.
 HEH_LEFT, HEH_RIGHT, HEH_EYE = 34, 320, 190
+HEH_RISE = 1.6      # how much of the stem's growth its dome rises by: a heavy eye keeps its height
 HEH_AIR = 48        # the air under the eye
 HEH_LEAN = -92      # degrees, the left side's heading where the dome turns down into it
 HEH_PEN = 0.72      # the pen inside the eye, against the stem: the knot stays open
@@ -26,10 +27,10 @@ def _initial_heh(P: Params, name: str, uni: int, air: float, lean: float) -> Gly
     it stays open when the letter is bold."""
     a = A(P)
     h, v = a.h, a.v
-    xl, xr = HEH_LEFT + v / 2, HEH_RIGHT + v / 2 + 1.6 * a.e
-    yt = TOOTH - h / 2
+    xl, xr = HEH_LEFT + v / 2, HEH_RIGHT + v / 2 + 2.0 * a.e
+    yt = TOOTH + HEH_RISE * a.e - h / 2
     eye_foot = air + h * (1 + HEH_PEN / 2)      # the air over the join, then the eye's own pen
-    eye_side = xl + HEH_EYE + 0.8 * a.e
+    eye_side = xl + HEH_EYE + 1.3 * a.e
     mid = (eye_foot + yt) / 2
     half = xl + HEH_EYE / 2
     turn = a.spline([(0, h / 2, 0), (xr - 84, h / 2, 0), (xr, 124, 90),

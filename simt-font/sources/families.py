@@ -33,13 +33,17 @@ class Design:
     arabic_horizontal: float    # Arabic horizontal stroke over its vertical
     arabic_dot: float           # Arabic nuqta, against the Latin dot
     arabic_dot_air: int         # least air between two nuqtas, in font units
+    arabic_three_dots: float    # how much of the added weight each of three nuqtas gives up
     arabic_hamza: float         # a hamza over or under a letter, against its first drawn size
     arabic_kaf_hamza: float     # the one inside kaf, against its own
     arabic_yeh_hamza: float     # the one inside yeh's bowl, against its own
     arabic_hamza_growth: float  # how much of the stem's growth every such size follows
     arabic_hamza_least: float   # least height over or under a letter, against the alef's
     arabic_inside_hamza_least: float  # least height inside a letter likewise
-    arabic_body: int            # where an Arabic tooth stands, in font units
+    arabic_body: int            # the frame's height: where `arabic_base.TOOTH` is set, font units
+    arabic_teeth: float         # the share of the frame the short uprights and tips take
+    arabic_bowl: int            # bottom of the noon, lam, seen, sad and qaf bowls, font units
+    arabic_side: float          # room beside an Arabic upright, against the straight sidebearing
     arabic_width: float         # Arabic drawing's width against its height
 
 
@@ -92,9 +96,10 @@ SIMT_FONT = Family(
         join_pen=0.4, tail_tip_pen=0.42, foot_tip_pen=0.78,
         g_tail_reach=300, g_tail_rise=14, l_foot_reach=175, t_foot_reach=195,
         arabic_vertical=0.86, arabic_horizontal=1.08, arabic_dot=0.9, arabic_dot_air=0,
+        arabic_three_dots=0.0,
         arabic_hamza=1.0, arabic_kaf_hamza=1.0, arabic_yeh_hamza=1.0,
         arabic_hamza_growth=0.2, arabic_hamza_least=0.17, arabic_inside_hamza_least=0.15,
-        arabic_body=580, arabic_width=1.2,
+        arabic_body=580, arabic_teeth=1.0, arabic_bowl=-250, arabic_side=0.75, arabic_width=1.2,
     ),
     weights={
         "Light": dict(W=62, H=52, dot=78, sx=0.98, wght=300, g=20, k=50,
@@ -114,7 +119,8 @@ SIMT_FONT = Family(
     sheet_prefix="",
 )
 
-# For headings: a steeper cut, fine tail tips and tighter spacing.
+# For headings: a steeper cut, fine tail tips and tighter spacing. Its Arabic,
+# like Simt Text's, has a lower frame than Simt Font's and uprights under it.
 SIMT_DISPLAY = Family(
     id="SimtDisplay",
     name="Simt Display",
@@ -124,9 +130,10 @@ SIMT_DISPLAY = Family(
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
         g_tail_reach=372, g_tail_rise=14, l_foot_reach=214, t_foot_reach=236,
         arabic_vertical=0.8, arabic_horizontal=1.2, arabic_dot=1.0, arabic_dot_air=0,
+        arabic_three_dots=0.8,
         arabic_hamza=1.26, arabic_kaf_hamza=1.85, arabic_yeh_hamza=1.46,
         arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
-        arabic_body=580, arabic_width=1.2,
+        arabic_body=508, arabic_teeth=0.8, arabic_bowl=-212, arabic_side=1.1, arabic_width=1.2,
     ),
     weights={
         "Regular": dict(W=86, H=60, dot=108, sx=1.0, wght=400, g=22, k=62,
@@ -151,10 +158,11 @@ SIMT_TEXT = Family(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
         g_tail_reach=318, g_tail_rise=34, l_foot_reach=175, t_foot_reach=195,
-        arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98, arabic_dot_air=56,
+        arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98, arabic_dot_air=57,
+        arabic_three_dots=0.2,
         arabic_hamza=1.36, arabic_kaf_hamza=1.9, arabic_yeh_hamza=1.56,
         arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
-        arabic_body=560, arabic_width=1.3,
+        arabic_body=508, arabic_teeth=0.8, arabic_bowl=-212, arabic_side=0.85, arabic_width=1.3,
     ),
     weights={
         "Regular": dict(W=86, H=76, dot=112, sx=1.03, wght=400, g=22, k=62,

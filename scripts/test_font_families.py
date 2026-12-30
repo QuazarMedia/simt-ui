@@ -17,7 +17,11 @@ import embed_specimen
 import families
 
 try:
+    import arabic
     import arabic_build
+    import arabic_pair
+    import display_arabic
+    import text_arabic
     import latin
     import latin_lower
     from arabic_base import A
@@ -120,6 +124,57 @@ class ReplacedDrawingTests(unittest.TestCase):
             self.assertGreater(larger, 1.35 * plain)
             self.assertLess(larger, 1.5 * plain)   # the pen grows less
         self.assertEqual(height(1.5, size=1.0), plain)
+
+    def designed(self, **changes):
+        return dict(self.params, design=replace(self.params["design"], **changes))
+
+    def test_a_family_sets_how_high_the_short_uprights_stand(self):
+        def height(share):
+            tooth = arabic.tooth_forms(self.designed(arabic_teeth=share), "tooth")["init"]
+            return bbox(tooth.contours)[3]
+
+        self.assertAlmostEqual(height(0.8), 0.8 * height(1.0), delta=12)
+
+    def test_a_family_sets_how_deep_the_bowls_hang(self):
+        for depth in (-250, -212):
+            noon = arabic.noon_family(self.designed(arabic_bowl=depth), "noon", 0x646, dot=False)["isol"]
+            self.assertAlmostEqual(bbox(noon.contours)[1], depth, delta=2)
+
+    def test_three_dots_can_grow_less_than_one_with_the_weight(self):
+        bold = families.family("SimtFont").params("Bold")
+
+        def dot_width(params, n, share):
+            a = A(dict(params, design=replace(params["design"], arabic_three_dots=share)))
+            a.dots(n, 0, 0)
+            x0, _, x1, _ = bbox([a.c[0]])
+            return x1 - x0
+
+        self.assertLess(dot_width(bold, 3, 0.5), dot_width(bold, 3, 0.0))
+        self.assertGreater(dot_width(bold, 3, 0.5), dot_width(self.params, 3, 0.5))
+        self.assertEqual(dot_width(self.params, 3, 0.5), dot_width(self.params, 3, 0.0))
+        self.assertEqual(dot_width(bold, 1, 0.5), dot_width(bold, 1, 0.0))
+
+    def test_a_family_sets_the_room_beside_an_upright(self):
+        spacing = self.params["sp"]
+        for share in (0.75, 1.1):
+            a = A(self.designed(arabic_side=share))
+            self.assertEqual(a.side("S"), spacing["S"] * share)
+            self.assertEqual(a.side("O"), spacing["O"])
+
+    def test_the_pair_s_hah_is_shorter_only_where_it_ends_a_word(self):
+        params = families.family("SimtDisplay").params("Regular")
+        shared = arabic.hah_family(params, "hah", 0x62D)
+        own = arabic_pair.hah_family(params, "hah", 0x62D)
+        for form in ("isol", "fina"):
+            self.assertLess(own[form].adv, shared[form].adv)
+        for form in ("init", "medi"):
+            self.assertEqual([c.pts for c in own[form].contours], [c.pts for c in shared[form].contours])
+
+    def test_both_families_of_the_pair_draw_its_shared_shapes(self):
+        for module in (display_arabic, text_arabic):
+            drawn = arabic_build.drawings(module.GLYPHS)
+            for name in arabic_pair.GLYPHS:
+                self.assertIsNot(getattr(drawn, name), getattr(arabic_build, name))
 
     def test_arabic_drawings_are_replaced_by_name(self):
         own = arabic_build.drawings({"meem_family": latin_lower.g_o})

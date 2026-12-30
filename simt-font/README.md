@@ -97,9 +97,11 @@ Changes in each release are in the repository's [CHANGELOG](../CHANGELOG.md).
    weight and the square, slanted dot. The dots of punctuation keep its cut top on a
    level foot.
 3. **Horizon finals.** Arabic final forms sweep low and thin to a fine tip.
-4. **Matched heights.** Alef and lam stand as high as the Latin `l`, and the teeth stand a
-   little over the x-height: at 580 units in Simt Display and Simt Font, 560 in Simt Text. Every
-   short letter rises near them, so a word keeps its shape at small sizes.
+4. **Matched heights.** Alef and lam stand as high as the Latin `l`. In Simt Font the Arabic
+   teeth stand at 580 units, a little over the x-height, and every short letter rises near
+   them, so a word keeps its shape at small sizes. In Simt Display and Simt Text the short
+   uprights stand at about half the height of the alef, and the round heads and points a little
+   higher, so dots sit lower and the letters that end a word run shorter.
 
 ## Technical specifications
 

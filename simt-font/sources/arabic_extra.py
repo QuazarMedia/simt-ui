@@ -51,7 +51,7 @@ def heh_goal(P: Params, heh: Mapping[str, Glyph]) -> Forms:
     for form in ("init", "medi"):
         a = A(P)
         xc = a.f + 50 + a.v / 2
-        a.tooth(xc, TOOTH, exit=0, back=form == "medi")
+        a.tooth(xc, a.short(TOOTH), exit=0, back=form == "medi")
         right: object = "S"
         if form == "medi":
             right = xc + a.v / 2 + 30
