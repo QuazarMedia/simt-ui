@@ -7,6 +7,22 @@
       "license": "OFL.txt",
       "desktop": "fonts/ttf",
       "family": "Simt Font"
+    },
+    {
+      "id": "simt-display",
+      "packageDirectory": "../simt-font",
+      "webfonts": "fonts/webfonts",
+      "license": "OFL.txt",
+      "desktop": "fonts/ttf",
+      "family": "Simt Display"
+    },
+    {
+      "id": "simt-text",
+      "packageDirectory": "../simt-font",
+      "webfonts": "fonts/webfonts",
+      "license": "OFL.txt",
+      "desktop": "fonts/ttf",
+      "family": "Simt Text"
     }
   ]
 }

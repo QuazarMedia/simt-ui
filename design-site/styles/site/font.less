@@ -1,8 +1,47 @@
-// Simt Font (/font). Every specimen is set in the font the page loads from its
-// own CDN; the page's prose keeps the site's text face so the two read apart.
+// The Font page (/font). Its own headings are set in Simt Display and its prose
+// in Simt Text; a specimen takes the family its markup hands it as --face.
+// Weights other than the regular and the bold a keyword names come from the
+// markup, which reads them from the fonts.
 .font-page {
-  --simt: 'Simt Font', system-ui, sans-serif;
   --guide: var(--faint);
+  font-family: var(--text, sans-serif);
+}
+.font-page :is(h1, h2) {
+  font-family: var(--display, sans-serif);
+  font-weight: normal;
+  letter-spacing: normal;
+}
+.font-page :is(h3, h4, .eyebrow, .simt-action, .simt-label, .pill, dt, summary, th) {
+  font-family: inherit;
+  font-weight: normal;
+  letter-spacing: normal;
+}
+.font-page :is(button, select, input) {
+  font-family: inherit;
+}
+.font-page [style*='--face'] {
+  font-family: var(--face, inherit);
+}
+// Under about 24 px only a specimen is set in another family than Simt Text:
+// the labels and notes inside a family's panel or set take the page's own.
+.font-page :is(.family-head p, .anatomy-legend, .waterfall-weight, .waterfall-size, .character-note, .glyph-group h4, .glyph-loupe-hint, .font-voice figcaption) {
+  font-family: var(--text, sans-serif);
+}
+// The header keeps the site's own face. What it and the skip link would fetch
+// from the site's other faces is not worth a font on this page.
+.design-page:has(.font-page) {
+  .design-header kbd {
+    font-family: inherit;
+    font-weight: normal;
+  }
+  .skip-link {
+    font-family: system-ui, sans-serif;
+  }
+}
+// Below the second section a specimen and its fonts wait until it is near.
+.font-page .showcase-section:not(.font-voices) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 900px;
 }
 
 // --- hero --------------------------------------------------------------------
@@ -19,9 +58,7 @@
   align-items: baseline;
   gap: 0 0.28em;
   margin-block: 20px 28px;
-  font-family: var(--simt);
   font-size: clamp(4.5rem, 12vw, 10.5rem);
-  font-weight: 700;
   line-height: 1;
 }
 .font-display [lang='ar'] {
@@ -60,11 +97,11 @@
 }
 .font-facts dd {
   margin: 6px 0 0;
-  font-family: var(--simt);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
-// The compass: drawn in the page's tokens, so it follows the theme profile.
+// The compass: drawn in the page's tokens, so it follows the theme profile. The
+// two bearings differ in form, filled and outlined, not by colour alone.
 .font-compass {
   margin: 0;
 }
@@ -74,6 +111,7 @@
   max-inline-size: 460px;
   block-size: auto;
   margin-inline: auto;
+  direction: ltr;
 }
 .font-compass figcaption {
   margin-block-start: 12px;
@@ -100,61 +138,216 @@
 }
 .compass-ring {
   fill: var(--muted);
-  font-family: var(--simt);
   font-size: 12.5px;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.2em;
 }
 .compass-point {
   fill: var(--ink);
-  font-family: var(--simt);
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 24px;
   text-anchor: middle;
 }
 .compass-point-ar {
   fill: var(--accent-text);
-  font-family: var(--simt);
   font-size: 14px;
   text-anchor: middle;
 }
-.needle-north {
+.needle-filled path {
   fill: var(--ember);
 }
-.needle-south {
-  fill: var(--hull-highest);
-  stroke: var(--boundary);
-  stroke-width: 0.75;
+.needle-outline path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.needle-filled .compass-arc {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2;
+}
+.needle-outline .compass-arc {
+  stroke-dasharray: 4 3;
 }
 .compass-hub {
   fill: var(--gold);
 }
-.compass-arc {
-  fill: none;
-  stroke: var(--violet);
-  stroke-width: 1.5;
-}
 .compass-degrees {
-  fill: var(--violet);
-  font-family: var(--simt);
+  fill: var(--ink);
   font-size: 15px;
-  font-weight: 700;
+}
+
+// The key to the two forms, under the compass and over the overlaid shapes.
+.bearing-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--muted);
+  list-style: none;
+}
+.bearing-legend :is(li, span) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.bearing-legend i {
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid var(--ember);
+  border-radius: 3px;
+  background: var(--ember);
+}
+.bearing-legend .swatch-outline {
+  border-color: var(--ink);
+  background: none;
+}
+
+// --- two voices --------------------------------------------------------------
+.font-voice-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 40px 32px;
+}
+.font-voice {
+  margin: 0;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+  font-size: clamp(2.25rem, 5.4vw, 4.25rem);
+  line-height: 1.35;
+}
+.font-voice figcaption {
+  margin-block-end: 8px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.font-voice [lang='ar'] {
+  text-align: start;
+}
+.parting-key {
+  justify-content: flex-start;
+  margin-block-end: 16px;
+  font-size: 0.875rem;
+}
+.font-partings,
+.font-rules {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.font-rules {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block-start: 48px;
+}
+.font-partings li,
+.font-rules li {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+}
+.font-partings svg {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 280px;
+  block-size: auto;
+  margin-inline: auto;
+  direction: ltr;
+}
+.font-partings text {
+  font-size: 130px;
+  text-anchor: middle;
+}
+.parting-filled {
+  fill: var(--ember);
+  opacity: 0.75;
+}
+.parting-outline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+.font-partings p,
+.font-rules li > p:last-child {
+  margin-block-start: 6px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.font-rule-sample {
+  min-block-size: 1.3em;
+  margin-block-end: 12px;
+  color: var(--ink);
+  font-family: var(--display, sans-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.3;
+}
+.font-uses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 48px 0 0;
+}
+.font-uses div {
+  padding-block-start: 16px;
+  border-block-start: 2px solid var(--ember);
+}
+.font-uses dt {
+  font-size: 2rem;
+}
+.font-uses dd {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-family: var(--text, sans-serif);
 }
 
 // --- type tester -------------------------------------------------------------
+.tester-samples {
+  margin-block-start: 32px;
+}
+.tester-sheet {
+  margin-block-start: 24px;
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-record);
+  background: var(--hull);
+}
+.tester-field + .tester-field {
+  margin-block-start: 24px;
+}
 .tester-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 28px;
-  margin-block: 32px 16px;
+  gap: 8px 24px;
+  margin-block-end: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--text, sans-serif);
+  font-size: 0.875rem;
 }
-.tester-size {
+.tester-controls[hidden] {
+  display: none;
+}
+.tester-controls label {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-block-size: 44px;
-  color: var(--muted);
-  font-size: 0.875rem;
+}
+.tester-controls select {
+  min-block-size: 36px;
+  padding-inline: 8px;
+  border: 1px solid var(--boundary);
+  border-radius: var(--radius-control);
+  background: var(--void);
+  color: var(--ink);
 }
 .tester-size output {
   display: inline-block;
@@ -163,7 +356,7 @@
   font-variant-numeric: tabular-nums;
 }
 .tester-size input {
-  inline-size: min(240px, 50vw);
+  inline-size: min(200px, 40vw);
   min-block-size: 44px;
   accent-color: var(--ember);
 }
@@ -171,27 +364,53 @@
   display: block;
   box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: 3lh;
-  margin-block-start: 32px;
-  padding: clamp(20px, 3vw, 36px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-record);
-  background: var(--hull);
+  padding: 8px 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
   color: var(--ink);
-  font-family: var(--simt);
-  font-size: var(--tester-size, 56px);
-  font-weight: var(--tester-weight, 400);
-  line-height: 1.3;
+  font-family: var(--face, inherit);
+  font-size: var(--size, 1rem);
+  font-weight: var(--weight, normal);
+  line-height: 1.45;
   resize: vertical;
   field-sizing: content;
 }
-.tester-controls:not([hidden]) + label + .tester-text {
-  margin-block-start: 0;
+
+// --- families ----------------------------------------------------------------
+.family-tabs {
+  margin-block-start: 32px;
+}
+.family-tabs[hidden] {
+  display: none;
+}
+.family-tabs small {
+  color: var(--muted);
+}
+// The selected tab wears what a pressed pill wears (controls.less).
+.family-tabs [aria-selected='true'] {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--ember) 18%, var(--hull-raised));
+  color: var(--ink);
+}
+.family-tabs [aria-selected='true'] small {
+  color: inherit;
+}
+.family-panel {
+  margin-block-start: 40px;
+}
+.family-head h3 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.family-head p,
+.character-note {
+  max-inline-size: 68ch;
+  color: var(--muted);
 }
 
 // --- anatomy -----------------------------------------------------------------
 .font-anatomy {
-  margin: 40px 0 0;
+  margin: 24px 0 0;
   padding: clamp(16px, 3vw, 32px);
   border: 1px solid var(--line);
   border-radius: var(--radius-record);
@@ -201,6 +420,7 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
+  direction: ltr;
 }
 .font-anatomy .guide {
   stroke: var(--guide);
@@ -212,7 +432,6 @@
 }
 .anatomy-word {
   fill: var(--ink);
-  font-family: var(--simt);
   font-size: 1000px;
 }
 .anatomy-legend {
@@ -239,7 +458,7 @@
 }
 .anatomy-legend b {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: normal;
   font-variant-numeric: tabular-nums;
 }
 .guide-ascender {
@@ -261,49 +480,14 @@
   --guide: var(--cyan);
 }
 
-.font-rules {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.font-rules li {
-  display: grid;
-  grid-template-rows: auto auto auto 1fr;
-  gap: 10px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-record);
-  background: var(--hull);
-}
-.font-rule-sample {
-  min-block-size: 1.3em;
-  margin-block-end: 8px;
-  color: var(--ink);
-  font-family: var(--simt);
-  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
-  line-height: 1.3;
-}
-.font-rule-number {
-  color: var(--violet);
-  font-size: 0.75rem;
-}
-.font-rules p:last-child {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
 // --- waterfall ---------------------------------------------------------------
 .waterfall {
   display: grid;
   gap: 40px;
   margin-block-start: 40px;
 }
-.waterfall h3 span {
+.waterfall-weight span {
   color: var(--faint);
-  font-weight: 400;
 }
 .waterfall-rows {
   margin: 16px 0 0;
@@ -326,22 +510,10 @@
 }
 .waterfall-rows p {
   overflow: hidden;
-  font-family: var(--simt);
   font-size: var(--size, 1rem);
-  line-height: 1.35;
+  font-weight: var(--weight, normal);
+  line-height: 1.5;
   white-space: nowrap;
-}
-.waterfall-rows[data-weight='300'] p {
-  font-weight: 300;
-}
-.waterfall-rows[data-weight='500'] p {
-  font-weight: 500;
-}
-.waterfall-rows[data-weight='600'] p {
-  font-weight: 600;
-}
-.waterfall-rows[data-weight='700'] p {
-  font-weight: 700;
 }
 
 // --- character set -----------------------------------------------------------
@@ -349,19 +521,26 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 32px;
-  margin-block-start: 40px;
+  margin-block-start: 24px;
 }
 .glyph-browser:has(> .glyph-loupe:not([hidden])) {
   grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
   align-items: start;
 }
+.character-set {
+  margin-block-start: 64px;
+}
+.character-set > h3,
+.download-family h3 {
+  margin-block-end: 8px;
+  font-size: 1.5rem;
+}
 .glyph-groups {
   display: grid;
   gap: 32px;
 }
-.glyph-group h3 span {
+.glyph-group h4 span {
   color: var(--faint);
-  font-weight: 400;
 }
 .glyph-grid {
   display: grid;
@@ -381,7 +560,6 @@
   aspect-ratio: 1;
   background: var(--void);
   color: var(--ink);
-  font-family: var(--simt);
   font-size: 1.6rem;
   line-height: 1;
 }
@@ -409,23 +587,17 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 12px;
-  font-family: var(--simt);
   font-size: 4.5rem;
   line-height: 1.25;
 }
-.glyph-loupe-pair [data-loupe-light] {
-  font-weight: 300;
+.glyph-loupe-pair span {
+  font-weight: var(--weight, normal);
 }
-.glyph-loupe-pair [data-loupe-medium] {
-  font-weight: 500;
-}
-.glyph-loupe-pair [data-loupe-semibold] {
-  font-weight: 600;
+.glyph-loupe-pair span:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .glyph-loupe-pair span:last-child {
-  grid-column: 1 / -1;
   color: var(--accent-text);
-  font-weight: 700;
 }
 .glyph-loupe-code {
   margin-block-start: 8px;
@@ -452,23 +624,33 @@
 }
 .font-step-number {
   color: var(--violet);
-  font-family: var(--simt);
+  font-family: var(--display, sans-serif);
   font-size: 2.5rem;
-  font-weight: 700;
   line-height: 1;
 }
 .font-steps p {
   margin-block: 8px 16px;
   color: var(--muted);
 }
-.font-url-table {
+.font-urls {
   margin-block-start: 48px;
+}
+.font-urls > p {
+  margin-block-start: 16px;
+}
+.font-fold {
+  border-block-end: 1px solid var(--line);
+}
+.font-fold summary {
+  min-block-size: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+}
+.font-url-table {
+  margin-block: 8px 24px;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
-}
-.font-url-table caption {
-  padding: 16px;
 }
 .font-url-table th,
 .font-url-table td {
@@ -495,7 +677,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 20px;
-  margin-block: 32px 40px;
+  margin-block: 12px 20px;
+}
+.download-family {
+  margin-block-start: 40px;
 }
 .font-archive-row p {
   color: var(--muted);
@@ -505,6 +690,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
+  margin-block: 16px 0;
 }
 .download-groups > div > p {
   margin-block: 6px 16px;
@@ -536,7 +722,6 @@
   border-color: var(--gold);
 }
 .download-title {
-  font-family: var(--simt);
   font-size: 1.125rem;
 }
 .download-detail {
@@ -556,7 +741,7 @@
   stroke-linejoin: round;
 }
 .font-self-host {
-  margin-block-start: 48px;
+  margin-block: 32px 24px;
 }
 .font-self-host p {
   margin-block: 8px 16px;
