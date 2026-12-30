@@ -23,12 +23,17 @@ import { zipArchive } from './zip.js';
  * version are read from the font's own name, OS/2 and fvar tables, so adding a
  * package is one registry entry and a release of it reaches the CDN on the
  * next site build.
+ *
+ * One package folder may hold several families: an entry with "family" publishes
+ * only the fonts whose own name table gives that family, so each family is one
+ * entry with its own files and version.
  */
 
 const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const FONT_BASE = '/font';
 const FORMATS = { '.woff2': 'woff2', '.woff': 'woff', '.otf': 'opentype', '.ttf': 'truetype' };
 const ORDER = Object.keys(FORMATS);
+const WEB_FORMATS = new Set(ORDER);
 const DESKTOP_FORMATS = new Set(['.otf', '.ttf']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // font.css and the JSON manifests take the site's /*.css and /*.json rule, revalidated on
@@ -52,6 +57,8 @@ export function loadRegistry(path = resolve(siteRoot, 'fonts.json')) {
       if (typeof entry[key] !== 'string' || !entry[key]) throw new Error(`${path}: ${entry.id} needs "${key}"`);
     if (entry.desktop !== undefined && (typeof entry.desktop !== 'string' || !entry.desktop))
       throw new Error(`${path}: ${entry.id} "desktop" must name a folder`);
+    if (entry.family !== undefined && (typeof entry.family !== 'string' || !entry.family))
+      throw new Error(`${path}: ${entry.id} "family" must name a font family`);
     const packageRoot = resolve(dirname(path), entry.packageDirectory);
     return {
       ...entry,
@@ -239,27 +246,36 @@ export function characterMap(bytes) {
 
 const hashOf = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
-function packageFaces(font) {
-  const files = readdirSync(font.webfontRoot)
-    .filter((file) => FORMATS[extname(file).toLowerCase()] && !file.startsWith('.'))
+// The folder's fonts of the given formats that belong to the entry, each read once.
+function readFonts(font, root, formats, kind) {
+  const files = readdirSync(root)
+    .filter((file) => formats.has(extname(file).toLowerCase()) && !file.startsWith('.'))
     .sort();
-  if (!files.length) throw new Error(`${font.id}: no web fonts in ${font.webfontRoot}`);
-  const faces = new Map();
-  for (const file of files) {
+  if (!files.length) throw new Error(`${font.id}: no ${kind} fonts in ${root}`);
+  const fonts = files.map((file) => {
     const ext = extname(file).toLowerCase();
-    const stem = basename(file, extname(file));
-    const bytes = readFileSync(resolve(font.webfontRoot, file));
+    const bytes = readFileSync(resolve(root, file));
     let meta;
     try {
       meta = describeFont(bytes);
     } catch (error) {
       throw new Error(`${font.id}/${file}: ${error.message}`);
     }
-    const sha256 = hashOf(bytes);
+    return { file, ext, format: FORMATS[ext], bytes, meta, sha256: hashOf(bytes) };
+  });
+  const own = font.family ? fonts.filter(({ meta }) => meta.family === font.family) : fonts;
+  if (!own.length) throw new Error(`${font.id}: no ${kind} fonts of the family ${JSON.stringify(font.family)} in ${root}`);
+  return own;
+}
+
+function packageFaces(font) {
+  const faces = new Map();
+  for (const { file, ext, format, bytes, meta, sha256 } of readFonts(font, font.webfontRoot, WEB_FORMATS, 'web')) {
+    const stem = basename(file, extname(file));
     const face = faces.get(stem) ?? { stem, meta, files: [] };
     for (const key of ['family', 'version', 'style'])
       if (face.meta[key] !== meta[key]) throw new Error(`${font.id}/${file}: ${key} ${meta[key]} differs from its other formats (${face.meta[key]})`);
-    face.files.push({ ext, format: FORMATS[ext], bytes, sha256, hashed: `${stem}.${sha256.slice(0, 10)}${ext}`, alias: `${stem}${ext}` });
+    face.files.push({ ext, format, bytes, sha256, hashed: `${stem}.${sha256.slice(0, 10)}${ext}`, alias: `${stem}${ext}` });
     faces.set(stem, face);
   }
   const list = [...faces.values()];
@@ -271,21 +287,10 @@ function packageFaces(font) {
 
 function desktopFiles(font, version) {
   if (!font.desktopRoot) return [];
-  const files = readdirSync(font.desktopRoot)
-    .filter((file) => DESKTOP_FORMATS.has(extname(file).toLowerCase()) && !file.startsWith('.'))
-    .sort();
-  if (!files.length) throw new Error(`${font.id}: no desktop fonts in ${font.desktopRoot}`);
-  return files.map((file) => {
-    const bytes = readFileSync(resolve(font.desktopRoot, file));
-    let meta;
-    try {
-      meta = describeFont(bytes);
-    } catch (error) {
-      throw new Error(`${font.id}/${file}: ${error.message}`);
-    }
+  const files = readFonts(font, font.desktopRoot, DESKTOP_FORMATS, 'desktop');
+  for (const { file, meta } of files)
     if (meta.version !== version) throw new Error(`${font.id}/${file}: version ${meta.version} differs from the web fonts (${version})`);
-    return { file, bytes, meta, format: FORMATS[extname(file).toLowerCase()], sha256: hashOf(bytes) };
-  });
+  return files;
 }
 
 const cssString = (value) => `"${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;

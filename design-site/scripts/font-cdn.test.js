@@ -136,6 +136,7 @@ test('the character map is read from the font, the same from its TrueType and it
 
 // --- publishing -------------------------------------------------------------
 
+// One package folder, registered by one entry, or by one for each item of a `registryExtra` list.
 function fixturePackage(files, registryExtra = {}, desktop = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'font-cdn-'));
   mkdirSync(join(dir, 'pkg/web'), { recursive: true });
@@ -144,7 +145,8 @@ function fixturePackage(files, registryExtra = {}, desktop = {}) {
   for (const [file, bytes] of Object.entries(desktop)) writeFileSync(join(dir, 'pkg/desktop', file), bytes);
   writeFileSync(join(dir, 'pkg/LICENSE.txt'), 'License text\n');
   const registry = join(dir, 'fonts.json');
-  writeFileSync(registry, JSON.stringify({ fonts: [{ id: 'test-sans', packageDirectory: 'pkg', webfonts: 'web', license: 'LICENSE.txt', ...registryExtra }] }));
+  const entry = { id: 'test-sans', packageDirectory: 'pkg', webfonts: 'web', license: 'LICENSE.txt' };
+  writeFileSync(registry, JSON.stringify({ fonts: [registryExtra].flat().map((extra) => ({ ...entry, ...extra })) }));
   return registry;
 }
 
@@ -235,6 +237,41 @@ test('faces of one package must share one version', () => {
   const older = { ...variableTables, name: nameTable({ 1: 'Test Sans', 5: 'Version 3.013' }) };
   const registry = fixturePackage({ 'A.ttf': sfnt(variableTables), 'B.ttf': sfnt(older) });
   assert.throws(() => fontCdn(loadRegistry(registry)), /disagree on the version/);
+});
+
+test('two families in one folder publish as two entries, each with only its own files and version', () => {
+  const families = [
+    { id: 'test-sans', family: 'Test Sans', version: '3.014', stem: 'Alpha' },
+    { id: 'test-serif', family: 'Test Serif', version: '1.002', stem: 'Beta' },
+  ];
+  // The file names say nothing of the family: only the name table does.
+  const tables = ({ family, version }) => ({ ...variableTables, name: nameTable({ 1: family, 5: `Version ${version}` }) });
+  const web = Object.fromEntries(families.map((font) => [`${font.stem}.woff2`, woff2(tables(font))]));
+  const desktop = Object.fromEntries(families.map((font) => [`${font.stem}.ttf`, sfnt(tables(font))]));
+  const entries = families.map(({ id, family }) => ({ id, family, desktop: 'desktop' }));
+  const { outputs, index } = fontCdn(loadRegistry(fixturePackage(web, entries, desktop)));
+  assert.deepEqual(index.map(({ id, family, version }) => [id, family, version]), families.map(({ id, family, version }) => [id, [family], version]));
+  for (const { id, family, version, stem } of families) {
+    const dir = `font/${id}/`;
+    const published = [...outputs.keys()].filter((path) => path.startsWith(dir)).map((path) => path.slice(dir.length).replace(/\.[0-9a-f]{10}\./, '.<hash>.'));
+    assert.deepEqual(published.sort(), [`${stem}.<hash>.woff2`, `${stem}.woff2`, 'LICENSE.txt', `desktop/${stem}.ttf`, 'font.css', 'font.json', `${id}.zip`].sort());
+    assert.deepEqual([...outputs.get(`${dir}font.css`).matchAll(/font-family: "([^"]+)"/g)].map((match) => match[1]), [family]);
+    const manifest = JSON.parse(outputs.get(`${dir}font.json`));
+    assert.deepEqual(manifest.faces.map((face) => face.family), [family]);
+    assert.equal(manifest.desktop.length, 1);
+    assert.deepEqual([...unzip(outputs.get(`${dir}${id}.zip`)).keys()], [`${id}-${version}/desktop/${stem}.ttf`, `${id}-${version}/web/${stem}.woff2`, `${id}-${version}/LICENSE.txt`]);
+  }
+});
+
+test('an entry must name a family its web and desktop fonts carry', () => {
+  const web = { 'TestVar.woff2': woff2(variableTables) };
+  const other = sfnt({ ...variableTables, name: nameTable({ 1: 'Test Serif', 5: 'Version 3.014' }) });
+  const build = (extra, desktop) => fontCdn(loadRegistry(fixturePackage(web, extra, desktop)));
+  assert.throws(() => build({ family: 'Test Serif' }), /test-sans: no web fonts of the family "Test Serif"/);
+  // Name ID 16 is the family, so the legacy name ID 1 does not select the face.
+  assert.throws(() => build({ family: 'Test Sans' }), /no web fonts of the family "Test Sans"/);
+  assert.throws(() => build({ family: 'Test Sans Var', desktop: 'desktop' }, { 'Other.ttf': other }), /test-sans: no desktop fonts of the family "Test Sans Var"/);
+  for (const family of ['', 7, ['Test Sans Var']]) assert.throws(() => loadRegistry(fixturePackage(web, { family })), /"family" must name a font family/);
 });
 
 test('the site registry publishes Simt Font at its released version', () => {
