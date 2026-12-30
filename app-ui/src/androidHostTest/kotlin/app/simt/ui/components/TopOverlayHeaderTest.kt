@@ -31,6 +31,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -328,7 +329,7 @@ class TopOverlayHeaderTest {
     }
 
     @Test
-    fun closeLeadsTitleIsCentredAndToolsEndTheBar() {
+    fun closeLeadsTheTitleFollowsItAndToolsEndTheBar() {
         show(width = 440, tools = 1)
 
         val bar = bounds("bar")
@@ -336,7 +337,7 @@ class TopOverlayHeaderTest {
         val tool = compose.onNodeWithContentDescription("Tool 0").fetchSemanticsNode().boundsInRoot
         assertTrue(close.left - bar.left < px(8.dp))
         assertTrue(bar.right - tool.right < px(8.dp))
-        assertEquals(bar.center.x, bounds("title").center.x, 1f)
+        assertEquals(close.right + px(4.dp), bounds("title").left, 1f)
     }
 
     @Test
@@ -515,6 +516,18 @@ class TopOverlayHeaderTest {
         compose.onNodeWithContentDescription("Back").performTouchInput { click() }
         assertEquals(1, taps)
         assertEquals(1, backs)
+    }
+
+    @Test
+    fun aShortClickableTitleKeepsAFullTarget() {
+        compose.setContent {
+            MaterialTheme {
+                TopOverlayHeader("I", {}, applyTopInsets = false, onTitleAreaClick = {}, titleModifier = Modifier.testTag("title"))
+            }
+        }
+        compose.onNodeWithTag("title").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        val close = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        assertEquals(close.right + px(4.dp), bounds("title").left, 1f)
     }
 
     private fun show(
