@@ -11,14 +11,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from functools import partial
 from typing import Optional
 
 import arabic
+import arabic_pair
 from arabic import Forms, Params
 from arabic_base import A
 from arabic_heh import heh_family
-from arabic_loops import STEM_AT, tah_family
 from geom import bbox, shift
 from latin_base import Glyph
 
@@ -54,9 +53,9 @@ def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
         a = A(P)
         h = a.h
         xa = a.v / 2
-        xr = 310 + a.e
+        xr = 262 + a.e
         # where the alef's line would reach the foot; the two turns share the way from there
-        xk = 150 + a.e / 2
+        xk = 124 + a.e / 2
         leg = a.f = (xr - xk) / 2       # `square_foot` squares a turn of this radius
         ytop = a.top(arabic._alef_top(a, mark))
         rise = ytop - h / 2
@@ -84,6 +83,5 @@ def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
 
 
 GLYPHS: Mapping[str, Callable[..., object]] = {
-    "heh_family": heh_family, "alef_family": alef_family, "lam_alef": lam_alef,
-    # zah's stem takes alef's height, to stand over its dot and not beside it
-    "tah_family": partial(tah_family, full_stem=True, stem_at=STEM_AT)}
+    **arabic_pair.GLYPHS,
+    "heh_family": heh_family, "alef_family": alef_family, "lam_alef": lam_alef}

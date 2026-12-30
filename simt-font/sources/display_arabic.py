@@ -4,7 +4,7 @@
 one that stands in for it, with the same arguments and result.
 
 Meem alone opens, and the initial heh winds as Simt Text's does. The rest answer
-what this family's values do to the shared shapes: bigger dots over the same
+what this family's values do to the shared shapes: bigger dots over the
 teeth, a steeper cut on lam-alef's slanted alef, and horizontals much heavier
 than verticals in the small shapes.
 """
@@ -15,14 +15,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import replace
 from functools import partial
 
-from arabic import (Forms, Params, beh_family, lam_alef, meem_family, noon_family, waw_family,
-                    yeh_family)
+import arabic_pair
+from arabic import Forms, Params, lam_alef, meem_family, waw_family
 from arabic_base import A
 from arabic_extra import arabic_signs
 from arabic_heh import heh_family
-from arabic_loops import STEM_AT, tah_family
 from arabic_marks import arabic_digits, mark_glyphs
-from geom import bbox, poly, shift
 from latin_base import Glyph
 
 # The clear width of meem's opening in Regular, font units, and how much of the
@@ -33,9 +31,6 @@ OPENING_GROWTH = 0.4
 # Latin orbit. Nearer the top the ring lies flat, and in Bold the cut through the
 # upper end passes over the counter without meeting it.
 OPENING_MIDDLE = 40
-# Of a dot's width: the air a joined tooth keeps beside its dots. Two teeth side
-# by side then hold their pairs twice as far apart as the dots within a pair.
-DOT_ROOM = 0.3
 # The heading of waw's tail in Regular, degrees, and how far it has steepened once
 # the stem has grown by its own width. It follows the cube of the growth: only Bold's
 # horizontals ripple under the shared heading, and a steeper one swells the side.
@@ -55,7 +50,7 @@ HEH_LEAN = -90
 # below the loop's crest, which still leaves it clear of the fallen side.
 ZAH_DOT = 0.86
 ZAH_AT = 0.43
-ZAH_GAP = -18
+ZAH_GAP = -15
 
 
 # ====================================================================== meem
@@ -76,40 +71,6 @@ class _Open(A):
         self.orbit(cx, cy, rx, ry, clear * (rx + ry) / (2 * speed),
                    middle=OPENING_MIDDLE, k=k, lean=-1)
         return rx, ry
-
-
-# ====================================================================== teeth
-
-def _make_room(P: Params, g: Glyph, form: str) -> None:
-    """Lengthen a joined tooth's join until the dots and marks over or under it
-    stand DOT_ROOM inside its advance. Without it the pairs of two teeth run
-    together into one row of dots, or the dots meet the alef before them."""
-    a = A(P)
-    body, room = P["design"].arabic_body, P["dot"] * P["design"].arabic_dot * DOT_ROOM
-    marks = [c for c in g.contours if bbox([c])[1] > body or bbox([c])[3] < 0]
-    if not marks:
-        return
-    x0, _, x1, _ = bbox(marks)
-    left, right = max(0, round(room - x0)), max(0, round(room - (g.adv - x1)))
-    g.contours = shift(g.contours, left)
-    h = a.join_h
-    if left:
-        g.contours += poly((0, 0), (left + 1, 0), (left + 1, h), (0, h))
-    if right and form == "medi":
-        end = g.adv + left
-        g.contours += poly((end - 1, 0), (end + right, 0), (end + right, h), (end - 1, h))
-    g.adv += left + right
-    g.anchors["ax"] += left
-
-
-def _roomy(shared: Callable[..., Forms]) -> Callable[..., Forms]:
-    """A tooth letter's family, its joined teeth given room for their dots."""
-    def draw(P: Params, *args: object, **kwargs: object) -> Forms:
-        forms = shared(P, *args, **kwargs)
-        for form in ("init", "medi"):
-            _make_room(P, forms[form], form)
-        return forms
-    return draw
 
 
 # ====================================================================== waw
@@ -153,15 +114,13 @@ def display_signs(P: Params, latin: Mapping[str, Glyph]) -> list[Glyph]:
 
 
 GLYPHS: Mapping[str, Callable[..., object]] = {
+    **arabic_pair.GLYPHS,
     "meem_family": partial(meem_family, pen=_Open),
-    "beh_family": _roomy(beh_family),
-    "noon_family": _roomy(noon_family),
-    "yeh_family": _roomy(yeh_family),
     "waw_family": display_waw,
     "heh_family": partial(heh_family, air=HEH_AIR, lean=HEH_LEAN),
-    "tah_family": partial(tah_family, full_stem=True, stem_at=STEM_AT, dot_at=ZAH_AT,
+    "tah_family": partial(arabic_pair.GLYPHS["tah_family"], dot_at=ZAH_AT,
                           dot_size=ZAH_DOT, dot_gap=ZAH_GAP),
-    "lam_alef": partial(lam_alef, slant_top=_slant_top),
+    "lam_alef": partial(lam_alef, slant_top=_slant_top, foot=144, lam=116),
     "mark_glyphs": display_marks,
     # the first cup of ٢ and ٣ low enough to leave no sliver in the upright's cut
     "arabic_digits": partial(arabic_digits, cup_start=0.48),

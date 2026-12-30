@@ -1,7 +1,7 @@
 """Simt Display, Arabic: meem alone opens, at the upper left, every other loop
 stays closed, waw's side never swells past its head, and the initial heh is
-neither the zero nor the two-eyed heh. All of it is read from the built
-outlines."""
+neither the zero nor the two-eyed heh, and the letters keep their lengths.
+All of it is read from the built outlines."""
 from __future__ import annotations
 
 import math
@@ -11,6 +11,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from check_design import (BuiltWeight, Check, FontSet, Point, bounds, forms_of, outer_contours,
                           polylines, runs)
 from family_checks.arabic_heh import check_heh
+from family_checks.arabic_lengths import check_lengths
 from family_checks.arabic_zah import check_zah
 
 MEEM = "uni0645"
@@ -129,3 +130,4 @@ def run(font_set: FontSet, check: Check) -> None:
         check_weight(built, style, font_set, check)
     check_heh(font_set, check)
     check_zah(font_set, check)
+    check_lengths(font_set, check)

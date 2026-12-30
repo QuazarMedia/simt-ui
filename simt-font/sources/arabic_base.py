@@ -9,12 +9,15 @@ heavier, at what angle, and the sizes below are the family's (`Design`).
 
 The letters are drawn at one scale under their size, with the nib at that
 scale too, and set at full size: the letter grows and its strokes keep the
-Latin's weight. Set, a tooth stands at the body height, a little over the
-Latin x-height, and alef at the capital height: the short letters stand near
-the tall ones, and every short letter rises to the teeth, as El Messiri's do,
-so a line reads at small sizes. The drawing runs wider than it stands. Below
-the baseline it grows only by DEPTH, so bowls and tails widen with the letter
-but hang no lower than they were drawn.
+Latin's weight. Set, the frame is the family's `arabic_body`: TOOTH lands
+there, and the other heights below are drawn in the same frame. Alef and lam
+stand as high as the Latin l. A family says how much of the frame its short
+uprights and tips take, how deep the bowls of noon and its kin go and how much
+room stands beside an upright. Simt Font's teeth fill the frame, a little over
+the Latin x-height, so the short letters stand near the tall ones; the pair's
+stand at about half the alef's height. The drawing runs wider than it stands.
+Below the baseline it grows only by DEPTH, so bowls and tails widen with the
+letter but hang no lower than they were drawn.
 
 Glyphs are drawn left to right. A joining form meets the letter before it at
 its right edge (x = advance) and the letter after it at x = 0, on one baseline
@@ -29,14 +32,14 @@ from typing import Optional, Union
 from geom import Cap, Path, Point, bbox, poly, shift, spline
 from latin_base import B, CAP, REG_W, ROUND_K, Glyph, closed_stroke, oval_arc_path, oval_path, scaled
 
-TOOTH = 360      # beh, noon and yeh teeth, as drawn: the height the short letters rise to
+TOOTH = 360      # the frame's height, as drawn: where Simt Font's beh, noon and yeh teeth stand
 DEPTH = 1.0      # drawing to font units under the baseline, where the letters' scale does not apply
 SEEN = 300       # seen teeth, a little under beh's
 TIP = 230        # the rising tip that ends beh, feh and kaf
-HEAD = 345       # centre line of the hah head, its top just over the teeth
-BOWL = -250      # bottom of the noon, lam, seen, qaf, hah and ain bowls
+HEAD = 345       # centre line of the hah head, its top just over TOOTH
+BOWL = -250      # bottom of Simt Font's open hah and ain bowls; the yeh barree's is 40 higher
 YEH = -195       # the yeh bowl is a little wider and shallower than noon's
-YEH_TIP = 175    # its left side rises to half the teeth, a round bowl and not a flat line
+YEH_TIP = 175    # its left side rises to half of TOOTH, a round bowl and not a flat line
 TAIL = -215      # where the reh, waw and meem tails end
 JOIN_OVL = 6     # a join runs this far into the next glyph
 HAMZA_CREST = 156  # a full hamza's centre line on a letter, from its foot to its crest
@@ -84,6 +87,10 @@ class A(B):
     def low(self, y: float) -> float:
         """The centre line whose stroke's lower edge is set at y's depth."""
         return y + self.h * self.s / (2 * DEPTH)
+
+    def short(self, y: float) -> float:
+        """The height of a short upright or a tip, drawn at y, as the family has it."""
+        return y * self.design.arabic_teeth
 
     def bend(self, p: Path) -> Path:
         """A path drawn without the pen's own methods, put where they put theirs."""
@@ -150,17 +157,18 @@ class A(B):
         self.c += poly((a, y0), (b, y0), (b, y1 - self.v * math.tan(math.radians(self.design.cut))), (a, y1))
 
     def tooth(self, xc: float, top: float, exit: Optional[float] = None, toward: int = -1,
-              back: bool = False) -> None:
+              back: bool = False, flat: bool = False) -> None:
         """An upright whose foot turns into the join: toward -1 (left, to the
         next letter) or +1 (right, from the letter before). exit: where that
         join runs on to. back: the other side is joined too, so the upright
-        stands square on the baseline there."""
+        stands square on the baseline there. flat: its top is level, for one
+        that ends inside another stroke."""
         h, f = self.h, self.f
-        p = self.path((xc, self.top(top))).L((xc, h / 2 + f))
+        p = self.path((xc, top if flat else self.top(top))).L((xc, h / 2 + f))
         p.C((xc, h / 2 + f * 0.45), (xc + toward * f * 0.45, h / 2), (xc + toward * f, h / 2))
         if exit is not None and (exit - (xc + toward * f)) * toward > 0:
             p.L((exit, h / 2))
-        self.stroke(p, start=self.rise)
+        self.stroke(p, start=("cut", 0) if flat else self.rise)
         if back:
             self.square_foot(xc, toward)
 
@@ -206,16 +214,17 @@ class A(B):
         self.oval(cx, cy, rx, ry, k=k)
         return rx, ry
 
-    def bowl(self, entry: Sequence[Node], xl: float, tip: float, depth: float = BOWL,
+    def bowl(self, entry: Sequence[Node], xl: float, tip: float, depth: Optional[float] = None,
              bottom: Optional[float] = None, start: Cap = "butt") -> float:
         """A bowl below the baseline rising to a tip on the left.
 
         entry: nodes bringing the stroke down the bowl's right side, the last
         heading straight down. xl: the left side's centre line; tip: the
-        height of its high corner; bottom: x of the lowest point (midway if
+        height of its high corner; depth: of its bottom, the family's
+        `arabic_bowl` if not given; bottom: x of the lowest point (midway if
         not given). Returns that x."""
         x_r = entry[-1][0]
-        yb = self.low(depth)
+        yb = self.low(self.design.arabic_bowl if depth is None else depth)
         xm = (x_r + xl) / 2 if bottom is None else bottom
         tail = [(xm, yb, 180), (xl, self.top(tip), 90)]
         self.nodes(list(entry) + tail, start=start, end=self.rise)
@@ -236,9 +245,10 @@ class A(B):
         units away; the bottom of dots above it or the top of dots below it.
         Three make a triangle pointing away from the letter; its far dot leans
         with the dots' own slant, so the sloped corners keep clear of the pair.
-        size: the nuqta's width, if not the weight's own. A family's least air
-        between two nuqtas opens the pair and moves the far dot off it."""
-        d = size or self.d
+        size: the nuqta's width, if not the weight's own; a family may let three
+        grow less than one, so a bold letter under them stays short. A family's
+        least air between two nuqtas opens the pair and moves the far dot off it."""
+        d = size or self.d - (self.design.arabic_three_dots * self.e if n == 3 else 0)
         air = self.design.arabic_dot_air / self.s
         g = max(d * 0.3, air)
         cut = math.radians(self.design.cut)
@@ -348,7 +358,7 @@ class A(B):
         if not isinstance(kind, str):
             return kind
         sp = self.P["sp"]
-        return {"S": sp["S"] * 0.75, "O": sp["O"], "T": sp["T"]}[kind]
+        return {"S": sp["S"] * self.design.arabic_side, "O": sp["O"], "T": sp["T"]}[kind]
 
     def finish(self, name: str, uni: Optional[int], left: Side, right: Side,
                kind: str = "base") -> Glyph:
