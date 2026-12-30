@@ -1,4 +1,4 @@
-"""Behavior tests for the Simt Font release check."""
+"""Behavior tests for the simt-font release check."""
 
 from pathlib import Path
 import contextlib
@@ -36,16 +36,19 @@ def quiet(function, *args):
         return function(*args)
 
 
-def write_module(root, statement, version):
+RECORDS = {"Simt One": "1.100", "Simt Two": "2.000"}
+
+
+def write_module(root, versions, release="Project release 0.4.0."):
+    """A module whose NOTICE states `versions`, beside records of `RECORDS`."""
     (root / "sources").mkdir(parents=True)
-    notice = "Simt Font\n"
-    if statement is not None:
-        notice += f"\n{statement}\n"
-    (root / "NOTICE").write_text(notice)
+    lines = [release] if release else []
+    lines += [f"{name}: font software version {version}" for name, version in versions.items()]
+    (root / "NOTICE").write_text("\n".join(["Simt", "", *lines, ""]))
     (root / "sources/families.py").write_text(
-        "from types import SimpleNamespace\n\n\n"
-        "def family(family_id):\n"
-        f'    return SimpleNamespace(version="{version}")\n'
+        "from types import SimpleNamespace\n\n"
+        "FAMILIES = {name: SimpleNamespace(name=name, version=version)\n"
+        f"            for name, version in {RECORDS!r}.items()}}\n"
     )
 
 
@@ -56,42 +59,35 @@ class ReleaseVersionTests(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
 
+    def release_of(self, versions, **module):
+        write_module(self.root, versions, **module)
+        return quiet(check_release.documented_release, self.root)
+
     def test_matching_documented_versions_pass(self):
-        write_module(
-            self.root,
-            "Project release 0.4.0 uses font software version 1.100.",
-            "1.100",
-        )
-        result = quiet(check_release.documented_versions, self.root)
-        self.assertEqual(result, ("0.4.0", "1.100"))
+        self.assertEqual(self.release_of(RECORDS), "0.4.0")
         self.assertEqual(check_release.failures, [])
 
-    def test_font_version_drift_fails(self):
-        write_module(
-            self.root,
-            "Project release 0.4.0 uses font software version 1.100.",
-            "1.101",
-        )
-        quiet(check_release.documented_versions, self.root)
-        self.assertIn("NOTICE font software version matches the record", check_release.failures)
+    def test_font_version_drift_names_the_family(self):
+        self.assertIsNone(self.release_of(RECORDS | {"Simt Two": "2.001"}))
+        self.assertEqual(check_release.failures, ["Simt Two font software version matches the record"])
 
-    def test_missing_statement_fails(self):
-        write_module(self.root, None, "1.100")
-        self.assertIsNone(quiet(check_release.documented_versions, self.root))
-        self.assertIn(
-            "NOTICE states the project release and font software version",
-            check_release.failures,
-        )
+    def test_missing_family_is_named(self):
+        self.assertIsNone(self.release_of({"Simt One": "1.100"}))
+        self.assertEqual(check_release.failures, ["NOTICE states the font software version of Simt Two"])
 
-    def test_unreadable_version_fails(self):
-        write_module(
-            self.root,
-            "Project release 0.4.0 uses font software version 1.100.",
-            "1.100",
-        )
+    def test_unknown_family_is_named(self):
+        self.assertIsNone(self.release_of(RECORDS | {"Simt Three": "1.000"}))
+        self.assertEqual(check_release.failures, ["Simt Three is a family of sources/families.py"])
+
+    def test_missing_release_statement_fails(self):
+        self.assertIsNone(self.release_of(RECORDS, release=None))
+        self.assertEqual(check_release.failures, ["NOTICE states the project release"])
+
+    def test_unreadable_records_fail(self):
+        write_module(self.root, RECORDS)
         (self.root / "sources/families.py").write_text("VERSION = '1.100'\n")
-        self.assertIsNone(quiet(check_release.documented_versions, self.root))
-        self.assertIn("sources/families.py declares Simt Font's version", check_release.failures)
+        self.assertIsNone(quiet(check_release.documented_release, self.root))
+        self.assertEqual(check_release.failures, ["sources/families.py declares the families"])
 
 
 @unittest.skipUnless(fontTools is not None, "fontTools is needed to compare fonts")
@@ -173,7 +169,7 @@ class CommandLineTests(unittest.TestCase):
                 sys.executable,
                 str(SCRIPT),
                 "--tag-version",
-                "0.8.1",
+                "0.9.0",
                 "--released-root",
                 str(RELEASED),
             ],
@@ -185,12 +181,12 @@ class CommandLineTests(unittest.TestCase):
 
     def test_current_tag_passes(self):
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--tag-version", "0.8.1"],
+            [sys.executable, str(SCRIPT), "--tag-version", "0.9.0"],
             capture_output=True,
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASS: the release tag and the font agree", result.stdout)
+        self.assertIn("PASS: the release tag and the fonts agree", result.stdout)
 
     def test_wrong_tag_is_rejected(self):
         result = subprocess.run(

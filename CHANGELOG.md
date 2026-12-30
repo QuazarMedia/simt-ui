@@ -18,6 +18,18 @@
 - `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
 - `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.
 
+## simt-font 0.9.0 — 2026-12-30
+
+### Added
+
+- Simt Display and Simt Text 1.000, two Latin and Arabic families made to be set together. Use Simt Display for headings from about 24 px up, in Regular, SemiBold and Bold, and Simt Text for body and interface text, in Regular, Medium, SemiBold and Bold.
+- Simt Display cuts its strokes at 30° and opens `o`, `O`, `Q` and the Arabic meem. Simt Text cuts at 9°, keeps them closed, stands on a taller x-height with more open spacing, and has a plain, narrow zero.
+- Each new family comes as TTF, WOFF and UFO sources, and the specimen page shows all three.
+
+### Unchanged
+
+- Simt Font 2.301 is unchanged and still supported.
+
 ## app-ui 0.7.0 — 2026-12-30
 
 Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version.

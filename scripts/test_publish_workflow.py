@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import subprocess
+import sys
 import unittest
 
 import check_publication as audit
@@ -10,6 +11,9 @@ import check_publication as audit
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/publish.yml').read_text()
+sys.path.insert(0, str(ROOT / 'simt-font/sources'))
+
+from families import FAMILIES  # noqa: E402
 
 
 class PublishWorkflowTests(unittest.TestCase):
@@ -68,6 +72,21 @@ class PublishWorkflowTests(unittest.TestCase):
         # comparison would fail on a different platform for identical fonts.
         self.assertNotIn('cmp "simt-font/$file"', font_job)
 
+    def test_font_release_attaches_every_face_of_every_family_and_nothing_else(self):
+        upload = re.search(r'gh release upload "\$TAG" \\\n((?:.*\\\n)*.*)', WORKFLOW).group(1)
+        attached = sorted(
+            path.relative_to(ROOT).as_posix()
+            for pattern in re.findall(r'simt-font/\S+', upload)
+            for path in ROOT.glob(pattern)
+        )
+        recorded = sorted(
+            f'simt-font/fonts/{folder}/{family.id}-{style}.{extension}'
+            for family in FAMILIES.values()
+            for style in family.styles
+            for folder, extension in (('ttf', 'ttf'), ('webfonts', 'woff'))
+        )
+        self.assertEqual(attached, recorded)
+
     def test_release_tag_pattern_accepts_each_library(self):
         match = re.search(r'\[\[ "\$TAG" =~ \^(.*)\$ \]\]', WORKFLOW)
         self.assertIsNotNone(match)
@@ -109,6 +128,7 @@ class PublishWorkflowTests(unittest.TestCase):
             ('web-ui', '0.1.0', 'Published `@simt-dev/web-ui`'),
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
             ('simt-font', '0.4.0', 'Font software version `1.100`'),
+            ('simt-font', '0.9.0', 'Simt Display and Simt Text'),
         )
         for library, version, marker in releases:
             with self.subTest(library=library, version=version):

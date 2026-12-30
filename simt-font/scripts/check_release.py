@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Verify a Simt Font release tag, its documented versions and its binaries.
+"""Verify a simt-font release tag, its documented versions and its binaries.
 
-The tag must name the project release in ``simt-font/NOTICE``, that statement
-must agree with Simt Font's version in ``sources/families.py``, and an optional
-comparison proves that the released binaries and a fresh rebuild carry the
+The tag must name the project release in ``simt-font/NOTICE``, the versions
+stated there must be those of every family in ``sources/families.py``, and an
+optional comparison proves that the released binaries and a fresh rebuild carry the
 same glyph order, metrics, names, class definitions and OpenType layout
 content. Compiled table order depends on the build interpreter, so the
 released bytes are pinned by ``checksums.sha256`` and the content is compared
 here.
 """
+
+from __future__ import annotations
 
 import argparse
 import importlib.util
@@ -19,11 +21,8 @@ import sys
 from types import ModuleType
 
 MODULE = Path(__file__).resolve().parents[1]
-RELEASE_STATEMENT = re.compile(
-    r"^Project release ([0-9]+\.[0-9]+\.[0-9]+) uses font software version "
-    r"([0-9]+\.[0-9]+)\.[ \t]*$",
-    re.MULTILINE,
-)
+RELEASE_STATEMENT = re.compile(r"^Project release ([0-9]+\.[0-9]+\.[0-9]+)\.[ \t]*$", re.MULTILINE)
+FAMILY_STATEMENT = re.compile(r"^(.+): font software version ([0-9]+\.[0-9]+)[ \t]*$", re.MULTILINE)
 OS2_FIELDS = (
     "sTypoAscender",
     "sTypoDescender",
@@ -67,34 +66,40 @@ def load_families(module_dir: Path) -> ModuleType:
     return module
 
 
-def documented_versions(module_dir):
-    """Return (project release, font software version) or None on a failure."""
+def documented_release(module_dir: Path) -> str | None:
+    """The project release NOTICE states, or None on any failure."""
     notice = module_dir / "NOTICE"
     source = module_dir / "sources" / "families.py"
     if not check("NOTICE present", notice.is_file(), str(notice)):
         return None
     if not check("sources/families.py present", source.is_file(), str(source)):
         return None
-    statement = RELEASE_STATEMENT.search(notice.read_text())
+    text = notice.read_text()
+    statement = RELEASE_STATEMENT.search(text)
     if not check(
-        "NOTICE states the project release and font software version",
+        "NOTICE states the project release",
         statement is not None,
-        "" if statement else "expected 'Project release <x.y.z> uses font software version <x.y>.'",
+        "" if statement else "expected 'Project release <x.y.z>.'",
     ):
         return None
     try:
-        version = load_families(module_dir).family("SimtFont").version
+        records = {family.name: family.version for family in load_families(module_dir).FAMILIES.values()}
     except Exception as error:  # noqa: BLE001 - report any record load failure
-        check("sources/families.py declares Simt Font's version", False, str(error))
+        check("sources/families.py declares the families", False, str(error))
         return None
-    project, font = statement.group(1), statement.group(2)
-    if not check(
-        "NOTICE font software version matches the record",
-        font == version,
-        f"NOTICE {font}, families.py {version}",
-    ):
-        return None
-    return project, font
+    stated = FAMILY_STATEMENT.findall(text)
+    before = len(failures)
+    for name, version in stated:
+        if check(f"{name} is a family of sources/families.py", name in records):
+            check(
+                f"{name} font software version matches the record",
+                version == records[name],
+                f"NOTICE {version}, families.py {records[name]}",
+            )
+    named = {name for name, _ in stated}
+    for name in records:
+        check(f"NOTICE states the font software version of {name}", name in named)
+    return statement.group(1) if len(failures) == before else None
 
 
 def table_xml(table, font):
@@ -273,14 +278,13 @@ def main():
         parser.error("give --released-root and --rebuilt-root together")
 
     failures.clear()
-    print("Simt Font release check")
-    versions = documented_versions(args.module_dir)
-    if versions:
-        project, font = versions
+    print("simt-font release check")
+    project = documented_release(args.module_dir)
+    if project:
         check(
             "tag version matches the project release",
             project == args.tag_version,
-            f"tag {args.tag_version}, NOTICE {project}, font software {font}",
+            f"tag {args.tag_version}, NOTICE {project}",
         )
     if args.released_root is not None:
         print()
@@ -289,7 +293,7 @@ def main():
     if failures:
         print(f"FAILED: {len(failures)} check(s): " + "; ".join(failures))
         return 1
-    print("PASS: the release tag and the font agree")
+    print("PASS: the release tag and the fonts agree")
     return 0
 
 
