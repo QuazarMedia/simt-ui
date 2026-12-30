@@ -70,21 +70,25 @@ Shapes the values do not say, in the units and helpers of `simt-font/sources`:
 
 ### Numbers to hold
 
-Measured 2026-12-30 on the prototypes. Each glyph is scaled to one box and scored by the area two outlines share over the area they cover together, against the upright cuts of nine Latin and seven Arabic system families. The score of a font is its mean over 59 letters and figures (28 letters in Arabic) against the closest family.
+Measured 2026-12-30 with `measure_shapes.py` (DT02) on Simt Font 2.301 and on the prototypes. Each glyph is scaled to one box and scored by the area two outlines share over the area they cover together. The score of a font is its mean over 59 letters and figures (28 letters in Arabic) against the closest face of `reference_fonts.json`: nine Latin and seven Arabic system families, and Space Grotesk, Source Sans 3 and El Messiri, which SIMT uses today.
 
-| Closest family | Simt Font today | Simt Display | Simt Text |
+| Closest face | Simt Font today | Simt Display | Simt Text |
 | --- | --- | --- | --- |
-| Latin, Regular | 0.802 (Arial) | 0.760 | 0.809 |
+| Latin, Regular | 0.807 (Source Sans 3) | 0.772 | 0.809 (Arial) |
+| Latin, SemiBold | 0.825 (Source Sans 3) | not built | 0.823 |
 | Latin, Bold | 0.818 (Avenir) | 0.797 | not built |
-| Arabic, Regular | 0.492 (SF Arabic) | 0.490 | 0.482 |
-| Arabic, Bold | 0.577 (SF Arabic) | 0.557 | not built |
+| Arabic, Regular | 0.492 (SF Arabic) | 0.489 | 0.482 |
+| Arabic, SemiBold | 0.565 (SF Arabic) | not built | 0.552 |
+| Arabic, Bold | 0.597 (SF Arabic) | 0.573 | not built |
 
-A letter alone proves little: a plain `L` or `T` scores over 0.9 against any sans serif. The mean is what counts, and it found a fault: **made simpler, the Text prototype came closer to Arial than Simt Font is.** So the limits are set against Simt Font 2.301, measured on the same reference list:
+In Light and Medium, Simt Font scores 0.751 and 0.820 in Latin, 0.409 and 0.537 in Arabic.
+
+A letter alone proves little: a plain `L` or `T` scores over 0.9 against any sans serif. The mean is what counts, and it found a fault: **made simpler, the Text prototype did not move away from the fonts everyone knows, and in Regular it came closer to Arial.** So the limits are set against Simt Font 2.301, weight by weight, on the same list:
 
 - **Simt Display, Latin:** at least 0.03 lower in Regular, at least 0.02 lower in SemiBold and Bold; `o`, `O`, `Q`, `e` and `g` each at most 0.90 in Regular.
 - **Simt Text, Latin:** no higher than Simt Font in any weight. Its character comes from the endings, the `a`, the `g`, the `y` and the tail of `Q`, not from the cut.
 - **Arabic, both families:** no higher than Simt Font in any weight.
-- **Look-alikes in Simt Text:** `g` against `q` at most 0.80 (0.83 today, 0.78 in the prototype); the initial heh against the zero at most 0.40 (0.51 today, 0.35 in the prototype); the zero at most 0.68 of the width of `O`.
+- **Look-alikes in Simt Text:** `g` against `q` at most 0.80 (0.83 today, 0.78 in the prototype); the initial heh against the zero at most 0.40 in Regular (0.51 today, 0.35 in the prototype) and 0.50 in the heavier weights (0.63 today in SemiBold, 0.44 in the prototype); the zero at most 0.68 of the width of `O`.
 - **Length of a line of Simt Text:** at most 8% over Simt Font in either script (6.8% and 7.2% in the prototype).
 
 ### Constraints
@@ -156,7 +160,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 **Accept.**
 
 - `measure_shapes.py FONT` with `--against` and any fonts or folders, or with `--references` and a list, prints the mean score of *Numbers to hold* against each upright reference, closest first, for `--glyphs latin` or `--glyphs arabic`, with the closest letters. `--max` and a score make a closer reference an error. `--pair g:q` scores two glyphs of the font itself.
-- A score is never under 0 or over 1. The scratch version of this measurement gave 1.65 for the Bold `g`, whose parts overlap.
+- A score is never under 0 or over 1. The scratch version of this measurement gave 1.65 for the Bold `g`, because the library that joined two outlines lost a contour when their edges lay on each other.
 - It reads TTF, OTF, TTC, WOFF and WOFF2, so the three families SIMT uses today (Space Grotesk, Source Sans 3, El Messiri) are references too. `brotli` is pinned for that.
 - Tests cover a font against itself (1), two disjoint shapes (0), a glyph with overlapping parts, a glyph the reference lacks, and the exit status of `--max`.
 - `reference_fonts.json` lists the references by family and file, and a listed file that this computer lacks is named, never passed over. The evidence gives Simt Font's score on the list in every weight. Wave 1 is held to those numbers.
@@ -208,7 +212,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 
 - The *Starting values* and shapes of Simt Text are drawn in Regular, Medium, SemiBold and Bold. Every round letter is closed and no terminal is thinner than 0.7 of its stem.
 - `I`, `l` and `1`, `O` and `0`, `g` and `q`, `rn` and `m`, `cl` and `d` read apart at 12, 14 and 16 px, on a screen at one and at two pixels per point.
-- The look-alike, width and line-length limits for Latin hold, and so does the limit of originality. The prototype missed that one by 0.007, so this slice has to give the endings, `a`, `g`, `y` and `Q` more of their own shape while they stay plain at 12 px.
+- The look-alike, width and line-length limits for Latin hold, and so does the limit of originality. The prototype missed that one by 0.002 in Regular, so this slice has to give the endings, `a`, `g`, `y` and `Q` more of their own shape while they stay plain at 12 px.
 - `family_checks/text_latin.py` checks the look-alikes, the plain zero, the least pen of a terminal and the closed rounds.
 - The size sheet has been looked at beside Simt Font.
 
