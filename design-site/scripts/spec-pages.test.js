@@ -153,3 +153,18 @@ test('a section heading says what it asks, and the acceptance panel is drawn as 
   assert.match(css('tools'), /\.spec-search \{\s*flex: 1;\s*min-inline-size: 0;/);
   assert.match(spec, /\.rule-body \{\s*overflow-wrap: break-word;/);
 });
+
+test('each edition is published with the fonts it names (C07)', () => {
+  const published = (prefix) => ({
+    families: Object.values(JSON.parse(outputs.get(`${prefix}tokens.json`)).font).map((token) => token.$value[0]),
+    rules: outputs.get(`${prefix}common.md`),
+  });
+  const before = published('v/2.4.0/');
+  assert.deepEqual(before.families, ['Space Grotesk', 'Source Sans 3', 'El Messiri']);
+  for (const family of before.families) assert(before.rules.includes(family), `2.4.0 still names ${family}`);
+  assert.doesNotMatch(before.rules, /Simt (Display|Text)/);
+  const current = published('');
+  assert.deepEqual(current.families, ['Simt Display', 'Simt Text', 'Simt Text']);
+  assert.match(current.rules, /Use Simt Display from about 24px up/);
+  assert.doesNotMatch(current.rules, /Space Grotesk|Source Sans|El Messiri/);
+});

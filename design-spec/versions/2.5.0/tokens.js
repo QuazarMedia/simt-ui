@@ -33,6 +33,9 @@
 //   rising from under its label and an ember-soft bloom along its upper edge.
 // - onAction in Deep Space: a deep ember-brown in the fill's own hue, where
 //   2.4.0 set the page's violet-black on it.
+// - font: the SIMT pair (C07). display is Simt Display and body is Simt Text,
+//   each with 2.4.0's fallbacks. arabic stays, so a reader of the token does not
+//   break, and is Simt Text, because both families carry their own Arabic.
 
 import { srgbChannels, srgbOklchComponents } from './color.js';
 
@@ -444,9 +447,9 @@ export const tokens = {
     easing: { $type: 'cubicBezier', $value: [0.2, 0, 0.2, 1] },
   },
   font: {
-    display: { $type: 'fontFamily', $value: ['Space Grotesk', 'system-ui', 'sans-serif'] },
-    body: { $type: 'fontFamily', $value: ['Source Sans 3', 'system-ui', 'sans-serif'] },
-    arabic: { $type: 'fontFamily', $value: ['El Messiri', 'sans-serif'] },
+    display: { $type: 'fontFamily', $value: ['Simt Display', 'system-ui', 'sans-serif'] },
+    body: { $type: 'fontFamily', $value: ['Simt Text', 'system-ui', 'sans-serif'] },
+    arabic: { $type: 'fontFamily', $value: ['Simt Text', 'sans-serif'] },
   },
   layer: {
     $description: 'Relative semantic stacking tier; use platform layer primitives for modal isolation.',
