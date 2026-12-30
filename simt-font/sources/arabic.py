@@ -188,64 +188,6 @@ def seen_family(P: Params, name: str, uni: int, dots3: bool = False) -> Forms:
     return out
 
 
-def _lying_loop(a: A, x0: float) -> tuple[float, float, float]:
-    """The flat loop of sad and tah on the baseline, its outer edge from x0 and
-    its top near the teeth. Returns its centre x, outer width and height."""
-    cw, ch = 200 - a.e * 0.6, 196 - a.e * 2.2
-    rx, ry = cw / 2 + a.v, ch / 2 + a.h
-    a.loop(x0 + rx, ry, cw, ch, k=0.66)
-    return x0 + rx, 2 * rx, 2 * ry
-
-
-def sad_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
-    """sad and dad: a small tooth, then a flat loop."""
-    out = {}
-    for form in FORMS:
-        a = A(P)
-        bowl = form in ("isol", "fina")
-        xt = 300 + a.e if bowl else a.f + 40 + a.v / 2
-        if bowl:
-            a.bowl([(xt, a.top(SEEN - 70), -90), (xt, 30, -90)], xt - 270 - a.e, TIP, start=a.rise)
-        else:
-            a.tooth(xt, SEEN - 70, exit=0, back=True)
-        cx, width, high = _lying_loop(a, xt + a.v / 2 + 34)
-        a.join(xt, cx)
-        right: object = "O"
-        if form in ("medi", "fina"):
-            right = cx + width / 2 + 24
-            a.join(cx, right)
-        a.freeze()
-        if dot:
-            a.dots(1, cx, high, gap=70)
-        a.ax = cx
-        out[form] = a.finish(form_name(name, form), form_uni(uni, form), "T" if bowl else "join", right)
-    return out
-
-
-def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
-    """tah and zah: the flat loop with an upright rising from its left."""
-    out = {}
-    for form in FORMS:
-        a = A(P)
-        x0 = 24.0
-        cx, width, high = _lying_loop(a, x0)
-        xs = x0 + width * 0.3
-        a.stem(xs, high - a.h, a.alef)
-        if form in ("init", "medi"):
-            a.join(0, cx)
-        right: object = "O"
-        if form in ("medi", "fina"):
-            right = x0 + width + 24
-            a.join(cx, right)
-        a.freeze()
-        if dot:
-            a.dots(1, xs + width * 0.36, high, gap=60)
-        a.ax = cx + 20
-        left = "join" if form in ("init", "medi") else "O"
-        out[form] = a.finish(form_name(name, form), form_uni(uni, form), left, right)
-    return out
-
-
 # ====================================================================== hah, ain
 
 def _c_bowl_nodes(a: A, xl: float, xt: float, side: float = -40) -> list[tuple[float, ...]]:
