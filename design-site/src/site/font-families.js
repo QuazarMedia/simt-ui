@@ -38,6 +38,17 @@ export const FAMILIES = [
   },
 ];
 
+/**
+ * The faces the site itself is set in, and the only ones its pages may load:
+ * styles/type.less names the families, and the files are the CDN's. The regular
+ * two are what every page shows first.
+ */
+export const SITE_FACES = [
+  { id: 'simt-display', weight: '400' },
+  { id: 'simt-text', weight: '400' },
+  { id: 'simt-text', weight: '600' },
+];
+
 export const byWeight = (a, b) => Number.parseInt(a.weight, 10) - Number.parseInt(b.weight, 10);
 export const fileName = (url) => new URL(url).pathname.split('/').pop();
 export const fileSize = (bytes) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`);
@@ -75,6 +86,15 @@ export function cdnFont(id) {
   published.set(id, font);
   return font;
 }
+
+/** The stylesheet of every family the site is set in. */
+export const siteStylesheets = () => [...new Set(SITE_FACES.map(({ id }) => cdnFont(id).stylesheet))];
+
+/** Where this origin serves a face of the site. */
+export const siteFaceFile = ({ id, weight }) => {
+  const font = cdnFont(id);
+  return font.local(font.faces.find((face) => face.weight === weight).files[0].url);
+};
 
 /** Every family of the page: its record with what the CDN publishes of it. */
 export const pageFamilies = () => FAMILIES.map((record) => ({ ...record, ...cdnFont(record.id) }));

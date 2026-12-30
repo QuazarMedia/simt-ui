@@ -1,5 +1,7 @@
 """Behavior tests for the shape measurement of one font against others."""
 
+from __future__ import annotations
+
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 import contextlib

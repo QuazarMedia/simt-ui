@@ -9,7 +9,7 @@
 }
 .section-number {
   color: var(--accent-text);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-text);
   font-size: 0.75rem;
   min-inline-size: 40px;
   padding-block-start: 7px;
@@ -30,6 +30,8 @@
   border-block-start: 1px solid var(--line);
 }
 .platform-copy h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
   font-size: clamp(1.75rem, 3vw, 2.625rem);
   line-height: 1.15;
   margin-block: 20px;
@@ -92,8 +94,7 @@
 }
 .mini-display {
   font:
-    500 clamp(1.125rem, 2.4vw, 1.875rem)/1.18 'Space Grotesk',
-    sans-serif;
+    600 clamp(1.125rem, 2.4vw, 1.875rem)/1.18 var(--font-text);
   margin-block: 16px;
 }
 .mini-copy {
@@ -115,7 +116,7 @@
   background-image: var(--gradient-action);
   box-shadow: var(--shadow-action);
   color: var(--on-action);
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-text);
   font-size: 0.6875rem;
   font-weight: 600;
 }
@@ -211,8 +212,7 @@
 }
 .mini-context strong {
   font:
-    500 0.8125rem/1.4 'Space Grotesk',
-    sans-serif;
+    600 0.8125rem/1.4 var(--font-text);
 }
 .mini-context > span {
   font-size: 0.625rem;
@@ -296,7 +296,7 @@
 // the display type it is, and the outline now says what the page is about.
 .app-context .app-title {
   margin: 0;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: var(--font-text);
   font-size: 1rem;
   color: var(--ink);
 }

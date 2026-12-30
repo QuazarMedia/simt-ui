@@ -1,0 +1,81 @@
+/*
+ * The site is set in the pair: Simt Display for headings and figures shown
+ * large (24 px and up, always 400), Simt Text for everything else (400, and 600
+ * for strong). This is the one place that names them. The files come from the
+ * CDN stylesheets each page links (src/site/font-families.js). Plain CSS: the
+ * library playground puts this file into its own head.
+ *
+ * Each fallback is Arial taking the room of the font it stands in for, so text
+ * does not jump when the font arrives. size-adjust is the font's average advance
+ * over ordinary English text divided by Arial's; the overrides are the font's
+ * hhea ascender, descender and line gap (the same as its typographic ones, which
+ * browsers use) divided by the units per em and then by size-adjust.
+ */
+@font-face {
+  font-family: 'Simt Display Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 95.91%;
+  ascent-override: 102.18%;
+  descent-override: 41.71%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Simt Text Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 106.08%;
+  ascent-override: 92.38%;
+  descent-override: 37.71%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Simt Text Fallback';
+  font-weight: 600;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 102.12%;
+  ascent-override: 95.96%;
+  descent-override: 39.17%;
+  line-gap-override: 0%;
+}
+:root {
+  --font-display: 'Simt Display', 'Simt Display Fallback', system-ui, sans-serif;
+  --font-text: 'Simt Text', 'Simt Text Fallback', system-ui, sans-serif;
+  --font-body: var(--font-text);
+  /* --font-display as it is here, for web-ui's large readings. */
+  --font-figure: var(--font-display);
+}
+
+/* web-ui sets its labels and titles, all under 24 px, in --font-display. */
+[class*='simt-']:not(.simt-craft) {
+  --font-display: var(--font-text);
+}
+.simt-bearing-reading b,
+.simt-glass-reading,
+.simt-reading b,
+.simt-ticker {
+  font-family: var(--font-figure);
+  font-weight: 400;
+}
+/* The units beside them are small. */
+.simt-glass-reading small,
+.simt-ticker small {
+  font-family: var(--font-text);
+}
+
+/* The weights web-ui asks for that the site does not load. */
+.simt-select .simt-select__chip,
+.simt-select .simt-select__more,
+.simt-badge time,
+.simt-capsule,
+.simt-chip,
+.simt-palette li,
+.simt-palette kbd,
+.simt-reading small,
+.simt-switch {
+  font-weight: 400;
+}
+.simt-select__number,
+.simt-select__group,
+.simt-select__option[aria-selected="true"] .simt-select__text > span,
+.simt-avatar {
+  font-weight: 600;
+}
