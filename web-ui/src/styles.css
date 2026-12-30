@@ -954,12 +954,24 @@
   color: var(--text, var(--text-muted, #c0b2c6));
 }
 
+/* A gap, not a word space: a site's focus ring on the link stays off the "?". */
+.site-footer__language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 8px);
+}
+
 .site-footer__language a {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min, 44px);
   text-decoration: underline;
   text-underline-offset: 0.22em;
+}
+
+.site-footer__language a:focus-visible {
+  outline-offset: 2px;
 }
 
 .site-footer__note {
