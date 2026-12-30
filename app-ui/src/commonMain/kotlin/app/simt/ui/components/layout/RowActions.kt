@@ -17,19 +17,32 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.icons.SimtIcons
 
-/** One thing a person can do with a row. One list of these feeds the swipe, the menu and the screen reader. */
+/**
+ * One thing a person can do with a row or a title. One list of these feeds the buttons of a
+ * [TitleActionsRow], the swipe, the menu and the screen reader.
+ *
+ * @param iconTint the color of the icon; none for a destructive or disabled action.
+ * @param modifier goes on the button or the menu item of the action, for example for a test tag.
+ */
 @Immutable
 public data class RowAction(
     val label: String,
     val icon: ImageVector,
     val isDestructive: Boolean = false,
     val enabled: Boolean = true,
+    val iconTint: Color? = null,
+    val modifier: Modifier = Modifier,
     val onClick: () -> Unit,
 )
+
+/** [RowAction.iconTint] where it applies: the colors of a destructive or disabled action say more. */
+internal val RowAction.ownTint: Color?
+    get() = iconTint.takeIf { enabled && !isDestructive }
 
 /**
  * The actions of the row being drawn. [SwipeActions] provides it and [RecordRow] reads it, so that
@@ -63,12 +76,13 @@ public fun MoreActionsMenu(
                 DropdownMenuItem(
                     text = { Text(action.label) },
                     leadingIcon = { Icon(action.icon, contentDescription = null) },
+                    modifier = action.modifier,
                     enabled = action.enabled,
                     colors =
                         if (action.isDestructive) {
                             MenuDefaults.itemColors(textColor = error, leadingIconColor = error)
                         } else {
-                            MenuDefaults.itemColors()
+                            MenuDefaults.itemColors(leadingIconColor = action.ownTint ?: Color.Unspecified)
                         },
                     onClick = {
                         expanded = false

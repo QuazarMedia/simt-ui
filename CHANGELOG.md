@@ -4,10 +4,13 @@
 
 ### Added
 
+- `TitleActionsRow`, a title with its actions at the end: up to three buttons and a "more" menu, as many as fit beside the whole title on one line. A longer title gets the menu alone beside it and wraps.
+- `favoriteAction`, marking and unmarking a favorite as a `RowAction`, with the name, star and gold of `FavoriteToggleButton`.
 - `InfoChip`, a small chip that only informs: a label with an optional icon, no click and no button role. With `isMuted` it is an outline instead of filled, for something that is off or not available.
 
 ### Changed
 
+- `RowAction` has `iconTint` and `modifier` before `onClick`, for the color of its icon and for its button or menu item. Its constructor and `copy` change, so code compiled against the old ones must be rebuilt; a call that passes `onClick` last or by name compiles as before.
 - The title of a `TopOverlayHeader`, with its icon and subtitle, starts right after the close or back button instead of in the middle of the bar, in a right-to-left layout on the right. The texts align to the start.
 - A `TopOverlayHeader` with exactly four tools shows all four without the "More tools" menu where they fit. With five or more it shows at most three and the menu, as before. The title needs a gap on one side only and keeps 4 dp from the tools with any number of buttons, instead of 16 dp with three or more, and one button more needs 8 dp to spare instead of 16, so tools come onto a narrower bar than before: four tools beside a short title fit on a phone 411 dp wide.
 - A clickable title of a `TopOverlayHeader` is at least 48 dp wide.

@@ -115,7 +115,7 @@ class ToolsOnBarTest {
         title: Int,
         count: Int,
         before: Int?,
-    ) = toolsOnBar(width, CLOSE, TOOL, title, count, before)
+    ) = actionsOnBar(width, CLOSE, TOOL, title, count, before, HeaderBarLimits)
 
     private fun buttons(
         tools: Int,
