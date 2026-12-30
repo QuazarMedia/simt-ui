@@ -314,8 +314,14 @@ public final class app/simt/ui/components/controls/SimtSegmentedButtonKt {
 	public static final fun SimtSegmentedButton (Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/controls/VerticalTwinControlDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lapp/simt/ui/components/controls/VerticalTwinControlDefaults;
+	public final fun getSize-MYxV2XQ ()J
+}
+
 public final class app/simt/ui/components/controls/VerticalTwinControlKt {
-	public static final fun VerticalTwinControl-6RhP_wg (Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZJLandroidx/compose/runtime/Composer;II)V
+	public static final fun VerticalTwinControl (Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/dialogs/ActionListDialogKt {

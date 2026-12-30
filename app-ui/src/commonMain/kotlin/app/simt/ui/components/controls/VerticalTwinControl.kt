@@ -1,45 +1,69 @@
 package app.simt.ui.components.controls
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.SimtIcon
 import app.simt.ui.effects.LongPressTooltip
 import app.simt.ui.theme.SimtSpacing
 import app.simt.ui.theme.isLight
 
-private val TwinControlWidth = 56.dp
-private val TwinControlButtonHeight = 48.dp
+/** Measures of [VerticalTwinControl]. */
+public object VerticalTwinControlDefaults {
+    /** The room the control takes, which is its two touch targets of 48 x 48 dp. */
+    public val Size: DpSize = DpSize(48.dp, 96.dp)
+}
+
+private val CapsuleInset = SimtSpacing.x4
+private val HairlineWidth = 1.dp
+private val IconSize = SimtSpacing.x20
+private const val DARK_CONTAINER_ALPHA = 0.92f
+private const val DISABLED_ICON_ALPHA = 0.38f
+
+/** The part of the capsule that one touch target shows. */
+private enum class TwinHalf(
+    val shape: Shape,
+    val inset: PaddingValues,
+) {
+    Top(
+        shape = RoundedCornerShape(topStartPercent = 50, topEndPercent = 50),
+        inset = PaddingValues(start = CapsuleInset, top = CapsuleInset, end = CapsuleInset),
+    ),
+    Bottom(
+        shape = RoundedCornerShape(bottomStartPercent = 50, bottomEndPercent = 50),
+        inset = PaddingValues(start = CapsuleInset, end = CapsuleInset, bottom = CapsuleInset),
+    ),
+}
 
 /**
- * A compact vertical control with two independently enabled icon actions. A light theme ([isLight])
- * shows it as a neutral surface with a hairline; a dark one tints it with the tertiary container.
+ * Two independently enabled icon actions, one above the other, in a slim neutral capsule with a
+ * hairline. The visible capsule is 4 dp smaller on every side than the touch area of
+ * [VerticalTwinControlDefaults.Size].
  */
 @Composable
 public fun VerticalTwinControl(
@@ -52,109 +76,73 @@ public fun VerticalTwinControl(
     modifier: Modifier = Modifier,
     topEnabled: Boolean = true,
     bottomEnabled: Boolean = true,
-    accent: Color = MaterialTheme.colorScheme.tertiary,
 ) {
-    val shape = RoundedCornerShape(22.dp)
     val colorScheme = MaterialTheme.colorScheme
-    val isLight = colorScheme.isLight
     val container =
-        if (isLight) {
-            SolidColor(colorScheme.surface)
+        if (colorScheme.isLight) {
+            colorScheme.surface
         } else {
-            Brush.verticalGradient(
-                colors =
-                    listOf(
-                        colorScheme.tertiaryContainer.copy(alpha = 0.95f),
-                        colorScheme.surfaceContainerHighest.copy(alpha = 0.88f),
-                    ),
-            )
+            colorScheme.surfaceContainerHigh.copy(alpha = DARK_CONTAINER_ALPHA)
         }
-    val borderColor = if (isLight) colorScheme.outlineVariant else accent.copy(alpha = 0.35f)
-
-    Surface(
-        modifier = modifier.width(TwinControlWidth),
-        shape = shape,
-        color = Color.Transparent,
-        shadowElevation = 6.dp,
-        tonalElevation = 2.dp,
-        border = BorderStroke(1.dp, borderColor),
-    ) {
+    Box(modifier.size(VerticalTwinControlDefaults.Size)) {
         Box(
-            modifier =
-                Modifier
-                    .clip(shape)
-                    .background(container),
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(SimtSpacing.x4),
-            ) {
-                TwinControlHalf(
-                    enabled = topEnabled,
-                    onClick = onTopClick,
-                    contentDescription = topContentDescription,
-                    imageVector = topIcon,
-                    tintActive = accent,
-                )
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = SimtSpacing.x8),
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.28f),
-                )
-                TwinControlHalf(
-                    enabled = bottomEnabled,
-                    onClick = onBottomClick,
-                    contentDescription = bottomContentDescription,
-                    imageVector = bottomIcon,
-                    tintActive = accent,
-                )
-            }
+            Modifier
+                .matchParentSize()
+                .padding(CapsuleInset)
+                .background(container, CircleShape)
+                .border(HairlineWidth, colorScheme.outlineVariant, CircleShape),
+        )
+        Column(Modifier.fillMaxSize()) {
+            val halfModifier = Modifier.weight(1f)
+            TwinControlHalf(TwinHalf.Top, topIcon, topContentDescription, topEnabled, onTopClick, halfModifier)
+            TwinControlHalf(TwinHalf.Bottom, bottomIcon, bottomContentDescription, bottomEnabled, onBottomClick, halfModifier)
         }
     }
 }
 
+/** A touch target that presses and focuses only the visible part of the capsule inside it. */
 @Composable
 private fun TwinControlHalf(
+    half: TwinHalf,
+    icon: ImageVector,
+    contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    contentDescription: String,
-    imageVector: ImageVector,
-    tintActive: Color,
+    modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val iconTint =
-        if (enabled) {
-            tintActive
-        } else {
-            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.34f)
-        }
-    LongPressTooltip(contentDescription) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+    LongPressTooltip(contentDescription, modifier) {
         Box(
-            modifier =
-                Modifier
-                    .height(TwinControlButtonHeight)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .semantics(mergeDescendants = true) {
-                        this.contentDescription = contentDescription
-                        this.role = Role.Button
-                    }
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = ripple(bounded = true),
-                        enabled = enabled,
-                        role = Role.Button,
-                        onClick = onClick,
-                    ),
-            contentAlignment = Alignment.Center,
+            Modifier
+                .fillMaxSize()
+                .semantics(mergeDescendants = true) {
+                    this.contentDescription = contentDescription
+                    this.role = Role.Button
+                }.clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick,
+                ),
         ) {
-            SimtIcon(
-                icon = imageVector,
-                contentDescription = null,
-                tint = iconTint,
-            )
+            Box(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .padding(half.inset)
+                        .clip(half.shape)
+                        .indication(interactionSource, ripple(color = onSurface)),
+                contentAlignment = Alignment.Center,
+            ) {
+                SimtIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    size = IconSize,
+                    tint = if (enabled) onSurface else onSurface.copy(alpha = DISABLED_ICON_ALPHA),
+                )
+            }
         }
     }
 }
