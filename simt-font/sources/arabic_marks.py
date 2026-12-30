@@ -19,9 +19,11 @@ DIGITW = 520     # their tabular advance (Regular; Bold scales with the weight)
 
 # ====================================================================== marks
 
-def mark_glyphs(P: Params) -> list[Glyph]:
+def mark_glyphs(P: Params, damma_ratio: float = 1.0) -> list[Glyph]:
     """The harakat, the hamzas, madda and the dagger alef. Each is drawn on
-    its anchor at (0, 0): above it for marks above, under it for marks below."""
+    its anchor at (0, 0): above it for marks above, under it for marks below.
+    damma_ratio: how much the damma's loop grows in height, against its width,
+    with the pen."""
     gl = []
 
     def mk(name: str, uni: int, a: A, where: str, height: float) -> None:
@@ -57,13 +59,13 @@ def mark_glyphs(P: Params) -> list[Glyph]:
     def damma(a: A, w: float, x: float, s: float) -> float:
         """A small waw: its loop's counter fixed, so a heavier pen grows it.
         Returns its height."""
-        r = 22 * s + w
-        cx, cy = x + 14 * s, r + w + 12 * s
-        a.oval(cx, cy, r, r, w=w)
+        r, ry = 22 * s + w, 22 * s + w * damma_ratio
+        cx, cy = x + 14 * s, ry + w + 12 * s
+        a.oval(cx, cy, r, ry, w=w)
         xa = cx + r - w / 2
-        a.nodes([(xa, cy, -90), (xa - 16 * s, cy - r, 236), (x - 56 * s - w * 0.4, w / 2, 196)],
+        a.nodes([(xa, cy, -90), (xa - 16 * s, cy - ry, 236), (x - 56 * s - w * 0.4, w / 2, 196)],
                 w=w, end=("tilt", 0))
-        return cy + r
+        return cy + ry
     a, w = pen()
     mk("uni064F", 0x64F, a, "top", damma(a, w, 0, 1.0))         # damma
     a, w = pen()
@@ -101,7 +103,7 @@ def mark_glyphs(P: Params) -> list[Glyph]:
 
 # ====================================================================== digits
 
-def arabic_digits(P: Params) -> list[Glyph]:
+def arabic_digits(P: Params, cup_start: float = 0.42) -> list[Glyph]:
     """Arabic-Indic digits on one tabular advance of their own.
 
     They share an advance so columns of figures align, but it is narrower
@@ -109,7 +111,8 @@ def arabic_digits(P: Params) -> list[Glyph]:
     Latin advance a year such as ٢٠٢٦ fell apart into four marks. Each digit
     is drawn with the Arabic nib, its uprights cut at the bearing like alef,
     and a bolder weight widens the teeth and counters rather than closing
-    them."""
+    them. cup_start: how far down the first cup of ٢ and ٣ leaves the upright,
+    against the cup's depth."""
     gl = []
     adv = DIGITW * P["sx"]
     T = DIGIT
@@ -140,7 +143,7 @@ def arabic_digits(P: Params) -> list[Glyph]:
             tip = T - 30 * (i + 1)
             bottom = (x + u * 0.5, T - dip, 0)
             if i == 0:
-                start = (x, T - dip * 0.42, -24)
+                start = (x, T - dip * cup_start, -24)
             else:
                 start = (x, a.top(T - 30 * i), -64)
             parts.append(a.spline([start, bottom, (x + u, a.top(tip), 64)]))
