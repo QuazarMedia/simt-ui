@@ -11,7 +11,7 @@ hamzas and madda keep off the letter by a gap in font units.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Optional
 
 from arabic_base import BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A
@@ -458,8 +458,10 @@ def reh_family(P: Params, name: str, uni: int, n: int = 0, tah: bool = False) ->
     return out
 
 
-def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool = False) -> Forms:
-    """waw: the round head, its right side running down into the reh tail."""
+def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool = False,
+               turn: float = 250) -> Forms:
+    """waw: the round head, its right side running down into the reh tail.
+    turn: the tail's heading, degrees, once it has left that side."""
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
@@ -467,7 +469,7 @@ def waw_family(P: Params, name: str = "uni0648", uni: int = 0x648, hamza: bool =
         xa = cx + rx - a.v / 2
         # the side leaves the head straight down and only leans in: at a flatter
         # angle it swung out past the head first; and the tail falls to its end
-        _tail(a, [(xa, ry, -90), (xa - 26, a.low(TAIL) + 124 + 40 * a.heavier, 250)])
+        _tail(a, [(xa, ry, -90), (xa - 26, a.low(TAIL) + 124 + 40 * a.heavier, turn)])
         right: object = "O"
         if form == "fina":
             right = xa + 70
@@ -518,12 +520,12 @@ def feh_family(P: Params, name: str, uni: int, qaf: bool = False, dotted: bool =
     return out
 
 
-def meem_family(P: Params) -> Forms:
+def meem_family(P: Params, pen: type[A] = A) -> Forms:
     """meem: the round head on the join, in the middle of a word too, with a
-    tail straight down alone or at the end."""
+    tail straight down alone or at the end. pen: the builder that draws it."""
     out = {}
     for form in FORMS:
-        a = A(P)
+        a = pen(P)
         cx, rx, ry = _head(a, 30)
         right: object = "O"
         if form in ("init", "medi"):
@@ -737,17 +739,25 @@ def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
     return out
 
 
-def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
+def _upright_top(a: A, height: float, run: float) -> float:
+    """The centre line's top of lam-alef's alef, its cut taken as an upright's."""
+    return a.top(height)
+
+
+def lam_alef(P: Params, suffix: str, mark: Optional[str] = None,
+             slant_top: Callable[[A, float, float], float] = _upright_top) -> Forms:
     """Lam-alef: the lam's upright turns into a base that meets the alef
     slanting down to it. The alef stands on the baseline and the base runs
-    into its foot, so the two meet in one flat bottom."""
+    into its foot, so the two meet in one flat bottom. slant_top: where the
+    slanted alef's centre line starts, from its height and how far it runs
+    across."""
     out = {}
     for form in ("isol", "fina"):
         a = A(P)
         xm = 170 + a.e * 0.5
         xr = xm + 140 + a.e * 0.5
         xa = a.v / 2
-        top = a.top(_alef_top(a, mark))
+        top = slant_top(a, _alef_top(a, mark), (xm - xa) * a.wx)
         # half the foot's reach: the base ends inside the foot at any slant
         reach = a.across(math.degrees(math.atan2(top, (xm - xa) * a.wx))) / a.wx
         a.tooth(xr, a.tall, exit=xm - reach / 2, back=form == "fina")
