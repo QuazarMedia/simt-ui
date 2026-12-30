@@ -31,6 +31,7 @@ test('2.5.0 changes only the rules its revisions record declares, and declares e
     .map(([id]) => id);
   assert.deepEqual(moved.toSorted(), Object.keys(current.release.revisions).toSorted());
   assert.deepEqual(current.release.revisions, {
+    C07: 'normative',
     C06: 'normative',
     C13: 'normative',
     C22: 'normative',
@@ -307,7 +308,17 @@ test('the 2.5.0 token module differs from 2.4.0 only where its header says (L01)
       nebula.$extensions['app.simt.cosmos'].profiles = ['deepSpace'];
       const gradient = [...ADDED_LIGHT, ...REDRAWN].reduce(without, { ...b.gradient, nebula });
       const shadow = ADDED_SHADOWS.reduce(without, b.shadow);
-      assert.deepEqual({ ...b, gradient, shadow, color: without(b.color, 'starlight') }, { ...a, gradient: REDRAWN.reduce(without, a.gradient) });
+      assert.deepEqual(
+        { ...without(b, 'font'), gradient, shadow, color: without(b.color, 'starlight') },
+        { ...without(a, 'font'), gradient: REDRAWN.reduce(without, a.gradient) },
+      );
+      // Each font role takes its SIMT family and keeps 2.4.0's fallbacks (C07).
+      const families = { display: 'Simt Display', body: 'Simt Text', arabic: 'Simt Text' };
+      assert.deepEqual(
+        b.font,
+        Object.fromEntries(Object.entries(a.font).map(([role, token]) => [role, { ...token, $value: [families[role], ...token.$value.slice(1)] }])),
+      );
+      assert.deepEqual(Object.values(a.font).map((token) => token.$value[0]), ['Space Grotesk', 'Source Sans 3', 'El Messiri'], '2.4.0 is not rewritten');
     }
     else if (name === 'themeProfiles') {
       // Outside Daylight, the Deep Space action label is the one role that moves.

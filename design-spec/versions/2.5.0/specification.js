@@ -59,6 +59,17 @@ export const STATE_TREATMENTS = {
 // answer to the question a reviewer asks of a revised rule (S04): did the
 // requirement move, or only its words?
 const edits = {
+  // 2.4.0 named three families from elsewhere, one of them for Arabic alone.
+  // The SIMT pair replaces them, and each of the two carries its own Arabic.
+  C07: {
+    kind: 'normative',
+    requirement: before
+      .get('C07')
+      .requirement.replace(
+        FIRST_SENTENCE,
+        'Use Simt Display from about 24px up, for titles and large instrument readings, Simt Text below that, including web reading and form text, and native system body type on Android. Both families carry their own Arabic, so Arabic roles use the same two.',
+      ),
+  },
   // Daylight kept only lines, so the hero's focal object and every specimen sat
   // on a flat page; it now runs the nebula at half strength (L02). The living
   // layer (plan 0003) adds aurora and glint as light jobs and replaces "one
@@ -709,6 +720,7 @@ export const release = {
     'Redraws the action gradient as a dawn on the horizon: a horizontal rose-and-ember band with a gold sun rising under the label and a radial bloom along its upper edge. Its Deep Space label is a deep ember-brown in the fill’s own hue instead of Void, clearing 7:1 on every stop of every layer. Daylight carries a white label on a deeper flat ember, without the sheen. A gradient may now carry overlays, published beside its geometry in the token document.',
     'Adds the originBloom motif: a hero’s focal object comes into being once as its page arrives, core first, then its rings and disc, then each node landing along its own orbit with one flare. C27 admits that entrance beside the ambient budget, which it does not spend. Reduced and Static paint the art complete and at rest.',
     'C25 names SIMT Icons as the one icon family on every platform, in place of Lucide or the native library: drawn for SIMT, a 1.25 unit line on a 24 unit grid, 1.65 below 20px/dp, comes round without closing and turns inward to become a part of the icon, and points have sides that curve inward. A selected icon closes its line and tints it in the action role, and the status dot means only unread, live or online.',
+    'C07 and the font tokens name the two SIMT typefaces in place of Space Grotesk, Source Sans 3 and El Messiri, a normative change. font.display is Simt Display, for type from about 24px up, and font.body is Simt Text, for text below that. Both carry their own Arabic; font.arabic stays and is Simt Text. The design site’s CDN serves them at https://design.simt.app/font/simt-display/font.css and https://design.simt.app/font/simt-text/font.css, from the deployment that first publishes this note. A product keeps the fonts it has until it adopts these.',
   ],
   history: [
     ...published.release.history,
