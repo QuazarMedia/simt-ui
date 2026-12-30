@@ -1386,6 +1386,35 @@ public final class app/simt/ui/features/notifications/SystemNotificationService 
 	public fun vibrate ([J)V
 }
 
+public final class app/simt/ui/features/onboarding/ComposableSingletons$GuideCardKt {
+	public static final field INSTANCE Lapp/simt/ui/features/onboarding/ComposableSingletons$GuideCardKt;
+	public fun <init> ()V
+	public final fun getLambda$780956481$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+}
+
+public final class app/simt/ui/features/onboarding/GuideAnchors {
+	public static final field $stable I
+	public fun <init> ()V
+}
+
+public final class app/simt/ui/features/onboarding/GuideAnchorsKt {
+	public static final fun guideAnchor (Landroidx/compose/ui/Modifier;Lapp/simt/ui/features/onboarding/GuideAnchors;Ljava/lang/Object;)Landroidx/compose/ui/Modifier;
+}
+
+public final class app/simt/ui/features/onboarding/GuideOverlayKt {
+	public static final fun GuideOverlay (Ljava/util/List;Lapp/simt/ui/features/onboarding/GuideAnchors;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class app/simt/ui/features/onboarding/GuideStep {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Z)V
+	public synthetic fun <init> (Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPart ()Ljava/lang/Object;
+	public final fun getText ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public final fun isRound ()Z
+}
+
 public final class app/simt/ui/features/onboarding/OnboardingOverlayKt {
 	public static final fun OnboardingOverlay (ZLandroidx/compose/ui/geometry/Rect;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Ljava/lang/String;ZZZLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }

@@ -3,7 +3,6 @@ package app.simt.ui.components
 import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -20,33 +19,7 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.window.DialogWindowProvider
-import app.simt.ui.effects.CosmosTier
-import app.simt.ui.effects.LocalCosmosTier
-import app.simt.ui.effects.LocalUiMotionEnabled
-import app.simt.ui.effects.SimtMotion
 import java.util.WeakHashMap
-
-/** How a dialog or a sheet may arrive and leave, from the published tiers of `sheetRise`. */
-internal enum class SurfaceMotion {
-    TRAVEL,
-    FADE,
-    NONE,
-    ;
-
-    fun enterSpec(): FiniteAnimationSpec<Float> = SimtMotion.enterSpec(if (this == TRAVEL) SimtMotion.MEDIUM else SimtMotion.FAST)
-
-    fun exitSpec(): FiniteAnimationSpec<Float> = SimtMotion.exitSpec(SimtMotion.FAST)
-}
-
-@Composable
-internal fun rememberSurfaceMotion(): SurfaceMotion {
-    val tier = LocalCosmosTier.current
-    return when {
-        !LocalUiMotionEnabled.current || tier == CosmosTier.STATIC -> SurfaceMotion.NONE
-        tier == CosmosTier.REDUCED -> SurfaceMotion.FADE
-        else -> SurfaceMotion.TRAVEL
-    }
-}
 
 /** Where a surface is between gone (0) and at rest (1), and how it is being closed. */
 @Stable

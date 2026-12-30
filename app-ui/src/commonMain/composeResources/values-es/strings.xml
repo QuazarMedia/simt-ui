@@ -63,4 +63,7 @@
     <string name="simt_ui_remove_from_favorites">Quitar de favoritos</string>
     <string name="simt_ui_show_target">Mostrar objetivo</string>
     <string name="simt_ui_hide_target">Ocultar objetivo</string>
+    <string name="simt_ui_guide_skip">Omitir</string>
+    <string name="simt_ui_guide_done">Listo</string>
+    <string name="simt_ui_guide_step_fmt">Paso %1$d de %2$d</string>
 </resources>

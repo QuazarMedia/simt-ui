@@ -563,6 +563,23 @@ final class app.simt.ui.effects/FocalHandoffState { // app.simt.ui.effects/Focal
     final fun isCarrying(kotlin/Any): kotlin/Boolean // app.simt.ui.effects/FocalHandoffState.isCarrying|isCarrying(kotlin.Any){}[0]
 }
 
+final class app.simt.ui.features.onboarding/GuideAnchors { // app.simt.ui.features.onboarding/GuideAnchors|null[0]
+    constructor <init>() // app.simt.ui.features.onboarding/GuideAnchors.<init>|<init>(){}[0]
+}
+
+final class app.simt.ui.features.onboarding/GuideStep { // app.simt.ui.features.onboarding/GuideStep|null[0]
+    constructor <init>(kotlin/Any, kotlin/String, kotlin/String, kotlin/Boolean = ...) // app.simt.ui.features.onboarding/GuideStep.<init>|<init>(kotlin.Any;kotlin.String;kotlin.String;kotlin.Boolean){}[0]
+
+    final val isRound // app.simt.ui.features.onboarding/GuideStep.isRound|{}isRound[0]
+        final fun <get-isRound>(): kotlin/Boolean // app.simt.ui.features.onboarding/GuideStep.isRound.<get-isRound>|<get-isRound>(){}[0]
+    final val part // app.simt.ui.features.onboarding/GuideStep.part|{}part[0]
+        final fun <get-part>(): kotlin/Any // app.simt.ui.features.onboarding/GuideStep.part.<get-part>|<get-part>(){}[0]
+    final val text // app.simt.ui.features.onboarding/GuideStep.text|{}text[0]
+        final fun <get-text>(): kotlin/String // app.simt.ui.features.onboarding/GuideStep.text.<get-text>|<get-text>(){}[0]
+    final val title // app.simt.ui.features.onboarding/GuideStep.title|{}title[0]
+        final fun <get-title>(): kotlin/String // app.simt.ui.features.onboarding/GuideStep.title.<get-title>|<get-title>(){}[0]
+}
+
 final object app.simt.ui.components.buttons/IconLabelActionsToolbarDefaults { // app.simt.ui.components.buttons/IconLabelActionsToolbarDefaults|null[0]
     final fun colors(androidx.compose.ui.graphics/Color, androidx.compose.ui.graphics/Color, kotlin/Float, androidx.compose.ui.graphics/Color, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): app.simt.ui.components.buttons/IconLabelActionsToolbarColors // app.simt.ui.components.buttons/IconLabelActionsToolbarDefaults.colors|colors(androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;kotlin.Float;androidx.compose.ui.graphics.Color;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 }
@@ -658,6 +675,8 @@ final val app.simt.ui.effects/LocalSurfaceLeaving // app.simt.ui.effects/LocalSu
 final val app.simt.ui.effects/app_simt_ui_effects_FocalHandoffSource$stableprop // app.simt.ui.effects/app_simt_ui_effects_FocalHandoffSource$stableprop|#static{}app_simt_ui_effects_FocalHandoffSource$stableprop[0]
 final val app.simt.ui.effects/app_simt_ui_effects_FocalHandoffState$stableprop // app.simt.ui.effects/app_simt_ui_effects_FocalHandoffState$stableprop|#static{}app_simt_ui_effects_FocalHandoffState$stableprop[0]
 final val app.simt.ui.effects/app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop // app.simt.ui.effects/app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop|#static{}app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop[0]
+final val app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideAnchors$stableprop // app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideAnchors$stableprop|#static{}app_simt_ui_features_onboarding_GuideAnchors$stableprop[0]
+final val app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideStep$stableprop // app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideStep$stableprop|#static{}app_simt_ui_features_onboarding_GuideStep$stableprop[0]
 final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_Available$stableprop[0]
 final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop[0]
 final val app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop|#static{}app_simt_ui_features_update_UpdateCheckResult_Unavailable$stableprop[0]
@@ -677,6 +696,7 @@ final fun (androidx.compose.ui/Modifier).app.simt.ui.effects/focalHandoffSource(
 final fun (androidx.compose.ui/Modifier).app.simt.ui.effects/focalHandoffTarget(kotlin/Any, androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // app.simt.ui.effects/focalHandoffTarget|focalHandoffTarget@androidx.compose.ui.Modifier(kotlin.Any;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).app.simt.ui.effects/gradualSize(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // app.simt.ui.effects/gradualSize|gradualSize@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).app.simt.ui.effects/steadyVerticalScroll(androidx.compose.foundation/ScrollState, kotlin/Boolean = ...): androidx.compose.ui/Modifier // app.simt.ui.effects/steadyVerticalScroll|steadyVerticalScroll@androidx.compose.ui.Modifier(androidx.compose.foundation.ScrollState;kotlin.Boolean){}[0]
+final fun (androidx.compose.ui/Modifier).app.simt.ui.features.onboarding/guideAnchor(app.simt.ui.features.onboarding/GuideAnchors, kotlin/Any): androidx.compose.ui/Modifier // app.simt.ui.features.onboarding/guideAnchor|guideAnchor@androidx.compose.ui.Modifier(app.simt.ui.features.onboarding.GuideAnchors;kotlin.Any){}[0]
 final fun (androidx.compose.ui/Modifier).app.simt.ui.transitions/staggeredEntrance(kotlin/Int = ..., kotlin/Long? = ..., kotlin/Int = ..., kotlin/Float = ...): androidx.compose.ui/Modifier // app.simt.ui.transitions/staggeredEntrance|staggeredEntrance@androidx.compose.ui.Modifier(kotlin.Int;kotlin.Long?;kotlin.Int;kotlin.Float){}[0]
 final fun (androidx.compose.ui/Modifier).app.simt.ui.utils/fullScreenBottomInsets(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // app.simt.ui.utils/fullScreenBottomInsets|fullScreenBottomInsets@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun (androidx.compose.ui/Modifier).app.simt.ui.utils/fullScreenTopInsets(androidx.compose.runtime/Composer?, kotlin/Int): androidx.compose.ui/Modifier // app.simt.ui.utils/fullScreenTopInsets|fullScreenTopInsets@androidx.compose.ui.Modifier(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
@@ -801,6 +821,9 @@ final fun app.simt.ui.effects/app_simt_ui_effects_FocalHandoffState$stableprop_g
 final fun app.simt.ui.effects/app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop_getter(): kotlin/Int // app.simt.ui.effects/app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop_getter|app_simt_ui_effects_ScrollEdgeEffectDefaults$stableprop_getter(){}[0]
 final fun app.simt.ui.effects/rememberFocalHandoffSource(androidx.compose.runtime/Composer?, kotlin/Int): app.simt.ui.effects/FocalHandoffSource // app.simt.ui.effects/rememberFocalHandoffSource|rememberFocalHandoffSource(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 final fun app.simt.ui.effects/rememberFocalHandoffState(androidx.compose.runtime/Composer?, kotlin/Int): app.simt.ui.effects/FocalHandoffState // app.simt.ui.effects/rememberFocalHandoffState|rememberFocalHandoffState(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+final fun app.simt.ui.features.onboarding/GuideOverlay(kotlin.collections/List<app.simt.ui.features.onboarding/GuideStep>, app.simt.ui.features.onboarding/GuideAnchors, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // app.simt.ui.features.onboarding/GuideOverlay|GuideOverlay(kotlin.collections.List<app.simt.ui.features.onboarding.GuideStep>;app.simt.ui.features.onboarding.GuideAnchors;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideAnchors$stableprop_getter(): kotlin/Int // app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideAnchors$stableprop_getter|app_simt_ui_features_onboarding_GuideAnchors$stableprop_getter(){}[0]
+final fun app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideStep$stableprop_getter(): kotlin/Int // app.simt.ui.features.onboarding/app_simt_ui_features_onboarding_GuideStep$stableprop_getter|app_simt_ui_features_onboarding_GuideStep$stableprop_getter(){}[0]
 final fun app.simt.ui.features.update/UpdateAvailableDialog(kotlin/String, kotlin/String, kotlin/Function0<kotlin/Unit>, kotlin/Function0<kotlin/Unit>, androidx.compose.ui/Modifier?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // app.simt.ui.features.update/UpdateAvailableDialog|UpdateAvailableDialog(kotlin.String;kotlin.String;kotlin.Function0<kotlin.Unit>;kotlin.Function0<kotlin.Unit>;androidx.compose.ui.Modifier?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter(): kotlin/Int // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter|app_simt_ui_features_update_UpdateCheckResult_Available$stableprop_getter(){}[0]
 final fun app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter(): kotlin/Int // app.simt.ui.features.update/app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter|app_simt_ui_features_update_UpdateCheckResult_NoUpdate$stableprop_getter(){}[0]
