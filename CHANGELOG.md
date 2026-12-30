@@ -1,6 +1,8 @@
 # Changelog
 
-## app-ui Unreleased
+## app-ui 0.7.0 — 2026-12-30
+
+Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version.
 
 ### Added
 
