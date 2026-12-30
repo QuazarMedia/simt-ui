@@ -127,6 +127,9 @@ internal class GuideStage {
     val progress = Animatable(1f)
     val ring = Animatable(1f)
 
+    /** How much of the whole guide is there: it falls to nothing when the guide ends. */
+    val presence = Animatable(1f)
+
     /** Where the flight left from, null for the first one. */
     var from by mutableStateOf<GuidePose?>(null)
         private set
@@ -172,5 +175,12 @@ internal class GuideStage {
         } else {
             ring.snapTo(1f)
         }
+    }
+
+    /** Fades everything out and stops a flight that is still under way. */
+    suspend fun leave(motion: SurfaceMotion) {
+        presence.animateTo(0f, motion.exitSpec())
+        progress.stop()
+        ring.stop()
     }
 }

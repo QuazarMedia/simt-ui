@@ -98,7 +98,8 @@ internal const val CENTRED_START_SCALE = 0.92f
  * @param dismissOnBackPress Whether to dismiss on back press (default: true)
  * @param dismissOnClickOutside Whether to dismiss when clicking outside (default: true)
  * @param wrapInDialog Whether to wrap in a platform Dialog window
- * @param overlay Optional overlay content to display on top of the dialog (e.g., toasts)
+ * @param overlay Optional content on top of the dialog, such as toasts or a guide. It lies over the
+ *   whole window with its bars; content that must stay clear of them brings its own insets
  * @param header Optional header content
  * @param confirmDismiss Asked before every way of closing. `false` keeps the dialog, for example
  *   to ask the person first
@@ -159,94 +160,101 @@ public fun ContentDialog(
             modifier =
                 modifier
                     .fillMaxSize()
-                    .drawBehind { drawRect(Color.Black, alpha = dim * transition.progress.value) }
-                    .systemBarsPadding()
-                    // A gesture and not a click: a screen reader closes with Back or Close, and
-                    // would otherwise find a control without a name behind the card.
-                    .pointerInput(dismissOnClickOutside, isLeaving) {
-                        if (dismissOnClickOutside && !isLeaving) detectTapGestures { currentRequestDismiss() }
-                    },
+                    .drawBehind { drawRect(Color.Black, alpha = dim * transition.progress.value) },
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving) {
-                Card(
-                    modifier =
-                        Modifier
-                            .leavingSemantics(isLeaving)
-                            .graphicsLayer {
-                                val shown = transition.progress.value
-                                alpha = shown
-                                if (motion == SurfaceMotion.TRAVEL) {
-                                    scaleX = CENTRED_START_SCALE + (1f - CENTRED_START_SCALE) * shown
-                                    scaleY = scaleX
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .systemBarsPadding()
+                        // A gesture and not a click: a screen reader closes with Back or Close, and
+                        // would otherwise find a control without a name behind the card.
+                        .pointerInput(dismissOnClickOutside, isLeaving) {
+                            if (dismissOnClickOutside && !isLeaving) detectTapGestures { currentRequestDismiss() }
+                        },
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(LocalSurfaceLeaving provides isLeaving) {
+                    Card(
+                        modifier =
+                            Modifier
+                                .leavingSemantics(isLeaving)
+                                .graphicsLayer {
+                                    val shown = transition.progress.value
+                                    alpha = shown
+                                    if (motion == SurfaceMotion.TRAVEL) {
+                                        scaleX = CENTRED_START_SCALE + (1f - CENTRED_START_SCALE) * shown
+                                        scaleY = scaleX
+                                    }
                                 }
-                            }
-                            .widthIn(max = maxContentWidth)
-                            .fillMaxWidth()
-                            .heightIn(max = maxCardHeight)
-                            .padding(SimtSpacing.x8)
-                            .canopyGlass(shape = MaterialTheme.shapes.large, surfaceAlpha = 0.96f)
-                            // Keeps a tap on the card from the scrim. Not clickable, which would
-                            // make a screen reader take all the text in the card for one control.
-                            .pointerInput(Unit) { detectTapGestures { } },
-                    shape = MaterialTheme.shapes.large,
-                    // canopyGlass paints the surface itself; the Card just needs the
-                    // matching content color so text doesn't fall back to black.
-                    colors =
-                        CardDefaults.cardColors(
-                            containerColor = Color.Transparent,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Box(
-                        modifier = Modifier.clip(MaterialTheme.shapes.large),
+                                .widthIn(max = maxContentWidth)
+                                .fillMaxWidth()
+                                .heightIn(max = maxCardHeight)
+                                .padding(SimtSpacing.x8)
+                                .canopyGlass(shape = MaterialTheme.shapes.large, surfaceAlpha = 0.96f)
+                                // Keeps a tap on the card from the scrim. Not clickable, which would
+                                // make a screen reader take all the text in the card for one control.
+                                .pointerInput(Unit) { detectTapGestures { } },
+                        shape = MaterialTheme.shapes.large,
+                        // canopyGlass paints the surface itself; the Card just needs the
+                        // matching content color so text doesn't fall back to black.
+                        colors =
+                            CardDefaults.cardColors(
+                                containerColor = Color.Transparent,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
+                        Box(
+                            modifier = Modifier.clip(MaterialTheme.shapes.large),
                         ) {
-                            header?.invoke()
-                            val contentScrollState = rememberScrollState()
-                            ScrollEdgeEffect(
-                                state = contentScrollState,
-                                orientation = Orientation.Vertical,
+                            Column(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Column(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .padding(start = SimtSpacing.x12, end = SimtSpacing.x12, top = 0.dp, bottom = 0.dp)
-                                            .steadyVerticalScroll(contentScrollState),
+                                header?.invoke()
+                                val contentScrollState = rememberScrollState()
+                                ScrollEdgeEffect(
+                                    state = contentScrollState,
+                                    orientation = Orientation.Vertical,
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    content()
+                                    Column(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(start = SimtSpacing.x12, end = SimtSpacing.x12, top = 0.dp, bottom = 0.dp)
+                                                .steadyVerticalScroll(contentScrollState),
+                                    ) {
+                                        content()
+                                    }
                                 }
                             }
-                        }
 
-                        // Close button: 48 dp to touch around a circle of 32 dp.
-                        SimtIconButton(
-                            label = stringResource(Res.string.simt_ui_close),
-                            onClick = { requestDismiss() },
-                            modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
-                            enabled = !isLeaving,
-                        ) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .size(32.dp)
-                                        .background(
-                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                            shape = RoundedCornerShape(50.dp),
-                                        ),
-                                contentAlignment = Alignment.Center,
+                            // Close button: 48 dp to touch around a circle of 32 dp.
+                            SimtIconButton(
+                                label = stringResource(Res.string.simt_ui_close),
+                                onClick = { requestDismiss() },
+                                modifier = Modifier.align(Alignment.TopEnd).size(48.dp),
+                                enabled = !isLeaving,
                             ) {
-                                SimtIcon(
-                                    icon = SimtIcons.Close,
-                                    contentDescription = null,
-                                    size = 20.dp,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(32.dp)
+                                            .background(
+                                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                                                shape = RoundedCornerShape(50.dp),
+                                            ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    SimtIcon(
+                                        icon = SimtIcons.Close,
+                                        contentDescription = null,
+                                        size = 20.dp,
+                                        tint = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
                             }
                         }
                     }

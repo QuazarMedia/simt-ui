@@ -12,6 +12,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -46,13 +47,16 @@ private const val PART_WAIT_MILLIS = 500L
  * clear of the system bars itself. Parts are given to [anchors] with [guideAnchor]; a step without
  * a part is passed and not counted. Until a part appears, nothing is drawn and nothing is caught.
  *
- * The step survives a configuration change. The overlay never removes itself from its caller:
- * stop composing it in [onEnd].
+ * The end fades the whole guide out; while it does, taps and Back are still caught and do nothing.
+ *
+ * The step and the end survive a configuration change. The overlay never removes itself from its
+ * caller: stop composing it in [onEnd].
  *
  * @param steps What to show, in this order.
  * @param anchors Where the parts are.
- * @param onEnd Called once: after the last step, on "Skip", on Back from the first step, or when
- *   no further part appears after the guide has shown.
+ * @param onEnd Called once, when the guide has faded out: after the last step, on "Skip", on Back
+ *   from the first step, or when no further part appears after the guide has shown. Without motion
+ *   it is called at once. A caller that removes the guide while it fades is not called.
  * @param modifier Modifier for the overlay.
  */
 @Composable
@@ -65,14 +69,15 @@ public fun GuideOverlay(
     val progress = rememberSaveable(saver = GuideProgress.Saver) { GuideProgress() }
     val stage = remember(anchors) { GuideStage() }
     val motion = rememberSurfaceMotion()
-    FollowPart(steps, anchors, progress, stage, motion, onEnd)
+    FollowPart(steps, anchors, progress, stage, motion)
     LaunchedEffect(stage, stage.flight, motion) { stage.fly(motion) }
+    ReportEnd(progress, stage, motion, onEnd)
 
-    val target = stage.target?.takeIf { !progress.isEnded && it in steps.indices }
+    val target = stage.target?.takeIf { !progress.isReported && it in steps.indices }
     val words = stage.words.takeIf { it in steps.indices } ?: target
     val present = anchors.present(steps)
-    val onNext = { progress.next(anchors.present(steps), onEnd) }
-    InterceptBack(enabled = target != null) { progress.back(anchors.present(steps), onEnd) }
+    val onNext = { progress.next(anchors.present(steps)) }
+    InterceptBack(enabled = target != null) { progress.back(anchors.present(steps)) }
 
     var overlay = modifier.fillMaxSize().onGloballyPositioned { stage.origin = it.positionInWindow() }
     if (target != null && words != null) {
@@ -92,7 +97,11 @@ public fun GuideOverlay(
                     if (count > 1) stateDescription = stepOfCount
                 }
                 // A layer of its own: a frame of a flight then records the guide alone, not the screen below it.
-                .graphicsLayer()
+                // Modulating the alpha fades the guide without an offscreen buffer.
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.ModulateAlpha
+                    alpha = stage.presence.value
+                }
                 .drawGuide(stage, motion, GuideColors(colors.background, colors.primary, colors.onPrimary, hasGlow = !colors.isRed))
     }
     GuideLayout(stage, motion, steps, anchors, overlay) {
@@ -103,7 +112,7 @@ public fun GuideOverlay(
                         step = steps[index],
                         number = present.count { it < index } + 1,
                         count = present.count { it != index } + 1,
-                        onSkip = { progress.end(onEnd) },
+                        onSkip = progress::end,
                         onNext = onNext,
                         // The card of the step being flown to is only measured until the half.
                         modifier = Modifier.layoutId(index).then(if (index == words) Modifier else Modifier.clearAndSetSemantics {}),
@@ -111,6 +120,27 @@ public fun GuideOverlay(
                 }
             }
         }
+    }
+}
+
+/**
+ * Tells the caller of the end, after the guide has faded out. One that shows nothing, as after a
+ * configuration change, or that has no motion tells at once.
+ */
+@Composable
+private fun ReportEnd(
+    progress: GuideProgress,
+    stage: GuideStage,
+    motion: SurfaceMotion,
+    onEnd: () -> Unit,
+) {
+    val latestOnEnd by rememberUpdatedState(onEnd)
+    val latestMotion by rememberUpdatedState(motion)
+    LaunchedEffect(progress, stage) {
+        snapshotFlow { progress.isEnded }.first { it }
+        if (progress.isReported) return@LaunchedEffect
+        if (stage.target != null && latestMotion != SurfaceMotion.NONE) stage.leave(latestMotion)
+        progress.report(latestOnEnd)
     }
 }
 
@@ -125,10 +155,8 @@ private fun FollowPart(
     progress: GuideProgress,
     stage: GuideStage,
     motion: SurfaceMotion,
-    onEnd: () -> Unit,
 ) {
     val latestSteps by rememberUpdatedState(steps)
-    val latestOnEnd by rememberUpdatedState(onEnd)
     val latestMotion by rememberUpdatedState(motion)
     val index = progress.current
     val part = steps.getOrNull(index)?.part ?: return
@@ -142,7 +170,7 @@ private fun FollowPart(
         if (step != null) {
             progress.current = step
         } else if (progress.hasShown) {
-            progress.end(latestOnEnd)
+            progress.end()
         } else {
             progress.current = snapshotFlow { next() ?: latestSteps.indices.firstOrNull(::hasPlace) }.filterNotNull().first()
         }

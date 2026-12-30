@@ -137,6 +137,7 @@ class GuideOverlayTest {
             skip?.invoke()
             skip?.invoke()
         }
+        compose.waitForIdle()
 
         assertEquals(1, ends)
     }
