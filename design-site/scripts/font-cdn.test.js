@@ -274,12 +274,24 @@ test('an entry must name a family its web and desktop fonts carry', () => {
   for (const family of ['', 7, ['Test Sans Var']]) assert.throws(() => loadRegistry(fixturePackage(web, { family })), /"family" must name a font family/);
 });
 
-test('the site registry publishes Simt Font at its released version', () => {
+test('the site registry publishes three families at their versions, none mixed with another', () => {
   const { outputs, index } = fontCdn();
-  const simt = index.find((font) => font.id === 'simt-font');
   const notice = readFileSync(resolve(root, '../simt-font/NOTICE'), 'utf8');
-  assert.equal(simt.version, /font software version (\d+\.\d+)/.exec(notice)[1]);
-  assert.equal(simt.stylesheet, 'https://design.simt.app/font/simt-font/font.css');
-  for (const file of ['SimtFont-Light.woff', 'SimtFont-Regular.woff', 'SimtFont-Medium.woff', 'SimtFont-SemiBold.woff', 'SimtFont-Bold.woff', 'OFL.txt', 'font.css', 'font.json', 'desktop/SimtFont-Light.ttf', 'desktop/SimtFont-Regular.ttf', 'desktop/SimtFont-Medium.ttf', 'desktop/SimtFont-SemiBold.ttf', 'desktop/SimtFont-Bold.ttf', 'simt-font.zip'])
-    assert(outputs.has(`font/simt-font/${file}`), file);
+  assert.deepEqual(index.map((font) => [font.id, font.family]), [
+    ['simt-font', ['Simt Font']],
+    ['simt-display', ['Simt Display']],
+    ['simt-text', ['Simt Text']],
+  ]);
+  for (const { id, family, version, stylesheet } of index) {
+    assert.equal(version, new RegExp(`^${family[0]}: font software version (\\d+\\.\\d+)`, 'm').exec(notice)?.[1], `${id} in NOTICE`);
+    const stem = family[0].replace(' ', '');
+    assert.equal(stylesheet, `https://design.simt.app/font/${id}/font.css`);
+    assert.deepEqual([...new Set([...outputs.get(`font/${id}/font.css`).matchAll(/font-family: "([^"]+)"/g)].map((match) => match[1]))], family);
+    const manifest = JSON.parse(outputs.get(`font/${id}/font.json`));
+    const files = [...manifest.faces.flatMap((face) => face.files.map((file) => file.alias)), ...manifest.desktop.map((file) => file.url)].map((url) => url.split('/').pop());
+    assert(files.length && files.every((file) => file.startsWith(`${stem}-`)), `${id}: ${files}`);
+    for (const file of ['OFL.txt', 'font.css', 'font.json', `${id}.zip`]) assert(outputs.has(`font/${id}/${file}`), `${id}/${file}`);
+    assert([...unzip(outputs.get(`font/${id}/${id}.zip`)).keys()].every((path) => path.endsWith('OFL.txt') || path.includes(`/${stem}-`)), id);
+  }
+  assert.deepEqual(JSON.parse(outputs.get('font/simt-font/font.json')).faces.map((face) => face.subfamily), ['Light', 'Regular', 'Medium', 'SemiBold', 'Bold']);
 });

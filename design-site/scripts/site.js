@@ -2,6 +2,7 @@ import { authority, canonicalUrl } from '../src/site/authority.js';
 import product, { allRoutes, products, productResourceUrl, productRouteUrl } from '../src/site/product.js';
 import { esc } from '../src/site/html.js';
 import { FONT_BASE, fontCdn } from '../src/site/font-cdn.js';
+import { pageFamilies } from '../src/site/font-families.js';
 import { FONT_ROUTE } from '../src/site/font-page.js';
 import { ICONS_ROUTE, iconSet } from '../src/site/icon-files.js';
 
@@ -100,7 +101,7 @@ ${product.llms()}
 - [Release feed](${canonicalUrl(authority.feed)}): Atom release history.
 - [Resource catalog](${canonicalUrl(authority.discovery.ard)}): machine-readable discovery entries.
 - [Font CDN](${canonicalUrl(`${FONT_BASE}/index.json`)}): web fonts to load by URL; each font has a \`font.css\` to link and a \`font.json\` manifest that names its desktop files and a zip of the family.
-- [Simt Font](${canonicalUrl(`/${FONT_ROUTE}`)}): the typeface's page, with a type tester, its character set, the CDN links and the downloads.
+- [Fonts](${canonicalUrl(`/${FONT_ROUTE}`)}): the page of ${pageFamilies().map((font) => `${font.name} (${font.role})`).join(', ')}, with a type tester, the character set, the CDN links and the downloads.
 - [Icons](${canonicalUrl(`/${ICONS_ROUTE}`)}): every SIMT icon in one list, with its SVG and path data; [icons.json](${iconSet().jsonUrl}) holds every state of each, and a zip holds the SVGs.
 - [Legacy reference](${authority.parent}): the original SIMT Cosmos reference context.
 `;

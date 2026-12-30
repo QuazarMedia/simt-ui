@@ -279,7 +279,8 @@ export function iconsGraph({ canonical, title, description, release, space, set 
   ];
 }
 
-export function fontGraph({ canonical, title, description, release, space, manifest }) {
+export function fontGraph({ canonical, title, description, release, space, name, manifests }) {
+  const id = (manifest) => `${canonical}#${manifest.id}`;
   return [
     {
       '@type': 'WebPage',
@@ -290,12 +291,12 @@ export function fontGraph({ canonical, title, description, release, space, manif
       inLanguage: 'en',
       dateModified: space.updated,
       isPartOf: { '@id': `${release.base}#system` },
-      mainEntity: { '@id': `${canonical}#font` },
+      mainEntity: manifests.map((manifest) => ({ '@id': id(manifest) })),
     },
     releaseSystem({ release, space }),
-    {
+    ...manifests.map((manifest) => ({
       '@type': 'CreativeWork',
-      '@id': `${canonical}#font`,
+      '@id': id(manifest),
       genre: 'Typeface',
       name: manifest.family[0],
       description: 'A Latin and Arabic typeface on the theme of direction, compass and space.',
@@ -308,7 +309,7 @@ export function fontGraph({ canonical, title, description, release, space, manif
         { '@type': 'MediaObject', name: `${manifest.family[0]} family archive`, contentUrl: manifest.archive.url, encodingFormat: 'application/zip' },
         { '@type': 'MediaObject', name: `${manifest.family[0]} web stylesheet`, contentUrl: manifest.stylesheet, encodingFormat: 'text/css' },
       ],
-    },
-    breadcrumbTo({ release, space, name: manifest.family[0], canonical }),
+    })),
+    breadcrumbTo({ release, space, name, canonical }),
   ];
 }

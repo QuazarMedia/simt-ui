@@ -1,6 +1,7 @@
-// Breakpoints for the Simt Font page, at the site's three widths.
+// Breakpoints for the Font page, at the site's three widths.
 @media (max-width: 1199px) {
-  .font-rules {
+  .font-rules,
+  .font-partings {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -20,6 +21,8 @@
   .glyph-loupe {
     display: none;
   }
+  .font-voice-pair,
+  .font-uses,
   .download-groups {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -32,11 +35,61 @@
   .font-rules {
     grid-template-columns: minmax(0, 1fr);
   }
+  .font-partings li {
+    padding: 12px;
+  }
+  // A line ends on a whole word instead of running off the screen.
+  .waterfall-rows {
+    mask-image: none;
+  }
+  .waterfall-rows p {
+    max-block-size: 2lh;
+    white-space: normal;
+  }
   .font-steps > li {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .glyph-grid {
     grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  }
+}
+
+// Drawn shapes keep their two forms where the system chooses the colours.
+@media (forced-colors: active) {
+  .parting-filled,
+  .needle-filled path,
+  .compass-point,
+  .compass-point-ar,
+  .compass-degrees,
+  .compass-ring,
+  .anatomy-word {
+    fill: CanvasText;
+  }
+  .needle-filled .compass-arc {
+    fill: none;
+  }
+  .parting-outline,
+  .needle-outline path,
+  .font-anatomy .guide {
+    stroke: CanvasText;
+  }
+  .parting-filled {
+    fill: GrayText;
+    opacity: 1;
+  }
+  .family-tabs [aria-selected='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .bearing-legend i {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+  .bearing-legend .swatch-outline {
+    background: Canvas;
   }
 }
