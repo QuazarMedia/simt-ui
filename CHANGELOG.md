@@ -1,5 +1,11 @@
 # Changelog
 
+## app-ui Unreleased
+
+### Added
+
+- A guide in `features.onboarding`, in common code: `GuideOverlay` with `GuideStep`, `GuideAnchors` and `Modifier.guideAnchor`. The star of the app icon flies from part to part, the light opens on the part and a card beside it says one thing, with "Skip", "Next" and "Done" in English, Arabic, Spanish and French. It stands still once it has arrived and follows the Cosmos tier. `OnboardingOverlay` stays; use the guide in new code.
+
 ## app-ui 0.7.0 — 2026-12-30
 
 Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version.

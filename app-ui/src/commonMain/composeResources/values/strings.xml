@@ -64,4 +64,7 @@
     <string name="simt_ui_remove_from_favorites">Remove from favorites</string>
     <string name="simt_ui_show_target">Show target</string>
     <string name="simt_ui_hide_target">Hide target</string>
+    <string name="simt_ui_guide_skip">Skip</string>
+    <string name="simt_ui_guide_done">Done</string>
+    <string name="simt_ui_guide_step_fmt">Step %1$d of %2$d</string>
 </resources>

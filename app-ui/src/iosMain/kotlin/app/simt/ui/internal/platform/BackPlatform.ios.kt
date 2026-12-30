@@ -6,3 +6,11 @@ import androidx.compose.runtime.Composable
 internal actual fun ObserveBack(onBack: () -> Unit) {
     // iOS has no system Back.
 }
+
+@Composable
+internal actual fun InterceptBack(
+    enabled: Boolean,
+    onBack: () -> Unit,
+) {
+    // iOS has no system Back.
+}

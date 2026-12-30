@@ -1,6 +1,7 @@
 package app.simt.ui.internal.platform
 
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -23,4 +24,12 @@ internal actual fun ObserveBack(onBack: () -> Unit) {
         dispatcher.addCallback(callback)
         onDispose { callback.remove() }
     }
+}
+
+@Composable
+internal actual fun InterceptBack(
+    enabled: Boolean,
+    onBack: () -> Unit,
+) {
+    if (LocalOnBackPressedDispatcherOwner.current != null) BackHandler(enabled, onBack)
 }
