@@ -11,6 +11,7 @@ import math
 
 from check_design import Check, FontSet, Point, bounds, gap_between, outer_contours, runs
 from family_checks.arabic_heh import check_heh
+from family_checks.arabic_zah import check_zah
 
 LAM_ALEFS = tuple(f"uni0644_uni06{code}{form}" for code in ("27", "22", "23", "25", "71")
                   for form in ("", ".fina"))
@@ -102,5 +103,6 @@ def check_dots(font_set: FontSet, check: Check) -> None:
 
 def run(font_set: FontSet, check: Check) -> None:
     check_heh(font_set, check)
+    check_zah(font_set, check)
     check_lam_alef(font_set, check)
     check_dots(font_set, check)

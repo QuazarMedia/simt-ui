@@ -11,6 +11,7 @@ from fontTools.pens.recordingPen import RecordingPen
 from check_design import (BuiltWeight, Check, FontSet, Point, bounds, forms_of, outer_contours,
                           polylines, runs)
 from family_checks.arabic_heh import check_heh
+from family_checks.arabic_zah import check_zah
 
 MEEM = "uni0645"
 OPENING = 28            # least clear width between the two cut ends, font units
@@ -127,3 +128,4 @@ def run(font_set: FontSet, check: Check) -> None:
     for style, built in font_set.weights.items():
         check_weight(built, style, font_set, check)
     check_heh(font_set, check)
+    check_zah(font_set, check)

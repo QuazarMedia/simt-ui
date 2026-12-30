@@ -10,11 +10,12 @@ from types import SimpleNamespace
 
 from arabic import (FORMS, Forms, Params, ain_family, alef_family, beh_family, dal_family, feh_family,
                     hah_family, hamza_glyph, heh_family, kaf_family, lam_alef, lam_family,
-                    meem_family, noon_family, reh_family, sad_family, seen_family, tah_family,
-                    tatweel, waw_family, yeh_family)
+                    meem_family, noon_family, reh_family, seen_family, tatweel, waw_family,
+                    yeh_family)
 from arabic_base import A, overlap
 from arabic_extra import (arabic_signs, dotted_circle, extra_marks, heh_goal, heh_two_eyed,
                           persian_digits, yeh_barree)
+from arabic_loops import sad_family, tah_family
 from arabic_marks import arabic_digits, arabic_features, arabic_punct, mark_glyphs
 from latin_base import Glyph
 

@@ -20,6 +20,7 @@ from arabic import (Forms, Params, beh_family, lam_alef, meem_family, noon_famil
 from arabic_base import A
 from arabic_extra import arabic_signs
 from arabic_heh import heh_family
+from arabic_loops import STEM_AT, tah_family
 from arabic_marks import arabic_digits, mark_glyphs
 from geom import bbox, poly, shift
 from latin_base import Glyph
@@ -47,6 +48,14 @@ SIGN_DOT = 0.9
 # rising past the crest, which in Bold left a lump beside it.
 HEH_AIR = 36
 HEH_LEAN = -90
+# Zah's stem has to stand over its dot, or the two read as the dots of teh
+# marbuta. The stem takes alef's height, and the dot, this family's largest,
+# gives up the rest: a little smaller, so Bold's stays under the stem; further
+# from the stem, where the loop falls away under it; and set that far down,
+# below the loop's crest, which still leaves it clear of the fallen side.
+ZAH_DOT = 0.86
+ZAH_AT = 0.43
+ZAH_GAP = -18
 
 
 # ====================================================================== meem
@@ -150,6 +159,8 @@ GLYPHS: Mapping[str, Callable[..., object]] = {
     "yeh_family": _roomy(yeh_family),
     "waw_family": display_waw,
     "heh_family": partial(heh_family, air=HEH_AIR, lean=HEH_LEAN),
+    "tah_family": partial(tah_family, full_stem=True, stem_at=STEM_AT, dot_at=ZAH_AT,
+                          dot_size=ZAH_DOT, dot_gap=ZAH_GAP),
     "lam_alef": partial(lam_alef, slant_top=_slant_top),
     "mark_glyphs": display_marks,
     # the first cup of ٢ and ٣ low enough to leave no sliver in the upright's cut
