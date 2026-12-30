@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -317,6 +318,7 @@ private fun SwipeActionButton(
     val foreground = if (action.isDestructive) colors.onErrorContainer else colors.onSecondaryContainer
     Surface(
         onClick = onClick,
+        modifier = action.modifier,
         enabled = action.enabled,
         color = background,
         contentColor = if (action.enabled) foreground else colors.onSurfaceVariant,
@@ -333,6 +335,7 @@ private fun SwipeActionButton(
             SimtIcon(
                 icon = action.icon,
                 contentDescription = null,
+                tint = action.ownTint ?: LocalContentColor.current,
             )
             Text(action.label, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
         }

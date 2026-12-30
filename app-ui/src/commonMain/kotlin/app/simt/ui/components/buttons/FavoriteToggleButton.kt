@@ -18,11 +18,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.SimtIcon
+import app.simt.ui.components.layout.RowAction
 import app.simt.ui.icons.SimtIcons
 import app.simt.ui.resources.Res
 import app.simt.ui.resources.simt_ui_add_to_favorites
 import app.simt.ui.resources.simt_ui_remove_from_favorites
 import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Marking and unmarking a favorite as a [RowAction], with the name, star and gold of
+ * [FavoriteToggleButton].
+ */
+@Composable
+public fun favoriteAction(
+    isFavorite: Boolean,
+    onToggle: (Boolean) -> Unit,
+): RowAction =
+    RowAction(
+        label = stringResource(if (isFavorite) Res.string.simt_ui_remove_from_favorites else Res.string.simt_ui_add_to_favorites),
+        icon = if (isFavorite) SimtIcons.Selected.Star else SimtIcons.Star,
+        iconTint = if (isFavorite) FavoriteGold else null,
+    ) { onToggle(!isFavorite) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -36,24 +52,26 @@ public fun FavoriteToggleButton(
         animationSpec = tween(200),
         label = "star_scale",
     )
-    val contentDescription = stringResource(if (isFavorite) Res.string.simt_ui_remove_from_favorites else Res.string.simt_ui_add_to_favorites)
+    val action = favoriteAction(isFavorite, onToggle)
 
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(contentDescription) } },
+        tooltip = { PlainTooltip { Text(action.label) } },
         state = rememberTooltipState(),
     ) {
         IconButton(
-            onClick = { onToggle(!isFavorite) },
+            onClick = action.onClick,
             modifier = modifier,
             shape = CircleShape,
         ) {
             SimtIcon(
-                icon = if (isFavorite) SimtIcons.Selected.Star else SimtIcons.Star,
-                contentDescription = contentDescription,
+                icon = action.icon,
+                contentDescription = action.label,
                 size = (24.dp * scale).coerceAtMost(30.dp),
-                tint = if (isFavorite) Color(0xFFFFD700) else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = action.iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
+
+private val FavoriteGold = Color(0xFFFFD700)
