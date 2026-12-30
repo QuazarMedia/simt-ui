@@ -1,6 +1,7 @@
 """Simt Display, Arabic: meem alone opens, at the upper left, every other loop
-stays closed, and waw's side never swells past its head. All of it is read from
-the built outlines."""
+stays closed, waw's side never swells past its head, and the initial heh is
+neither the zero nor the two-eyed heh. All of it is read from the built
+outlines."""
 from __future__ import annotations
 
 import math
@@ -9,6 +10,7 @@ from fontTools.pens.recordingPen import RecordingPen
 
 from check_design import (BuiltWeight, Check, FontSet, Point, bounds, forms_of, outer_contours,
                           polylines, runs)
+from family_checks.arabic_heh import check_heh
 
 MEEM = "uni0645"
 OPENING = 28            # least clear width between the two cut ends, font units
@@ -22,7 +24,7 @@ CLOSED = {
     **{f"uni{u}{form}": 1
        for u in ("0641", "06A1", "0642", "066F", "0635", "0636", "0637", "0638")
        for form in ("", ".init", ".medi", ".fina")},
-    "uni0647": 1, "uni0647.init": 2, "uni0647.medi": 2, "uni0647.fina": 1,
+    "uni0647": 1, "uni0647.init": 1, "uni0647.medi": 2, "uni0647.fina": 1,
     "uni0629": 1, "uni0629.fina": 1, "uni06C1": 1, "uni06C1.fina": 1,
     **{f"uni06BE{form}": 2 for form in ("", ".init", ".medi", ".fina")},
 }
@@ -124,3 +126,4 @@ def check_weight(built: BuiltWeight, style: str, font_set: FontSet, check: Check
 def run(font_set: FontSet, check: Check) -> None:
     for style, built in font_set.weights.items():
         check_weight(built, style, font_set, check)
+    check_heh(font_set, check)
