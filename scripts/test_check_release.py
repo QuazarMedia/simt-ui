@@ -28,6 +28,7 @@ def load_module():
 
 
 check_release = load_module()
+SIMT_FONT = check_release.load_families(ROOT / "simt-font").family("SimtFont")
 
 
 def quiet(function, *args):
@@ -41,7 +42,11 @@ def write_module(root, statement, version):
     if statement is not None:
         notice += f"\n{statement}\n"
     (root / "NOTICE").write_text(notice)
-    (root / "sources/build.py").write_text(f'VERSION = "{version}"\n')
+    (root / "sources/families.py").write_text(
+        "from types import SimpleNamespace\n\n\n"
+        "def family(family_id):\n"
+        f'    return SimpleNamespace(version="{version}")\n'
+    )
 
 
 class ReleaseVersionTests(unittest.TestCase):
@@ -68,7 +73,7 @@ class ReleaseVersionTests(unittest.TestCase):
             "1.101",
         )
         quiet(check_release.documented_versions, self.root)
-        self.assertIn("NOTICE font software version matches VERSION", check_release.failures)
+        self.assertIn("NOTICE font software version matches the record", check_release.failures)
 
     def test_missing_statement_fails(self):
         write_module(self.root, None, "1.100")
@@ -84,9 +89,9 @@ class ReleaseVersionTests(unittest.TestCase):
             "Project release 0.4.0 uses font software version 1.100.",
             "1.100",
         )
-        (self.root / "sources/build.py").write_text("VERSION = '1.100'\n")
+        (self.root / "sources/families.py").write_text("VERSION = '1.100'\n")
         self.assertIsNone(quiet(check_release.documented_versions, self.root))
-        self.assertIn("sources/build.py declares VERSION", check_release.failures)
+        self.assertIn("sources/families.py declares Simt Font's version", check_release.failures)
 
 
 @unittest.skipUnless(fontTools is not None, "fontTools is needed to compare fonts")
@@ -103,8 +108,8 @@ class FontComparisonTests(unittest.TestCase):
             root = Path(temporary)
             (root / "ttf").mkdir()
             bold = (RELEASED / "ttf/SimtFont-Bold.ttf").read_bytes()
-            for name in ("SimtFont-Light.ttf", "SimtFont-Regular.ttf", "SimtFont-Medium.ttf", "SimtFont-SemiBold.ttf", "SimtFont-Bold.ttf"):
-                (root / "ttf" / name).write_bytes(bold)
+            for style in SIMT_FONT.styles:
+                (root / "ttf" / f"SimtFont-{style}.ttf").write_bytes(bold)
             quiet(check_release.compare_fonts, RELEASED, root)
         self.assertTrue(
             any("SimtFont-Regular.ttf matches" in failure for failure in check_release.failures),
@@ -117,7 +122,7 @@ class FontComparisonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "ttf").mkdir()
-            for style in check_release.STYLES:
+            for style in SIMT_FONT.styles:
                 font = TTFont(RELEASED / f"ttf/SimtFont-{style}.ttf")
                 try:
                     if style == "Regular":
@@ -137,7 +142,7 @@ class FontComparisonTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "ttf").mkdir()
-            for style in check_release.STYLES:
+            for style in SIMT_FONT.styles:
                 font = TTFont(RELEASED / f"ttf/SimtFont-{style}.ttf")
                 try:
                     if style == "Regular":

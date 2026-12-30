@@ -7,9 +7,9 @@ and their capitals).
 import math
 
 from geom import bbox, poly
-from latin_base import ASC, B, CAP, DESC, OV, OVC, X, refit
-from latin_lower import (N_SPAN, O_RX, O_RY, _wd, arch, bowl, g_d, g_l, g_n, g_o,
-                         horizon_tail)
+from latin_base import B, CAP, OV, OVC, refit
+from latin_lower import (N_SPAN, O_RX, _wd, arch, bowl, g_d, g_l, g_n, g_o, horizon_tail,
+                         o_ry)
 from latin_upper import _cb, _fit, g_D, g_H, g_L, g_O, g_thorn_cap
 
 
@@ -52,7 +52,7 @@ def g_dcroat(P):
     x0, _, x1, _ = bbox(g.contours)
     W = P["W"]
     xc = x1 - W / 2
-    _bar_across(P, g, xc + 30, ASC - 150, 150 * P["sx"])
+    _bar_across(P, g, xc + 30, P["design"].ascender - 150, 150 * P["sx"])
     sp = P["sp"]
     # The stem is spaced as the d's; the bar's tip hangs over the next
     # letter above the x-height instead of opening a hole after the stem,
@@ -72,7 +72,7 @@ def g_hbar(P):
     g = g_n(P, "hbar", 0x127, asc=True)
     x0, _, x1, _ = bbox(g.contours)
     W = P["W"]
-    _bar_across(P, g, x0 + W / 2, ASC - 150, 150 * P["sx"])
+    _bar_across(P, g, x0 + W / 2, P["design"].ascender - 150, 150 * P["sx"])
     sp = P["sp"]
     # The stem is spaced as the h's; the bar's tip hangs over the letter
     # before it above the x-height instead of opening a hole before the stem,
@@ -94,7 +94,7 @@ def g_oslash(P):
     g = g_o(P)
     _name(g, "oslash", 0xF8)
     x0, y0, x1, y1 = bbox(g.contours)
-    _slash_across(P, g, (x0 + 14, -36), (x1 - 14, X + 36), P["W"] * 0.9)
+    _slash_across(P, g, (x0 + 14, -36), (x1 - 14, P["design"].x_height + 36), P["W"] * 0.9)
     sp = P["sp"]
     return refit(g, sp["O"], sp["O"])
 
@@ -128,7 +128,7 @@ def g_Thorn(P):
 def g_thorn(P):
     b = B(P)
     xs = _wd(b) / 2
-    b.stem(xs, DESC, ASC + 6, top="cut")
+    b.stem(xs, b.design.descender, b.design.ascender + 6, top="cut")
     bowl(b, xs, "R")
     return b.fit("thorn", 0xFE, "S", "O")
 
@@ -139,12 +139,13 @@ def g_eth(P):
     b = B(P)
     W, H = _wd(b), b.H
     rx = O_RX
-    b.oval(rx, X / 2, rx, O_RY)
+    x, asc = b.design.x_height, b.design.ascender
+    b.oval(rx, x / 2, rx, o_ry(b))
     xr = 2 * rx - W / 2
-    p = b.spline([(xr, X / 2, 90), (xr - 10, X + 40, 97), (xr - 95, ASC, 122)], 1.0)
+    p = b.spline([(xr, x / 2, 90), (xr - 10, x + 40, 97), (xr - 95, asc, 122)], 1.0)
     b.stroke(p, end=("tilt", 0), profile=[(0.0, 1.0), (0.75, 1.0), (1.0, 0.86)])
     # the bar crosses the stroke at the bearing angle
-    cx, cy = xr - 48, ASC - 100
+    cx, cy = xr - 48, asc - 100
     a = math.radians(20)
     ux, uy, h = math.cos(a), math.sin(a), b.H * 0.86 / 2
     x0, x1 = -165, 120
@@ -159,9 +160,10 @@ def g_germandbls(P):
     b = B(P)
     W, H = _wd(b), b.H
     xs = W / 2
-    yt = ASC + OV - H / 2
-    p = b.path((xs, 0)).L((xs, ASC - 230))
-    up = b.spline([(xs, ASC - 230, 90), (xs + 165, yt, 0), (xs + 315, ASC - 175, -90),
+    asc = b.design.ascender
+    yt = asc + OV - H / 2
+    p = b.path((xs, 0)).L((xs, asc - 230))
+    up = b.spline([(xs, asc - 230, 90), (xs + 165, yt, 0), (xs + 315, asc - 175, -90),
                    (xs + 160, 440, -150)], 1.04)
     lo = b.spline([(xs + 160, 440, -20), (xs + 360, 240, -90), (xs + 190, -OV + H / 2, 180),
                    (xs + W / 2 + 92, 64, 150)], 1.04)
@@ -194,11 +196,12 @@ def g_eng(P):
     """ŋ: n whose right leg falls into a horizon tail."""
     b = B(P)
     xl = _wd(b) / 2
-    b.stem(xl, 0, X + 6, top="cut")
+    x = b.design.x_height
+    b.stem(xl, 0, x + 6, top="cut")
     xr = xl + N_SPAN
     arch(b, xl, xr, leg=False)
-    b.stem(xr, X - 215 - 40, X - 215 + 2)
-    horizon_tail(b, xr, X - 215, xr - 190)
+    b.stem(xr, x - 215 - 40, x - 215 + 2)
+    horizon_tail(b, xr, x - 215, xr - 190)
     return b.fit("eng", 0x14B, "S", "S")
 
 

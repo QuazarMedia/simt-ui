@@ -13,13 +13,16 @@ import sys
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MODULE / "sources"))
+
+from families import family  # noqa: E402
+
 PAGE = MODULE / "simt-specimen.html"
+# The specimen proofs Simt Font: its web font by weight number.
+FAMILY = family("SimtFont")
 FONTS = {
-    300: MODULE / "fonts" / "webfonts" / "SimtFont-Light.woff",
-    400: MODULE / "fonts" / "webfonts" / "SimtFont-Regular.woff",
-    500: MODULE / "fonts" / "webfonts" / "SimtFont-Medium.woff",
-    600: MODULE / "fonts" / "webfonts" / "SimtFont-SemiBold.woff",
-    700: MODULE / "fonts" / "webfonts" / "SimtFont-Bold.woff",
+    FAMILY.weights[style]["wght"]: MODULE / "fonts" / "webfonts" / f"{FAMILY.id}-{style}.woff"
+    for style in FAMILY.styles
 }
 BLOCK = re.compile(r"@font-face\{[^}]*\}")
 PAYLOAD = re.compile(r"base64,[A-Za-z0-9+/=]+")

@@ -4,7 +4,7 @@ Each family returns {form: Glyph} for the forms it has (isol, init, medi,
 fina). The shapes share a handful of parts drawn by `arabic_base.A`: the
 tooth whose foot turns into the join, the bowl that rises to a cut tip, the
 lying loop of sad and tah, the round head of meem, feh, qaf and waw, and the
-nuqta. Heights are drawn in the frame's units (ALEF, TOOTH, SEEN, BOWL), each
+nuqta. Heights are drawn in the frame's units (alef, TOOTH, SEEN, BOWL), each
 short letter near the teeth; `A.finish` sets them at their size. Dots,
 hamzas and madda keep off the letter by a gap in font units.
 """
@@ -14,9 +14,9 @@ import math
 from collections.abc import Mapping
 from typing import Optional
 
-from arabic_base import ALEF, BOWL, HEAD, SEEN, TAIL, TALL, TIP, TOOTH, YEH, YEH_TIP, A
+from arabic_base import BOWL, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A
 from geom import Cap
-from latin_base import CUT, Glyph, oval_arc_path
+from latin_base import Glyph, oval_arc_path
 
 Forms = dict[str, Glyph]
 Params = Mapping[str, object]
@@ -229,7 +229,7 @@ def tah_family(P: Params, name: str, uni: int, dot: bool = False) -> Forms:
         x0 = 24.0
         cx, width, high = _lying_loop(a, x0)
         xs = x0 + width * 0.3
-        a.stem(xs, high - a.h, ALEF)
+        a.stem(xs, high - a.h, a.alef)
         if form in ("init", "medi"):
             a.join(0, cx)
         right: object = "O"
@@ -275,7 +275,7 @@ def _hah_joined(a: A, form: str) -> tuple[object, float, float, float]:
     xf = xl + 30 + a.e * 0.3
     hat = a.path((xl, yl)).L((xv, yv))
     body = a.spline([(xv, yv, 234), (xf, h / 2, 180), (0, h / 2, 180)])
-    a.stroke(a.chain(hat, body), start=("cut", 90 + CUT))
+    a.stroke(a.chain(hat, body), start=("cut", 90 + a.design.cut))
     right: object = "S"
     if form == "medi":
         right = xv + a.v / 2 + 30
@@ -321,7 +321,7 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
         else:
             head = a.path((xr, HEAD)).L((xb, HEAD))
         body = a.spline([(xb, HEAD, 208)] + _c_bowl_nodes(a, a.v / 2, xr + 20))
-        start: object = "butt" if form == "fina" else ("tilt", -CUT)
+        start: object = "butt" if form == "fina" else ("tilt", -a.design.cut)
         a.stroke(a.chain(head, body), start=start, end=a.rise)
         a.freeze()
         if dot == "above":
@@ -333,7 +333,7 @@ def hah_family(P: Params, name: str, uni: int, dot: Optional[str] = None) -> For
             n = 1 if dot == "below" else 3
             d = a.d if n == 1 else a.d - a.e * 0.45
             cy = 20 + a.e * 1.1
-            top = cy + d * (0.5 + math.tan(math.radians(CUT)) / 2) + (d * 0.725 if n == 3 else 0)
+            top = cy + d * (0.5 + math.tan(math.radians(a.design.cut)) / 2) + (d * 0.725 if n == 3 else 0)
             a.dots(n, xr - 163 - a.e * 0.9, top, below=True, size=d)
         a.ax = (xb + xr) / 2
         out[form] = a.finish(form_name(name, form), form_uni(uni, form), "O", right)
@@ -618,15 +618,15 @@ def _kaf_arms(a: A, xv: float, after: list[tuple[float, ...]], start_x: Optional
     ang = -math.degrees(math.atan2(dy, dx))
     foot = a.spline([(xv, yv, ang), (xf, h / 2 + f * 0.7, ang), (xf - f * 0.8, h / 2, 180)]
                     + after)
-    p = a.path((xu, a.top(ALEF))).L((xv, yv))
+    p = a.path((xu, a.top(a.alef))).L((xv, yv))
     p.segs += foot.segs
     p.cur = foot.cur
     a.stroke(p, start=a.rise, end=a.rise if after and after[-1][2] != 180 else "butt")
     if gaf:
-        ux, uy = (xu - xv) / ln, (ALEF - yv) / ln
+        ux, uy = (xu - xv) / ln, (a.alef - yv) / ln
         n = (a.v + 56)
         ox, oy = -uy * n, ux * n
-        a.line((xv + (xu - xv) * 0.45 + ox, yv + (ALEF - yv) * 0.45 + oy), (xu + ox + 12, ALEF + oy),
+        a.line((xv + (xu - xv) * 0.45 + ox, yv + (a.alef - yv) * 0.45 + oy), (xu + ox + 12, a.alef + oy),
                w=a.v * 0.9, start=a.rise, end=a.rise)
     return xu, xf
 
@@ -659,7 +659,7 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.dots(3, lap, h, gap=250 if joined else 150)
         else:
             xs = 330 + a.e
-            a.nodes([(xs, a.top(ALEF), -90), (xs, h / 2 + f, -90), (xs - f, h / 2, 180)]
+            a.nodes([(xs, a.top(a.alef), -90), (xs, h / 2 + f, -90), (xs - f, h / 2, 180)]
                     + _left_tip(a, 0), start=a.rise, end=a.rise)
             right = "S"
             if form == "fina":
@@ -683,14 +683,14 @@ def lam_family(P: Params) -> Forms:
         right: object = "S"
         if form in ("init", "medi"):
             xc = a.f + 30 + a.v / 2
-            a.tooth(xc, TALL, exit=0, back=form == "medi")
+            a.tooth(xc, a.tall, exit=0, back=form == "medi")
             if form == "medi":
                 right = xc + a.v / 2 + 30
                 a.join(xc, right)
             left = "join"
         else:
             xs = 290 + a.e
-            a.bowl([(xs, a.top(TALL), -90), (xs, 30, -90)], xs - 270 - a.e, TIP, start=a.rise)
+            a.bowl([(xs, a.top(a.tall), -90), (xs, 30, -90)], xs - 270 - a.e, TIP, start=a.rise)
             if form == "fina":
                 right = xs + a.v / 2 + 40
                 a.join(xs, right)
@@ -702,21 +702,21 @@ def lam_family(P: Params) -> Forms:
     return out
 
 
-def _alef_top(mark: Optional[str]) -> float:
+def _alef_top(a: A, mark: Optional[str]) -> float:
     """Alef's height: the tallest stroke, but at the capital height under a
     hamza, madda or wasla, so the mark stands no higher than the letters' own."""
-    return ALEF if mark in ("hamza_above", "madda", "wasla") else TALL
+    return a.alef if mark in ("hamza_above", "madda", "wasla") else a.tall
 
 
 def _alef_mark(a: A, x: float, mark: Optional[str]) -> None:
     if mark == "hamza_above":
-        a.hamza(x + 8, ALEF, s=0.8, gap=88)
+        a.hamza(x + 8, a.alef, s=0.8, gap=88)
     elif mark == "hamza_below":
         a.hamza(x + 8, 0, s=0.8, gap=-118 - 140 * 0.8 - a.e * 0.6)
     elif mark == "madda":
-        a.madda(x, ALEF, gap=90, s=0.84)   # narrower: off the dots of the teeth beside it
+        a.madda(x, a.alef, gap=90, s=0.84)   # narrower: off the dots of the teeth beside it
     elif mark == "wasla":
-        a.wasla(x + 14, ALEF, gap=80)
+        a.wasla(x + 14, a.alef, gap=80)
 
 
 def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
@@ -725,11 +725,11 @@ def alef_family(P: Params, name: str = "uni0627", uni: int = 0x627,
     for form in ("isol", "fina"):
         a = A(P)
         if form == "isol":
-            a.stem(0, 0, _alef_top(mark))
+            a.stem(0, 0, _alef_top(a, mark))
             right: object = "S"
         else:
             right = a.f + 46
-            a.tooth(0, _alef_top(mark), exit=right, toward=1, back=True)
+            a.tooth(0, _alef_top(a, mark), exit=right, toward=1, back=True)
         a.freeze()
         _alef_mark(a, 0, mark)
         a.ax = 0
@@ -747,10 +747,10 @@ def lam_alef(P: Params, suffix: str, mark: Optional[str] = None) -> Forms:
         xm = 170 + a.e * 0.5
         xr = xm + 140 + a.e * 0.5
         xa = a.v / 2
-        top = a.top(_alef_top(mark))
+        top = a.top(_alef_top(a, mark))
         # half the foot's reach: the base ends inside the foot at any slant
         reach = a.across(math.degrees(math.atan2(top, (xm - xa) * a.wx))) / a.wx
-        a.tooth(xr, TALL, exit=xm - reach / 2, back=form == "fina")
+        a.tooth(xr, a.tall, exit=xm - reach / 2, back=form == "fina")
         a.line((xa, top), (xm, 0), start=a.rise, end=("cut", 0))
         right: object = "S"
         if form == "fina":

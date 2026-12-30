@@ -1,5 +1,27 @@
 #!/usr/bin/env bash
+# Build the fonts and run every gate against them.
+#
+#   build.sh [--family ID]... [--out DIR]
+#
+# Without arguments: every released family, into the committed fonts, UFOs and
+# specimen. With --out, DIR takes ttf/, webfonts/ and ufo/, and nothing
+# committed is touched.
 set -euo pipefail
+
+families=()
+out=""
+while (($#)); do
+  case "$1" in
+    --family) families+=(--family "${2:?--family needs an id}"); shift 2 ;;
+    --out) out="${2:?--out needs a directory}"; shift 2 ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+# a relative --out is the caller's, so it is resolved before moving
+if [[ -n "$out" ]]; then
+  mkdir -p "$out"
+  out="$(cd "$out" && pwd)"
+fi
 
 cd "$(dirname "$0")/.."
 
@@ -20,10 +42,27 @@ python_bin="${python_bin:-python3}"
 
 "$python_bin" -m venv .venv
 .venv/bin/pip install --quiet -r requirements.txt
-.venv/bin/python sources/build.py
-.venv/bin/python scripts/embed_specimen.py
-.venv/bin/python sources/export_ufo.py
-.venv/bin/python scripts/check_ufo_sources.py
-.venv/bin/python scripts/check_outlines.py
-.venv/bin/python scripts/check_design.py
-.venv/bin/python scripts/check_shaping.py
+build_to=()
+ttf_of=()
+ufo_to=()
+ufo_of=()
+if [[ -n "$out" ]]; then
+  build_to=(--out "$out")
+  ttf_of=(--font-dir "$out/ttf")
+  ufo_to=(--output-dir "$out/ufo")
+  ufo_of=(--source-dir "$out/ufo")
+fi
+
+# "${array[@]+...}": an empty array is unbound to the bash that macOS ships
+run() {
+  .venv/bin/python "$@" ${families[@]+"${families[@]}"}
+}
+
+run sources/build.py ${build_to[@]+"${build_to[@]}"}
+# the specimen embeds the committed web fonts
+[[ -n "$out" ]] || .venv/bin/python scripts/embed_specimen.py
+run sources/export_ufo.py ${ttf_of[@]+"${ttf_of[@]}"} ${ufo_to[@]+"${ufo_to[@]}"}
+run scripts/check_ufo_sources.py ${ttf_of[@]+"${ttf_of[@]}"} ${ufo_of[@]+"${ufo_of[@]}"}
+run scripts/check_outlines.py ${ttf_of[@]+"${ttf_of[@]}"} ${ufo_of[@]+"${ufo_of[@]}"}
+run scripts/check_design.py ${ttf_of[@]+"${ttf_of[@]}"}
+run scripts/check_shaping.py ${ttf_of[@]+"${ttf_of[@]}"}

@@ -5,8 +5,8 @@ drawing uses. The builder holds the system the drawings share:
 
 - one nib per weight: verticals `W` thick, horizontals `H` thick, every other
   direction in between;
-- the bearing cut: a stem's entry is cut along a line rising `CUT` degrees
-  toward the reading direction;
+- the bearing cut: a stem's entry is cut along a line rising toward the
+  reading direction;
 - the nuqta: one parallelogram dot, its long edges sloped at the bearing;
 - the full point: the nuqta on a level foot, the dot of all punctuation;
 - one spacing table: each side of a glyph is straight, round, diagonal or a
@@ -18,19 +18,18 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Optional, Union
 
+from families import Design
 from geom import (Cap, Point, Contour, Nib, Path, _cubic, _fit_offset, _norm, _seg_deriv, _seg_point,
                   _split_at_extrema, bbox, contour_area, contour_from_segments, poly, shift,
                   spline, split_cubic, stroke)
 
 
-X, CAP, ASC, DESC = 520, 700, 750, -220
+# What no family changes; the rest is read from the family's `Design`.
+CAP = 700
 OV = 12          # overshoot of round lowercase at the baseline and x-height
 OVC = 14         # overshoot of round capitals and figures
-CUT = 22         # bearing cut, degrees above horizontal
 FIG = 700        # figure height
 FIGW = 580       # tabular figure advance (Regular; Bold scales with the weight)
-# The heights the outlines snap to: the metrics and the round letters' overshoots.
-ZONES = (0, X, CAP, ASC, DESC, -OV, X + OV, -OVC, CAP + OVC)
 # A point this close to a zone must sit on it (the outline gate's tolerance).
 ZONE_NEAR = 3
 # One advance for the operator block (+ - = x / < >), so comparisons and
@@ -84,9 +83,11 @@ class Glyph:
 ROUND_K = 0.58
 
 
-def point_h(d: float) -> float:
-    """Height of a full point of width d: it holds as much ink as the nuqta."""
-    return d + d * math.tan(math.radians(CUT)) / 2
+def zones(design: Design) -> tuple[float, ...]:
+    """The heights the outlines snap to: the metrics and the round letters'
+    overshoots."""
+    x = design.x_height
+    return (0, x, CAP, design.ascender, design.descender, -OV, x + OV, -OVC, CAP + OVC)
 
 
 class B:
@@ -95,6 +96,7 @@ class B:
 
     def __init__(self, P: Mapping[str, object]) -> None:
         self.P = P
+        self.design: Design = P["design"]
         self.sx = P["sx"]
         self.W = P["W"]
         self.H = P["H"]
@@ -143,7 +145,7 @@ class B:
     @property
     def drop(self) -> float:
         """How far a stem's bearing cut falls across the stem's width."""
-        return self.W * math.tan(math.radians(CUT))
+        return self.W * math.tan(math.radians(self.design.cut))
 
     def across(self, deg: float, w: Optional[float] = None) -> float:
         """Half the width, in design units, of a straight stroke heading `deg`
@@ -182,7 +184,7 @@ class B:
         w = w or self.W
         xc = self.x(xc)
         a, b = xc - w / 2, xc + w / 2
-        d = w * math.tan(math.radians(CUT))
+        d = w * math.tan(math.radians(self.design.cut))
         tl = tr = y1
         if top == "cut":
             tl = y1 - d
@@ -229,7 +231,7 @@ class B:
         """The nuqta: a parallelogram centred on (xc, yc), its top and bottom
         edges sloped at the bearing (lean -1 mirrors it, for Arabic)."""
         d = size or self.P["dot"]
-        s = d * math.tan(math.radians(CUT)) / 2 * lean
+        s = d * math.tan(math.radians(self.design.cut)) / 2 * lean
         xc = self.x(xc)
         a, b = xc - d / 2, xc + d / 2
         h = d * 0.5
@@ -242,8 +244,16 @@ class B:
         lean -1 cuts the top the Arabic way."""
         d = size or self.P["dot"]
         a, b = self.x(xc) - d / 2, self.x(xc) + d / 2
-        s = d * math.tan(math.radians(CUT)) / 2 * lean
+        s = d * math.tan(math.radians(self.design.cut)) / 2 * lean
         self.c += poly((a, foot), (b, foot), (b, foot + d + s), (a, foot + d - s))
+
+    def point_h(self, d: float) -> float:
+        """Height of a full point of width d: it holds as much ink as the nuqta."""
+        return d + d * math.tan(math.radians(self.design.cut)) / 2
+
+    def dot_y(self, d: float) -> float:
+        """Centre height at which a nuqta of size d stands on the baseline."""
+        return d * 0.5 + d * math.tan(math.radians(self.design.cut)) / 2
 
     def glyph(self, name: str, uni: Union[int, Sequence[int], None], adv: float,
               **kw: object) -> Glyph:

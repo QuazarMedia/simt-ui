@@ -2,7 +2,7 @@
 """Verify a Simt Font release tag, its documented versions and its binaries.
 
 The tag must name the project release in ``simt-font/NOTICE``, that statement
-must agree with ``VERSION`` in ``sources/build.py``, and an optional
+must agree with Simt Font's version in ``sources/families.py``, and an optional
 comparison proves that the released binaries and a fresh rebuild carry the
 same glyph order, metrics, names, class definitions and OpenType layout
 content. Compiled table order depends on the build interpreter, so the
@@ -11,10 +11,12 @@ here.
 """
 
 import argparse
+import importlib.util
 import io
 from pathlib import Path
 import re
 import sys
+from types import ModuleType
 
 MODULE = Path(__file__).resolve().parents[1]
 RELEASE_STATEMENT = re.compile(
@@ -22,8 +24,6 @@ RELEASE_STATEMENT = re.compile(
     r"([0-9]+\.[0-9]+)\.[ \t]*$",
     re.MULTILINE,
 )
-VERSION_STATEMENT = re.compile(r'^VERSION = "([0-9]+\.[0-9]+)"[ \t]*$', re.MULTILINE)
-STYLES = ("Light", "Regular", "Medium", "SemiBold", "Bold")
 OS2_FIELDS = (
     "sTypoAscender",
     "sTypoDescender",
@@ -57,13 +57,23 @@ def check(label, ok, detail=""):
     return ok
 
 
+def load_families(module_dir: Path) -> ModuleType:
+    """The family records of the module in `module_dir`, not of this one."""
+    path = module_dir / "sources" / "families.py"
+    spec = importlib.util.spec_from_file_location("release_families", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module    # where its dataclasses look themselves up
+    spec.loader.exec_module(module)
+    return module
+
+
 def documented_versions(module_dir):
     """Return (project release, font software version) or None on a failure."""
     notice = module_dir / "NOTICE"
-    source = module_dir / "sources" / "build.py"
+    source = module_dir / "sources" / "families.py"
     if not check("NOTICE present", notice.is_file(), str(notice)):
         return None
-    if not check("sources/build.py present", source.is_file(), str(source)):
+    if not check("sources/families.py present", source.is_file(), str(source)):
         return None
     statement = RELEASE_STATEMENT.search(notice.read_text())
     if not check(
@@ -72,14 +82,16 @@ def documented_versions(module_dir):
         "" if statement else "expected 'Project release <x.y.z> uses font software version <x.y>.'",
     ):
         return None
-    version = VERSION_STATEMENT.search(source.read_text())
-    if not check("sources/build.py declares VERSION", version is not None):
+    try:
+        version = load_families(module_dir).family("SimtFont").version
+    except Exception as error:  # noqa: BLE001 - report any record load failure
+        check("sources/families.py declares Simt Font's version", False, str(error))
         return None
     project, font = statement.group(1), statement.group(2)
     if not check(
-        "NOTICE font software version matches VERSION",
-        font == version.group(1),
-        f"NOTICE {font}, VERSION {version.group(1)}",
+        "NOTICE font software version matches the record",
+        font == version,
+        f"NOTICE {font}, families.py {version}",
     ):
         return None
     return project, font
@@ -206,33 +218,35 @@ def compare_fonts(released_root, rebuilt_root):
     except ImportError:
         check("fontTools is installed", False, "install simt-font/requirements.txt")
         return
-    for style in STYLES:
-        rebuilt = rebuilt_root / "ttf" / f"SimtFont-{style}.ttf"
-        if not check(f"rebuilt {style} TTF present", rebuilt.is_file(), str(rebuilt)):
-            continue
-        try:
-            rebuilt_signature = font_signature(rebuilt)
-        except Exception as error:  # noqa: BLE001 - report any font parse failure
-            check(f"rebuilt {style} TTF reads", False, str(error))
-            continue
-        for relative in (
-            Path("ttf") / f"SimtFont-{style}.ttf",
-            Path("webfonts") / f"SimtFont-{style}.woff",
-        ):
-            released = released_root / relative
-            if not check(f"{relative} present", released.is_file(), str(released)):
+    for family in load_families(MODULE).released_families():
+        for style in family.styles:
+            stem = f"{family.id}-{style}"
+            rebuilt = rebuilt_root / "ttf" / f"{stem}.ttf"
+            if not check(f"rebuilt {stem} TTF present", rebuilt.is_file(), str(rebuilt)):
                 continue
             try:
-                signature = font_signature(released)
+                rebuilt_signature = font_signature(rebuilt)
             except Exception as error:  # noqa: BLE001 - report any font parse failure
-                check(f"{relative} reads", False, str(error))
+                check(f"rebuilt {stem} TTF reads", False, str(error))
                 continue
-            differing = sorted(key for key in signature if signature[key] != rebuilt_signature[key])
-            check(
-                f"{relative} matches the rebuilt {style} font",
-                not differing,
-                ", ".join(differing),
-            )
+            for relative in (
+                Path("ttf") / f"{stem}.ttf",
+                Path("webfonts") / f"{stem}.woff",
+            ):
+                released = released_root / relative
+                if not check(f"{relative} present", released.is_file(), str(released)):
+                    continue
+                try:
+                    signature = font_signature(released)
+                except Exception as error:  # noqa: BLE001 - report any font parse failure
+                    check(f"{relative} reads", False, str(error))
+                    continue
+                differing = sorted(key for key in signature if signature[key] != rebuilt_signature[key])
+                check(
+                    f"{relative} matches the rebuilt {stem} font",
+                    not differing,
+                    ", ".join(differing),
+                )
 
 
 def main():

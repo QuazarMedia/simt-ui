@@ -1,0 +1,77 @@
+"""Behavior tests for the family records and the drawings a family replaces."""
+
+from pathlib import Path
+import sys
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "simt-font/sources"))
+
+import families
+
+try:
+    import arabic_build
+    import latin
+    import latin_lower
+    from latin_base import B
+except ImportError:
+    latin = None
+
+
+class FamilyRecordTests(unittest.TestCase):
+    def test_unknown_family_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "SimtDisplay"):
+            families.family("Nowhere")
+
+    def test_file_stems_and_sheets_do_not_collide(self):
+        records = families.FAMILIES.values()
+        self.assertEqual([record.id for record in records], list(families.FAMILIES))
+        self.assertEqual(len({record.name for record in records}), len(records))
+        self.assertEqual(len({record.sheet_prefix for record in records}), len(records))
+
+    def test_drawings_are_handed_their_family_s_design(self):
+        for record in families.FAMILIES.values():
+            for style in record.styles:
+                self.assertIs(record.params(style)["design"], record.design)
+
+
+@unittest.skipUnless(latin is not None, "the font requirements are needed to draw")
+class ReplacedDrawingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.params = families.family("SimtFont").params("Regular")
+
+    def drawn(self, own):
+        return {glyph.name: glyph for glyph in latin.build_latin(self.params, own)}
+
+    def test_a_replaced_letter_carries_into_its_accented_forms(self):
+        def wide_o(P):
+            b = B(P)
+            b.oval(300, 260, 300, 272)
+            return b.fit("o", 0x6F, "O", "O")
+
+        shared, own = self.drawn({}), self.drawn({"o": wide_o})
+        self.assertGreater(own["o"].adv, shared["o"].adv)
+        self.assertEqual(own["oacute"].adv, own["o"].adv)
+        self.assertGreater(own["oe"].adv, shared["oe"].adv)
+        self.assertEqual(own["n"].adv, shared["n"].adv)
+
+    def test_a_name_no_glyph_has_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "nosuchglyph"):
+            self.drawn({"nosuchglyph": latin_lower.g_o})
+
+    def test_a_drawing_must_return_the_glyph_it_replaces(self):
+        with self.assertRaisesRegex(ValueError, "the drawing for n made o"):
+            self.drawn({"n": latin_lower.g_o})
+
+    def test_arabic_drawings_are_replaced_by_name(self):
+        own = arabic_build.drawings({"meem_family": latin_lower.g_o})
+        self.assertIs(own.meem_family, latin_lower.g_o)
+        self.assertIs(own.waw_family, arabic_build.waw_family)
+        with self.assertRaisesRegex(ValueError, "no_such_family"):
+            arabic_build.drawings({"no_such_family": latin_lower.g_o})
+
+
+if __name__ == "__main__":
+    unittest.main()

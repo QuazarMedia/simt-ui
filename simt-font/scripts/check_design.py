@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Design invariants of Simt Font, read from the built fonts.
+"""Design invariants of the Simt families, read from the built fonts.
 
 These are the rules the drawing is made by, so a change that breaks one is a
 change to the design, not a detail:
@@ -21,14 +21,28 @@ change to the design, not a detail:
 - a joined ain's head closes on a counter;
 - alef and lam stand as tall as l, and under a hamza or madda at the capital
   height.
+
+The values a family draws differently are read from its record in
+`sources/families.py`. What only one family draws is checked by the module's
+own file, `family_checks/<module>.py`, run for each of the family's modules
+that has one. Such a file defines
+
+    def run(font_set: FontSet, check: Check) -> None
+
+where `font_set` holds the family's record and its built weights, and
+`check(label, ok, detail="")` reports one result. It may import this module's
+readers of the outlines (`runs`, `bounds`, `name_of`, `polylines` ...).
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import sys
 import unicodedata
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 import uharfbuzz as hb
@@ -40,21 +54,23 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.ttGlyphSet import _TTGlyphSet as GlyphSet
 
 MODULE = Path(__file__).resolve().parent.parent
+FAMILY_CHECKS = Path(__file__).resolve().parent / "family_checks"
 sys.path.insert(0, str(MODULE / "sources"))
 
 import build as font_build  # noqa: E402
 from clearance import spaced  # noqa: E402
-from latin_base import CAP, CUT, FIG, FIGW, OPS_ADV, OV, OVC, X  # noqa: E402
+from families import Family, add_family_option, chosen_families  # noqa: E402
+from latin_base import CAP, FIG, FIGW, OPS_ADV, OV, OVC  # noqa: E402
 from arabic_marks import DIGITW  # noqa: E402
 from latin_upper import CH, CW  # noqa: E402
 
 Point = tuple[float, float]
-STYLES = tuple(font_build.WEIGHTS)
 NIB_TOLERANCE = 3      # units a measured stem or bar may differ from the nib
 HAMZA_CLEARANCE = 75   # least gap between an Arabic hamza or madda and its letter
 HAMZA_OPENING = 10     # least opening of a small hamza's head
 KERNED_BESIDE = "TVWYALFPaeov"   # one letter or more of every kerning class with accents
 RING_OPENING = 34      # least height of the counter in a small tah or a wasla
+ANCHOR_ROUNDING = 1    # a letter is centred before and after its outline is merged: two roundings
 TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
 failures = []
 
@@ -64,6 +80,24 @@ def check(label: str, ok: bool, detail: str = "") -> None:
     print(f"  [{status}] {label}" + (f" — {detail}" if detail else ""))
     if not ok:
         failures.append(label)
+
+
+Check = Callable[..., None]
+
+
+@dataclass(frozen=True)
+class BuiltWeight:
+    path: Path
+    font: TTFont
+    glyphset: GlyphSet
+
+
+@dataclass(frozen=True)
+class FontSet:
+    """A family as built: what a family's own checks are handed."""
+
+    family: Family
+    weights: Mapping[str, BuiltWeight]   # by style; a missing font has none
 
 
 class ContourPen(BasePen):
@@ -131,8 +165,8 @@ def name_of(font: TTFont, ch: str) -> str:
 
 # ---------------------------------------------------------------- the nib
 
-def check_nib(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    P = font_build.WEIGHTS[style]
+def check_nib(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
+    P = family.weights[style]
     W, H = P["W"], P["H"]
 
     def measure(ch, value, axis, index):
@@ -175,14 +209,16 @@ def check_nib(font: TTFont, glyphset: GlyphSet, style: str) -> None:
            if v is None or abs(v - want) > NIB_TOLERANCE}
     check(f"{style} horizontals are one nib high", not off,
           ", ".join(f"{k} {v}" for k, v in off.items()) or f"{H} lowercase, {H * CH:.0f} capitals")
-    o_side = width("o", X / 2, 0)
+    o_side = width("o", family.design.x_height / 2, 0)
     check(f"{style} round sides are one nib wide", abs(o_side - W) <= NIB_TOLERANCE,
           f"o side {o_side:.0f}, stem {W}")
 
 
 # ---------------------------------------------------------------- heights
 
-def check_heights(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+def check_heights(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
+    x_height = family.design.x_height
+
     def ys(chars):
         out = {}
         for ch in chars:
@@ -191,14 +227,14 @@ def check_heights(font: TTFont, glyphset: GlyphSet, style: str) -> None:
         return out
 
     low = ys("ocesa")
-    bad = [f"{c} {v}" for c, v in low.items() if v[0] != -OV or (c != "a" and v[1] != X + OV)]
+    bad = [f"{c} {v}" for c, v in low.items() if v[0] != -OV or (c != "a" and v[1] != x_height + OV)]
     check(f"{style} round lowercase overshoot by {OV}", not bad, ", ".join(bad))
     caps = ys("OCGSQ")
     bad = [f"{c} {v}" for c, v in caps.items() if v[1] != CAP + OVC or (c != "Q" and v[0] != -OVC)]
     check(f"{style} round capitals overshoot by {OVC}", not bad, ", ".join(bad))
     flat = ys("xzvwHEIT")
     bad = [f"{c} {v}" for c, v in flat.items()
-           if v[0] != 0 or v[1] != (X if c in "xzvw" else CAP)]
+           if v[0] != 0 or v[1] != (x_height if c in "xzvw" else CAP)]
     check(f"{style} flat letters stand on the baseline and the zone", not bad, ", ".join(bad))
     figs = ys("0123456789")
     bad = [f"{c} {v}" for c, v in figs.items() if not (FIG <= v[1] <= FIG + OVC and -OVC <= v[0] <= 0)]
@@ -207,8 +243,8 @@ def check_heights(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 # ---------------------------------------------------------------- spacing
 
-def check_spacing(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    sp = font_build.WEIGHTS[style]["sp"]
+def check_spacing(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
+    sp = family.weights[style]["sp"]
     hmtx = font["hmtx"]
 
     def bearings(ch):
@@ -233,8 +269,8 @@ def check_spacing(font: TTFont, glyphset: GlyphSet, style: str) -> None:
     check(f"{style} capital sides take the capital bearings", not bad, ", ".join(bad))
 
 
-def check_tabular(font: TTFont, glyphset: GlyphSet, style: str) -> None:
-    sx = font_build.WEIGHTS[style]["sx"]
+def check_tabular(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
+    sx = family.weights[style]["sx"]
     hmtx = font["hmtx"]
     want = round(FIGW * sx)
     figs = {c: hmtx[name_of(font, c)][0] for c in "0123456789"}
@@ -255,19 +291,20 @@ def check_tabular(font: TTFont, glyphset: GlyphSet, style: str) -> None:
 
 # ---------------------------------------------------------------- legibility
 
-def check_distinct(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+def check_distinct(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
     glyf = font["glyf"]
 
     def ink_width(ch):
         x0, _, x1, _ = bounds(glyphset, name_of(font, ch))
         return x1 - x0
 
-    W = font_build.WEIGHTS[style]["W"]
+    W = family.weights[style]["W"]
     I_w, l_w, one_w = ink_width("I"), ink_width("l"), ink_width("1")
     check(f"{style} l has a foot I lacks", l_w > I_w + W / 2, f"l {l_w:.0f}, I {I_w:.0f}")
     check(f"{style} 1 has a flag I lacks", one_w > I_w + W, f"1 {one_w:.0f}, I {I_w:.0f}")
-    zero = glyf[name_of(font, "0")].numberOfContours
-    check(f"{style} zero carries the dot O lacks", zero == 3, f"{zero} contours")
+    if family.marked_zero:
+        zero = glyf[name_of(font, "0")].numberOfContours
+        check(f"{style} zero carries the dot O lacks", zero == 3, f"{zero} contours")
     check(f"{style} zero is narrower than O", ink_width("0") < ink_width("O") * 0.8,
           f"0 {ink_width('0'):.0f}, O {ink_width('O'):.0f}")
     hmtx = font["hmtx"]
@@ -289,13 +326,13 @@ def check_quotes(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           f"left {left}, right {right}")
 
 
-def check_points(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+def check_points(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
     """Every dot of punctuation stands on a level foot, its top cut at the
     bearing: rising to the right, and to the left in an Arabic mark. A mark
     that is turned keeps its dot upright, and the dot of a comma, which its
     tail runs into, shows its foot beside or under the tail."""
-    d = font_build.WEIGHTS[style]["dot"]
-    slope = math.tan(math.radians(CUT))
+    d = family.weights[style]["dot"]
+    slope = math.tan(math.radians(family.design.cut))
     count = {".": 1, ":": 2, "…": 3, ";": 1, "!": 1, "?": 1, "¡": 1, "¿": 1, "·": 1, "•": 1, "÷": 2,
              "؛": 1, "؟": 1, "٪": 2, "؉": 3}
     feet = {",": 1, ";": 1, "’": 1, "‘": 1, "”": 2, "“": 2, "‚": 1, "„": 2, "،": 1, "؛": 1, "٫": 1, "٬": 1}
@@ -349,8 +386,9 @@ def check_attached_anchors(font: TTFont, glyphset: GlyphSet, style: str) -> None
         glyph = glyf[cmap[ord(accented)]]
         origin = next(c.x for c in glyph.components if not c.glyphName.endswith("comb"))
         placed = [c.x - origin for c in glyph.components if c.glyphName.endswith("comb")]
-        if placed and anchors.get(cmap[ord(base)]) != placed[0]:
-            differ.append(f"{base} anchor {anchors.get(cmap[ord(base)])} not {placed[0]}")
+        anchor = anchors.get(cmap[ord(base)])
+        if placed and (anchor is None or abs(anchor - placed[0]) > ANCHOR_ROUNDING):
+            differ.append(f"{base} anchor {anchor} not {placed[0]}")
     check(f"{style} attached marks land where the composite has them", not differ, ", ".join(differ))
     gap = font_build.STACK_GAP
     floating = [f"{n} attaches at {y}, not its foot" for n, y in sorted(tops.items()) if n in latin and y != 0]
@@ -392,12 +430,12 @@ def check_advance_box(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           not bad, ", ".join(bad))
 
 
-def side_air(font: TTFont, glyphset: GlyphSet, ch: str, side: str) -> float:
+def side_air(font: TTFont, glyphset: GlyphSet, ch: str, side: str, x_height: int) -> float:
     """The air between a letter's body and its advance, at the height where
     a hanging stroke's letter has only its body: just under the f's and t's
     crossbar, mid x-height for the rest."""
     name = name_of(font, ch)
-    y = X - 40 if ch in "ft" else X / 2
+    y = x_height - 40 if ch in "ft" else x_height / 2
     ink = runs(glyphset, name, y)
     return ink[0][0] if side == "left" else font["hmtx"][name][0] - ink[-1][1]
 
@@ -466,18 +504,18 @@ def check_kerning(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> N
           ", ".join(close[:12]))
 
 
-def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> None:
+def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path, family: Family) -> None:
     """A hanging stroke opens no hole beside its letter's body, and as the
     kerning sets it, comes no closer to any neighbour than the round bearing."""
     bad = []
     for ch, body in HANGING_BODY.items():
         side = HANGING[ch]
-        hung, built = side_air(font, glyphset, ch, side), side_air(font, glyphset, body, side)
+        hung, built = (side_air(font, glyphset, c, side, family.design.x_height) for c in (ch, body))
         if abs(hung - built) > 3:
             bad.append(f"{ch} {hung:.0f} / {body} {built:.0f}")
     check(f"{style} a hanging stroke's letter is spaced by its body", not bad, ", ".join(bad))
 
-    clear = font_build.WEIGHTS[style]["sp"]["O"] - 4
+    clear = family.weights[style]["sp"]["O"] - 4
     hb_font = hb.Font(hb.Face(hb.Blob.from_file_path(str(path))))
     cmap = font.getBestCmap()
     neighbours = sorted({name for cp, name in cmap.items() if spaced(cp)
@@ -501,11 +539,11 @@ def check_hanging(font: TTFont, glyphset: GlyphSet, style: str, path: Path) -> N
 ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹"
 
 
-def check_arabic_digits(font: TTFont, glyphset: GlyphSet, style: str) -> None:
+def check_arabic_digits(font: TTFont, glyphset: GlyphSet, style: str, family: Family) -> None:
     """The Arabic-Indic and Persian digits share their own tabular advance, sit centred
     on it with room to spare on both sides, and stay apart from one another:
     ٢ and ٣ are told apart by their teeth, ٥, ٩ and ۵ keep a counter."""
-    sx = font_build.WEIGHTS[style]["sx"]
+    sx = family.weights[style]["sx"]
     hmtx, glyf = font["hmtx"], font["glyf"]
     want = round(DIGITW * sx)
     advances = {c: hmtx[name_of(font, c)][0] for c in ARABIC_DIGITS}
@@ -659,34 +697,49 @@ def check_arabic_marks(font: TTFont, glyphset: GlyphSet, style: str) -> None:
           ", ".join(off) or f"{tall:.0f}, {CAP}")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
-                        help="directory containing a SimtFont-<style>.ttf for every weight")
-    args = parser.parse_args()
-    print("Simt Font design check")
-    for style in STYLES:
-        path = args.font_dir / f"SimtFont-{style}.ttf"
+def check_weight(built: BuiltWeight, style: str, family: Family) -> None:
+    font, glyphset, path = built.font, built.glyphset, built.path
+    check_nib(font, glyphset, style, family)
+    check_heights(font, glyphset, style, family)
+    check_spacing(font, glyphset, style, family)
+    check_tabular(font, glyphset, style, family)
+    check_distinct(font, glyphset, style, family)
+    check_quotes(font, glyphset, style)
+    check_points(font, glyphset, style, family)
+    check_attached_anchors(font, glyphset, style)
+    check_advance_box(font, glyphset, style)
+    check_hanging(font, glyphset, style, path, family)
+    check_kerning(font, glyphset, style, path)
+    check_arabic_joins(font, glyphset, style)
+    check_arabic_marks(font, glyphset, style)
+    check_open_heads(glyphset, style)
+    check_arabic_digits(font, glyphset, style, family)
+
+
+def check_family(family: Family, font_dir: Path) -> None:
+    print(f"{family.name} design check")
+    weights = {}
+    for style in family.styles:
+        path = font_dir / f"{family.id}-{style}.ttf"
         if not path.is_file():
             check(f"{style} font present", False, str(path))
             continue
         font = TTFont(path)
-        glyphset = font.getGlyphSet()
-        check_nib(font, glyphset, style)
-        check_heights(font, glyphset, style)
-        check_spacing(font, glyphset, style)
-        check_tabular(font, glyphset, style)
-        check_distinct(font, glyphset, style)
-        check_quotes(font, glyphset, style)
-        check_points(font, glyphset, style)
-        check_attached_anchors(font, glyphset, style)
-        check_advance_box(font, glyphset, style)
-        check_hanging(font, glyphset, style, path)
-        check_kerning(font, glyphset, style, path)
-        check_arabic_joins(font, glyphset, style)
-        check_arabic_marks(font, glyphset, style)
-        check_open_heads(glyphset, style)
-        check_arabic_digits(font, glyphset, style)
+        weights[style] = BuiltWeight(path, font, font.getGlyphSet())
+        check_weight(weights[style], style, family)
+    for module in family.modules:
+        if (FAMILY_CHECKS / f"{module}.py").is_file():
+            importlib.import_module(f"family_checks.{module}").run(FontSet(family, weights), check)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    add_family_option(parser)
+    parser.add_argument("--font-dir", type=Path, default=MODULE / "fonts" / "ttf",
+                        help="directory containing a <family>-<style>.ttf for every weight")
+    args = parser.parse_args()
+    for family in chosen_families(args):
+        check_family(family, args.font_dir)
     if failures:
         raise SystemExit(f"{len(failures)} design check(s) failed")
     print("All design checks passed.")

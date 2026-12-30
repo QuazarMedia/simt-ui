@@ -11,48 +11,34 @@ Exit status is 0 only when every check passes.
 """
 
 import hashlib
-import re
 import struct
 import sys
 import zlib
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(MODULE / "sources"))
+from families import released_families
+from latin_base import LATIN_CORE_CODEPOINTS
 
-FAMILY = "Simt Font"
 AUTHOR = "Said Elimam"
 AUTHOR_URL = "https://saidelimam.com"
-# The version has one owner, sources/build.py: reading it here is what stops a
-# release that bumps the font but not the books from passing this check.
-_version_line = re.search(r'^VERSION = "([^"]+)"',
-                          (MODULE / "sources" / "build.py").read_text(), re.M)
-if not _version_line:
-    raise SystemExit('VERSION not found in sources/build.py: expected a line like VERSION = "1.100"')
-VERSION = _version_line.group(1)
 COPYRIGHT = (
     "Copyright 2026 The Simt Font Project Authors "
     "(https://github.com/QuazarMedia/simt-ui)"
 )
-EXPECTED_STYLE = {
-    "fonts/ttf/SimtFont-Light.ttf": ("Light", "SimtFont-Light"),
-    "fonts/ttf/SimtFont-Regular.ttf": ("Regular", "SimtFont-Regular"),
-    "fonts/ttf/SimtFont-Medium.ttf": ("Medium", "SimtFont-Medium"),
-    "fonts/ttf/SimtFont-SemiBold.ttf": ("SemiBold", "SimtFont-SemiBold"),
-    "fonts/ttf/SimtFont-Bold.ttf": ("Bold", "SimtFont-Bold"),
-    "fonts/webfonts/SimtFont-Light.woff": ("Light", "SimtFont-Light"),
-    "fonts/webfonts/SimtFont-Regular.woff": ("Regular", "SimtFont-Regular"),
-    "fonts/webfonts/SimtFont-Medium.woff": ("Medium", "SimtFont-Medium"),
-    "fonts/webfonts/SimtFont-SemiBold.woff": ("SemiBold", "SimtFont-SemiBold"),
-    "fonts/webfonts/SimtFont-Bold.woff": ("Bold", "SimtFont-Bold"),
+# Every committed font and the record it must agree with.
+EXPECTED = {
+    f"fonts/{folder}/{family.id}-{style}.{extension}": (family, style)
+    for family in released_families()
+    for folder, extension in (("ttf", "ttf"), ("webfonts", "woff"))
+    for style in family.styles
 }
 LICENSE_TEXT = (
     "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
     "This license is available with a FAQ at: https://openfontlicense.org"
 )
 LICENSE_URL = "https://openfontlicense.org"
-
-sys.path.insert(0, str(MODULE / "sources"))
-from latin_base import LATIN_CORE_CODEPOINTS
 
 failures = []
 
@@ -186,7 +172,8 @@ def main():
                 entries[rel.strip()] = digest
 
     print("Font binaries (SHA-256 + name table)")
-    for rel, (style, psname) in EXPECTED_STYLE.items():
+    for rel, (family, style) in EXPECTED.items():
+        psname = f"{family.id}-{style}"
         path = MODULE / rel
         if not path.is_file():
             check(rel, False, "missing")
@@ -222,12 +209,12 @@ def main():
             ),
         )
         check(f"{rel} U+0331 combining macron below", 0x0331 in codepoints)
-        family = names.get(16) or names.get(1)
-        check(f"{rel} family", family == FAMILY, f"got {family!r}")
+        got_family = names.get(16) or names.get(1)
+        check(f"{rel} family", got_family == family.name, f"got {got_family!r}")
         got_style = names.get(17) or names.get(2)
         check(f"{rel} style", got_style == style, f"got {got_style!r}")
         check(f"{rel} PS name", names.get(6) == psname, f"got {names.get(6)!r}")
-        check(f"{rel} version", names.get(5) == f"Version {VERSION}", f"got {names.get(5)!r}")
+        check(f"{rel} version", names.get(5) == f"Version {family.version}", f"got {names.get(5)!r}")
         check(f"{rel} copyright", names.get(0) == COPYRIGHT, f"got {names.get(0)!r}")
         check(f"{rel} manufacturer", names.get(8) == AUTHOR, f"got {names.get(8)!r}")
         check(f"{rel} designer", names.get(9) == AUTHOR, f"got {names.get(9)!r}")

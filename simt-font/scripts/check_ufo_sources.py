@@ -29,7 +29,7 @@ from export_ufo import (  # noqa: E402
     source_features,
     ufo_info,
 )
-import build as font_build  # noqa: E402
+from families import Family, add_family_option, chosen_families  # noqa: E402
 from outline import CU2QU_MAX_ERR  # noqa: E402
 
 DEFAULT_FONT_DIR = MODULE / "fonts" / "ttf"
@@ -44,34 +44,36 @@ def check(label, ok, detail=""):
         failures.append(label)
 
 
-def check_designspace(source_dir):
-    path = source_dir / "SimtFont.designspace"
-    check("SimtFont.designspace present", path.is_file())
+def check_designspace(family: Family, source_dir: Path) -> None:
+    filename = f"{family.id}.designspace"
+    path = source_dir / filename
+    check(f"{filename} present", path.is_file())
     if not path.is_file():
         return
     try:
         document = DesignSpaceDocument.fromfile(path)
     except Exception as error:  # noqa: BLE001 - report any source parse failure
-        check("SimtFont.designspace parses", False, str(error))
+        check(f"{filename} parses", False, str(error))
         return
 
-    check("SimtFont.designspace parses", True)
+    check(f"{filename} parses", True)
     check("designspace has one Weight axis", len(document.axes) == 1)
     if len(document.axes) == 1:
         axis = document.axes[0]
+        weights = [P["wght"] for P in family.weights.values()]
         check(
             "designspace Weight axis range",
             (axis.name, axis.tag, axis.minimum, axis.default, axis.maximum)
-            == ("Weight", "wght", 300, 400, 700),
+            == ("Weight", "wght", min(weights), 400, max(weights)),
         )
-    check("designspace has one master per weight", len(document.sources) == len(font_build.WEIGHTS))
-    for style, P in font_build.WEIGHTS.items():
+    check("designspace has one master per weight", len(document.sources) == len(family.weights))
+    for style, P in family.weights.items():
         matches = [source for source in document.sources if source.styleName == style]
         check(f"designspace {style} master", len(matches) == 1)
         if len(matches) != 1:
             continue
         source = matches[0]
-        expected_path = (source_dir / f"SimtFont-{style}.ufo").resolve()
+        expected_path = (source_dir / f"{family.id}-{style}.ufo").resolve()
         check(
             f"designspace {style} source path",
             source.path is not None and Path(source.path).resolve() == expected_path,
@@ -82,7 +84,7 @@ def check_designspace(source_dir):
         )
         check(
             f"designspace {style} family",
-            source.familyName == font_build.FAMILY,
+            source.familyName == family.name,
         )
 
 
@@ -104,9 +106,9 @@ def converted(ufo_glyph: GLIFGlyph, order: list[str]) -> TTGlyph:
     return pen.glyph()
 
 
-def check_font(style, font_dir, source_dir):
-    font_path = font_dir / f"SimtFont-{style}.ttf"
-    ufo_path = source_dir / f"SimtFont-{style}.ufo"
+def check_font(family: Family, style: str, font_dir: Path, source_dir: Path) -> None:
+    font_path = font_dir / f"{family.id}-{style}.ttf"
+    ufo_path = source_dir / f"{family.id}-{style}.ufo"
     check(f"{style} TTF present", font_path.is_file())
     check(f"{style} UFO present", ufo_path.is_dir())
     if not font_path.is_file() or not ufo_path.is_dir():
@@ -173,7 +175,7 @@ def check_font(style, font_dir, source_dir):
             ", ".join(metadata_mismatches),
         )
         features = reader.readFeatures()
-        check(f"{style} OpenType feature source", features == source_features(style))
+        check(f"{style} OpenType feature source", features == source_features(family, style))
         print(
             f"  [ok] {style} source summary — {len(order)} glyphs, "
             f"{len(font.getBestCmap())} codepoints"
@@ -186,14 +188,16 @@ def check_font(style, font_dir, source_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    add_family_option(parser)
     parser.add_argument("--font-dir", type=Path, default=DEFAULT_FONT_DIR)
     parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE_DIR)
     args = parser.parse_args()
 
-    print("Simt Font editable source check")
-    check_designspace(args.source_dir)
-    for style in font_build.WEIGHTS:
-        check_font(style, args.font_dir, args.source_dir)
+    for family in chosen_families(args):
+        print(f"{family.name} editable source check")
+        check_designspace(family, args.source_dir)
+        for style in family.styles:
+            check_font(family, style, args.font_dir, args.source_dir)
     print()
     if failures:
         print(f"FAILED: {len(failures)} check(s): " + "; ".join(failures))
