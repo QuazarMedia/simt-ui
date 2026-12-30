@@ -125,10 +125,10 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | DT01 | One family record drives the drawing, the build and the gates | sources | L | `simt-font/sources/families.py`, `simt-font/sources/geom.py`, `simt-font/sources/outline.py`, `scripts/test_font_families.py`, `simt-font/sources/latin_base.py`, `simt-font/sources/latin.py`, `simt-font/sources/latin_lower.py`, `simt-font/sources/latin_upper.py`, `simt-font/sources/latin_figures.py`, `simt-font/sources/latin_signs.py`, `simt-font/sources/latin_extended.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_build.py`, `simt-font/sources/arabic_extra.py`, `simt-font/sources/arabic_marks.py`, `simt-font/sources/display_latin.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_latin.py`, `simt-font/sources/text_arabic.py`, `simt-font/sources/build.py`, `simt-font/sources/build.sh`, `simt-font/sources/export_ufo.py`, `simt-font/scripts/check_design.py`, `simt-font/scripts/check_outlines.py`, `simt-font/scripts/check_shaping.py`, `simt-font/scripts/check_ufo_sources.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/check_release.py`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/package_google_fonts.py`, `simt-font/scripts/preview_sheets.py`, `scripts/test_check_release.py`, `scripts/test_google_fonts_workflow.py` | — | Complete | 0f044d10f5c4c5b058806195b5a126dd973153fd |
 | DT02 | Measure one font's shapes against another's | measure | S | `simt-font/scripts/measure_shapes.py`, `simt-font/scripts/reference_fonts.json`, `scripts/test_measure_shapes.py`, `simt-font/requirements.txt` | — | Complete | a2c5d95960baaa29bb791f61420c28435e0c8918 |
 | DT03 | A CDN entry publishes one named family | cdn | S | `design-site/fonts.json`, `design-site/src/site/font-cdn.js`, `design-site/scripts/font-cdn.test.js` | — | Complete | a34b9b2d9994f92454421840d4472ac8a48d219b |
-| DT04 | Simt Display, Latin | display-latin | L | `simt-font/sources/display_latin.py`, `simt-font/scripts/family_checks/display_latin.py` | DT01, DT02 | Queued | — |
-| DT05 | Simt Display, Arabic | display-arabic | M | `simt-font/sources/display_arabic.py`, `simt-font/scripts/family_checks/display_arabic.py` | DT01, DT02 | Queued | — |
-| DT06 | Simt Text, Latin | text-latin | L | `simt-font/sources/text_latin.py`, `simt-font/scripts/family_checks/text_latin.py` | DT01, DT02 | Queued | — |
-| DT07 | Simt Text, Arabic | text-arabic | L | `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py` | DT01, DT02 | Queued | — |
+| DT04 | Simt Display, Latin | display-latin | L | `simt-font/sources/display_latin.py`, `simt-font/scripts/family_checks/display_latin.py` | DT01, DT02 | In progress | — |
+| DT05 | Simt Display, Arabic | display-arabic | M | `simt-font/sources/display_arabic.py`, `simt-font/scripts/family_checks/display_arabic.py` | DT01, DT02 | In progress | — |
+| DT06 | Simt Text, Latin | text-latin | L | `simt-font/sources/text_latin.py`, `simt-font/scripts/family_checks/text_latin.py` | DT01, DT02 | In progress | — |
+| DT07 | Simt Text, Arabic | text-arabic | L | `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py` | DT01, DT02 | In progress | — |
 | DT08 | The two families fitted together, built and committed | sources | L | `simt-font/sources/families.py`, `simt-font/sources/display_latin.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_latin.py`, `simt-font/sources/text_arabic.py`, `simt-font/sources/ufo/`, `simt-font/fonts/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/preview_sheets.py` | DT03, DT04, DT05, DT06, DT07 | Queued | — |
 | DT09 | Release 0.9.0 prepared | release | M | `simt-font/README.md`, `simt-font/NOTICE`, `simt-font/scripts/check_release.py`, `scripts/test_check_release.py`, `.github/workflows/publish.yml`, `scripts/test_publish_workflow.py`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `NOTICE` | DT08 | Queued | — |
 | DT10 | The Font page presents the pair | site | L | `design-site/fonts.json`, `design-site/src/site/font-page.js`, `design-site/client/font.js`, `design-site/scripts/build.js`, `design-site/scripts/site.js`, `design-site/scripts/font-page.test.js`, `design-site/scripts/font-cdn.test.js`, `design-site/styles/sheets/font.less`, `design-site/styles/site/font.less`, `design-site/styles/site/responsive/font.less` | DT08 | Queued | — |
@@ -155,6 +155,8 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 
 **Verify.** `bash simt-font/sources/build.sh`, `bash simt-font/sources/build.sh --family SimtDisplay --out simt-font/build`, `bash simt-font/sources/build.sh --family SimtText --out simt-font/build`, `python3 simt-font/scripts/check-integrity.py`, `simt-font/.venv/bin/python -B -m unittest scripts/test_check_release.py scripts/test_google_fonts_workflow.py scripts/test_font_families.py`
 
+**Left for wave 1.** With the values alone and no shapes of their own, Simt Display fails 40 gate checks and Simt Text 9, all on single letters. DT04 to DT07 clear them. What came from code that all families share was fixed here: carons with a point that cut into their letter, accents set a unit or two off a metric line, and slivers left where two strokes merge.
+
 ### DT02 — Measure one font's shapes against another's
 
 **Accept.**
@@ -178,6 +180,8 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 **Verify.** `npm --prefix design-site run build`, `npm --prefix design-site run check`
 
 ### DT04 — Simt Display, Latin
+
+The opening of `o` and of meem is one shape, `B.orbit` in `latin_base.py`. It was committed first, on the branches of DT04 and DT05 alike, so neither slice draws a second one.
 
 **Accept.**
 
