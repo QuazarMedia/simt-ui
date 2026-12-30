@@ -129,13 +129,18 @@ def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None):
     b.stroke(p, w, profile=[(0.0, 1.0), (thins, 1.0), (1.0, b.design.tail_tip_pen)])
 
 
-def g_j(P, dotted=True, name="j", uni=0x6A):
+def _j_body(b, x):
+    """j's stem and tail, the stem centred on design x."""
+    xh = b.design.x_height
+    b.stem(x, xh - 60, xh + 6, top="cut")
+    horizon_tail(b, x, xh - 40, x - 190)
+
+
+def g_j(P, dotted=True, name="j", uni=0x6A, body=_j_body):
     b = B(P)
-    W = _wd(b)
     xl = 170
     x = b.design.x_height
-    b.stem(xl, x - 60, x + 6, top="cut")
-    horizon_tail(b, xl, x - 40, xl - 190)
+    body(b, xl)
     if dotted:
         b.dot(xl, x + 160)
     # The column (stem and dot) is spaced like the i, not from the tail's
@@ -143,7 +148,7 @@ def g_j(P, dotted=True, name="j", uni=0x6A):
     # its stem. The tail tucks under the letter before it instead, below the
     # baseline, where the clearance kerning keeps it off a descender.
     tail = bbox(b.c)[0]
-    column = min(bbox([c])[0] for c in b.c if bbox([c])[1] > 0)
+    column = b.x(xl) - (max(b.W, b.P["dot"]) if dotted else b.W) / 2
     return b.fit(name, uni, b.P["sp"]["S"] - (column - tail), "S")
 
 
@@ -162,21 +167,21 @@ def foot(b, x, y_top, x_end, y_end=None, top="cut"):
     b.stroke(p, end=("tilt", 10), profile=[(0.0, 1.0), (0.75, 1.0), (1.0, b.design.foot_tip_pen)])
 
 
-def g_l(P):
+def g_l(P, draw_foot=foot):
     b = B(P)
     xl = _wd(b) / 2
     b.stem(xl, 200, b.design.ascender + 6, top="cut")
-    foot(b, xl, 260, xl + b.design.l_foot_reach)
+    draw_foot(b, xl, 260, xl + b.design.l_foot_reach)
     return b.fit("l", 0x6C, "S", "T")
 
 
-def g_t(P):
+def g_t(P, draw_foot=foot, right="T"):
     b = B(P)
     xl = 120
     b.stem(xl, 200, 660, top="cut")
-    foot(b, xl, 260, xl + b.design.t_foot_reach)
+    draw_foot(b, xl, 260, xl + b.design.t_foot_reach)
     b.bar(xl - 118, xl + 172, b.design.x_height - b.H)
-    return b.fit("t", 0x74, "T", "T")
+    return b.fit("t", 0x74, "T", right)
 
 
 def g_f(P):
@@ -287,7 +292,10 @@ def g_g(P):
     return b.fit("g", 0x67, "O", "S")
 
 
-def g_a(P):
+def g_a(P, *, floor=150, join=None, thins=None):
+    """floor: how far right of the bowl's left side its floor is; join: the pen
+    where the bowl meets the stem, the record's `join_pen` unless given; thins:
+    how far along the bowl the pen starts to thin towards it."""
     b = B(P)
     W = _wd(b)
     H = b.H
@@ -303,11 +311,13 @@ def g_a(P):
     p.L((xs, 0))
     b.stroke(p, start=("tilt", 10))
     # the bowl: out of the stem along its top, round the left, back up thinly
-    p = b.spline([(xs, yt, 180), (xl + 150, yt, 180, 0.9), (xl, 145, -90), (xl + 150, yb, 0),
+    p = b.spline([(xs, yt, 180), (xl + 150, yt, 180, 0.9), (xl, 145, -90), (xl + floor, yb, 0),
                   (xs - W * 0.14, 125, 72)], 1.08)
     # a heavy pen thins only once it rises to the stem, or the counter's floor dips
-    thins = 0.92 if b.heft > 0.4 else 0.8
-    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0), (1.0, b.design.join_pen)])
+    if thins is None:
+        thins = 0.92 if b.heft > 0.4 else 0.8
+    b.stroke(p, profile=[(0.0, 0.92), (0.2, 1.0), (thins, 1.0),
+                        (1.0, b.design.join_pen if join is None else join)])
     return b.fit("a", 0x61, "O", "S")
 
 
@@ -334,29 +344,37 @@ def g_c(P):
     return b.fit("c", 0x63, "O", "T")
 
 
-def _angle_at_y(b, rx, ry, y):
-    """The angle (below the east point) at which the centre line of a bowl
-    `oval_arc(rx, x-height/2, rx, ry, ...)` passes through height y."""
+def _angle_at_y(b, rx, ry, y, slope=0.0):
+    """The angle (from the east point) at which the centre line of a bowl
+    `oval_arc(rx, x-height/2, rx, ry, ...)` crosses the line that stands at
+    height y under the bowl's centre and climbs `slope` degrees."""
     w, h = b.W, b.H
-    lo, hi = -60.0, 0.0
+    lean = math.tan(math.radians(slope))
+    lo, hi = -60.0, 60.0
     for _ in range(60):
         mid = (lo + hi) / 2
         p = oval_arc_path(b.x(rx), b.design.x_height / 2, b.x(rx) - w / 2, ry - h / 2, mid, mid + 1, ROUND_K)
-        lo, hi = (mid, hi) if p.start[1] < y else (lo, mid)
+        below = p.start[1] < y + (p.start[0] - b.x(rx)) * lean
+        lo, hi = (mid, hi) if below else (lo, mid)
     return (lo + hi) / 2
 
 
-def g_e(P):
+def g_e(P, *, slope=0, rise=12):
+    """slope: the bar's climb in degrees; rise: the bar's middle above half the
+    x-height."""
     b = B(P)
     rx = O_RX - 4
     H = b.H * 0.94
     mid = b.design.x_height / 2
-    yb = mid + 12 - H / 2
+    yb = mid + rise - H / 2
     # the bowl starts cut level with the bar's underside, so the right side
     # is one curve down to one corner, and the bar ends inside the stroke
-    a0 = _angle_at_y(b, rx, o_ry(b), yb)
-    b.oval_arc(rx, mid, rx, o_ry(b), a0, 318, start=("cut", 0), end=("tilt", -14))
-    b.bar(_wd(b) / 2, 2 * rx - _wd(b) / 2, yb, H)
+    a0 = _angle_at_y(b, rx, o_ry(b), yb, slope)
+    b.oval_arc(rx, mid, rx, o_ry(b), a0, 318, start=("cut", slope), end=("tilt", -14))
+    lean = math.tan(math.radians(slope))
+    left, right = b.x(_wd(b) / 2), b.x(2 * rx - _wd(b) / 2)
+    yl, yr = (yb + (x - b.x(rx)) * lean for x in (left, right))
+    b.c += poly((left, yl), (right, yr), (right, yr + H), (left, yl + H))
     return b.fit("e", 0x65, "O", "T")
 
 
@@ -423,19 +441,42 @@ def vee(b, xl, xr, xv, y_top, y_bot, w=None, flat=None, top_l=None, top_r=None,
         b.c += poly(ol_bot, or_bot, or_top, ir_top, crotch, il_top, ol_top)
 
 
-def g_v(P):
+def g_v(P, *, share=0.94, flat=0.55, taper=(1.0, 1.0)):
+    """share: the arms' pen against the stem; flat: the vertex against that
+    pen; taper: an arm's width at its top and at the vertex."""
     b = B(P)
-    vee(b, 0, 452, 226, b.design.x_height, 0)
+    w = b.W * share
+    vee(b, 0, 452, 226, b.design.x_height, 0, w, flat=w * flat, taper_l=taper, taper_r=taper)
     return b.fit("v", 0x76, "V", "V")
 
 
-def g_w(P):
+def g_w(P, *, share=0.9, flat=0.55, taper=(1.0, 1.0)):
+    """As `g_v`, twice."""
     b = B(P)
-    w = b.W * 0.9
+    w = b.W * share
     x = b.design.x_height
-    vee(b, 0, 352, 176, x, 0, w=w)
-    vee(b, 352, 704, 528, x, 0, w=w)
+    for left in (0, 352):
+        vee(b, left, left + 352, left + 176, x, 0, w, flat=w * flat,
+            taper_l=taper, taper_r=taper)
     return b.fit("w", 0x77, "V", "V")
+
+
+def y_right_arm(b, xr, xv, tip):
+    """y's right arm: from the top at xr straight on through xv on the baseline,
+    rounding into a horizon tail. tip: how far left of the turn it ends, how far
+    above the tail's floor, and its heading there."""
+    x = b.design.x_height
+    dx = (xv - xr) / x                 # x per unit of drop along the arm
+    yb = b.design.descender + b.H / 2
+    yk = -95                           # where the arm starts to round off
+    xk = xr + dx * (x - yk)
+    ang = math.degrees(math.atan2(-1, dx * b.sx))
+    p = b.path((xr, x)).L((xk, yk))
+    reach, lift, heading = tip
+    tail = b.spline([(xk, yk, ang), (xk - 120, yb, 180), (xk - reach, yb + lift, heading)], 1.0)
+    p.segs += tail.segs
+    p.cur = tail.cur
+    return p
 
 
 def g_y(P):
@@ -447,16 +488,7 @@ def g_y(P):
     # meet in a crotch, with no ledge of the left arm's foot showing
     edge = xv - b.across(math.degrees(math.atan2(x, b.x(xr - xv))), w)
     b.c += poly(*b.slant((xl, x), (edge, 0), w, bottom_edge=-1))
-    # right arm straight on past the baseline, rounding into a horizon tail
-    dx = (xv - xr) / x                 # x per unit of drop along the arm
-    yb = b.design.descender + b.H / 2
-    yk = -95                           # where the arm starts to round off
-    xk = xr + dx * (x - yk) + 0
-    ang = math.degrees(math.atan2(-1, dx * b.sx))
-    p = b.path((xr, x)).L((xk, yk))
-    tail = b.spline([(xk, yk, ang), (xk - 120, yb, 180), (xk - 230, yb + 12, 174)], 1.0)
-    p.segs += tail.segs
-    p.cur = tail.cur
+    p = y_right_arm(b, xr, xv, (230, 12, 174))
     b.stroke(p, w, start=("cut", 0), profile=[(0.0, 1.0), (0.7, 1.0), (1.0, b.design.tail_tip_pen)])
     return b.fit("y", 0x79, "V", "V")
 

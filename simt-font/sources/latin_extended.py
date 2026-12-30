@@ -109,8 +109,8 @@ def g_Lslash(P):
     return refit(g, sp["T"], sp["T"])
 
 
-def g_lslash(P):
-    g = g_l(P)
+def g_lslash(P, letter=g_l):
+    g = letter(P)
     _name(g, "lslash", 0x142)
     x0, _, _, _ = bbox(g.contours)
     xc = x0 + P["W"] / 2
