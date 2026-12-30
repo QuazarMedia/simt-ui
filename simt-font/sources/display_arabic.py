@@ -3,9 +3,10 @@
 `GLYPHS` maps the name of a shared drawing (`arabic_build.DRAWINGS`) to the
 one that stands in for it, with the same arguments and result.
 
-Meem alone opens. The rest answer what this family's values do to the shared
-shapes: bigger dots over the same teeth, a steeper cut on lam-alef's slanted
-alef, and horizontals much heavier than verticals in the small shapes.
+Meem alone opens, and the initial heh winds as Simt Text's does. The rest answer
+what this family's values do to the shared shapes: bigger dots over the same
+teeth, a steeper cut on lam-alef's slanted alef, and horizontals much heavier
+than verticals in the small shapes.
 """
 from __future__ import annotations
 
@@ -18,6 +19,7 @@ from arabic import (Forms, Params, beh_family, lam_alef, meem_family, noon_famil
                     yeh_family)
 from arabic_base import A
 from arabic_extra import arabic_signs
+from arabic_heh import heh_family
 from arabic_marks import arabic_digits, mark_glyphs
 from geom import bbox, poly, shift
 from latin_base import Glyph
@@ -40,6 +42,11 @@ WAW_TURN = 250
 WAW_TURN_FALL = 20
 # The nuqta of ٪ and ؉, against the Latin dot: the full size runs into the slash.
 SIGN_DOT = 0.9
+# The initial heh under this family's heavy horizontals. Less air under the eye
+# gives Bold's eye its height. An upright left side turns out of the dome without
+# rising past the crest, which in Bold left a lump beside it.
+HEH_AIR = 36
+HEH_LEAN = -90
 
 
 # ====================================================================== meem
@@ -142,6 +149,7 @@ GLYPHS: Mapping[str, Callable[..., object]] = {
     "noon_family": _roomy(noon_family),
     "yeh_family": _roomy(yeh_family),
     "waw_family": display_waw,
+    "heh_family": partial(heh_family, air=HEH_AIR, lean=HEH_LEAN),
     "lam_alef": partial(lam_alef, slant_top=_slant_top),
     "mark_glyphs": display_marks,
     # the first cup of ٢ and ٣ low enough to leave no sliver in the upright's cut
