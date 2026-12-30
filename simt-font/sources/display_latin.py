@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 
-from geom import KAPPA, Contour, bbox, contour_from_segments
+from geom import KAPPA, Contour, contour_from_segments
 import latin_extended
 import latin_lower
 import latin_upper
@@ -211,17 +211,8 @@ def g_t(P: Params) -> Glyph:
     return latin_lower.g_t(P, draw_foot=_foot, right=round(P["sp"]["T"] * FOOT_BEARING))
 
 
-def _bar_end(g: Glyph) -> float:
-    """Where the crossbar of t or f ends: the contour their drawing adds last."""
-    return bbox(g.contours[-1:])[2]
-
-
 def g_f(P: Params) -> Glyph:
-    """f, whose crossbar stands as far from the next letter as t's does: the
-    hook hangs over that letter by what is left."""
-    t, f = g_t(P), latin_lower.g_f(P)
-    left, _, right, _ = bbox(f.contours)
-    return refit(f, left, t.adv - _bar_end(t) + _bar_end(f) - right)
+    return latin_lower.spaced_as_t(g_t(P), latin_lower.g_f(P))
 
 
 def _j_body(b: B, x: float) -> None:

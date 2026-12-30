@@ -304,12 +304,12 @@ def g_bracketright(P):
     return g_bracket(P, "bracketright", 0x5D, True)
 
 
-def g_brace(P, name="braceleft", uni=0x7B, flip=False):
+def g_brace(P, name="braceleft", uni=0x7B, flip=False, r=70):
+    """r: the radius of its corners, before the weight's width."""
     b = B(P)
     H = b.H
     mid = (b.design.ascender + FOOT) / 2
     xr, xm, xl = 230, 120, 0
-    r = 70
     top, bot = b.design.ascender - H / 2, FOOT + H / 2
     for sgn, end in ((1, top), (-1, bot)):
         p = b.path((xr, end)).L((xm + r, end))
