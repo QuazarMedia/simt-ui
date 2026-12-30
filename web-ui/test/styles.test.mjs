@@ -101,6 +101,8 @@ test("styles.css makes the shared footer responsive without losing navigation ta
   assert.match(css, /\.site-footer__nav\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\);/s);
   assert.match(css, /\.site-footer__nav a\s*\{[^}]*min-height:\s*var\(--target-min, 44px\);/s);
   assert.match(css, /\.site-footer__language a\s*\{[^}]*min-height:\s*var\(--target-min, 44px\);[^}]*text-decoration:\s*underline;/s);
+  assert.match(css, /\.site-footer__language\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*center;[^}]*gap:\s*var\(--space-2, 8px\);/s);
+  assert.match(css, /\.site-footer__language a:focus-visible\s*\{\s*outline-offset:\s*2px;/s);
   assert.match(css, /\.site-footer--stacked-brand \.brand__product\s*\{/);
   assert.match(css, /@media \(width < 820px\)\s*\{\s*\.site-footer__top\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
   assert.match(css, /@media \(width < 600px\)\s*\{\s*\.site-footer__nav\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/s);
