@@ -1,0 +1,28 @@
+{
+  "latin": [
+    {"name": "Helvetica Neue", "file": "/System/Library/Fonts/HelveticaNeue.ttc"},
+    {"name": "Avenir Next", "file": "/System/Library/Fonts/Avenir Next.ttc"},
+    {"name": "Avenir", "file": "/System/Library/Fonts/Avenir.ttc"},
+    {"name": "Futura", "file": "/System/Library/Fonts/Supplemental/Futura.ttc"},
+    {"name": "Gill Sans", "file": "/System/Library/Fonts/Supplemental/GillSans.ttc"},
+    {"name": "DIN Alternate", "file": "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"},
+    {"name": "Verdana", "file": "/System/Library/Fonts/Supplemental/Verdana.ttf"},
+    {"name": "Trebuchet MS", "file": "/System/Library/Fonts/Supplemental/Trebuchet MS.ttf"},
+    {"name": "Arial", "file": "/System/Library/Fonts/Supplemental/Arial.ttf"},
+    {"name": "Space Grotesk", "file": "design-site/static/fonts/space-grotesk-latin-wght-normal.woff2"},
+    {"name": "Source Sans 3", "file": "design-site/static/fonts/source-sans-3-latin-wght-normal.woff2"},
+    {"name": "El Messiri", "file": "design-site/static/fonts/el-messiri-latin-400-normal.woff2"},
+    {"name": "El Messiri", "file": "design-site/static/fonts/el-messiri-latin-600-normal.woff2"}
+  ],
+  "arabic": [
+    {"name": "Geeza Pro", "file": "/System/Library/Fonts/GeezaPro.ttc"},
+    {"name": "SF Arabic", "file": "/System/Library/Fonts/SFArabic.ttf"},
+    {"name": "Damascus", "file": "/System/Library/Fonts/Supplemental/Damascus.ttc"},
+    {"name": "Baghdad", "file": "/System/Library/Fonts/Supplemental/Baghdad.ttc"},
+    {"name": "KufiStandardGK", "file": "/System/Library/Fonts/Supplemental/KufiStandardGK.ttc"},
+    {"name": "Diwan Kufi", "file": "/System/Library/Fonts/Supplemental/Diwan Kufi.ttc"},
+    {"name": "Arial", "file": "/System/Library/Fonts/Supplemental/Arial.ttf"},
+    {"name": "El Messiri", "file": "design-site/static/fonts/el-messiri-arabic-400-normal.woff2"},
+    {"name": "El Messiri", "file": "design-site/static/fonts/el-messiri-arabic-600-normal.woff2"}
+  ]
+}
