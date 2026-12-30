@@ -5,7 +5,8 @@
       "packageDirectory": "../simt-font",
       "webfonts": "fonts/webfonts",
       "license": "OFL.txt",
-      "desktop": "fonts/ttf"
+      "desktop": "fonts/ttf",
+      "family": "Simt Font"
     }
   ]
 }
