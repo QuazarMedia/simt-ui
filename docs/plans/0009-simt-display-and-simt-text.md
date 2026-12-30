@@ -108,6 +108,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | **1: drawings** | DT04, DT05, DT07 |
 | **1b: the last drawing** | DT06 |
 | **1c: the owner's comments** | DT17, DT18 |
+| **1d: one letter that misreads** | DT19 |
 | **2: the pair** | DT08 |
 | **3: release, page and rules** | DT09, DT10, DT11 |
 | **4: in use** | DT12, DT13, DT14 |
@@ -117,6 +118,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 - **DT06 lands after DT04** because it draws with the parameters that DT04 adds to `latin.py` and `latin_lower.py`, and adds its own to the same files.
 - **Wave 1 ends with the owner.** The proof sheets of both families go to the owner before DT08 starts, because the drawings are a matter of taste that no gate settles.
 - **Wave 1c is what the owner asked for on those sheets.** DT17 and DT18 share no file, so they run together. The Arabic score of a family counts the letters of both, so it is measured again once both have landed.
+- **DT19 follows DT18** because both change `arabic.py`. It was found while DT08 was reviewed, and it lands before DT08 so that the font files are committed once.
 - **DT08 is alone** because one TTF holds the Latin and the Arabic of a family, so the drawings meet in the same binaries. It waits for DT03 because the CDN would otherwise publish the new faces as part of Simt Font.
 - **Wave 3 waits for DT08** because a release, a page and an edition must not name a font that has no files yet. Its three slices share no file.
 - **DT12 is last** because it changes `design-site/scripts/build.js` and the style sheets after DT10 does, and it is set in the fonts DT11 names. It also carries the final checks of this repository. DT13 and DT14 share its wave because they are in other repositories and need only the files and checksums of DT09.
@@ -135,7 +137,8 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | DT07 | Simt Text, Arabic | text-arabic | L | `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/families.py` | DT01, DT02 | Complete | 9e9cef5430bc12420a170c928f8c691261da8a19 |
 | DT17 | Simt Display takes the winding initial heh | heh | S | `simt-font/sources/arabic_heh.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/arabic_heh.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py` | DT05, DT07 | Complete | 204a74930a36ac9dda0e6838053a4a16221cc3fa |
 | DT18 | The hamza on a letter at a size that reads | hamza | M | `simt-font/sources/families.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_marks.py`, `simt-font/scripts/check_design.py`, `scripts/test_font_families.py` | DT05, DT07 | Complete | 8c3f177e6b063279d59254c09e731f4b91232e39 |
-| DT08 | The two families fitted together, built and committed | sources | L | `simt-font/sources/families.py`, `simt-font/sources/build.sh`, `simt-font/sources/ufo/`, `simt-font/fonts/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/check_release.py`, `scripts/test_font_families.py` | DT03, DT04, DT05, DT06, DT07, DT17, DT18 | Queued | — |
+| DT19 | The stem of zah stands clear of its dot | zah | M | `simt-font/sources/arabic_loops.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_build.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/arabic_zah.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py` | DT17, DT18 | Queued | — |
+| DT08 | The two families fitted together, built and committed | sources | L | `simt-font/sources/families.py`, `simt-font/sources/build.sh`, `simt-font/sources/ufo/`, `simt-font/fonts/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/check_release.py`, `scripts/test_font_families.py` | DT03, DT04, DT05, DT06, DT07, DT17, DT18, DT19 | In progress | — |
 | DT09 | Release 0.9.0 prepared | release | M | `simt-font/README.md`, `simt-font/NOTICE`, `simt-font/scripts/check_release.py`, `scripts/test_check_release.py`, `.github/workflows/publish.yml`, `scripts/test_publish_workflow.py`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `NOTICE` | DT08 | Queued | — |
 | DT10 | The Font page presents the pair | site | L | `design-site/fonts.json`, `design-site/src/site/font-page.js`, `design-site/client/font.js`, `design-site/scripts/build.js`, `design-site/scripts/site.js`, `design-site/scripts/font-page.test.js`, `design-site/scripts/font-cdn.test.js`, `design-site/styles/sheets/font.less`, `design-site/styles/site/font.less`, `design-site/styles/site/responsive/font.less` | DT08 | Queued | — |
 | DT11 | SIMT Design names the pair | spec | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | DT08 | Queued | — |
@@ -282,6 +285,30 @@ The owner found the hamza of letters such as ك and ئ far too small, and the me
 **Files.** As in the tracker.
 
 **Verify.** `bash simt-font/sources/build.sh --family SimtDisplay --out simt-font/build`, `bash simt-font/sources/build.sh --family SimtText --out simt-font/build`, `simt-font/.venv/bin/python -B -m unittest scripts/test_font_families.py`
+
+### DT19 — The stem of zah stands clear of its dot
+
+The dot of ظ stands right beside its stem. Where it reaches as high, the two look like the pair of ة, and احفظ reads as احفة. How far the stem ends above the dot, in units (the alef is 756 high):
+
+| Font | Regular | Medium | SemiBold | Bold |
+| --- | --- | --- | --- | --- |
+| Simt Display | -14 | — | -70 | -102 |
+| Simt Text | +60 | +47 | +34 | +19 |
+| Simt Font | +38 | +19 | -4 | -23 |
+
+In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 units here.
+
+**Accept.**
+
+- In both new families, every weight and all four forms, the stem of ظ ends at least 60 units above its dot, and the stem of ط stands as high.
+- The loop keeps its counter open and its colour, the dot keeps clear of the loop and the stem, and ط and ظ still belong to ص and ض.
+- احفظ, حظ, لحظة and المحافظة are told from حفة and حة at a glance: at 14 and 16 px in Simt Text and at 24 and 48 px in Simt Display.
+- A check of both families reads this from the built fonts, and fails on the fonts of wave 1c.
+- The Arabic of both families keeps its originality limits. Simt Font does not change.
+
+**Files.** As in the tracker. The loop letters move out of `arabic.py`, which is at 797 of 800 lines, into a module of their own.
+
+**Verify.** `simt-font/sources/build.py`, `check_outlines.py`, `check_design.py`, `check_shaping.py` and `measure_shapes.py` for both families; a rebuild of Simt Font against the committed files.
 
 ### DT08 — The two families fitted together, built and committed
 
