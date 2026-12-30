@@ -107,6 +107,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | **0: foundation** | DT01, DT02, DT03 |
 | **1: drawings** | DT04, DT05, DT07 |
 | **1b: the last drawing** | DT06 |
+| **1c: the owner's comments** | DT17, DT18 |
 | **2: the pair** | DT08 |
 | **3: release, page and rules** | DT09, DT10, DT11 |
 | **4: in use** | DT12, DT13, DT14 |
@@ -115,6 +116,7 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 - **Wave 1 waits for DT01 and DT02** because every drawing is written in the family record and accepted by the measurement. Each drawing has its own module and its own checks. Where a family needs a shared drawing with one value changed, the shared function takes that value as a parameter whose default leaves Simt Font as it is, so no family copies a function. DT04, DT05 and DT07 change different shared files.
 - **DT06 lands after DT04** because it draws with the parameters that DT04 adds to `latin.py` and `latin_lower.py`, and adds its own to the same files.
 - **Wave 1 ends with the owner.** The proof sheets of both families go to the owner before DT08 starts, because the drawings are a matter of taste that no gate settles.
+- **Wave 1c is what the owner asked for on those sheets.** DT17 and DT18 share no file, so they run together. The Arabic score of a family counts the letters of both, so it is measured again once both have landed.
 - **DT08 is alone** because one TTF holds the Latin and the Arabic of a family, so the drawings meet in the same binaries. It waits for DT03 because the CDN would otherwise publish the new faces as part of Simt Font.
 - **Wave 3 waits for DT08** because a release, a page and an edition must not name a font that has no files yet. Its three slices share no file.
 - **DT12 is last** because it changes `design-site/scripts/build.js` and the style sheets after DT10 does, and it is set in the fonts DT11 names. It also carries the final checks of this repository. DT13 and DT14 share its wave because they are in other repositories and need only the files and checksums of DT09.
@@ -131,7 +133,9 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | DT05 | Simt Display, Arabic | display-arabic | M | `simt-font/sources/display_arabic.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_marks.py` | DT01, DT02 | Complete | b69094b49812237dea1491a0888e065db7ed050e |
 | DT06 | Simt Text, Latin | text-latin | L | `simt-font/sources/text_latin.py`, `simt-font/scripts/family_checks/text_latin.py`, `simt-font/sources/latin.py`, `simt-font/sources/latin_lower.py`, `simt-font/sources/latin_signs.py`, `simt-font/sources/display_latin.py` | DT01, DT02, DT04 | Complete | 688f646387826674be3211aae6ba25ec1b0d25d6 |
 | DT07 | Simt Text, Arabic | text-arabic | L | `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/families.py` | DT01, DT02 | Complete | 9e9cef5430bc12420a170c928f8c691261da8a19 |
-| DT08 | The two families fitted together, built and committed | sources | L | `simt-font/sources/families.py`, `simt-font/sources/display_latin.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_latin.py`, `simt-font/sources/text_arabic.py`, `simt-font/sources/ufo/`, `simt-font/fonts/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/preview_sheets.py` | DT03, DT04, DT05, DT06, DT07 | Queued | — |
+| DT17 | Simt Display takes the winding initial heh | heh | S | `simt-font/sources/arabic_heh.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/arabic_heh.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py` | DT05, DT07 | Queued | — |
+| DT18 | The hamza on a letter at a size that reads | hamza | M | `simt-font/sources/families.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_marks.py`, `simt-font/scripts/check_design.py`, `scripts/test_font_families.py` | DT05, DT07 | Queued | — |
+| DT08 | The two families fitted together, built and committed | sources | L | `simt-font/sources/families.py`, `simt-font/sources/display_latin.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_latin.py`, `simt-font/sources/text_arabic.py`, `simt-font/sources/ufo/`, `simt-font/fonts/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `simt-font/scripts/embed_specimen.py`, `simt-font/scripts/preview_sheets.py` | DT03, DT04, DT05, DT06, DT07, DT17, DT18 | Queued | — |
 | DT09 | Release 0.9.0 prepared | release | M | `simt-font/README.md`, `simt-font/NOTICE`, `simt-font/scripts/check_release.py`, `scripts/test_check_release.py`, `.github/workflows/publish.yml`, `scripts/test_publish_workflow.py`, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `NOTICE` | DT08 | Queued | — |
 | DT10 | The Font page presents the pair | site | L | `design-site/fonts.json`, `design-site/src/site/font-page.js`, `design-site/client/font.js`, `design-site/scripts/build.js`, `design-site/scripts/site.js`, `design-site/scripts/font-page.test.js`, `design-site/scripts/font-cdn.test.js`, `design-site/styles/sheets/font.less`, `design-site/styles/site/font.less`, `design-site/styles/site/responsive/font.less` | DT08 | Queued | — |
 | DT11 | SIMT Design names the pair | spec | S | `design-spec/versions/2.5.0/tokens.js`, `design-spec/versions/2.5.0/specification.js`, `design-spec/tests/release.test.js`, `design-site/scripts/site-features.test.js`, `design-site/scripts/spec-pages.test.js` | DT08 | Queued | — |
@@ -203,7 +207,7 @@ The opening of `o` and of meem is one shape, `B.orbit` in `latin_base.py`. It wa
 **Accept.**
 
 - The Arabic of Simt Display is drawn from its *Starting values* in Regular, SemiBold and Bold: cuts at the mirrored 30°, and horizontals heavier than verticals.
-- Only meem opens, in all four forms, at the upper left. Waw, feh, qaf, heh, sad and tah stay closed, and so do the forms of the Urdu and Persian letters built on them.
+- Only meem opens, in all four forms, at the upper left. Waw, feh, qaf, heh, sad and tah stay closed, and so do the forms of the Urdu and Persian letters built on them. DT17 gives the initial heh its later shape.
 - The opening clears the join, the dots of its neighbours and the harakat over it, as shaped by HarfBuzz.
 - `family_checks/display_arabic.py` checks which letters open, on which side, how wide, and that every other loop is closed.
 - The Arabic limit holds in every weight, and سمت, موقف, القمر, محمد and مهمة have been looked at from 24 to 96 px.
@@ -240,6 +244,44 @@ The opening of `o` and of meem is one shape, `B.orbit` in `latin_base.py`. It wa
 **Files.** As in the tracker.
 
 **Verify.** `bash simt-font/sources/build.sh --family SimtText --out simt-font/build`, then `simt-font/.venv/bin/python simt-font/scripts/measure_shapes.py simt-font/build/ttf/SimtText-Regular.ttf --glyphs arabic --references simt-font/scripts/reference_fonts.json` for each weight, and the same script with `--pair uni0647.init:zero`
+
+### DT17 — Simt Display takes the winding initial heh
+
+The owner asked for this on the proof sheets: a heading with هو still showed the split ring that reads as a barred zero, over text with the new shape.
+
+**Accept.**
+
+- The initial heh of Simt Display is the one winding stroke of Simt Text, drawn by one shared function in the pen, contrast and cut of each family. Neither family module holds a copy.
+- Simt Text does not change, and in Simt Display only the initial heh does.
+- The heh limits against the zero and against ھ hold in both families and in every weight, checked by one shared check. The check that every loop but meem is closed, and the limit of originality for Arabic, still hold.
+- هو, هدفه, هذه, الهدف and مهمة have been looked at from 24 to 96 px in every weight of Simt Display, over the same words in Simt Text.
+
+**Files.** As in the tracker.
+
+**Verify.** `bash simt-font/sources/build.sh --family SimtDisplay --out simt-font/build`, then `simt-font/.venv/bin/python simt-font/scripts/measure_shapes.py simt-font/build/ttf/SimtDisplay-Regular.ttf --glyphs arabic --references simt-font/scripts/reference_fonts.json` for each weight, and the same script with `--pair uni0647.init:zero`
+
+### DT18 — The hamza on a letter at a size that reads
+
+The owner found the hamza of letters such as ك and ئ far too small, and the measurement agrees. Height of the mark over the alef of its own font, in Regular:
+
+| Letter | Simt Font | Simt Display | Simt Text | Geeza Pro, SF Arabic, Damascus, Baghdad |
+| --- | --- | --- | --- | --- |
+| ك | 17% | 18% | 16% | 31 to 38% |
+| ئ alone and at the end | 20% | 20% | 19% | 27 to 32% |
+| أ إ ؤ, and ئ joined on | 21% | 21 to 22% | 20% | 27 to 32% |
+
+**Accept.**
+
+- In both new families and every weight the mark of ك is at least 28% of the alef, and the hamza of ئ, ؤ, أ and إ at least 25%, lam-alef and the combining hamzas included. The other faces give the size only: the shape stays the hamza of Simt Font, or a better one of our own.
+- The size comes from the family record. Simt Font's value leaves its ten binaries as they are.
+- A larger hamza still clears its letter, keeps its head open, and stays off the letters, dots and harakat beside it. The ink of أ stays under the typographic ascender of 980.
+- `check_design.py` holds every hamza on a letter to the size its family's record asks for.
+- The limit of originality for Arabic and the line-length limit of Simt Text hold in every weight.
+- كتابك, ملك, شاطئ, هادئ, بيئة, أسئلة, شؤون, لؤلؤ, إلى and الأمام have been looked at in Simt Text at 12, 14 and 16 px on a screen at one and at two pixels per point, and in Simt Display from 24 to 96 px.
+
+**Files.** As in the tracker.
+
+**Verify.** `bash simt-font/sources/build.sh --family SimtDisplay --out simt-font/build`, `bash simt-font/sources/build.sh --family SimtText --out simt-font/build`, `simt-font/.venv/bin/python -B -m unittest scripts/test_font_families.py`
 
 ### DT08 — The two families fitted together, built and committed
 
