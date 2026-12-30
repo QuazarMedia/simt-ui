@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="asterisk" format="2">
+  <advance width="359"/>
+  <unicode hex="002A"/>
+  <outline>
+    <contour>
+      <point x="131" y="407" type="line"/>
+      <point x="150" y="433"/>
+      <point x="164" y="462"/>
+      <point x="180" y="490" type="curve"/>
+      <point x="196" y="462"/>
+      <point x="210" y="433"/>
+      <point x="229" y="407" type="curve"/>
+      <point x="310" y="446" type="line"/>
+      <point x="287" y="478"/>
+      <point x="257" y="505"/>
+      <point x="231" y="535" type="curve"/>
+      <point x="268" y="543"/>
+      <point x="306" y="549"/>
+      <point x="342" y="561" type="curve"/>
+      <point x="307" y="633" type="line"/>
+      <point x="275" y="623"/>
+      <point x="246" y="608"/>
+      <point x="216" y="594" type="curve"/>
+      <point x="220" y="630"/>
+      <point x="227" y="664"/>
+      <point x="227" y="700" type="curve"/>
+      <point x="132" y="700" type="line"/>
+      <point x="132" y="664"/>
+      <point x="140" y="630"/>
+      <point x="144" y="594" type="curve"/>
+      <point x="114" y="608"/>
+      <point x="84" y="623"/>
+      <point x="52" y="633" type="curve"/>
+      <point x="17" y="561" type="line"/>
+      <point x="53" y="549"/>
+      <point x="91" y="543"/>
+      <point x="128" y="535" type="curve"/>
+      <point x="102" y="505"/>
+      <point x="72" y="478"/>
+      <point x="49" y="446" type="curve"/>
+    </contour>
+  </outline>
+</glyph>

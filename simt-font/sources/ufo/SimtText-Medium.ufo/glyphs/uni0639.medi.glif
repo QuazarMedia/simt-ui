@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="uni0639.medi" format="2">
+  <advance width="721"/>
+  <outline>
+    <contour>
+      <point x="-6" y="0" type="line"/>
+      <point x="727" y="0" type="line"/>
+      <point x="727" y="89" type="line"/>
+      <point x="525" y="89" type="line"/>
+      <point x="650" y="448" type="line"/>
+      <point x="608" y="507" type="line"/>
+      <point x="139" y="507" type="line"/>
+      <point x="97" y="448" type="line"/>
+      <point x="222" y="89" type="line"/>
+      <point x="-6" y="89" type="line"/>
+    </contour>
+    <contour>
+      <point x="316" y="89" type="line"/>
+      <point x="202" y="418" type="line"/>
+      <point x="545" y="418" type="line"/>
+      <point x="431" y="89" type="line"/>
+    </contour>
+  </outline>
+</glyph>

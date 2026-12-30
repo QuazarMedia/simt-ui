@@ -18,7 +18,7 @@ from pathlib import Path
 
 MODULE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MODULE / "sources"))
-from families import released_families
+from families import FAMILIES
 from latin_base import LATIN_CORE_CODEPOINTS
 
 AUTHOR = "Said Elimam"
@@ -30,7 +30,7 @@ COPYRIGHT = (
 # Every committed font and the record it must agree with.
 EXPECTED = {
     f"fonts/{folder}/{family.id}-{style}.{extension}": (family, style)
-    for family in released_families()
+    for family in FAMILIES.values()
     for folder, extension in (("ttf", "ttf"), ("webfonts", "woff"))
     for style in family.styles
 }

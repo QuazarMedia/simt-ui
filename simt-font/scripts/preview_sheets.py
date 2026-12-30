@@ -6,7 +6,9 @@
 Writes for each family a character-set overview for each weight, the matched
 Latin and Arabic hero the README shows and the Arabic joining-forms sheet,
 and for each family but Simt Font a sheet of running text set in both, Simt
-Font above. Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
+Font above. It also writes one sheet of the pair, Simt Display over Simt Text.
+The pair sheet needs both of them chosen, as they are without --family.
+Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
 text is shaped by the browser exactly as a reader sees it.
 """
 
@@ -29,6 +31,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 REFERENCE = family_record("SimtFont")
 REFERENCE_DIR = ROOT / "fonts" / "ttf"
 RUNNING_SIZES = (12, 14, 16, 22)
+# The families made to be set together, and the sizes their sheet shows them at.
+HEADING, BODY = family_record("SimtDisplay"), family_record("SimtText")
+PAIR_SIZES = ((48, 17), (24, 14))
 
 CSS = """
 body{margin:0;background:#EEF1F5;color:#15233F;width:1600px}
@@ -50,6 +55,8 @@ body{margin:0;background:#EEF1F5;color:#15233F;width:1600px}
 .run{display:grid;grid-template-columns:1fr 1fr;column-gap:56px;line-height:1.5;border-top:1px solid #C9D2DE}
 .run .h{grid-column:1/-1;font:500 15px -apple-system,'Helvetica Neue',sans-serif;color:#56657D;margin-top:10px}
 .run p{margin:6px 0 10px}
+.run h2{margin:6px 0 0;line-height:1.3}
+.run .wide{grid-column:1/-1;font-size:34px}
 """
 
 LATIN = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>"
@@ -60,7 +67,9 @@ ARABIC = ("ا أ إ آ ء ب ت ث پ ج ح خ چ د ذ ر ز ژ س ش ص ض ط 
           "لا لأ لإ لآ لٱ · بَ بِ بُ بّ بْ بً بٍ بٌ · ٠١٢٣٤٥٦٧٨٩ · ، ؛ ؟")
 TEXT_LA = ("A bearing is the angle a traveller holds against north. Simt draws every terminal on one "
            "bearing, so Latin leans the way it is read, and its Arabic answers from the other side.")
+HEADING_LA, HEADING_AR = "Hold the bearing", "احفظ السمت"
 TEXT_AR = "السمت هو الاتجاه الذي يسلكه المسافر نحو هدفه، كالبوصلة التي تشير دائماً إلى الشمال. والخط الذي يحفظ وجهته يبقى واضحاً مهما طال الطريق."
+MIXED = ((f"{HEADING.name} and {BODY.name} ", "سمت الطريق"), (" hold one bearing, 2026 ", "٢٠٢٦"))
 
 FORMS = "ب ج ح خ ع ك ه س".split()
 PAIRS = [("نحن  نعن", "hah and ain, medial"), ("حب  عب", "hah and ain, initial"), ("جمل  عمل", "jeem and ain"),
@@ -123,6 +132,23 @@ def running(family: Family) -> tuple[str, int]:
     return body, 1160
 
 
+def pair() -> tuple[str, int]:
+    rows = []
+    for heading_size, body_size in PAIR_SIZES:
+        heading = f"font-family:'{HEADING.name}';font-size:{heading_size}px"
+        rows.append(f'<div class="run" style="font-size:{body_size}px">'
+                    f'<div class="h">{heading_size} px over {body_size} px</div>'
+                    f'<h2 style="{heading}">{HEADING_LA}</h2><h2 class="ar" lang="ar" style="{heading}">{HEADING_AR}</h2>'
+                    f'<p>{html.escape(TEXT_LA)}</p><p class="ar" lang="ar">{TEXT_AR}</p></div>')
+    mixed = "".join(f'{latin}<span lang="ar">{arabic}</span>' for latin, arabic in MIXED)
+    for shown in (HEADING, BODY):
+        for style in shown.styles:
+            rows.append(f'<div class="run" style="font-family:\'{shown.name}\';font-weight:{shown.weights[style]["wght"]}">'
+                        f'<div class="h">{shown.name} · {style}</div><p class="wide">{mixed}</p></div>')
+    title = f"Headings, over text in {BODY.name} {BODY.version}"
+    return f'<div class="page">{tag(HEADING, title)}{"".join(rows)}</div>', 1130
+
+
 def shoot(sheet: tuple[str, int], out: Path, shown: Sequence[tuple[Family, Path]]) -> None:
     """Shoot a sheet set in the first of the `shown` families; each comes with
     the directory of its TTFs."""
@@ -146,7 +172,8 @@ def main() -> None:
     parser.add_argument("--font-dir", type=Path, default=ROOT / "fonts" / "ttf")
     parser.add_argument("--out", type=Path, default=ROOT / "documentation" / "previews")
     args = parser.parse_args()
-    for family in chosen_families(args):
+    chosen = chosen_families(args)
+    for family in chosen:
         own = [(family, args.font_dir)]
         for style in family.styles:
             shoot(overview(family, style), args.out / f"{family.id}-{style}-overview.png", own)
@@ -155,6 +182,9 @@ def main() -> None:
         if family != REFERENCE:
             shoot(running(family), args.out / f"{family.id}-running-text.png",
                   [*own, (REFERENCE, REFERENCE_DIR)])
+    if HEADING in chosen and BODY in chosen:
+        shoot(pair(), args.out / f"{HEADING.id}-{BODY.id}-pair.png",
+              [(HEADING, args.font_dir), (BODY, args.font_dir)])
 
 
 if __name__ == "__main__":

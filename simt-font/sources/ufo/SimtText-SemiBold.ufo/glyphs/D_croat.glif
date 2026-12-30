@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Dcroat" format="2">
+  <advance width="800"/>
+  <unicode hex="0110"/>
+  <outline>
+    <contour>
+      <point x="53" y="0" type="line"/>
+      <point x="350" y="0" type="line" smooth="yes"/>
+      <point x="562" y="0"/>
+      <point x="749" y="122"/>
+      <point x="749" y="350" type="curve" smooth="yes"/>
+      <point x="749" y="578"/>
+      <point x="562" y="700"/>
+      <point x="350" y="700" type="curve" smooth="yes"/>
+      <point x="53" y="700" type="line"/>
+      <point x="53" y="399" type="line"/>
+      <point x="20" y="399" type="line"/>
+      <point x="20" y="301" type="line"/>
+      <point x="53" y="301" type="line"/>
+    </contour>
+    <contour>
+      <point x="180" y="106" type="line"/>
+      <point x="180" y="301" type="line"/>
+      <point x="300" y="301" type="line"/>
+      <point x="300" y="399" type="line"/>
+      <point x="180" y="399" type="line"/>
+      <point x="180" y="594" type="line"/>
+      <point x="350" y="594" type="line" smooth="yes"/>
+      <point x="502" y="594"/>
+      <point x="622" y="511"/>
+      <point x="622" y="350" type="curve" smooth="yes"/>
+      <point x="622" y="189"/>
+      <point x="502" y="106"/>
+      <point x="350" y="106" type="curve" smooth="yes"/>
+    </contour>
+  </outline>
+</glyph>
