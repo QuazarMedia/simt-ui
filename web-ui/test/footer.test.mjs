@@ -64,6 +64,24 @@ describe("renderFooter", () => {
     }
   });
 
+  it("links back to English between the copyright and the credit", () => {
+    const html = renderFooter({ ...options, englishHref: "/en/app" });
+    assert.match(
+      html,
+      /<\/bdi><\/a><\/p>\s*<p class="site-footer__language" lang="en" dir="ltr">Wrong language\? <a href="\/en\/app" hreflang="en">Read this page in English<\/a><\/p>\s*<p>Designed and built by/,
+    );
+    assert.doesNotMatch(renderFooter(options), /site-footer__language|hreflang/);
+  });
+
+  it("escapes the English address and refuses an executable scheme", () => {
+    const html = renderFooter({ ...options, englishHref: '/en?a="b"&c=1' });
+    assert.match(html, /<a href="\/en\?a=&quot;b&quot;&amp;c=1" hreflang="en">/);
+    assert.throws(
+      () => renderFooter({ ...options, englishHref: "javascript:alert(1)" }),
+      /Unsupported footer link scheme: javascript/,
+    );
+  });
+
   it("omits optional company, credit and note markup", () => {
     const html = renderFooter({
       ...options,
