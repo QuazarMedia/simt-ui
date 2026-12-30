@@ -1,3 +1,8 @@
+// English on every page, on purpose: whoever needs this link cannot read the
+// page's own language, so callers pass only the address.
+const LANGUAGE_QUESTION = "Wrong language?";
+const ENGLISH_LINK_LABEL = "Read this page in English";
+
 const escapeHtml = (value) =>
   String(value).replace(
     /[&<>"']/g,
@@ -33,6 +38,7 @@ export function renderFooter({
   credit,
   notes = [],
   brandLayout = "inline",
+  englishHref,
 }) {
   const groupsHtml = groups
     .map(
@@ -57,6 +63,9 @@ export function renderFooter({
           : ""
       }</p>`
     : "";
+  const languageHtml = englishHref
+    ? `\n      <p class="site-footer__language" lang="en" dir="ltr">${LANGUAGE_QUESTION} <a href="${safeHref(englishHref)}" hreflang="en">${ENGLISH_LINK_LABEL}</a></p>`
+    : "";
   const modifier = brandLayout === "stacked" ? " site-footer--stacked-brand" : "";
 
   return `<footer class="site-footer${modifier}">
@@ -71,7 +80,7 @@ export function renderFooter({
       </nav>
     </div>
     <div class="site-footer__bottom">
-      <p>${escapeHtml(copyright)}${companyHtml}</p>
+      <p>${escapeHtml(copyright)}${companyHtml}</p>${languageHtml}
       ${creditHtml}
     </div>
     ${notes.map((note) => `<p class="site-footer__note">${escapeHtml(note)}</p>`).join("\n    ")}

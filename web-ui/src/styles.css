@@ -954,6 +954,14 @@
   color: var(--text, var(--text-muted, #c0b2c6));
 }
 
+.site-footer__language a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min, 44px);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
 .site-footer__note {
   margin-block-start: var(--space-2, 8px);
   color: var(--text-faint, var(--faint, #a99ca9));

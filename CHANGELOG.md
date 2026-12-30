@@ -50,6 +50,7 @@ Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version
 
 ### Added
 
+- `renderFooter` takes `englishHref`, the address of the English version of a page. The footer's bottom row then offers "Wrong language? Read this page in English", in English on every page, for a visitor who cannot read the page's language.
 - SIMT Icons: `sort`, for putting a list in an order: lines of falling length, the longest of which turns down into the arrow. It flips in a right-to-left layout.
 - SIMT Icons: `places`, for a list of targets: a large pin in front of two small ones. `place` stays the one pin for one target. With the status dot, the dot takes the place of the right small pin.
 - SIMT Icons: `heliocentric`, `geocentric`, `view-top` and `view-side`, for switching the view of a solar system: the Sun or the Earth in the middle of an orbit, and two orbits seen from above or from the side. Selected, the middle body or the inner orbit is tinted.

@@ -197,7 +197,9 @@ Class hooks written by the runtime: `.is-revealed`, `.is-offscreen`, `.is-scroll
 
 #### `renderFooter(options)`
 
-Returns a complete `<footer>` string for a static-site generator. Required: `brand` (trusted caller-authored HTML), `tagline`, `navLabel`, `groups`, and `copyright`. `groups` is an array of `{ title, links }`; each link is `{ href, label, icon? }`. Optional: `company: { href, label }`, `credit: { text, author?: { href, label, rel? } }`, `notes: []`, and `brandLayout: "inline" | "stacked"` (default `"inline"`).
+Returns a complete `<footer>` string for a static-site generator. Required: `brand` (trusted caller-authored HTML), `tagline`, `navLabel`, `groups`, and `copyright`. `groups` is an array of `{ title, links }`; each link is `{ href, label, icon? }`. Optional: `company: { href, label }`, `credit: { text, author?: { href, label, rel? } }`, `notes: []`, `brandLayout: "inline" | "stacked"` (default `"inline"`), and `englishHref`.
+
+`englishHref` is the address of the English version of the page. It adds "Wrong language? Read this page in English" to the bottom row, between the copyright and the credit. The words are English in every locale, because a visitor who needs the link cannot read the page's own language. Pass it only on pages that are not in English.
 
 Text and attributes are HTML-escaped, company labels are wrapped in `<bdi>`, and link schemes are limited to HTTP(S), mail and telephone links. Only `brand` and link `icon` values are trusted HTML.
 
