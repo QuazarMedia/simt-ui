@@ -1,6 +1,6 @@
 # Plan 0010 — More characters for Simt Display and Simt Text
 
-Status: **complete**
+Status: **closed** — 13 row(s): 13 Complete · 2026-12-31
 
 ## 1. Scope
 
