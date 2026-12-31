@@ -3,8 +3,9 @@
 Read from the built fonts: level arrows sit on the math axis and upright ones
 between the baseline and the capital height, but ↕ passes both alike, each
 kind shares one advance, opposite arrows mirror each other, the shafts of a
-double arrow stay apart, two heads leave their shaft free between them, and
-the shafts are weighed against the minus and the stem.
+double arrow stay apart, two heads leave their shaft free between them, the
+sides of a head curve inward, and the shafts are weighed against the minus and
+the stem.
 """
 from __future__ import annotations
 
@@ -28,6 +29,9 @@ AXIS_TOLERANCE = 2
 MIRROR_TOLERANCE = 4        # units: each outline is rounded and snapped to the zones by itself
 # How far a shaft may measure from the nib it is drawn with.
 NIB_TOLERANCE = 3
+# The most of its reach a head's side may stand off the axis halfway from the
+# tip to the arm's end: a straight arm stands at about half.
+MOST_FLARE = 0.4
 
 
 def _off_mirror(glyphset: GlyphSet, one: str, other: str, advance: int, sideways: bool) -> float:
@@ -67,6 +71,20 @@ def _free(glyphset: GlyphSet, name: str, axis: str, shafts: int, pen: float) -> 
         length = length + STEP if bare else 0
         longest = max(longest, length)
     return longest
+
+
+def _flare(glyphset: GlyphSet, name: str, axis: str) -> float:
+    """How far off the axis the side of a head stands halfway from the tip to
+    its widest point, as a share of how far it stands there; the arrow points
+    up `axis`."""
+    along = 0 if axis == "x" else 1
+    points = [p for contour in polylines(glyphset, name) for p in contour]
+    across = [p[1 - along] for p in points]
+    middle = (min(across) + max(across)) / 2
+    widest = max(points, key=lambda p: p[1 - along])
+    tip = max(p[along] for p in points)
+    side = runs(glyphset, name, (tip + widest[along]) / 2, axis)[-1][1]
+    return (side - middle) / (widest[1 - along] - middle)
 
 
 def run(font_set: FontSet, check: Check) -> None:
@@ -109,6 +127,11 @@ def run(font_set: FontSet, check: Check) -> None:
                 shut.append(f"{c} {air:.0f}")
         check(f"{style} double arrows keep {LEAST_AIR} units of air between their shafts",
               not shut, ", ".join(shut))
+
+        flare = {c: _flare(glyphset, names[c], axis) for c, axis in (("→", "x"), ("↑", "y"))}
+        check(f"{style} the sides of an arrowhead curve inward",
+              all(share <= MOST_FLARE for share in flare.values()),
+              ", ".join(f"{c} {share:.2f}" for c, share in flare.items()))
 
         weight = font_set.family.weights[style]
         minus = weight["H"]
