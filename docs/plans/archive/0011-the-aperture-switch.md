@@ -1,6 +1,6 @@
 # Plan 0011 — The aperture switch
 
-Status: **queued**. Opened 2026-12-31 at the owner's direction, who chose Aperture from three designs.
+Status: **closed** — 5 row(s): 5 Complete · 2026-12-31
 
 ## 1. Scope
 
@@ -17,6 +17,7 @@ The switch is 52 x 32 dp, as the Material one, so no layout moves. All geometry 
 - **Opening.** With `open` from 0 to 1, the hexagon's corner radius is 1.2 + 6.6 x open and the hexagon is turned by 90 degrees - 100 degrees x (1 - open), so it rests with a corner up. `open` may pass 1 by the spring's overshoot, at most to 1.2.
 - **Light.** A disc in `primary` behind the thumb, centred on it, grows with `open` (held to 0..1) to radius 44 and fills the track.
 - **Colours of the thumb.** Off: blades in `outline`, seams and hexagon in the track's colour. On: blades in `onPrimary`, seams in `primary`, hexagon in SIMT gold `#FFC766` in a dark theme and in `primary` in a light one. Red mode has no white and no gold: blades in `background`, hexagon in `primary`, and `primary` in place of `outline`, which is under 3:1 there. Disabled is the whole switch at 38%.
+- **Red mode on the web** keeps the roles of the other web themes, `--boundary` off and `--on-action` on, with the hexagon in `--ember`: `--ember` is darker there than `primary` is in Compose, and blades drawn as above would stay under 3:1.
 - **Shape tells the state** without colour: the thumb's side, and a closed or an open shutter.
 - **Springs.** Travel and closing take the published `smooth`. Opening takes one new published spring, `aperture`: response 0.5, damping ratio 0.7, stiffness 157.91. It stands in for the context duration and settles inside twice that.
 - **Motif.** `apertureOpen` replaces `thumbGlide` on the switch. Reduced: nothing travels or turns, the new state resolves in opacity in 150 ms. Static, or motion off: the new state at once.
@@ -42,8 +43,8 @@ The switch is 52 x 32 dp, as the Material one, so no layout moves. All geometry 
 | AS01 | SIMT Design publishes the aperture switch | spec | M | `design-spec/`, `design-site/styles/tokens.less`, `design-site/scripts/living.test.js`, `design-site/src/site/product.js`, `design-site/src/site/living.js`, `web-ui/src/tokens.css` | — | Complete | 5a394dbce8b0a1b96ad2c34bf9fbef5ac02ba573 |
 | AS02 | `SimtSwitch` in app-ui, and the settings row uses it | compose | L | `app-motion/`, `app-ui/src/commonMain/kotlin/app/simt/ui/components/controls/SimtSwitch.kt`, `app-ui/src/commonMain/kotlin/app/simt/ui/components/forms/SettingLine.kt`, `app-ui/src/androidHostTest/kotlin/app/simt/ui/components/controls/SimtSwitchTest.kt`, `app-ui/api/`, `app-ui/Module.md`, `app-ui/previews/`, `app-ui/preview.manifest.js`, `examples/android-consumer/src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt`, `CHANGELOG.md` | — | Complete | 1158439f68a2cfd4b4d5932b593a010a5ff0e336 |
 | AS03 | The web switch and the design site show the aperture | web | M | `web-ui/src/components/`, `web-ui/src/tokens.css`, `web-ui/preview.manifest.js`, `web-ui/README.md`, `web-ui/test/`, `design-site/src/design/`, `design-site/styles/type.less`, `design-site/scripts/gallery.test.js`, `CHANGELOG.md` | AS01, AS02 | Complete | 1e65cd665ea02c1cb4424b2a9113180c4f3470a6 |
-| AS04 | The phone app uses `SimtSwitch` everywhere | simt-app | S | `APP/feature/target/src/main/java/app/simt/feature/target/images/share/PhotoShareDialog.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/ConditionFields.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/ActivityTriggerFields.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/AskForPhotoField.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/card/AutomationCard.kt`, `APP/feature/menu/src/main/java/app/simt/feature/menu/settings/SettingsDrawer.kt`, `APP/feature/data/src/main/java/app/simt/feature/data/DataScreen.kt`, `APP/feature/billing/src/main/java/app/simt/feature/billing/BillingScreen.kt`, `APP/docs/design/android-guide.md` | AS02 | Queued | — |
-| AS05 | The finished switch checked on an emulator and on the site | exit | S | `docs/plans/0011-the-aperture-switch.md` | AS01, AS02, AS03, AS04 | Queued | — |
+| AS04 | The phone app uses `SimtSwitch` everywhere | simt-app | S | `APP/feature/target/src/main/java/app/simt/feature/target/images/share/PhotoShareDialog.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/ConditionFields.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/ActivityTriggerFields.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/AskForPhotoField.kt`, `APP/feature/automate/src/main/java/app/simt/feature/automate/ui/card/AutomationCard.kt`, `APP/feature/menu/src/main/java/app/simt/feature/menu/settings/SettingsDrawer.kt`, `APP/feature/data/src/main/java/app/simt/feature/data/DataScreen.kt`, `APP/feature/billing/src/main/java/app/simt/feature/billing/BillingScreen.kt`, `APP/docs/design/android-guide.md` | AS02 | Complete | de3b1aa13 · simt-app |
+| AS05 | The finished switch checked on an emulator and on the site | exit | S | `docs/plans/archive/0011-the-aperture-switch.md` | AS01, AS02, AS03, AS04 | Complete | 7e7cb70c · emulator: dark, light, red, Arabic, motion; gallery served locally |
 
 ### AS01 — SIMT Design publishes the aperture switch
 
@@ -103,6 +104,6 @@ The switch is 52 x 32 dp, as the Material one, so no layout moves. All geometry 
 - The settings of the running app show the switch off, in motion and on, in the dark, the light and the red theme.
 - The design site, run locally, shows the switch in the gallery.
 
-**Files.** `docs/plans/0011-the-aperture-switch.md`.
+**Files.** `docs/plans/archive/0011-the-aperture-switch.md`.
 
 **Verify.** `simt plan lint`.
