@@ -366,6 +366,9 @@ const mapped = (d, move) =>
 /** Path data scaled from the origin and then moved, baked into its numbers. */
 export const scale = (d, factor, dx = 0, dy = 0) => mapped(d, ([x, y]) => [x * factor + dx, y * factor + dy]);
 
+/** Path data flipped left to right about the upright line at `cx`, baked into its numbers. */
+export const flip = (d, cx = 12) => mapped(d, ([x, y]) => [2 * cx - x, y]);
+
 /** Path data turned clockwise about a point, baked into its numbers. */
 export function turn(d, degrees, cx = 12, cy = 12) {
   const angle = (degrees * Math.PI) / 180;

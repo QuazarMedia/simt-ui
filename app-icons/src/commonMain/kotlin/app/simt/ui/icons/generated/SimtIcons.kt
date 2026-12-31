@@ -1699,6 +1699,16 @@ public object SimtIcons {
                 strokes = "M5 12h14",
             ).also { _minus = it }
 
+    private var _mirror: ImageVector? = null
+
+    /** @suppress */
+    public val Mirror: ImageVector
+        get() =
+            _mirror ?: simtIcon(
+                name = "SimtIcons.Mirror",
+                strokes = "M9.25 5v12.5A1.5 1.5 0 0 1 7.75 19h-5C6 15.75 8.25 11 9.25 5ZM14.75 5L14.75 17.5C14.75 18.33 15.42 19 16.25 19L21.25 19C18 15.75 15.75 11 14.75 5ZM12 2.75v3.5M12 10.25v3.5M12 17.75v3.5",
+            ).also { _mirror = it }
+
     private var _monitor: ImageVector? = null
 
     /** @suppress */
