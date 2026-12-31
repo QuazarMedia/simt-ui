@@ -9,15 +9,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.simt.ui.effects.LocalUiMotionEnabled
 
-/** The size of an icon button's icon: a little larger while what it stands for is on. */
+/** The size of an icon button's icon: [baseSize], a little larger while what it stands for is on. */
 @Composable
-internal fun selectedIconSize(isSelected: Boolean): Dp {
+internal fun selectedIconSize(
+    isSelected: Boolean,
+    baseSize: Dp = IconSize,
+): Dp {
     val scale by animateFloatAsState(
         targetValue = if (isSelected) SELECTED_SCALE else 1f,
         animationSpec = if (LocalUiMotionEnabled.current) tween(GROW_MILLIS) else snap(),
         label = "selectedIconScale",
     )
-    return IconSize * scale
+    return baseSize * scale
 }
 
 private val IconSize = 24.dp
