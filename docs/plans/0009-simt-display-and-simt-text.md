@@ -1,6 +1,6 @@
 # Plan 0009 — Simt Display and Simt Text
 
-Status: **queued**. Opened 2026-12-30 at the owner's direction: "Make the simt font 2 fonts, one for headings which is more creative and one for body text which is less complex and more simple for small text display. Both must keep the same soul of the Simt design." Extended the same day: "Add work for upgrading all simt products currently using simt font to use the new pair accordingly."
+Status: **complete** (2026-12-31). Opened 2026-12-30 at the owner's direction: "Make the simt font 2 fonts, one for headings which is more creative and one for body text which is less complex and more simple for small text display. Both must keep the same soul of the Simt design." Extended the same day: "Add work for upgrading all simt products currently using simt font to use the new pair accordingly."
 
 ## 1. Scope
 
@@ -172,8 +172,8 @@ A letter alone proves little: a plain `L` or `T` scores over 0.9 against any san
 | DT20 | One rule of length for the Arabic of the pair | arabic-lengths | L | `simt-font/sources/families.py`, `simt-font/sources/arabic_base.py`, `simt-font/sources/arabic.py`, `simt-font/sources/arabic_loops.py`, `simt-font/sources/arabic_extra.py`, `simt-font/sources/arabic_heh.py`, `simt-font/sources/arabic_pair.py`, `simt-font/sources/display_arabic.py`, `simt-font/sources/text_arabic.py`, `simt-font/scripts/family_checks/arabic_lengths.py`, `simt-font/scripts/family_checks/display_arabic.py`, `simt-font/scripts/family_checks/text_arabic.py`, `simt-font/README.md`, `scripts/test_font_families.py` | DT08 | Complete | 52ea64597a6e0a6bade51d8de5d4d257a1ab36ba |
 | DT21 | The redrawn pair built, committed and shown | redrawn | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/previews/`, `simt-font/simt-specimen.html`, `CHANGELOG.md`, `design-site/src/site/font-families.js`, `design-site/static/images/simt-design-system.png`, `design-site/scripts/font-page.test.js` | DT12, DT20 | Complete | 185dc14f32ae5a48e80635064e7fb5be320b7afa |
 | DT14 | The SIMT Work extension is set in Simt Text | work | M | `../simt-work/brands/simt/`, `../simt-work/docs/brand/simt-brand.md`, `../simt-work/scripts/tests/` | DT09, DT21 | Complete | 29f1b82e926761fd22e83415993ab95013cb4285 |
-| DT15 | The SIMT Work website is set in the pair | work-site | M | `../simt-work/landing/` | DT10 | Queued | — |
-| DT16 | The SIMT Space blog is set in the pair | blog | M | `../simt-space/simt-space-blog/public/fonts/`, `../simt-space/simt-space-blog/.simt/addons.lock`, `../simt-space/simt-space-blog/styles/`, `../simt-space/simt-space-blog/scripts/` | DT13 | Queued | — |
+| DT15 | The SIMT Work website is set in the pair | work-site | M | `../simt-work/landing/` | DT10 | Complete | b38e7665876828acdf3c481c86bf37494618fb93 |
+| DT16 | The SIMT Space blog is set in the pair | blog | M | `../simt-space/simt-space-blog/public/fonts/`, `../simt-space/simt-space-blog/.simt/addons.lock`, `../simt-space/simt-space-blog/styles/`, `../simt-space/simt-space-blog/scripts/` | DT13 | Complete | 36a4c8122951e167b1fbfaf010e2d7aabef4d28e |
 
 ### DT01 — One family record drives the drawing, the build and the gates
 
@@ -470,7 +470,7 @@ In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 unit
 - `/simt:font` installs release 0.9.0. Titles, labels and the banner that are set in Simt Font today are in Simt Display from 24 px up and in Simt Text below. The reading text stays in Source Sans 3.
 - Arabic titles and labels are set in the pair's own Arabic in place of El Messiri, which stays only where a figure or an image is drawn with it.
 - The files of Simt Font, their preloads and their names in the asset checks are gone.
-- The preloads name the faces a page shows first, and an article loads no more font bytes at first than today.
+- The preloads name the faces a page shows first, and an article loads no more font bytes at first than today. Accepted on 2026-12-31: Latin pages and Arabic articles with figures load 1,080 bytes more, because the wordmark keeps its two weights and the figures keep El Messiri. Other Arabic pages load 24,242 fewer.
 - The home page, an article with figures and a listing have been looked at from 360 to 1440 px, in English and in Arabic.
 
 **Files.** As in the tracker.
@@ -479,9 +479,9 @@ In SF Arabic the stem ends 13% of the alef above the dot, which would be 98 unit
 
 ## 5. Open for the owner
 
-The release holds DT15 and DT16 back; the rest holds nothing.
+Every slice is on local `main` of its repository. What is left is publishing.
 
 - **Google Fonts.** Issue 11525, where version 1.000 was declined, is about Simt Font. Once the pair exists it may be the better submission. Until the owner decides, nothing changes there.
-- **Release and deployment.** After DT21: push `main`, tag `simt-font-v0.9.0`, which publishes a GitHub release, and deploy the design site, which is what puts the new families on the CDN. DT11 and DT12 should not be deployed without DT10, nor the pair without DT21.
+- **Release and deployment.** Done on 2026-12-31 with the owner's word: `main` pushed, `simt-font-v0.9.0` released on GitHub, and the design site deployed, so the CDN serves both families.
 - **Publishing the products.** After their slices: a release of SIMT Dev with DT13, a build of the SIMT Work extension for the stores, and a deployment each of the SIMT Work website and the blog.
 - **The SIMT Work wordmark.** It could be drawn again from Simt Display Bold. That changes a logo in the stores, so it is not part of this plan.
