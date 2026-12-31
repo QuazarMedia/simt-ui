@@ -306,7 +306,6 @@ feature kern {
   pos dcroat uni02BF 85;
   pos dcroat uni2318 60;
   pos dcroat uni2325 60;
-  pos dcroat uni238B 10;
   pos fraction V 25;
   pos fraction W 25;
   pos fraction X 25;

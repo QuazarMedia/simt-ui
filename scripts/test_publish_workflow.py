@@ -128,7 +128,7 @@ class PublishWorkflowTests(unittest.TestCase):
             ('web-ui', '0.1.0', 'Published `@simt-dev/web-ui`'),
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
             ('simt-font', '0.4.0', 'Font software version `1.100`'),
-            ('simt-font', '0.10.0', 'Simt Display and Simt Text'),
+            ('simt-font', '0.10.1', 'Simt Display and Simt Text'),
         )
         for library, version, marker in releases:
             with self.subTest(library=library, version=version):

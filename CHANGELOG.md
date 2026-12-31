@@ -18,6 +18,18 @@
 - `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
 - `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.
 
+## simt-font 0.10.1 — 2026-12-31
+
+### Changed
+
+- Simt Display and Simt Text 1.101. The signs that SIMT Icons also draws now share the icons' design: the arrows `← ↑ → ↓ ↔ ↕ ↖ ↗ ↘ ↙ ⇐ ⇑ ⇒ ⇓ ⇔ ↩ ↪ ↵ ⏎`, the check and check box `✓ ☑`, the cross `✗`, the stars `★ ☆`, the triangles `▲ ▼ ◀ ▶`, the squares `■ □` and `⌃`. `⇧ ⇥ ⎋` follow the same design beside them.
+- 34 signs are redrawn in every face.
+
+### Unchanged
+
+- No character, width or other glyph changed, so nothing has to be migrated.
+- Simt Font 2.301 is unchanged and still supported.
+
 ## simt-font 0.10.0 — 2026-12-31
 
 ### Added
