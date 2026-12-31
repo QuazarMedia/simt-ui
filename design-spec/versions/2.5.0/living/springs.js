@@ -30,12 +30,14 @@ export const SETTLE_EPSILON = 0.001;
 const SETTLE_SCAN_MS = 4000;
 // The web curve: evenly spaced linear() stops across the settle time. Forty
 // stops keep the largest gap under 1.5% of travel on the bounciest spring.
+// Each stop is written to the thousandth of travel a spring settles within, so
+// the stylesheet every page loads carries no finer digits than a screen shows.
 export const LINEAR_STOPS = 40;
 // The parity fixture samples the same way the easing fixture does.
 const FIXTURE_SAMPLES = 21;
 
 const six = (n) => Number(n.toFixed(6));
-const four = (n) => Number(n.toFixed(4));
+const three = (n) => Number(n.toFixed(3));
 
 export const springs = [
   {
@@ -43,7 +45,7 @@ export const springs = [
     response: 0.2,
     dampingRatio: 0.86,
     role: 'feedback',
-    job: 'Contact and toggles: a control returns to rest, a switch thumb lands. No visible overshoot.',
+    job: 'Contact and toggles: a control returns to rest, a selection lands. No visible overshoot.',
   },
   {
     name: 'smooth',
@@ -65,6 +67,13 @@ export const springs = [
     dampingRatio: 0.62,
     role: 'context',
     job: 'A celebrated arrival: a capsule opening, a completion. Visible overshoot, spent once per change.',
+  },
+  {
+    name: 'aperture',
+    response: 0.5,
+    dampingRatio: 0.7,
+    role: 'context',
+    job: 'A shutter opening: a switch turns on, its blades swing past rest and settle. A small overshoot that moves no boundary.',
   },
   {
     name: 'gentle',
@@ -111,7 +120,7 @@ export const stiffness = (spring) => Number(((TAU / spring.response) ** 2).toFix
 export function springLinear(spring) {
   const total = settleMs(spring) / 1000;
   const stops = Array.from({ length: LINEAR_STOPS + 1 }, (_, i) =>
-    i === 0 ? 0 : i === LINEAR_STOPS ? 1 : four(springPosition(spring, (total * i) / LINEAR_STOPS)),
+    i === 0 ? 0 : i === LINEAR_STOPS ? 1 : three(springPosition(spring, (total * i) / LINEAR_STOPS)),
   );
   return `linear(${stops.join(', ')})`;
 }

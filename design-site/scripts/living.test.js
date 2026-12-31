@@ -15,7 +15,7 @@ test('living.json is published by the edition that has a living layer, and only 
   assert.equal(living.version, '2.5.0');
   assert.deepEqual(
     living.springs.map((spring) => spring.name),
-    ['snap', 'smooth', 'lift', 'bouncy', 'gentle', 'crown'],
+    ['snap', 'smooth', 'lift', 'bouncy', 'aperture', 'gentle', 'crown'],
   );
   for (const spring of living.springs) assert(spring.settleMs > 0 && spring.platforms.css.easing.startsWith('linear('), spring.name);
   assert.deepEqual(living.materials.map((material) => material.name), ['solid', 'frost', 'glass', 'veil']);

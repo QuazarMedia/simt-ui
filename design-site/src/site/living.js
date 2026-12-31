@@ -11,7 +11,7 @@ import { json } from './render.js';
 export const LIVING_DOCUMENT = 'living.json';
 const DOWNLOAD = ['The living layer', LIVING_DOCUMENT, 'JSON · springs, materials, haptics, earcons, form factors and the seed engine'];
 const DESCRIPTION =
-  'The living layer: six springs with their settle times and a parity fixture, four materials with measured tint floors and backdrop clamps, depth planes, the haptic and earcon vocabulary, six form factors with their aliveness budgets, fluid type, and the seed engine that derives every profile from one brand colour.';
+  'The living layer: seven springs with their settle times and a parity fixture, four materials with measured tint floors and backdrop clamps, depth planes, the haptic and earcon vocabulary, six form factors with their aliveness budgets, fluid type, and the seed engine that derives every profile from one brand colour.';
 
 /** The downloads an edition lists: the published table, plus living.json where it exists. */
 export const downloadsFor = (spec, downloads) => (spec.living ? [...downloads, DOWNLOAD] : downloads);

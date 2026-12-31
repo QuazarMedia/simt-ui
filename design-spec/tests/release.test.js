@@ -121,6 +121,7 @@ test('the added motifs spend only published properties, roles and purposes', () 
     'expandReveal',
     'lanternFollow',
     'marqueeDrift',
+    'apertureOpen',
   ]);
   const { springs } = current.living;
   const { LAYER_ONLY_PROPERTIES } = current.motion;
