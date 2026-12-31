@@ -20,17 +20,28 @@ const METRICS = [
 const ANATOMY = { latin: 'Hxgl', arabic: 'سمتنا', width: 5200 };
 
 // The character set, grouped the way a reader looks for a character. A code
-// point falls in the first group whose test it passes; spaces, joiners and
-// directional marks have no shape to show and are counted but not drawn.
-const INVISIBLE = (cp) => cp <= 0x20 || (cp >= 0x7f && cp <= 0xa0) || cp === 0xad || (cp >= 0x2000 && cp <= 0x200f) || (cp >= 0x2028 && cp <= 0x202f) || (cp >= 0x2060 && cp <= 0x206f) || cp === 0xfeff;
+// point falls in the first group whose test it passes, so a currency or a key
+// that sits in another group's range is left out of that range or listed first.
+// Spaces, joiners and directional marks have no shape to show and are counted
+// but not drawn.
+const SHAPELESS = /[\p{White_Space}\p{Default_Ignorable_Code_Point}\p{Cc}]/u;
+const INVISIBLE = (cp) => SHAPELESS.test(String.fromCodePoint(cp));
+const among = (characters, cp) => characters.includes(String.fromCodePoint(cp));
 const GROUPS = [
   ['capitals', 'Capitals', (cp) => cp >= 0x41 && cp <= 0x5a],
   ['lowercase', 'Lowercase', (cp) => cp >= 0x61 && cp <= 0x7a],
   ['figures', 'Figures', (cp) => (cp >= 0x30 && cp <= 0x39) || (cp >= 0x660 && cp <= 0x669)],
-  ['accented', 'Accented Latin', (cp) => (cp >= 0xc0 && cp <= 0x24f && cp !== 0xd7 && cp !== 0xf7) || (cp >= 0x1e00 && cp <= 0x1eff)],
+  ['small-figures', 'Small figures and fractions', (cp) => among('²³¹¼½¾⁄∕№', cp) || (cp >= 0x2070 && cp <= 0x209f) || (cp >= 0x2150 && cp <= 0x215f)],
+  ['accented', 'Accented Latin', (cp) => (cp >= 0xc0 && cp <= 0x24f && !among('×÷ƒ', cp)) || (cp >= 0x1e00 && cp <= 0x1eff)],
   ['latin-marks', 'Latin marks', (cp) => cp >= 0x2b0 && cp <= 0x36f],
   ['arabic-marks', 'Arabic marks', (cp) => (cp >= 0x64b && cp <= 0x65f) || cp === 0x670],
-  ['arabic', 'Arabic letters', (cp) => cp >= 0x600 && cp <= 0x6ff && !(cp >= 0x660 && cp <= 0x669)],
+  ['arabic', 'Arabic letters', (cp) => cp >= 0x600 && cp <= 0x6ff && !(cp >= 0x660 && cp <= 0x669) && !among('؋', cp)],
+  ['currencies', 'Currencies', (cp) => among('$¢£¤¥ƒ؋﷼', cp) || (cp >= 0x20a0 && cp <= 0x20cf)],
+  // The escapes are the micro sign, the Greek mu, Delta and Omega, and the ohm sign.
+  ['mathematics', 'Mathematics', (cp) => among('+<=>¬±×÷π‰‱′″‴\u00b5\u03bc\u0394\u03a9\u2126', cp) || (cp >= 0x2200 && cp <= 0x22ff)],
+  // The dotted circle stands in for a letter, so it stays with the signs.
+  ['shapes', 'Shapes and keys', (cp) => among('⇥⇧', cp) || (cp >= 0x2300 && cp <= 0x23ff) || (cp >= 0x25a0 && cp <= 0x27bf && cp !== 0x25cc)],
+  ['arrows', 'Arrows', (cp) => cp >= 0x2190 && cp <= 0x21ff],
   ['signs', 'Punctuation and signs', () => true],
 ];
 // A combining mark is drawn on a carrier so it has something to sit on: the
@@ -113,7 +124,7 @@ function characterSet(families) {
       const [first] = shared;
       const { lists, hidden } = characterGrid(first.characters);
       const names = shared.map((font) => font.name).join(', ');
-      return `<div class="character-set" style="${faceStyle(first.name)}" data-character-set><h3>${first.characters.length} characters</h3><p class="character-note">${shared.length > 1 ? `The same in ${esc(names)}` : `In ${esc(names)}`}, read from the fonts, in every weight. Point at one, or move through a group with the arrow keys, to see it up close; Enter copies it. ${first.characters.length - hidden} are drawn here. The other ${hidden} are spaces, joiners and direction marks, which have no shape to show.</p><div class="glyph-browser" data-glyph-browser><div class="glyph-groups">${lists}</div>${loupe(shared)}</div></div>`;
+      return `<div class="character-set" style="${faceStyle(first.name)}" data-character-set><h3>${first.characters.length} characters</h3><p class="character-note">${shared.length > 1 ? `The same in ${esc(names)}` : `In ${esc(names)}`}, read from the fonts, in every weight. Point at one, or move through a group with the arrow keys, to see it up close; Enter copies it. ${first.characters.length - hidden} are drawn here. The other ${hidden} are spaces and controls such as joiners and direction marks, which have no shape to show.</p><div class="glyph-browser" data-glyph-browser><div class="glyph-groups">${lists}</div>${loupe(shared)}</div></div>`;
     })
     .join('');
 }
