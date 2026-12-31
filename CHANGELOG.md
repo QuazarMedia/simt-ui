@@ -1,5 +1,11 @@
 # Changelog
 
+## web-ui Unreleased
+
+### Changed
+
+- `.simt-switch` draws the aperture switch: a 52 by 32 track whose thumb is a six-blade shutter, closed off and open on, with the action colour filling the track. **The markup changed:** replace the empty `<span class="simt-thumb"></span>` of every switch with the one in the README, which holds an inline SVG with two `.simt-shutter` paths. Until then a switch still works, with a plain disc for a thumb. Under Daylight and astronomy red the heart of the open shutter is the action colour. It reads `--spring-aperture`, which a site with its own token values has to define.
+
 ## app-ui Unreleased
 
 ### Added
