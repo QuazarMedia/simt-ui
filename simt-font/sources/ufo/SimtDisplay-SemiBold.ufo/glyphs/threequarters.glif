@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="threequarters" format="2">
+  <advance width="739"/>
+  <unicode hex="00BE"/>
+  <outline>
+    <component base="threesuperior" xOffset="-15"/>
+    <component base="fraction" xOffset="215"/>
+    <component base="uni2074" xOffset="387" yOffset="-280"/>
+  </outline>
+</glyph>

@@ -101,7 +101,7 @@
         <key>platformID</key>
         <integer>1</integer>
         <key>string</key>
-        <string>1.000;NONE;SimtText-Medium</string>
+        <string>1.100;NONE;SimtText-Medium</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -125,7 +125,7 @@
         <key>platformID</key>
         <integer>1</integer>
         <key>string</key>
-        <string>Version 1.000</string>
+        <string>Version 1.100</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -329,7 +329,7 @@
         <key>platformID</key>
         <integer>3</integer>
         <key>string</key>
-        <string>1.000;NONE;SimtText-Medium</string>
+        <string>1.100;NONE;SimtText-Medium</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -353,7 +353,7 @@
         <key>platformID</key>
         <integer>3</integer>
         <key>string</key>
-        <string>Version 1.000</string>
+        <string>Version 1.100</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -532,6 +532,10 @@
       <integer>1</integer>
       <integer>4</integer>
       <integer>6</integer>
+      <integer>7</integer>
+      <integer>8</integer>
+      <integer>29</integer>
+      <integer>19</integer>
     </array>
     <key>openTypeOS2FamilyClass</key>
     <array>
@@ -570,13 +574,20 @@
       <integer>3</integer>
       <integer>5</integer>
       <integer>6</integer>
+      <integer>7</integer>
       <integer>13</integer>
       <integer>29</integer>
       <integer>31</integer>
+      <integer>0</integer>
       <integer>1</integer>
       <integer>3</integer>
+      <integer>4</integer>
+      <integer>5</integer>
       <integer>6</integer>
+      <integer>7</integer>
       <integer>13</integer>
+      <integer>14</integer>
+      <integer>15</integer>
       <integer>31</integer>
     </array>
     <key>openTypeOS2VendorID</key>
@@ -606,7 +617,7 @@
     <key>versionMajor</key>
     <integer>1</integer>
     <key>versionMinor</key>
-    <integer>0</integer>
+    <integer>100</integer>
     <key>xHeight</key>
     <integer>540</integer>
   </dict>

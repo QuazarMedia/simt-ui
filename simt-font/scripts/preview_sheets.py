@@ -5,8 +5,9 @@
 
 Writes for each family a character-set overview for each weight, the matched
 Latin and Arabic hero the README shows and the Arabic joining-forms sheet,
-and for each family but Simt Font a sheet of running text set in both, Simt
-Font above. It also writes one sheet of the pair, Simt Display over Simt Text.
+for each family that adds characters a sheet of those, and for each family but
+Simt Font a sheet of running text set in both, Simt Font above. It also writes one
+sheet of the pair, Simt Display over Simt Text.
 The pair sheet needs both of them chosen, as they are without --family.
 Each is an HTML page that embeds the TTFs, shot by headless Chrome, so the
 text is shaped by the browser exactly as a reader sees it.
@@ -18,6 +19,7 @@ import html
 import subprocess
 import sys
 import tempfile
+import unicodedata
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -25,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "sources"))
 
 from families import Family, add_family_option, chosen_families, family as family_record  # noqa: E402
+from latin_base import LATIN_CORE_CODEPOINTS  # noqa: E402
 
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 # What running text is compared with, from the committed fonts.
@@ -34,6 +37,8 @@ RUNNING_SIZES = (12, 14, 16, 22)
 # The families made to be set together, and the sizes their sheet shows them at.
 HEADING, BODY = family_record("SimtDisplay"), family_record("SimtText")
 PAIR_SIZES = ((48, 17), (24, 14))
+# Format characters and spaces: nothing to show on a sheet.
+NO_INK = ("Cf", "Zs")
 
 CSS = """
 body{margin:0;background:#EEF1F5;color:#15233F;width:1600px}
@@ -57,6 +62,9 @@ body{margin:0;background:#EEF1F5;color:#15233F;width:1600px}
 .run p{margin:6px 0 10px}
 .run h2{margin:6px 0 0;line-height:1.3}
 .run .wide{grid-column:1/-1;font-size:34px}
+.new h3{font:500 18px -apple-system,'Helvetica Neue',sans-serif;color:#56657D;margin:22px 0 4px;
+        border-top:1px solid #C9D2DE;padding-top:8px}
+.new p{font-size:25px;line-height:40px;margin:0;word-spacing:2px}
 """
 
 LATIN = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>"
@@ -121,6 +129,22 @@ def forms(family: Family) -> tuple[str, int]:
     return body, 1560
 
 
+def added(family: Family) -> tuple[str, int]:
+    """The characters the family adds that show ink, in every weight; a mark stands
+    on the dotted circle."""
+    rows = []
+    for kind, characters in family.added:
+        shown = " ".join(("◌" if unicodedata.combining(ch) else "") + ch for ch in characters
+                         if unicodedata.category(ch) not in NO_INK
+                         and ord(ch) not in LATIN_CORE_CODEPOINTS)
+        lines = "".join(f'<p style="font-weight:{family.weights[style]["wght"]}">{html.escape(shown)}</p>'
+                        for style in family.styles)
+        rows.append(f"<h3>{kind}</h3>{lines}")
+    title = f'New characters · {", ".join(family.styles)}'
+    height = 210 + len(family.added) * (62 + 40 * len(family.styles))
+    return f'<div class="page new">{tag(family, title)}{"".join(rows)}</div>', height
+
+
 def running(family: Family) -> tuple[str, int]:
     rows = []
     for size in RUNNING_SIZES:
@@ -179,6 +203,8 @@ def main() -> None:
             shoot(overview(family, style), args.out / f"{family.id}-{style}-overview.png", own)
         shoot(matched(family), args.out / f"{family.sheet_prefix}latin-arabic-matched.png", own)
         shoot(forms(family), args.out / f"{family.sheet_prefix}simt-arabic-forms.png", own)
+        if family.added:
+            shoot(added(family), args.out / f"{family.id}-new-characters.png", own)
         if family != REFERENCE:
             shoot(running(family), args.out / f"{family.id}-running-text.png",
                   [*own, (REFERENCE, REFERENCE_DIR)])

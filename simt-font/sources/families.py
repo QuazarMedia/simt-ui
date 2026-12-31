@@ -49,6 +49,7 @@ class Design:
 
 
 Weights = Mapping[str, Mapping[str, object]]
+Groups = tuple[tuple[str, str], ...]     # (kind, its characters)
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,7 @@ class Family:
     arabic: Optional[str]       # module of its own Arabic drawings
     more_latin: tuple[str, ...]  # modules that add Latin characters, in glyph order
     more_arabic: Optional[str]  # module that adds Arabic letters and signs
+    added: Groups               # the characters those modules add, by kind
     marked_zero: bool           # whether the zero carries a dot the O lacks
     sheet_prefix: str           # begins the preview sheets every family has
 
@@ -74,6 +76,11 @@ class Family:
         """The modules that hold this family's own drawings and added characters."""
         named = (self.latin, self.arabic, *self.more_latin, self.more_arabic)
         return tuple(m for m in named if m)
+
+    @property
+    def added_codepoints(self) -> frozenset[int]:
+        """Every code point of `added`."""
+        return frozenset(ord(ch) for _, characters in self.added for ch in characters)
 
     def params(self, style: str) -> dict[str, object]:
         """What the drawings of a weight are handed."""
@@ -121,6 +128,7 @@ SIMT_FONT = Family(
     arabic=None,
     more_latin=(),
     more_arabic=None,
+    added=(),
     marked_zero=True,
     sheet_prefix="",
 )
@@ -129,13 +137,31 @@ SIMT_FONT = Family(
 PAIR_MORE_LATIN = ("more_arrows", "more_math", "more_figures", "more_signs", "more_letters",
                    "more_shapes")
 PAIR_MORE_ARABIC = "more_arabic"
+# What those modules draw, by kind. check-integrity.py holds the committed fonts to
+# it, so that no build loses one unnoticed, and preview_sheets.py shows it.
+PAIR_ADDED = (
+    ("Arrows", "←↑→↓↔↕↖↗↘↙⇐⇑⇒⇓⇔↩↪↵"),
+    ("Mathematics and primes", "±≤≥≠≈≡¬∞√∑∏∂∫∅∆ΔΩ\u2126µμπ‰‱′″‴"),
+    ("Small figures and fractions", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋½⅓⅔¼¾⅛⅜⅝⅞⁄∕№"),
+    ("Currencies and text signs",
+     "ƒ₺₽₿₪₩₦₫₴₱₸₼₾\u20c1†‡¦¤℠℗‐‑‒―"
+     # the soft hyphen and the spaces
+     "\u00ad\u2002\u2003\u2007\u2009\u200a\u202f"),
+    ("Letters, Latin and Arabic",
+     # Latin Extended-A; Ŋ ŋ (U+014A, U+014B) were drawn already
+     "".join(map(chr, (*range(0x100, 0x14A), *range(0x14C, 0x180))))
+     + "ḤḥṢṣḌḍṬṭẒẓḎḏṮṯẖʾʿ\u0323ڤڨڭ﷼؋"
+     # the direction controls
+     + "\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069"),
+    ("Shapes and keys", "●○■□▲▼◀▶◆◇★☆☐☑✓✗⌘⌥⌃⇧⌫⏎⇥⎋"),
+)
 
 # For headings: a steeper cut, fine tail tips and tighter spacing. Its Arabic,
 # like Simt Text's, has a lower frame than Simt Font's and uprights under it.
 SIMT_DISPLAY = Family(
     id="SimtDisplay",
     name="Simt Display",
-    version="1.000",
+    version="1.100",
     design=Design(
         cut=30, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
@@ -158,6 +184,7 @@ SIMT_DISPLAY = Family(
     arabic="display_arabic",
     more_latin=PAIR_MORE_LATIN,
     more_arabic=PAIR_MORE_ARABIC,
+    added=PAIR_ADDED,
     marked_zero=True,
     sheet_prefix="SimtDisplay-",
 )
@@ -166,7 +193,7 @@ SIMT_DISPLAY = Family(
 SIMT_TEXT = Family(
     id="SimtText",
     name="Simt Text",
-    version="1.000",
+    version="1.100",
     design=Design(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
@@ -191,6 +218,7 @@ SIMT_TEXT = Family(
     arabic="text_arabic",
     more_latin=PAIR_MORE_LATIN,
     more_arabic=PAIR_MORE_ARABIC,
+    added=PAIR_ADDED,
     marked_zero=False,
     sheet_prefix="SimtText-",
 )

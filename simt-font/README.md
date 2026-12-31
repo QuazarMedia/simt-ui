@@ -1,14 +1,14 @@
 # Simt Display, Simt Text and Simt Font
 
-Project release **0.9.0**.
+Project release **0.10.0**.
 
 Latin and Arabic typefaces by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
 
 | Family | Use it for | Version | Weights |
 | --- | --- | --- | --- |
-| **Simt Display** | headings, from about 24 px up | 1.000 | Regular 400, SemiBold 600, Bold 700 |
-| **Simt Text** | body and interface text, below about 24 px | 1.000 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
+| **Simt Display** | headings, from about 24 px up | 1.100 | Regular 400, SemiBold 600, Bold 700 |
+| **Simt Text** | body and interface text, below about 24 px | 1.100 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
 | **Simt Font** | the earlier single family | 2.301 | Light 300, Regular 400, Medium 500, SemiBold 600, Bold 700 |
 
 Simt Font stays as it is and is still supported: nothing that uses it needs to change.
@@ -21,6 +21,10 @@ Simt Display and Simt Text share one skeleton: the letter proportions, one oval 
 slanted dot, the flat horizon endings, Arabic that mirrors the Latin, and the same character
 set. They differ where size asks for it.
 
+Beyond the characters of Simt Font, both have arrows, mathematics and the foot and inch marks
+`′ ″`, small figures and fractions, more currencies, text signs and Latin and Arabic letters,
+and shapes and key signs.
+
 | | Simt Display | Simt Text |
 | --- | --- | --- |
 | Bearing cut | 30° | 9° |
@@ -32,6 +36,8 @@ set. They differ where size asks for it.
 ![Simt Display Regular character set](documentation/previews/SimtDisplay-Regular-overview.png)
 
 ![Simt Text Regular character set](documentation/previews/SimtText-Regular-overview.png)
+
+![The characters Simt Text adds to those of Simt Font](documentation/previews/SimtText-new-characters.png)
 
 ## Simt Font
 
@@ -64,8 +70,9 @@ No Reserved Font Name is set, so modified versions may keep the name
 - `fonts/webfonts/` — the same faces as WOFF (for websites)
 - `simt-specimen.html` — open it in a browser to type and test all three families
 - `documentation/previews/` — for each family, character-set overviews for each weight, a matched
-  Latin and Arabic sheet and the Arabic joining forms; running text for Simt Display and Simt
-  Text beside Simt Font; and the pair sheet. All are drawn by `scripts/preview_sheets.py`
+  Latin and Arabic sheet and the Arabic joining forms; for Simt Display and Simt Text the
+  characters they add and running text beside Simt Font; and the pair sheet. All are drawn by
+  `scripts/preview_sheets.py`
 - `sources/` — the Python build scripts and OpenType feature files; `sources/families.py` holds
   one record for each family
 - `sources/ufo/` — editable UFO 3 masters for every face and one designspace for each family
@@ -106,12 +113,17 @@ Changes in each release are in the repository's [CHANGELOG](../CHANGELOG.md).
 ## Technical specifications
 
 - 1000 units per em; cap height 700; x-height, ascender and descender as in the tables above
-- 574 glyphs and 434 encoded characters in every face of every family
+- Every face of Simt Display and Simt Text has 781 glyphs and 638 encoded characters; every
+  face of Simt Font has 574 glyphs and 434 encoded characters
 - Latin: the complete 319-codepoint Google Fonts Latin Core glyphset, selected
   Extended-A letters, Œ œ æ, € and common symbols
+- Simt Display and Simt Text add: all of Latin Extended-A, the letters that transliterate
+  Arabic, arrows, mathematics and primes, superior and inferior figures and fractions, more
+  currencies and text signs, spaces, shapes and key signs
 - Arabic: all of GF Arabic Core, including the Persian and Urdu letters, lam-alef ligatures,
   harakat, hamza and madda marks, superscript alef, Arabic-Indic and Persian digits, Arabic
-  punctuation and tatweel
+  punctuation and tatweel; Simt Display and Simt Text add ڤ ڨ ڭ, ﷼, ؋ and the direction
+  controls
 - OpenType: `init`, `medi`, `fina` (contextual forms), `rlig` (lam-alef), `mark` and `mkmk`
   (vowel placement, including stacked marks such as shadda + fatha), `kern` (Latin), GDEF classes
 - Vertical metrics: typographic metrics with USE_TYPO_METRICS on, hhea matching them for equal
@@ -181,14 +193,15 @@ python3 scripts/check-integrity.py
 
 It checks the SHA-256 manifest of every font binary, parses each font's name
 table (family, style, PS name, license and license URL entries), verifies all
-319 Latin Core codepoints and U+0331 in each cmap, and verifies the license files
+319 Latin Core codepoints and U+0331 in each cmap, holds Simt Display and Simt Text to the
+characters they add (listed in `sources/families.py`), and verifies the license files
 are present and intact. `./gradlew :simt-font:check` runs the same script through
 the `checkFontIntegrity` task.
 
 To check the release statement in `NOTICE` against the family records:
 
 ```bash
-python3 scripts/check_release.py --tag-version 0.9.0
+python3 scripts/check_release.py --tag-version 0.10.0
 ```
 
 After a build, verify the editable sources with:
@@ -257,8 +270,8 @@ recommended:
 - **Spacing and kerning.** Latin has basic class kerning; Arabic needs its own kerning pass.
 - **WOFF2.** Create with `fonttools ttLib.woff2 compress SimtFont-Regular.ttf` (needs `brotli`).
 - **Hinting.** Run ttfautohint for crisper Windows rendering at small sizes.
-- **Wider coverage.** The Urdu shapes of ۴ ۶ ۷ under the Urdu language tag, and Latin
-  Extended-A characters beyond the Google Fonts Latin Core set.
+- **Wider coverage.** The Urdu shapes of ۴ ۶ ۷ under the Urdu language tag, and in Simt Font
+  the Latin Extended-A characters beyond the Google Fonts Latin Core set.
 - **Variable font.** Add the planned axes: weight, slit opening (SLIT) and horizon length (HRZN).
 - **Google Fonts QA.** Fix every non-exempt failure reported by the `google-fonts`
   workflow and test in Word, InDesign, macOS and Windows.
