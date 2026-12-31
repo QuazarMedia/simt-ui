@@ -166,6 +166,7 @@ export declare const menu: SimtIconData;
 export declare const merge: SimtIconData;
 export declare const mic: SimtIconData;
 export declare const minus: SimtIconData;
+export declare const mirror: SimtIconData;
 export declare const monitor: SimtIconData;
 export declare const monitorUp: SimtIconData;
 export declare const moon: SimtIconData;

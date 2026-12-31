@@ -164,6 +164,7 @@ export * from "./data/menu.mjs";
 export * from "./data/merge.mjs";
 export * from "./data/mic.mjs";
 export * from "./data/minus.mjs";
+export * from "./data/mirror.mjs";
 export * from "./data/monitor.mjs";
 export * from "./data/monitor-up.mjs";
 export * from "./data/moon.mjs";

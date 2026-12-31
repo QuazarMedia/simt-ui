@@ -164,6 +164,7 @@
   "merge": ["MergeType"],
   "mic": ["Mic"],
   "minus": ["Remove", "HorizontalRule"],
+  "mirror": ["Flip", "FlipHorizontal"],
   "monitor": ["ic_target_computer"],
   "monitor-up": ["MonitorUp"],
   "moon": ["NightsStay", "DarkMode", "MoonStar", "ic_moon"],

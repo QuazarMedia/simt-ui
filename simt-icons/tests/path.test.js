@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { SLASH, arc, barbs, box, circle, ellipse, ellipseArc, orbitWithPlanet, polygon, ripple, starlight, tick } from '../src/geometry.js';
-import { bounds, clearOf, ends as subpathEnds, gapTo, openAt, scale, segments, turn } from '../src/path.js';
+import { bounds, clearOf, ends as subpathEnds, flip, gapTo, openAt, scale, segments, turn } from '../src/path.js';
 
 const points = (d) => segments(d).map((subpath) => subpath.segments.map((segment) => segment.map((p) => p.map((v) => +v.toFixed(3)))));
 const ends = (d) => {
@@ -134,6 +134,11 @@ test('turns path data about a point', () => {
   assert.equal(turn('M12 4h4', 90), 'M20 12L20 16');
   assert.equal(turn('M1 0H2', 180, 0, 0), 'M-1 0L-2 0');
   assert.ok(turn(box(2, 2, 4, 4, 1), 45).endsWith('Z'));
+});
+
+test('flips path data left to right', () => {
+  assert.equal(flip('M1 2H4V6'), 'M23 2L20 2L20 6');
+  assert.equal(flip('M1 0H2', 0), 'M-1 0L-2 0');
 });
 
 test('scales path data from the origin and then moves it', () => {

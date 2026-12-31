@@ -2,6 +2,10 @@
 
 ## web-ui Unreleased
 
+### Added
+
+- SIMT Icons: `mirror`, for mirroring a picture left to right: a sail and its reflection on either side of a dashed middle line. Selected, both sails are tinted.
+
 ### Changed
 
 - `.simt-switch` draws the aperture switch: a 52 by 32 track whose thumb is a six-blade shutter, closed off and open on, with the action colour filling the track. **The markup changed:** replace the empty `<span class="simt-thumb"></span>` of every switch with the one in the README, which holds an inline SVG with two `.simt-shutter` paths. Until then a switch still works, with a plain disc for a thumb. Under Daylight and astronomy red the heart of the open shutter is the action colour. It reads `--spring-aperture`, which a site with its own token values has to define.
@@ -10,6 +14,7 @@
 
 ### Added
 
+- SIMT Icons: `mirror`, for mirroring a picture left to right: a sail and its reflection on either side of a dashed middle line. Selected, both sails are tinted.
 - `SimtSwitch`, a switch the size of a Material switch with a camera shutter for a thumb: closed when off, opened and filling the track with light when on. Without `onCheckedChange` it is a picture for a row that takes the tap.
 - `SimtSprings.aperture` in app-motion, the spring the shutter opens on.
 - `VerticalControl`, a capsule of one or more `RowAction`s one above the other, each with a touch target of 48 x 48 dp. `VerticalTwinControl` is its form with two actions and looks and behaves as before.

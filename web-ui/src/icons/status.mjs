@@ -164,6 +164,7 @@ export * from "./status/menu.mjs";
 export * from "./status/merge.mjs";
 export * from "./status/mic.mjs";
 export * from "./status/minus.mjs";
+export * from "./status/mirror.mjs";
 export * from "./status/monitor.mjs";
 export * from "./status/monitor-up.mjs";
 export * from "./status/moon.mjs";

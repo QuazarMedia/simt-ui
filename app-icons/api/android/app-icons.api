@@ -170,6 +170,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getMerge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMic ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMinus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMirror ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitor ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitorUp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMoon ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -474,6 +475,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getMerge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMic ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMinus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMirror ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitor ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitorUp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMoon ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -775,6 +777,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getMerge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMic ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMinus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMirror ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitor ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitorUp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMoon ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1076,6 +1079,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getMerge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMic ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMinus ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getMirror ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitor ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMonitorUp ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getMoon ()Landroidx/compose/ui/graphics/vector/ImageVector;

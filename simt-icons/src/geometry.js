@@ -2,7 +2,7 @@
 // degrees, clockwise, with 0 to the right.
 import { round, turn } from './path.js';
 
-export { scale, turn } from './path.js';
+export { flip, scale, turn } from './path.js';
 
 const radians = (degrees) => (degrees * Math.PI) / 180;
 

@@ -1,4 +1,4 @@
-import { SLASH, arc, barbs, box, circle, ellipse, tick, turn } from '../geometry.js';
+import { SLASH, arc, barbs, box, circle, ellipse, flip, tick, turn } from '../geometry.js';
 
 // A chain link is drawn level and then turned to climb.
 const climbing = (d) => turn(d, -45);
@@ -33,6 +33,10 @@ const NOTES = [head(6.5, 18.25), head(17.5, 15.75)];
 
 // From near the middle out to a corner, its point there.
 const WIDEN = `M13.75 10.25C16 9.4 18.4 7.2 20 4` + barbs(20.25, 3.75, -52, 4.5);
+
+// A sail with its upright side to the mirror, and its reflection.
+const SAIL = 'M9.25 5v12.5A1.5 1.5 0 0 1 7.75 19h-5C6 15.75 8.25 11 9.25 5Z';
+const SAILS = [SAIL, flip(SAIL)];
 
 export default {
   landmark: {
@@ -153,6 +157,7 @@ export default {
     lines: ['M5.5 10.5c0 3.75 2.75 6.25 6.5 6.25s6.5-2.5 6.5-6.25', foot(16.75)],
   },
   minus: { lines: ['M5 12h14'] },
+  mirror: { lines: [...SAILS, 'M12 2.75v3.5M12 10.25v3.5M12 17.75v3.5'], fill: SAILS },
   monitor: MONITOR,
   'monitor-up': { ...MONITOR, lines: [...MONITOR.lines, 'M12 13.75V8.5', barbs(12, 8, -90, 3.25)] },
   moon: {
