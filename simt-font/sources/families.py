@@ -161,7 +161,7 @@ PAIR_ADDED = (
 SIMT_DISPLAY = Family(
     id="SimtDisplay",
     name="Simt Display",
-    version="1.100",
+    version="1.101",
     design=Design(
         cut=30, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
@@ -193,7 +193,7 @@ SIMT_DISPLAY = Family(
 SIMT_TEXT = Family(
     id="SimtText",
     name="Simt Text",
-    version="1.100",
+    version="1.101",
     design=Design(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,

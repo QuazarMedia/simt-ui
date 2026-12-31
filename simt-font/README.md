@@ -1,14 +1,14 @@
 # Simt Display, Simt Text and Simt Font
 
-Project release **0.10.0**.
+Project release **0.10.1**.
 
 Latin and Arabic typefaces by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
 
 | Family | Use it for | Version | Weights |
 | --- | --- | --- | --- |
-| **Simt Display** | headings, from about 24 px up | 1.100 | Regular 400, SemiBold 600, Bold 700 |
-| **Simt Text** | body and interface text, below about 24 px | 1.100 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
+| **Simt Display** | headings, from about 24 px up | 1.101 | Regular 400, SemiBold 600, Bold 700 |
+| **Simt Text** | body and interface text, below about 24 px | 1.101 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
 | **Simt Font** | the earlier single family | 2.301 | Light 300, Regular 400, Medium 500, SemiBold 600, Bold 700 |
 
 Simt Font stays as it is and is still supported: nothing that uses it needs to change.
@@ -201,7 +201,7 @@ the `checkFontIntegrity` task.
 To check the release statement in `NOTICE` against the family records:
 
 ```bash
-python3 scripts/check_release.py --tag-version 0.10.0
+python3 scripts/check_release.py --tag-version 0.10.1
 ```
 
 After a build, verify the editable sources with:

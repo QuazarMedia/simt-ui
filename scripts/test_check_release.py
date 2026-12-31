@@ -169,7 +169,7 @@ class CommandLineTests(unittest.TestCase):
                 sys.executable,
                 str(SCRIPT),
                 "--tag-version",
-                "0.10.0",
+                "0.10.1",
                 "--released-root",
                 str(RELEASED),
             ],
@@ -181,7 +181,7 @@ class CommandLineTests(unittest.TestCase):
 
     def test_current_tag_passes(self):
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), "--tag-version", "0.10.0"],
+            [sys.executable, str(SCRIPT), "--tag-version", "0.10.1"],
             capture_output=True,
             text=True,
         )

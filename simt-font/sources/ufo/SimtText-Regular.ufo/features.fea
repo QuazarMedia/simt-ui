@@ -372,6 +372,7 @@ feature kern {
   pos figuredash ecaron 5;
   pos figuredash ohungarumlaut 5;
   pos figuredash oe 5;
+  pos figuredash arrowdown 10;
   pos figuredash infinity 5;
   pos figuredash radical 15;
   pos figuredash twosuperior 20;

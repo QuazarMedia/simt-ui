@@ -281,6 +281,7 @@ feature kern {
   pos dcroat uni2611 5;
   pos dcroat uni2318 65;
   pos dcroat uni2325 70;
+  pos dcroat uni238B 10;
   pos fraction V 25;
   pos fraction W 25;
   pos fraction X 25;
@@ -508,6 +509,7 @@ feature kern {
   pos Tbar hbar 35;
   pos uni02BE hbar 60;
   pos uni02BF hbar 40;
+  pos uni2713 hbar 5;
   pos uni2318 hbar 35;
   pos uni2325 hbar 10;
   pos uni232B hbar 40;

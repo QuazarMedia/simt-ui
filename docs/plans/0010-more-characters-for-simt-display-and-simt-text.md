@@ -1,6 +1,6 @@
 # Plan 0010 — More characters for Simt Display and Simt Text
 
-Status: **in progress**
+Status: **complete**
 
 ## 1. Scope
 
@@ -87,7 +87,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | Complete | 64e6febe42011c08c3e812774b3a6f77a03b00f3 |
 | MC11 | Arrows drawn as the SIMT icons | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py`, `simt-font/sources/more_shapes.py` | MC08 | Complete | 9f5a9a681a78bcc2073ec890e5b24ffa1b3e771b |
 | MC12 | Shapes, marks and keys drawn as the SIMT icons | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC08 | Complete | 8721e83a0d11f6ded27ebcfa88b3187d3e6e04cb |
-| MC13 | The pair rebuilt at 1.101, release 0.10.1 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py`, `scripts/test_font_icons.py` | MC11,MC12 | In progress | — |
+| MC13 | The pair rebuilt at 1.101, release 0.10.1 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py`, `scripts/test_font_icons.py` | MC11,MC12 | Complete | 5b71ffab2ea2d795aa8e78905e45e870208af3cf |
 
 ### MC01 — A family names the modules that add characters
 

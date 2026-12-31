@@ -32,12 +32,22 @@
       <point x="586" y="91"/>
     </contour>
     <contour>
-      <point x="320" y="191" type="line"/>
-      <point x="539" y="483" type="line"/>
-      <point x="498" y="509" type="line"/>
-      <point x="317" y="267" type="line"/>
-      <point x="237" y="362" type="line"/>
-      <point x="203" y="328" type="line"/>
+      <point x="314" y="179" type="line"/>
+      <point x="336" y="237" type="line" smooth="yes"/>
+      <point x="376" y="345"/>
+      <point x="437" y="426"/>
+      <point x="538" y="483" type="curve"/>
+      <point x="512" y="521" type="line"/>
+      <point x="416" y="467"/>
+      <point x="352" y="394"/>
+      <point x="308" y="299" type="curve"/>
+      <point x="284" y="331"/>
+      <point x="254" y="352"/>
+      <point x="217" y="367" type="curve"/>
+      <point x="204" y="324" type="line"/>
+      <point x="245" y="307"/>
+      <point x="271" y="277"/>
+      <point x="289" y="236" type="curve" smooth="yes"/>
     </contour>
   </outline>
 </glyph>
