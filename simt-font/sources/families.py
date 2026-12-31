@@ -35,6 +35,7 @@ class Design:
     arabic_dot: float           # Arabic nuqta, against the Latin dot
     arabic_dot_air: int         # least air between two nuqtas, in font units
     arabic_three_dots: float    # how much of the added weight each of three nuqtas gives up
+    arabic_three_dots_room: int  # how much further a joined kaf's arm stands to clear three nuqtas
     arabic_hamza: float         # a hamza over or under a letter, against its first drawn size
     arabic_kaf_hamza: float     # the one inside kaf, against its own
     arabic_yeh_hamza: float     # the one inside yeh's bowl, against its own
@@ -101,13 +102,13 @@ class Family:
 SIMT_FONT = Family(
     id="SimtFont",
     name="Simt Font",
-    version="2.301",
+    version="2.302",
     design=Design(
         cut=22, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.42, foot_tip_pen=0.78,
         g_tail_reach=300, g_tail_rise=14, l_foot_reach=175, t_foot_reach=195,
         arabic_vertical=0.86, arabic_horizontal=1.08, arabic_dot=0.9, arabic_dot_air=0,
-        arabic_three_dots=0.0,
+        arabic_three_dots=0.0, arabic_three_dots_room=40,
         arabic_hamza=1.0, arabic_kaf_hamza=1.0, arabic_yeh_hamza=1.0,
         arabic_hamza_growth=0.2, arabic_hamza_least=0.17, arabic_inside_hamza_least=0.15,
         arabic_body=580, arabic_teeth=1.0, arabic_bowl=-250, arabic_side=0.75, arabic_width=1.2,
@@ -161,13 +162,13 @@ PAIR_ADDED = (
 SIMT_DISPLAY = Family(
     id="SimtDisplay",
     name="Simt Display",
-    version="1.101",
+    version="1.102",
     design=Design(
         cut=30, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
         g_tail_reach=372, g_tail_rise=14, l_foot_reach=214, t_foot_reach=236,
         arabic_vertical=0.8, arabic_horizontal=1.2, arabic_dot=1.0, arabic_dot_air=0,
-        arabic_three_dots=0.8,
+        arabic_three_dots=0.8, arabic_three_dots_room=80,
         arabic_hamza=1.26, arabic_kaf_hamza=1.85, arabic_yeh_hamza=1.46,
         arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
         arabic_body=508, arabic_teeth=0.8, arabic_bowl=-212, arabic_side=1.1, arabic_width=1.2,
@@ -193,13 +194,13 @@ SIMT_DISPLAY = Family(
 SIMT_TEXT = Family(
     id="SimtText",
     name="Simt Text",
-    version="1.101",
+    version="1.102",
     design=Design(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
         g_tail_reach=318, g_tail_rise=34, l_foot_reach=175, t_foot_reach=195,
         arabic_vertical=0.86, arabic_horizontal=1.0, arabic_dot=0.98, arabic_dot_air=57,
-        arabic_three_dots=0.2,
+        arabic_three_dots=0.2, arabic_three_dots_room=80,
         arabic_hamza=1.36, arabic_kaf_hamza=1.9, arabic_yeh_hamza=1.56,
         arabic_hamza_growth=0.0, arabic_hamza_least=0.25, arabic_inside_hamza_least=0.28,
         arabic_body=508, arabic_teeth=0.8, arabic_bowl=-212, arabic_side=0.85, arabic_width=1.3,

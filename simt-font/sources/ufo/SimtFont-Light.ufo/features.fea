@@ -938,8 +938,8 @@ feature mark {
     pos base uni06AF.medi <anchor 269 880> mark @MC_arab_top <anchor 269 -50> mark @MC_arab_bottom;
     pos base uni06AF.fina <anchor 815 880> mark @MC_arab_top <anchor 815 -50> mark @MC_arab_bottom;
     pos base uni0763 <anchor 815 733> mark @MC_arab_top <anchor 815 -50> mark @MC_arab_bottom;
-    pos base uni0763.init <anchor 540 733> mark @MC_arab_top <anchor 540 -50> mark @MC_arab_bottom;
-    pos base uni0763.medi <anchor 540 733> mark @MC_arab_top <anchor 540 -50> mark @MC_arab_bottom;
+    pos base uni0763.init <anchor 617 733> mark @MC_arab_top <anchor 617 -50> mark @MC_arab_bottom;
+    pos base uni0763.medi <anchor 617 733> mark @MC_arab_top <anchor 617 -50> mark @MC_arab_bottom;
     pos base uni0763.fina <anchor 815 733> mark @MC_arab_top <anchor 815 -50> mark @MC_arab_bottom;
     pos base uni0644 <anchor 557 811> mark @MC_arab_top <anchor 557 -257> mark @MC_arab_bottom;
     pos base uni0644.init <anchor 179 811> mark @MC_arab_top <anchor 179 -50> mark @MC_arab_bottom;

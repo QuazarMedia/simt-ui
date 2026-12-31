@@ -135,14 +135,16 @@ def horizon_tail(b, x, y_from, x_tip, depth=None, rise=10, w=None, *, end="butt"
     b.stroke(p, w, end=end, profile=[(0.0, 1.0), (thins, 1.0), (1.0, tip)])
 
 
-def _j_body(b, x):
-    """j's stem and tail, the stem centred on design x."""
-    xh = b.design.x_height
-    b.stem(x, xh - 60, xh + 6, top="cut")
-    horizon_tail(b, x, xh - 40, x - 190)
+def j_body(b, x, draw_tail=horizon_tail):
+    """j's stem and tail, the stem centred on design x. The tail starts no
+    higher than the low corner of the stem's cut, which a heavy pen drops."""
+    top = b.design.x_height + 6
+    tail_top = min(b.design.x_height - 40, top - b.drop)
+    b.stem(x, tail_top - 20, top, top="cut")
+    draw_tail(b, x, tail_top, x - 190)
 
 
-def g_j(P, dotted=True, name="j", uni=0x6A, body=_j_body):
+def g_j(P, dotted=True, name="j", uni=0x6A, body=j_body):
     b = B(P)
     xl = 170
     x = b.design.x_height
