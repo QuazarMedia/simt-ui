@@ -65,7 +65,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | MC07 | Arabic letters and signs | arabic | M | `simt-font/sources/more_arabic.py`, `simt-font/sources/arabic.py`, `simt-font/scripts/family_checks/more_arabic.py` | MC01 | Complete | 3c123c85e50ef7ae7629c9835793a6628c499963 |
 | MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | Complete | 283901060a2cf2b255139eeb2d5ed599a9211865 |
 | MC08 | The pair built at 1.100, release 0.10.0 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py` | MC02, MC03, MC04, MC05, MC06, MC07, MC10 | Complete | 66254514d8f94615a326f5b7a67649afe51cd008 |
-| MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | Queued | — |
+| MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | In progress | — |
 
 ### MC01 — A family names the modules that add characters
 
