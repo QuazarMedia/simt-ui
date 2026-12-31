@@ -38,6 +38,17 @@ export default {
   },
   components: [
     {
+      id: 'switch',
+      title: 'Aperture switch',
+      description: 'The switch with a camera shutter for a thumb, off, on and disabled.',
+      capture: 'switch.png',
+      source: ['src/commonMain/kotlin/app/simt/ui/components/controls/SimtSwitch.kt'],
+      contracts: ['Caller-owned state', 'Switch semantics and a 48 dp target', 'Picture without a callback', 'Cosmos tier and motion policy'],
+      usage: `var checked by remember { mutableStateOf(false) }
+
+SimtSwitch(checked = checked, onCheckedChange = { checked = it })`,
+    },
+    {
       id: 'fields',
       title: 'Clearable text fields',
       description: 'Empty, populated, error, supporting-text and read-only states from one caller-state-owned field.',

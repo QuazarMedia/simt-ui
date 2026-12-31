@@ -72,6 +72,8 @@ public final class app/simt/ui/effects/SimtMotion {
 public final class app/simt/ui/effects/SimtSprings {
 	public static final field $stable I
 	public static final field INSTANCE Lapp/simt/ui/effects/SimtSprings;
+	public final fun aperture (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
+	public static synthetic fun aperture$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
 	public final fun bouncy (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
 	public static synthetic fun bouncy$default (Lapp/simt/ui/effects/SimtSprings;Ljava/lang/Object;ILjava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;
 	public final fun crown (Ljava/lang/Object;)Landroidx/compose/animation/core/SpringSpec;

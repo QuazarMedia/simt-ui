@@ -4,7 +4,7 @@ import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 
 /**
- * The six springs of SIMT Design. Use them only where a motion names a spring (C36).
+ * The seven springs of SIMT Design. Use them only where a motion names a spring (C36).
  *
  * A spring with overshoot (every one but [smooth] and [gentle]) never moves text, a boundary or a
  * value being read. With reduced or static motion, use no spring.
@@ -27,4 +27,7 @@ public object SimtSprings {
 
     /** A rotary or picker detent: the list snaps to the released item. */
     public fun <T> crown(visibilityThreshold: T? = null): SpringSpec<T> = spring(0.8f, 1218.47f, visibilityThreshold)
+
+    /** A shutter that opens, such as the thumb of a switch turning on. */
+    public fun <T> aperture(visibilityThreshold: T? = null): SpringSpec<T> = spring(0.7f, 157.91f, visibilityThreshold)
 }

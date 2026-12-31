@@ -17,13 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -31,6 +24,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.SimtIcon
+import app.simt.ui.components.focusRing
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.theme.SimtSpacing
 
@@ -105,24 +99,6 @@ public fun ChoiceCard(
     }
 }
 
-/** A ring set off from the edge, so that focus shows by shape and not by colour alone. */
-private fun Modifier.focusRing(
-    visible: Boolean,
-    color: Color,
-    shape: Shape,
-): Modifier =
-    drawWithContent {
-        drawContent()
-        if (visible) {
-            val stroke = FOCUS_RING_WIDTH.toPx()
-            val outset = FOCUS_RING_OFFSET.toPx() + stroke / 2
-            val outline = shape.createOutline(Size(size.width + 2 * outset, size.height + 2 * outset), layoutDirection, this)
-            translate(-outset, -outset) { drawOutline(outline, color, style = Stroke(stroke)) }
-        }
-    }
-
-private val FOCUS_RING_WIDTH = 2.dp
-private val FOCUS_RING_OFFSET = 3.dp
 private val PRESSED_SINK = 1.dp
 private const val PRESSED_SCALE = 0.98f
 private const val DISABLED_ALPHA = 0.38f

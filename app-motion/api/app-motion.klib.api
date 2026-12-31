@@ -77,6 +77,7 @@ final object app.simt.ui.effects/SimtMotion { // app.simt.ui.effects/SimtMotion|
 }
 
 final object app.simt.ui.effects/SimtSprings { // app.simt.ui.effects/SimtSprings|null[0]
+    final fun <#A1: kotlin/Any?> aperture(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.aperture|aperture(0:0?){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> bouncy(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.bouncy|bouncy(0:0?){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> crown(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.crown|crown(0:0?){0§<kotlin.Any?>}[0]
     final fun <#A1: kotlin/Any?> gentle(#A1? = ...): androidx.compose.animation.core/SpringSpec<#A1> // app.simt.ui.effects/SimtSprings.gentle|gentle(0:0?){0§<kotlin.Any?>}[0]

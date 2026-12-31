@@ -17,7 +17,7 @@ class SpringsTest {
         val samples: DoubleArray,
     )
 
-    // The six springs and `springFixture` of living.json.
+    // The seven springs and `springFixture` of living.json.
     private val published =
         listOf(
             Published(
@@ -191,6 +191,35 @@ class SpringsTest {
                     1.005039,
                     1.003236,
                     1.001905,
+                    1.0,
+                ),
+            ),
+            Published(
+                SimtSprings.aperture(),
+                0.7f,
+                157.91f,
+                819,
+                doubleArrayOf(
+                    0.0,
+                    0.103405,
+                    0.31926,
+                    0.549972,
+                    0.745315,
+                    0.887382,
+                    0.977297,
+                    1.025236,
+                    1.043901,
+                    1.044877,
+                    1.037066,
+                    1.026421,
+                    1.016364,
+                    1.00845,
+                    1.003039,
+                    0.999845,
+                    0.99832,
+                    0.997888,
+                    0.998068,
+                    0.998512,
                     1.0,
                 ),
             ),
