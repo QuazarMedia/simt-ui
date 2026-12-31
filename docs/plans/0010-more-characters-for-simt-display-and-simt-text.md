@@ -57,13 +57,13 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MC01 | A family names the modules that add characters | sources | M | `simt-font/sources/families.py`, `simt-font/sources/latin.py`, `simt-font/sources/arabic_build.py`, `simt-font/sources/build.py`, `simt-font/scripts/check_design.py`, `scripts/test_font_families.py`, `simt-font/sources/more_arrows.py`, `simt-font/sources/more_math.py`, `simt-font/sources/more_figures.py`, `simt-font/sources/more_signs.py`, `simt-font/sources/more_letters.py`, `simt-font/sources/more_arabic.py`, `simt-font/sources/more_shapes.py` | — | Complete | de8cc942ab3e77094d27fb6b3aafe84090d6c060 |
-| MC02 | Arrows | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC01 | Queued | — |
-| MC03 | Mathematics and primes | math | M | `simt-font/sources/more_math.py`, `simt-font/scripts/family_checks/more_math.py` | MC01 | Queued | — |
-| MC04 | Superiors, inferiors and fractions | figures | M | `simt-font/sources/more_figures.py`, `simt-font/scripts/family_checks/more_figures.py` | MC01 | Queued | — |
-| MC05 | Text signs, spaces and currencies | signs | M | `simt-font/sources/more_signs.py`, `simt-font/scripts/family_checks/more_signs.py` | MC01 | Queued | — |
-| MC06 | Latin letters | letters | M | `simt-font/sources/more_letters.py`, `simt-font/scripts/family_checks/more_letters.py` | MC01 | Queued | — |
-| MC07 | Arabic letters and signs | arabic | M | `simt-font/sources/more_arabic.py`, `simt-font/sources/arabic.py`, `simt-font/scripts/family_checks/more_arabic.py` | MC01 | Queued | — |
-| MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | Queued | — |
+| MC02 | Arrows | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC01 | In progress | — |
+| MC03 | Mathematics and primes | math | M | `simt-font/sources/more_math.py`, `simt-font/scripts/family_checks/more_math.py` | MC01 | In progress | — |
+| MC04 | Superiors, inferiors and fractions | figures | M | `simt-font/sources/more_figures.py`, `simt-font/scripts/family_checks/more_figures.py` | MC01 | In progress | — |
+| MC05 | Text signs, spaces and currencies | signs | M | `simt-font/sources/more_signs.py`, `simt-font/scripts/family_checks/more_signs.py` | MC01 | In progress | — |
+| MC06 | Latin letters | letters | M | `simt-font/sources/more_letters.py`, `simt-font/scripts/family_checks/more_letters.py` | MC01 | In progress | — |
+| MC07 | Arabic letters and signs | arabic | M | `simt-font/sources/more_arabic.py`, `simt-font/sources/arabic.py`, `simt-font/scripts/family_checks/more_arabic.py` | MC01 | In progress | — |
+| MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | In progress | — |
 | MC08 | The pair built at 1.100, release 0.10.0 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py` | MC02, MC03, MC04, MC05, MC06, MC07, MC10 | Queued | — |
 | MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | Queued | — |
 
