@@ -3,7 +3,8 @@ import { easingKeysFor, motionFixture as publishedFixture, motionMotifs as publi
 // SIMT Design 2.5.0 motion: the nine 2.4.0 motifs, read from the frozen
 // edition, plus two that C31 asked for by leaving the changes unanimated, plus
 // the nine the living layer brings (plan 0003), originBloom, the entrance of a
-// hero's focal object, and the six component craft brings (plan 0004).
+// hero's focal object, the six component craft brings (plan 0004) and
+// apertureOpen, the switch's own change (plan 0011).
 //
 // A press and a profile change were the two state changes every surface makes
 // and no motif named, so C31 kept them instant. That was conforming, and it was
@@ -371,7 +372,7 @@ const added = [
   {
     id: 'thumbGlide',
     job: 'Carry a selection from one option to the next, so the person sees where it went.',
-    trigger: 'The selected option of a segmented control, a switch or a tab strip changes.',
+    trigger: 'The selected option of a segmented control or a tab strip changes.',
     steps: [
       'The thumb or indicator travels from the old option to the new one on its own layer on the snap spring, under labels that never move.',
       'The new option’s label takes the selected role as the thumb arrives, and the selection is announced once.',
@@ -388,7 +389,7 @@ const added = [
     platforms: {
       css: 'translate on an absolutely positioned thumb sized to the selected option, set from the option’s offset, on --spring-snap; the labels sit above it in their own boxes.',
       compose: 'animateDpAsState on the indicator offset with spring(dampingRatio, stiffness) read from the published snap spring.',
-      wear: 'A switch on the wrist runs the platform toggle transition.',
+      wear: 'Not used: a watch has no segmented control or tab strip.',
     },
     settlesTo: 'The thumb under the selected option, still.',
   },
@@ -462,6 +463,30 @@ const added = [
       wear: 'Not used: a watch spends no ambient motion.',
     },
     settlesTo: 'A static list of every item, wrapped, which is what Reduced and Static show.',
+  },
+  {
+    id: 'apertureOpen',
+    job: 'Show a switch turning on or off as a shutter opening or closing.',
+    trigger: 'A switch changes between off and on.',
+    steps: [
+      'The thumb travels to the other side on the smooth spring. Turning on, its shutter opens on the aperture spring as the action colour spreads from it to fill the track.',
+      'Turning off closes the shutter and draws the colour back on the smooth spring.',
+    ],
+    properties: ['transform', 'opacity'],
+    duration: 'context',
+    easing: ['standard'],
+    spring: 'aperture',
+    tiers: {
+      full: 'The thumb travels on the smooth spring; the shutter opens on the aperture spring, may spend its published overshoot, and closes on the smooth one.',
+      reduced: 'Nothing travels or turns: the new state resolves in opacity within the feedback duration.',
+      static: 'The new state applies at once.',
+    },
+    platforms: {
+      css: 'translate on the thumb on --spring-smooth; transform and opacity on the shutter and on the disc behind it, on --spring-aperture opening and --spring-smooth closing.',
+      compose: 'One Animatable for the travel on the smooth spring and one for the opening, on the aperture spring up and the smooth spring down, both read while drawing.',
+      wear: 'A switch on the wrist runs the platform toggle transition.',
+    },
+    settlesTo: 'The thumb on the side of its state, its shutter open when on and closed when off.',
   },
 ];
 

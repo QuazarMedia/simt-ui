@@ -50,7 +50,7 @@ export const budgets = {
   // reader downloads while a feature grows only against its own budget. The core
   // keeps the published name, cssGzipBytes, with a budget of its own.
   // Raised from 10 to 12 KiB on 2026-12-11 (plan 0003): tokens.css now carries the
-  // living layer's variables (six springs as linear() curves, the depth planes,
+  // living layer's variables (seven springs as linear() curves, the depth planes,
   // fluid type, and four materials resolved for every profile with their
   // fallbacks), which every route needs for the glass header and the profile
   // reveal. The core measured 11 347 B gzip with them.

@@ -21,13 +21,14 @@ import { gradients, shadows, themeProfiles } from '../tokens.js';
 export const craftLayers = [
   { name: 'glow', moves: ['opacity'], job: 'The light beneath a surface: shadow.glow under the primary action, shadow.lift under any other, or a raised wash under an option inside a track. It rests at zero and a hover resolves it.' },
   { name: 'surface', essential: true, moves: ['transform'], job: 'The fill, the label or glyph and the essential boundary, moved as one box.' },
-  { name: 'thumb', moves: ['transform', 'opacity'], job: 'The selection of a segmented control, a switch or a tab strip: one fill that travels between options under labels that hold still. In a select, the star of the choice; in a multi-select, each chosen chip.' },
+  { name: 'fill', moves: ['transform', 'opacity'], job: 'The colour of a switch that is on: a disc behind the thumb that spreads from it until it fills the track.' },
+  { name: 'thumb', moves: ['transform', 'opacity'], job: 'The selection of a segmented control or a tab strip: one fill that travels between options under labels that hold still. In a switch, the disc that carries its shutter; in a select, the star of the choice; in a multi-select, each chosen chip.' },
   { name: 'bevel', moves: [], job: 'A 1 px inner top light of starlight that gives a fill its edge. It holds still in every state.' },
   { name: 'sheen', moves: ['transform', 'opacity'], job: 'The specular band that crosses a surface once as a pointer arrives: gradient.sheen on the primary action, gradient.glint on a glass surface.' },
   { name: 'rim', moves: ['opacity'], job: 'The rim gradient beside the boundary of a focal, selected or pointer-lit surface; never the boundary itself.' },
   { name: 'lantern', moves: ['transform', 'opacity'], job: 'The lantern gradient following a fine pointer across a record or glass surface.' },
   { name: 'panel', moves: ['block-size', 'opacity', 'transform'], job: 'The content a disclosure opens, which makes room for itself (expandReveal).' },
-  { name: 'glyph', moves: ['transform'], job: 'An icon inside the surface that may nudge toward where the action goes or turn as a panel opens.' },
+  { name: 'glyph', moves: ['transform'], job: 'An icon inside the surface that may nudge toward where the action goes, turn as a panel opens or open as a switch’s shutter.' },
   { name: 'rail', moves: ['transform'], job: 'The track of a marquee, which drifts within the ambient budget.' },
   { name: 'ring', moves: ['transform'], job: 'The focus ring outside the surface, which lands and holds still (focusLand).' },
 ];
@@ -48,6 +49,8 @@ export const craftChanges = {
   resolve: { property: 'opacity', does: 'Rises from transparent to its full alpha.' },
   dim: { property: 'opacity', does: 'Falls to half its alpha.' },
   grow: { property: 'block-size', does: 'Grows from nothing to its content.' },
+  open: { property: 'transform', does: 'Turns and parts its blades as a shutter opens.' },
+  spread: { property: 'transform', does: 'Grows from the thumb until it fills the track.' },
 };
 
 /** The numbers the craft spends, written once for every port. */
@@ -125,8 +128,13 @@ export const componentCraft = {
     },
   },
   switchControl: {
-    layers: { surface: 'raised', thumb: 'text', glow: 'shadow.lift', ring: 'focus' },
-    answers: { hover: [GLOW], pressed: [at('thumb', 'sink', 'contactPress')], focus: FOCUS, selected: [GLIDE] },
+    layers: { surface: 'highest', fill: 'action', thumb: 'boundary', glyph: 'precision', glow: 'shadow.lift', ring: 'focus' },
+    answers: {
+      hover: [GLOW],
+      pressed: [at('thumb', 'sink', 'contactPress')],
+      focus: FOCUS,
+      selected: [at('thumb', 'glide', 'apertureOpen'), at('glyph', 'open', 'apertureOpen'), at('fill', 'spread', 'apertureOpen')],
+    },
   },
   clearableField: { layers: { surface: 'surface', glyph: 'muted', ring: 'focus' }, answers: { focus: FOCUS } },
   commandDock: {
