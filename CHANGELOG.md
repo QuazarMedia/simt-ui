@@ -11,6 +11,7 @@
 - An optional action for `ToastSurface`, which is now in common code: `actionLabel` and `onAction` add a text button at its end. The function signature changes, so code compiled against the old one must be rebuilt.
 - `ToastStyle.UNDOABLE` with `ToastController.showUndoable`, `ToastUndo` and `ToastUiState.undo`: a toast with a localized Undo button, which stays at least `UNDO_MINIMUM_MILLIS`, lengthened by the accessibility settings, or until the caller dismisses it. An implementation of `ToastController` compiles unchanged but has to override `showUndoable` to offer it; the default throws. A `when` over `ToastStyle` needs the new branch, and the constructor and `copy` of `ToastUiState` change.
 - `rememberUndoWindowMillis`, the time an offer to undo stays with the accessibility settings.
+- `SimtSegment.contentDescription`, what a screen reader says instead of a label too short to be understood alone, such as "Ruler, 2D" for "2D". A badge is still read after it. The constructor of `SimtSegment` changes, so code compiled against the old one must be rebuilt.
 
 ### Changed
 

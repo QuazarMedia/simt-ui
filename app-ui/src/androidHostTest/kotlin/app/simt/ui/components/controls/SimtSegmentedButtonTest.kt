@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,12 +26,14 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -72,6 +76,7 @@ class SimtSegmentedButtonTest {
         motion: Boolean = true,
         fontScale: Float = 1f,
         width: Int = 300,
+        spoken: Map<String, String> = emptyMap(),
     ) {
         compose.setContent {
             CompositionLocalProvider(
@@ -86,7 +91,8 @@ class SimtSegmentedButtonTest {
                         SimtSegmentedButton(
                             options =
                                 labels.mapIndexed { index, label ->
-                                    SimtSegment(label, badge = if (index == 2) ({ Icon(SimtIcons.Lock, "Locked") }) else null)
+                                    val badge: (@Composable () -> Unit)? = if (index == 2) ({ Icon(SimtIcons.Lock, "Locked") }) else null
+                                    SimtSegment(label, badge = badge, contentDescription = spoken[label])
                                 },
                             selectedIndex = selected,
                             onSelect = {
@@ -152,6 +158,31 @@ class SimtSegmentedButtonTest {
         compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)).assertExists()
         // The thumb looks lower than the touch area.
         assertTrue(thumb().bottom - thumb().top + 1 <= 36)
+    }
+
+    @Test
+    fun aDescribedOptionIsOneTabThatSaysTheNameInsteadOfTheLabel() {
+        show(labels = listOf("2D", "3D", "4D"), spoken = mapOf("2D" to "Ruler, 2D", "4D" to "Time, 4D"))
+        val tab = compose.onNodeWithContentDescription("Ruler, 2D")
+        tab.assertIsSelected().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        tab.assertContentDescriptionEquals("Ruler, 2D")
+        compose.onNodeWithContentDescription("Time, 4D").assertContentDescriptionEquals("Time, 4D", "Locked")
+        compose.onNodeWithText("2D").assertDoesNotExist()
+        compose.onNodeWithText("3D").assertExists()
+    }
+
+    @Test
+    fun aDescriptionTakesNoRoom() {
+        var name by mutableStateOf<String?>(null)
+        compose.setContent {
+            SimtSegmentedButton(listOf(SimtSegment("2D", contentDescription = name), SimtSegment("3D")), 0, {}, Modifier.testTag("bar"))
+        }
+        val plain = compose.onNodeWithTag("bar").getUnclippedBoundsInRoot()
+
+        name = "A ruler that measures in two dimensions"
+
+        compose.onNodeWithContentDescription(name!!).assertExists()
+        assertEquals(plain, compose.onNodeWithTag("bar").getUnclippedBoundsInRoot())
     }
 
     @Test
