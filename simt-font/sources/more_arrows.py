@@ -28,8 +28,8 @@ LEVEL_ADV = 850
 UPRIGHT_ADV = 560
 SLANT_ADV = 620
 BOTH_DOUBLE_ADV = 1060  # of ⇔, whose two deep heads need the length
-# The room of ⇑ and ⇓ between their side bearings, as the pair first shipped
-# them: this much, and a share of the stem that rises with the family's bearing.
+# The room of ⇑ and ⇓ between their side bearings, fitted to what the pair first
+# shipped: this much, and a share of the stem that rises with the bearing.
 STANDING_DOUBLE_INK = 526.5
 STANDING_DOUBLE_STEM = (0.211, 0.0095)  # the share at no bearing, and per degree
 LEVEL_SIDE = 55         # bearing of a level arrow, so its ink is as wide as every other's

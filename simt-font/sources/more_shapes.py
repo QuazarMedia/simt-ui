@@ -54,7 +54,13 @@ SHIFT_BOW = ((0.72, 0.58), (0.40, 0.25))
 # The level-cut chevron that gives ⌃ its width of ink and advance: its width and height.
 CONTROL_ROOM = (400, 260)
 TAB_AIR = 50                      # between the tab arrow's tip and its bar
-ESCAPE_HEAD = 0.7                 # the escape arrow's head, against the arrows'
+# What ⇥ keeps its width by: how far the point of the arrow first drawn here ran
+# past the tip, as two arms this share of the stem, meeting the axis at this
+# angle, mitre. The shaft takes that room.
+TAB_LEAD = (0.94, 40.5)
+ESCAPE_HEAD = 0.65                # the escape arrow's head, against the arrows'
+ESCAPE_TIP = 300                  # how far left of the ring's centre, and above it, its tip stands
+ESCAPE_LENGTH = 420               # of that arrow, far enough out that its arms clear the ring
 
 
 def _polar(cx: float, cy: float, r: float, degrees: float) -> Point:
@@ -328,7 +334,8 @@ def _arrow_to(P: Mapping[str, object], tip: Point, heading: float, length: float
 
 def _tab(P: Mapping[str, object]) -> Glyph:
     b = B(P)
-    tip = b.x(430)
+    pen, spread = TAB_LEAD
+    tip = b.x(430) + b.x(b.across(spread, pen * b.W))
     b.c = _arrow_to(P, (tip, MIDDLE), 0, tip)
     left = bbox(b.c)[2] + TAB_AIR
     b.c += rect(left, MIDDLE - 250, left + b.W, MIDDLE + 250)
@@ -340,7 +347,7 @@ def _escape(P: Mapping[str, object]) -> Glyph:
     w = _key_pen(b)
     r = MIDDLE - w * b.ratio / 2                   # the circle's centre line
     b.stroke(oval_arc_path(0, MIDDLE, r, r, 190, 440), w)
-    b.c += _arrow_to(P, (-240, MIDDLE + 240), 135, 360, ESCAPE_HEAD)
+    b.c += _arrow_to(P, (-ESCAPE_TIP, MIDDLE + ESCAPE_TIP), 135, ESCAPE_LENGTH, ESCAPE_HEAD)
     return b.fit("uni238B", 0x238B, "S", "S")
 
 
