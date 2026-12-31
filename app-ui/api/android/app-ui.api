@@ -959,7 +959,8 @@ public final class app/simt/ui/components/layout/TitleActionsRowKt {
 
 public final class app/simt/ui/components/layout/UndoSnackbarKt {
 	public static final field UNDO_MINIMUM_MILLIS J
-	public static final fun UndoSnackbar (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun UndoSnackbar (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/vector/ImageVector;Landroidx/compose/runtime/Composer;II)V
+	public static final fun rememberUndoWindowMillis (JLandroidx/compose/runtime/Composer;II)J
 }
 
 public abstract interface class app/simt/ui/components/loader/BlockingLoaderController {
@@ -1158,38 +1159,56 @@ public abstract interface class app/simt/ui/components/toasts/ToastController {
 	public abstract fun showError (Ljava/lang/String;)V
 	public abstract fun showInfo (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;)V
 	public abstract fun showSuccess (Ljava/lang/String;)V
+	public fun showUndoable (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Long;)J
+	public static synthetic fun showUndoable$default (Lapp/simt/ui/components/toasts/ToastController;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Long;ILjava/lang/Object;)J
+}
+
+public final class app/simt/ui/components/toasts/ToastController$DefaultImpls {
+	public static fun showUndoable (Lapp/simt/ui/components/toasts/ToastController;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Long;)J
+	public static synthetic fun showUndoable$default (Lapp/simt/ui/components/toasts/ToastController;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/graphics/vector/ImageVector;Ljava/lang/Long;ILjava/lang/Object;)J
 }
 
 public final class app/simt/ui/components/toasts/ToastStyle : java/lang/Enum {
 	public static final field ERROR Lapp/simt/ui/components/toasts/ToastStyle;
 	public static final field INFO Lapp/simt/ui/components/toasts/ToastStyle;
 	public static final field SUCCESS Lapp/simt/ui/components/toasts/ToastStyle;
+	public static final field UNDOABLE Lapp/simt/ui/components/toasts/ToastStyle;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lapp/simt/ui/components/toasts/ToastStyle;
 	public static fun values ()[Lapp/simt/ui/components/toasts/ToastStyle;
 }
 
 public final class app/simt/ui/components/toasts/ToastSurfaceKt {
-	public static final fun ToastSurface-cf5BqRc (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JLandroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun ToastSurface-FU0evQE (Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JLandroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class app/simt/ui/components/toasts/ToastUiState {
 	public static final field $stable I
-	public fun <init> (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;)V
-	public synthetic fun <init> (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;Lapp/simt/ui/components/toasts/ToastUndo;)V
+	public synthetic fun <init> (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;Lapp/simt/ui/components/toasts/ToastUndo;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()J
 	public final fun component2 ()Ljava/lang/String;
 	public final fun component3 ()Lapp/simt/ui/components/toasts/ToastStyle;
 	public final fun component4 ()Landroidx/compose/ui/graphics/vector/ImageVector;
-	public final fun copy (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;)Lapp/simt/ui/components/toasts/ToastUiState;
-	public static synthetic fun copy$default (Lapp/simt/ui/components/toasts/ToastUiState;JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;ILjava/lang/Object;)Lapp/simt/ui/components/toasts/ToastUiState;
+	public final fun component5 ()Lapp/simt/ui/components/toasts/ToastUndo;
+	public final fun copy (JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;Lapp/simt/ui/components/toasts/ToastUndo;)Lapp/simt/ui/components/toasts/ToastUiState;
+	public static synthetic fun copy$default (Lapp/simt/ui/components/toasts/ToastUiState;JLjava/lang/String;Lapp/simt/ui/components/toasts/ToastStyle;Landroidx/compose/ui/graphics/vector/ImageVector;Lapp/simt/ui/components/toasts/ToastUndo;ILjava/lang/Object;)Lapp/simt/ui/components/toasts/ToastUiState;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getIcon ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getId ()J
 	public final fun getMessage ()Ljava/lang/String;
 	public final fun getStyle ()Lapp/simt/ui/components/toasts/ToastStyle;
+	public final fun getUndo ()Lapp/simt/ui/components/toasts/ToastUndo;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class app/simt/ui/components/toasts/ToastUndo {
+	public static final field $stable I
+	public fun <init> (Lkotlin/jvm/functions/Function0;Ljava/lang/Long;)V
+	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDurationMillis ()Ljava/lang/Long;
+	public final fun getOnUndo ()Lkotlin/jvm/functions/Function0;
 }
 
 public final class app/simt/ui/effects/ComposableSingletons$LongPressTooltipKt {
