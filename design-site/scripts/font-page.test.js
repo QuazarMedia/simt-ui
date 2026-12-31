@@ -77,19 +77,51 @@ test('the snippets a reader copies link the pair and set headings and body in it
   for (const [button] of page.matchAll(/<button[^>]*data-copy=[^>]*>/g)) assert(button.includes(' hidden'), button);
 });
 
+// The part of the page that holds the grid of the families named together.
+function characterBlock(fonts) {
+  const names = fonts.map((font) => font.name).join(', ');
+  const blocks = page.split('data-character-set>').slice(1);
+  const found = blocks.filter((block) => block.includes(`${fonts.length > 1 ? 'The same in' : 'In'} ${names}, read from the fonts`));
+  assert.equal(found.length, 1, names);
+  return found[0];
+}
+
+const cellsOf = (html) => [...html.matchAll(/<li data-cp="([0-9A-F]{4,6})">/g)].map(([, cp]) => Number.parseInt(cp, 16));
+// The characters of the fonts that have no shape: controls, spaces, the soft hyphen, joiners and direction marks.
+const shapeless = (cp) => cp <= 0x20 || cp === 0xa0 || cp === 0xad || (cp >= 0x2000 && cp <= 0x200f) || (cp >= 0x2028 && cp <= 0x202f) || (cp >= 0x2066 && cp <= 0x2069);
+const earlier = families.filter((font) => font.earlier);
+
 test('the character set is every character the fonts map, drawn once for the families that share it', () => {
-  const [{ characters }] = families;
-  for (const font of families) assert.deepEqual(font.characters, characters, font.id);
-  const cells = [...page.matchAll(/<li data-cp="([0-9A-F]{4,6})">/g)].map(([, cp]) => Number.parseInt(cp, 16));
-  assert.equal(new Set(cells).size, cells.length);
-  assert(cells.every((cp) => characters.includes(cp)));
-  const undrawn = characters.filter((cp) => !cells.includes(cp));
-  // Only characters with no shape are left out, and the page says how many.
-  for (const cp of undrawn) assert(cp <= 0x20 || cp === 0xa0 || (cp >= 0x2000 && cp <= 0x206f), cp.toString(16));
-  assert(page.includes(`<h3>${characters.length} characters</h3>`));
-  assert(page.includes(`The other ${undrawn.length} are spaces`));
+  const [display, text] = pair;
+  assert.deepEqual(display.characters, text.characters);
+  for (const font of earlier) assert.notDeepEqual(font.characters, display.characters, font.id);
+  assert.equal(page.split('data-character-set>').length - 1, 2);
+  for (const fonts of [pair, earlier]) {
+    const [{ characters, name }] = fonts;
+    const block = characterBlock(fonts);
+    const cells = cellsOf(block);
+    // Every character with a shape has one cell, and only those without are left out.
+    assert.deepEqual(cells.toSorted((a, b) => a - b), characters.filter((cp) => !shapeless(cp)).toSorted((a, b) => a - b), name);
+    assert(page.includes(`<h3>${characters.length} characters</h3>`), name);
+    assert(block.includes(`${cells.length} are drawn here. The other ${characters.length - cells.length} are spaces`), name);
+  }
   // The Arabic groups run in their own direction.
   assert.match(page, /<ol class="glyph-grid" aria-label="Arabic letters" lang="ar" dir="rtl">/);
+});
+
+test('the pair’s grid groups the arrows, the mathematics, the currencies, the small figures and the keys', () => {
+  const block = characterBlock(pair);
+  const groups = [
+    ['Arrows', '→'],
+    ['Mathematics', '±′'],
+    ['Currencies', '₺\u20c1'],
+    ['Small figures and fractions', '½'],
+    ['Shapes and keys', '⌘'],
+  ];
+  for (const [label, expected] of groups) {
+    const cells = cellsOf(new RegExp(`aria-label="${label}">([\\s\\S]*?)</ol>`).exec(block)?.[1] ?? '');
+    for (const character of expected) assert(cells.includes(character.codePointAt(0)), `${label}: ${character}`);
+  }
 });
 
 // The names a TrueType "post" table gives its glyphs, in glyph order, and each glyph's box.
