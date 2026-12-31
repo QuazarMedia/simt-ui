@@ -16,7 +16,7 @@ from collections.abc import Callable, Mapping
 from typing import Optional
 
 from arabic_base import BOWL, HAMZA_CREST, HEAD, SEEN, TAIL, TIP, TOOTH, YEH, YEH_TIP, A, Node, Side
-from geom import Cap
+from geom import Cap, bbox, shift
 from latin_base import Glyph, oval_arc_path
 
 Forms = dict[str, Glyph]
@@ -452,10 +452,11 @@ def _head(a: A, x0: float) -> tuple[float, float, float]:
 
 
 def feh_family(P: Params, name: str, uni: int, qaf: bool = False, dotted: bool = True,
-               boat: float = 320, bowl: float = 290) -> Forms:
+               boat: float = 320, bowl: float = 290, dots3: bool = False) -> Forms:
     """feh and qaf: the round head and its dots on the line; alone or at the
     end, feh's boat runs on to beh's tip and qaf's left side drops into a bowl.
-    boat: how long feh's is; bowl: how wide qaf's is."""
+    boat: how long feh's is; bowl: how wide qaf's is; dots3: three dots in
+    place of the letter's own, as veh has."""
     out = {}
     for form in FORMS:
         a = A(P)
@@ -474,7 +475,7 @@ def feh_family(P: Params, name: str, uni: int, qaf: bool = False, dotted: bool =
             a.join(cx, right)
         a.freeze()
         if dotted:
-            a.dots(2 if qaf else 1, cx, 2 * ry, gap=60)
+            a.dots(3 if dots3 else 2 if qaf else 1, cx, 2 * ry, gap=60)
         a.ax = cx
         out[form] = a.finish(form_name(name, form), form_uni(uni, form), "join" if joined else "T", right)
     return out
@@ -593,12 +594,17 @@ def _kaf_arms(a: A, xv: float, after: list[tuple[float, ...]], start_x: Optional
     return xu, xf
 
 
+# Drawing units ng's joined arm stands further from its dots than gaf's does.
+NG_CLEAR = 80
+
+
 def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = False,
                dots3: bool = False) -> Forms:
     """kaf, keheh and gaf. Joined on, each is the '<' whose foot turns into
     the join. Alone or at the end, kaf stands on its own upright with the
     small mark inside its base, keheh and gaf keep the '<'; either way the
-    base runs left to beh's tip."""
+    base runs left to beh's tip. dots3: three dots, in the lap left of the
+    arm, or beside and over the small mark where kaf carries one."""
     out = {}
     for form in FORMS:
         a = A(P)
@@ -607,8 +613,10 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
         right: object = "T"
         if joined or keheh:
             # three dots stand in the lap left of the arm: joined on, the base
-            # runs further out to carry them
-            xv = 26 + a.v / 2 + (dots3 * (150 + a.e * 0.8)) if joined else 300 + a.e
+            # runs further out to carry them. Under ng the arm moves on by
+            # `clear`, so no dot touches it; the Moroccan gaf keeps its drawing
+            clear = NG_CLEAR if dots3 and joined and not keheh else 0
+            xv = 26 + a.v / 2 + dots3 * (150 + a.e * 0.8) + clear if joined else 300 + a.e
             after = [(0, h / 2, 180)] if joined else _left_tip(a, 0)
             xu, xf = _kaf_arms(a, xv, after, gaf=gaf)
             if form in ("medi", "fina"):
@@ -616,7 +624,7 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.join(xf - f, right)
             a.ax = (xv + xu) / 2
             if dots3:
-                lap = xv / 2 if joined else xv * 0.48
+                lap = (xv - clear) / 2 if joined else xv * 0.48
                 a.freeze()
                 a.dots(3, lap, h, gap=250 if joined else 150)
         else:
@@ -629,9 +637,17 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
                 a.join(xs, right)
                 a.square_foot(xs)
             xm = xs * 0.44
-            a.hamza(xm, h, s=0.66, w=0.45, gap=92 + 40 * (a.design.arabic_kaf_hamza - 1),
+            # under three dots the mark stands lower and nearer the upright
+            a.hamza(xs * 0.62 if dots3 else xm, h, s=0.66, w=0.45,
+                    gap=(60 if dots3 else 92) + 40 * (a.design.arabic_kaf_hamza - 1),
                     size=a.design.arabic_kaf_hamza)
             a.ax = xm
+            if dots3:
+                a.freeze()
+                drawn = len(a.c)
+                a.dots(3, xs * 0.17, 0)
+                # no higher than the upright
+                a.c[drawn:] = shift(a.c[drawn:], 0, a.alef - bbox(a.c[drawn:])[3])
         if not dots3:
             a.freeze()
         left = "join" if joined else "T"
