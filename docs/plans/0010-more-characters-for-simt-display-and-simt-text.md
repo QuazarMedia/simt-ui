@@ -60,7 +60,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | MC02 | Arrows | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC01 | Complete | 476924feacb64f9442136d6d85710eb2e376384f |
 | MC03 | Mathematics and primes | math | M | `simt-font/sources/more_math.py`, `simt-font/scripts/family_checks/more_math.py` | MC01 | Complete | caebf062bea8b892969ae0b47f8a503c528179bd |
 | MC04 | Superiors, inferiors and fractions | figures | M | `simt-font/sources/more_figures.py`, `simt-font/scripts/family_checks/more_figures.py` | MC01 | Complete | 825a7b4f21fc39b883c2de56c30c2a66577b5389 |
-| MC05 | Text signs, spaces and currencies | signs | M | `simt-font/sources/more_signs.py`, `simt-font/scripts/family_checks/more_signs.py` | MC01 | In progress | — |
+| MC05 | Text signs, spaces and currencies | signs | M | `simt-font/sources/more_signs.py`, `simt-font/scripts/family_checks/more_signs.py` | MC01 | Complete | 340a4f669baa67c61f86a952275834363a3cc79f |
 | MC06 | Latin letters | letters | M | `simt-font/sources/more_letters.py`, `simt-font/scripts/family_checks/more_letters.py` | MC01 | Complete | 1985531f31c6164c44bb21ec6927a85ddb31b6c0 |
 | MC07 | Arabic letters and signs | arabic | M | `simt-font/sources/more_arabic.py`, `simt-font/sources/arabic.py`, `simt-font/scripts/family_checks/more_arabic.py` | MC01 | Complete | 3c123c85e50ef7ae7629c9835793a6628c499963 |
 | MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | Complete | 283901060a2cf2b255139eeb2d5ed599a9211865 |
