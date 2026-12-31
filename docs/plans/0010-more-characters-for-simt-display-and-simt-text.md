@@ -1,6 +1,6 @@
 # Plan 0010 — More characters for Simt Display and Simt Text
 
-Status: **complete**
+Status: **in progress**
 
 ## 1. Scope
 
@@ -30,6 +30,21 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 - **The owner's request (2026-12-31):** "arrows, ±, ≤ and the foot and inch marks (′ ″) aren't in the fonts, add them with any other useful and missing characters, in a new release. No need to migrate all consumers again for this change."
 - **Original drawings.** SIMT draws its own shapes. A new sign is built from the parts the fonts already have: the oval nib, the bearing cut of the family, the nuqta and the full point, the superellipse, the spacing table. No outline is taken from another font.
 - **The arrow is the sign of this house.** Simt means direction, so the arrow gets the most care: one head for every arrow, joined like the strokes of the letters.
+- **One design with the icons (the owner, 2026-12-31, after 0.10.0):** "There are some shapes that already exist in simt icons, like arrow or check mark...make sure they follow same design in fonts too to stay consistent". A sign that SIMT Icons also draws takes the icon's drawing: the geometry in `simt-icons/src/geometry.js` and `simt-icons/src/drawings/`, in the font's own pen and weights. The icon's rule is that points are like starlight, with sides that curve inward to a sharp tip.
+
+  | Signs | Icon | What the font takes from it |
+  | --- | --- | --- |
+  | every arrowhead, and the heads of `⇥ ⎋` | `arrow-*` (`barbs`) | the inward curve of the two sides, which run into the shaft at the tip |
+  | `↖ ↗ ↘ ↙` | `arrow-up-right` | the bow of the shaft |
+  | `↵ ⏎` | `enter` | the sweep in place of the corner |
+  | `✓ ☑` | `check` (`tick`) | both curves |
+  | `✗` | `close` | two even strokes at 45 degrees |
+  | `★ ☆` | `star` (`starlight`) | the inward sides |
+  | `▶ ◀ ▲ ▼` | `play` | the inward sides |
+  | `■ □` | `stop` | the round corners |
+  | `⌃` | `chevron-up` | the inward sides |
+
+  `● ○ × + −` already match. `↩ ↪` keep the hook their code points name and take the head. `⇧` has no icon; its point takes the same inward sides, so it belongs with the arrows. `⌘ ⌥ ⌫ ☐ ◆ ◇` have no icon and stay.
 - **One mechanism.** `families.py` names the modules that add characters to a family, as it names the modules that replace drawings. Simt Font names none, which keeps it unchanged without a condition in any drawing.
 - **Rules of drawing.**
   - Operators, comparisons and `±` share `OPS_ADV` and the math axis, like `+` and `<`.
@@ -47,10 +62,14 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | **1: drawings** | MC02, MC03, MC04, MC05, MC06, MC07, MC10 |
 | **2: built and released** | MC08 |
 | **3: shown** | MC09 |
+| **4: drawn as the icons** | MC11, MC12 |
+| **5: rebuilt and released** | MC13 |
 
 - **Wave 1 waits for MC01** because it creates the module each drawing slice fills and the check file beside it. After that no two slices share a file.
 - **MC08 is alone** because one TTF holds every new character, so the binaries, UFO sources, checksums and previews are written once.
 - **MC09 waits for MC08** because the Font page reads its characters from the committed fonts.
+- **Wave 4 corrects drawings of 0.10.0**, so it waits for MC08. Its two slices share no file: `more_shapes.py` calls `arrow` and `corner` of `more_arrows.py`, whose signatures stay as they are.
+- **MC13 is alone and last** for the reason MC08 was: one TTF holds every glyph.
 
 ## 4. Tracker
 
@@ -66,6 +85,9 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | Complete | 283901060a2cf2b255139eeb2d5ed599a9211865 |
 | MC08 | The pair built at 1.100, release 0.10.0 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py` | MC02, MC03, MC04, MC05, MC06, MC07, MC10 | Complete | 66254514d8f94615a326f5b7a67649afe51cd008 |
 | MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | Complete | 64e6febe42011c08c3e812774b3a6f77a03b00f3 |
+| MC11 | Arrows drawn as the SIMT icons | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC08 | Queued | — |
+| MC12 | Shapes, marks and keys drawn as the SIMT icons | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC08 | Queued | — |
+| MC13 | The pair rebuilt at 1.101, release 0.10.1 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py`, `scripts/test_font_icons.py` | MC11,MC12 | Queued | — |
 
 ### MC01 — A family names the modules that add characters
 
@@ -203,6 +225,46 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 
 **Verify.** `npm --prefix design-site run build` and `npm --prefix design-site run check`.
 
+### MC11 — Arrows drawn as the SIMT icons
+
+**Accept.**
+
+- Every arrow has the head of `barbs`: the shape of its curve is the icon's, only its size is fitted to the line of text. The diagonals and `↵` take their shafts from the icons of section 2.
+- Advances, the math axis, the capital height and the mirrored pairs hold as they do in 0.10.0. The signatures of `arrow` and `corner` do not change.
+- In every weight the head reads as an arrowhead at 14 px, and its sides stay apart from the shaft except near the tip.
+- `family_checks/more_arrows.py` has a check of the inward curve that fails on the arrows of 0.10.0.
+
+**Files.** `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py`
+
+**Verify.** The commands of MC02.
+
+### MC12 — Shapes, marks and keys drawn as the SIMT icons
+
+**Accept.**
+
+- The signs of section 2 other than the arrows take the icons' drawings. A filled shape and its open form still share the outer edge, and `☑` holds `✓`.
+- Advances and centring hold as they do in 0.10.0. `☐` is still told from `□`.
+- `● ○ ◆ ◇ ☐ ⌘ ⌥ ⌫` keep their outlines.
+- `family_checks/more_shapes.py` has checks of the new curves that fail on the shapes of 0.10.0.
+
+**Files.** `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py`
+
+**Verify.** The commands of MC02.
+
+### MC13 — The pair rebuilt at 1.101, release 0.10.1 prepared
+
+**Accept.**
+
+- Simt Display and Simt Text carry version 1.101. Simt Font's files are unchanged.
+- Against 0.10.0 only the signs of section 2 change their outline. No advance and no mapped character changes.
+- `scripts/test_font_icons.py` reads the icons and the committed fonts, and fails when a sign strays from its icon.
+- NOTICE, both READMEs and the changelog give release 0.10.1. No WOFF is over 45 KB.
+
+**Files.** `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py`, `scripts/test_font_icons.py`
+
+**Verify.** `simt-font/scripts/check-integrity.py`, `simt-font/scripts/check_release.py --tag-version 0.10.1` with a rebuild, every gate of MC02 on the committed files, and `python -m unittest discover -s scripts`.
+
 ## 5. Open for the owner
 
 - Publishing 0.10.0 (a tag) was asked for. The CDN at `design.simt.app` serves the new files only after the design site is deployed again, which is a step of its own.
+- Publishing 0.10.1 (a tag) needs the owner's yes.
