@@ -23,9 +23,11 @@ change to the design, not a detail:
   height.
 
 The values a family draws differently are read from its record in
-`sources/families.py`. What only one family draws is checked by the module's
-own file, `family_checks/<module>.py`, run for each of the family's modules,
-of its own drawings or of added characters, that has one. Such a file defines
+`sources/families.py`. Rules of shape that every family keeps are in the
+`family_checks` files named by `SHARED_CHECKS`. What only one family draws is
+checked by the module's own file, `family_checks/<module>.py`, run for each of
+the family's modules, of its own drawings or of added characters, that has one.
+Each such file defines
 
     def run(font_set: FontSet, check: Check) -> None
 
@@ -72,6 +74,7 @@ KERNED_BESIDE = "TVWYALFPaeov"   # one letter or more of every kerning class wit
 RING_OPENING = 34      # least height of the counter in a small tah or a wasla
 ANCHOR_ROUNDING = 1    # a letter is centred before and after its outline is merged: two roundings
 TOP_TOLERANCE = 8      # units a slanted alef's cut may rise past the height it is drawn to
+SHARED_CHECKS = ("shared_shapes",)   # the files of family_checks run for every family
 failures = []
 
 
@@ -755,7 +758,7 @@ def check_family(family: Family, font_dir: Path) -> None:
         font = TTFont(path)
         weights[style] = BuiltWeight(path, font, font.getGlyphSet())
         check_weight(weights[style], style, family)
-    for module in family.modules:
+    for module in (*SHARED_CHECKS, *family.modules):
         if (FAMILY_CHECKS / f"{module}.py").is_file():
             importlib.import_module(f"family_checks.{module}").run(FontSet(family, weights), check)
 

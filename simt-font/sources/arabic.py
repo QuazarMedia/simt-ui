@@ -594,10 +594,6 @@ def _kaf_arms(a: A, xv: float, after: list[tuple[float, ...]], start_x: Optional
     return xu, xf
 
 
-# Drawing units ng's joined arm stands further from its dots than gaf's does.
-NG_CLEAR = 80
-
-
 def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = False,
                dots3: bool = False) -> Forms:
     """kaf, keheh and gaf. Joined on, each is the '<' whose foot turns into
@@ -613,9 +609,9 @@ def kaf_family(P: Params, name: str, uni: int, keheh: bool = False, gaf: bool = 
         right: object = "T"
         if joined or keheh:
             # three dots stand in the lap left of the arm: joined on, the base
-            # runs further out to carry them. Under ng the arm moves on by
-            # `clear`, so no dot touches it; the Moroccan gaf keeps its drawing
-            clear = NG_CLEAR if dots3 and joined and not keheh else 0
+            # runs further out to carry them, and the arm moves on by `clear`,
+            # so no dot touches it
+            clear = a.design.arabic_three_dots_room if dots3 and joined else 0
             xv = 26 + a.v / 2 + dots3 * (150 + a.e * 0.8) + clear if joined else 300 + a.e
             after = [(0, h / 2, 180)] if joined else _left_tip(a, 0)
             xu, xf = _kaf_arms(a, xv, after, gaf=gaf)

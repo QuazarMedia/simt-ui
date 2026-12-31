@@ -20,6 +20,17 @@
 - `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
 - `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.
 
+## simt-font 0.10.2 — 2026-12-31
+
+### Fixed
+
+- Simt Font 2.302, Simt Display and Simt Text 1.102. In the joined forms of the Moroccan gaf `ݣ`, the arm moves on, so the three dots stand clear of it. The joined `ݣ` is wider than before, in every weight of the three families.
+- The top of `j` and `ȷ` in Simt Font SemiBold and Bold has the clean cut of `ı`, without the small step it had.
+
+### Unchanged
+
+- No character was added or removed, and no other glyph changes width, so nothing has to be migrated.
+
 ## simt-font 0.10.1 — 2026-12-31
 
 ### Changed

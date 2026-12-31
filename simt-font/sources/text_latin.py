@@ -166,9 +166,7 @@ def g_dotlessi(P: Mapping[str, object]) -> Glyph:
 
 def _j_body(b: B, x: float) -> None:
     """The shared j's stem, with this family's tail."""
-    xh = b.design.x_height
-    b.stem(x, xh - 60, xh + 6, top="cut")
-    _tail(b, x, xh - 40, x - 190)
+    latin_lower.j_body(b, x, _tail)
 
 
 def g_j(P: Mapping[str, object]) -> Glyph:
