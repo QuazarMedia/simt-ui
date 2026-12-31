@@ -4,11 +4,13 @@
 
 ### Added
 
+- `RowAction.isSelected`, for an action that stands for a state that is on: its button in a `TitleActionsRow` draws the icon a little larger, as `FavoriteToggleButton` does, and `favoriteAction` sets it. The constructor and `copy` of `RowAction` change, so code compiled against the old ones must be rebuilt.
 - `VerticalTwinControlDefaults.Size`, the room a `VerticalTwinControl` takes (48 x 96 dp), for a caller that lays something out around it.
 - A guide in `features.onboarding`, in common code: `GuideOverlay` with `GuideStep`, `GuideAnchors` and `Modifier.guideAnchor`. The star of the app icon flies from part to part, the light opens on the part and a card beside it says one thing, with "Skip", "Next" and "Done" in English, Arabic, Spanish and French. It stands still once it has arrived and follows the Cosmos tier, and it fades out before `onEnd` is called.
 
 ### Changed
 
+- `FavoriteToggleButton` changes size at once, without animation, while `LocalUiMotionEnabled` is off.
 - `VerticalTwinControl` is a slim, neutral capsule with a hairline: `surface` in a light theme, a slightly see-through `surfaceContainerHigh` in a dark one, with `onSurface` icons of 20 dp, and no gradient, divider or shadow. It takes 48 x 96 dp instead of 56 x 105 dp, and the visible capsule is 40 x 88 dp inside that; each half is still a 48 x 48 dp touch target.
 - The `overlay` of a `ContentDialog` lies over the whole window, with the status and the navigation bar, instead of between them. Content that must stay clear of them brings its own insets.
 

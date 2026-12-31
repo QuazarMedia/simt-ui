@@ -27,6 +27,7 @@ import app.simt.ui.icons.SimtIcons
  * [TitleActionsRow], the swipe, the menu and the screen reader.
  *
  * @param iconTint the color of the icon; none for a destructive or disabled action.
+ * @param isSelected the action stands for a state that is on: its button draws the icon a little larger.
  * @param modifier goes on the button or the menu item of the action, for example for a test tag.
  */
 @Immutable
@@ -36,6 +37,7 @@ public data class RowAction(
     val isDestructive: Boolean = false,
     val enabled: Boolean = true,
     val iconTint: Color? = null,
+    val isSelected: Boolean = false,
     val modifier: Modifier = Modifier,
     val onClick: () -> Unit,
 )

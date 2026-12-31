@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.Dp
 import app.simt.ui.components.SimtIcon
 import app.simt.ui.components.TitleBar
 import app.simt.ui.components.TitleBarLimits
+import app.simt.ui.components.selectedIconSize
 import app.simt.ui.effects.LongPressTooltip
 
 /**
@@ -59,6 +60,7 @@ private fun TitleActionButton(action: RowAction) {
             SimtIcon(
                 icon = action.icon,
                 contentDescription = action.label,
+                size = selectedIconSize(action.isSelected),
                 tint = action.ownTint ?: if (action.isDestructive && action.enabled) MaterialTheme.colorScheme.error else LocalContentColor.current,
             )
         }
