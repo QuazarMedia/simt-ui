@@ -12,6 +12,8 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -53,6 +55,7 @@ class SharedUiPreviewsTest(private val sample: Sample) {
         HEADER,
         COUNTDOWN,
         INSETS,
+        SWITCH,
         ;
 
         @Composable
@@ -68,6 +71,7 @@ class SharedUiPreviewsTest(private val sample: Sample) {
                 HEADER -> TopOverlayHeaderPreview()
                 COUNTDOWN -> CountdownEffectPreview()
                 INSETS -> FullscreenInsetsPreview()
+                SWITCH -> SimtSwitchPreview()
             }
         }
     }
@@ -153,6 +157,11 @@ class SharedUiPreviewsTest(private val sample: Sample) {
             Sample.INSETS -> {
                 compose.onNodeWithText("Top inset sample").assertIsDisplayed()
                 compose.onNodeWithText("Bottom inset sample").assertIsDisplayed()
+            }
+            Sample.SWITCH -> {
+                compose.onNodeWithTag("switch-off").assertIsOff().performClick().assertIsOn()
+                compose.onNodeWithTag("switch-on").assertIsOn()
+                compose.onNodeWithTag("switch-disabled").assertIsNotEnabled()
             }
         }
     }

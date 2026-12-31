@@ -315,6 +315,10 @@ public final class app/simt/ui/components/controls/SimtSegmentedButtonKt {
 	public static final fun SimtSegmentedButton (Ljava/util/List;ILkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
 }
 
+public final class app/simt/ui/components/controls/SimtSwitchKt {
+	public static final fun SimtSwitch (ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class app/simt/ui/components/controls/VerticalControlKt {
 	public static final fun VerticalControl (Ljava/util/List;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
 }

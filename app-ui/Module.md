@@ -20,7 +20,7 @@ The Material icons are not a dependency; an app that uses them declares its own.
 
 `CityCountryFields` retains caller-owned city/country values. City edits are capped at `CITY_NAME_MAX_LENGTH` (30); country edits are capped at `COUNTRY_CODE_LENGTH` (2), then uppercased. It does not validate ISO codes, persist location data or perform geocoding.
 
-`DebouncedTextField` wraps `ClearableTextField` with a caller-visible draft and trailing-edge debounce (300 ms by default). Only edits and clear actions publish after a quiet period; a replacement callback is used without restarting the pending delay. `RadioOptionLine` keeps selection caller-owned, makes both its label row and radio button select exactly once, and reveals its content only while selected. `SettingLine` renders a caller-owned switch, or an enabled permission action when permission is missing; its permission button has a 48 dp minimum touch target. Labels and supporting copy remain caller-owned.
+`DebouncedTextField` wraps `ClearableTextField` with a caller-visible draft and trailing-edge debounce (300 ms by default). Only edits and clear actions publish after a quiet period; a replacement callback is used without restarting the pending delay. `RadioOptionLine` keeps selection caller-owned, makes both its label row and radio button select exactly once, and reveals its content only while selected. `SettingLine` renders a caller-owned `SimtSwitch`, or an enabled permission action when permission is missing; its permission button has a 48 dp minimum touch target. Labels and supporting copy remain caller-owned.
 
 `AppMultiChoice` and `AppSingleChoice` expose remembered working selection state with minimum-selection and required-selection rules. Both use caller-owned options and Material3 chip semantics and support wrapping or horizontal scrolling. They report the current selection after every enabled choice tap, including a tap rejected by the minimum or required rule. `AppMultiChoice` also supports option tooltips and long-press callbacks without firing a tap. `AppSelectField` is a caller-controlled read-only anchor with a height-capped scrolling dropdown; selected rows carry a localized content description. Option payloads and the external source of truth remain caller-owned.
 
@@ -157,6 +157,10 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 `rememberLightBeam` makes the look of a beam of light and `drawLightBeam` draws it between two points of a canvas, which may change on every frame. It gets wider or narrower and brighter or weaker on its way. `flow` moves small lights along it; NaN shows none. `isSoft = false` leaves one solid shape, for astronomy red. Light is never the only sign of anything.
 
 `SimtReadoutTicker` shows a value as one line of tabular digits that shrinks to its width, with a height set by `maxFontSize` alone. With `rolls`, changed digits roll (`numberRoll`); leave it off for a value that changes many times a second. A screen reader gets the final value from the first frame. To centre it, give it a width.
+
+### Switch (`app.simt.ui.components.controls`)
+
+`SimtSwitch` is the size of a Material switch (52 x 32 dp) with a camera shutter for a thumb (`apertureOpen`): off it is closed, on it has opened at the other side and its light fills the track, so the state is told by shape too. With `onCheckedChange` it has the switch role, a 48 dp touch target and a visible press and focus; with `null` it is only a picture for a row that takes the tap. The thumb travels on `smooth` and opens on `aperture`, and a change in mid-flight turns it round. Reduced motion fades the new state in, static or no motion shows it at once, and it plays no haptic. It takes its colors from the `MaterialTheme`, with SIMT gold in the open shutter of a dark theme.
 
 ### Segmented control (`app.simt.ui.components.controls`)
 

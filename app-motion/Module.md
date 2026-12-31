@@ -6,7 +6,7 @@ The SIMT Design motion and haptics of `app.simt.ui.effects`, for Android API 28+
 
 `SimtMotion` is the central Cosmos motion spec (FAST 150 ms / MEDIUM 300 ms, enter/exit/transform easings, `enterSpec`/`exitSpec`). `CosmosTier` (`FULL` / `REDUCED` / `STATIC`) with `LocalCosmosTier` (default `FULL`) lets shared UI degrade ambient animation on lower-performance devices; app roots should provide the tier from their device performance level.
 
-`SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the six published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`); a spring with overshoot never moves text or a value being read.
+`SimtMotion` also has SLOW (500 ms) and the standard curve with `standardSpec`. `SimtSprings` holds the seven published springs (`snap`, `smooth`, `lift`, `bouncy`, `gentle`, `crown`, `aperture`); a spring with overshoot never moves text or a value being read.
 
 `rememberSystemCosmosTier()` (Android only) is the lowest tier that the system's signals allow, followed while the lifecycle is started: removed animations give `STATIC`, battery saver `REDUCED`, and heat (Android 10+) `REDUCED` when severe and `STATIC` from critical. It does not measure the device's speed: an app keeps the lower of this tier and its own.
 

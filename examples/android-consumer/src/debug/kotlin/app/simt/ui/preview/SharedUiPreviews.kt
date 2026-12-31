@@ -39,6 +39,7 @@ import app.simt.ui.components.TopOverlayHeader
 import app.simt.ui.components.TopOverlayToolAction
 import app.simt.ui.components.TopOverlayToolToggle
 import app.simt.ui.components.WindowedList
+import app.simt.ui.components.controls.SimtSwitch
 import app.simt.ui.components.forms.CityCountryFields
 import app.simt.ui.components.forms.ClearableTextField
 import app.simt.ui.effects.CountdownEffect
@@ -135,6 +136,30 @@ internal fun WindowedListDslPreview() {
                 Text("DSL row $index", Modifier.fillMaxWidth().padding(16.dp))
             }
         }
+    }
+}
+
+@Preview(name = "Switch · off, on, disabled", group = "Controls", widthDp = 380)
+@Preview(name = "Switch · dark / RTL", group = "Controls", widthDp = 380, locale = "ar", uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
+@Composable
+internal fun SimtSwitchPreview() {
+    PreviewSurface(height = 240.dp) {
+        var off by remember { mutableStateOf(false) }
+        var on by remember { mutableStateOf(true) }
+        SwitchRow("Off") { SimtSwitch(off, { off = it }, Modifier.testTag("switch-off")) }
+        SwitchRow("On") { SimtSwitch(on, { on = it }, Modifier.testTag("switch-on")) }
+        SwitchRow("Disabled") { SimtSwitch(true, {}, Modifier.testTag("switch-disabled"), enabled = false) }
+    }
+}
+
+@Composable
+private fun SwitchRow(
+    label: String,
+    control: @Composable () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        Text(label)
+        control()
     }
 }
 

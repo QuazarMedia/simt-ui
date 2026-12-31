@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.controls.SimtSwitch
 import app.simt.ui.effects.gradualSize
 import app.simt.ui.theme.SimtSpacing
 
@@ -36,7 +36,7 @@ public fun SettingLine(
 ) {
     val grantClick = onGrantPermissionClick
 
-    Column(modifier = modifier.fillMaxWidth().gradualSize()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -67,7 +67,7 @@ public fun SettingLine(
                     )
                 }
             } else {
-                Switch(
+                SimtSwitch(
                     checked = checked,
                     onCheckedChange = onCheckedChange,
                     // Beside the text and not one control with it, so it has to say what it switches.
@@ -77,12 +77,15 @@ public fun SettingLine(
             }
         }
 
-        if (!supportingText.isNullOrBlank()) {
-            Text(
-                text = supportingText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        // Only the text grows: the clip this brings would cut the focus ring of the switch.
+        Column(Modifier.fillMaxWidth().gradualSize()) {
+            if (!supportingText.isNullOrBlank()) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
