@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="Tcedilla" format="2">
+  <advance width="611"/>
+  <unicode hex="0162"/>
+  <outline>
+    <contour>
+      <point x="310" y="-227" type="curve" smooth="yes"/>
+      <point x="379" y="-227"/>
+      <point x="450" y="-191"/>
+      <point x="450" y="-112" type="curve" smooth="yes"/>
+      <point x="450" y="-76"/>
+      <point x="427" y="-51"/>
+      <point x="403" y="-28" type="curve" smooth="yes"/>
+      <point x="395" y="-20"/>
+      <point x="385" y="-11"/>
+      <point x="380" y="0" type="curve"/>
+      <point x="380" y="601" type="line"/>
+      <point x="532" y="601" type="line"/>
+      <point x="589" y="700" type="line"/>
+      <point x="79" y="700" type="line"/>
+      <point x="22" y="601" type="line"/>
+      <point x="231" y="601" type="line"/>
+      <point x="231" y="0" type="line"/>
+      <point x="267" y="0" type="line"/>
+      <point x="272" y="-29"/>
+      <point x="292" y="-50"/>
+      <point x="313" y="-70" type="curve" smooth="yes"/>
+      <point x="324" y="-81"/>
+      <point x="341" y="-95"/>
+      <point x="341" y="-112" type="curve" smooth="yes"/>
+      <point x="341" y="-134"/>
+      <point x="333" y="-145"/>
+      <point x="315" y="-156" type="curve" smooth="yes"/>
+      <point x="294" y="-169"/>
+      <point x="280" y="-182"/>
+      <point x="253" y="-182" type="curve"/>
+      <point x="253" y="-226" type="line"/>
+      <point x="272" y="-226"/>
+      <point x="291" y="-227"/>
+    </contour>
+  </outline>
+</glyph>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="jcircumflex" format="2">
+  <advance width="380"/>
+  <unicode hex="0135"/>
+  <outline>
+    <component base="jdotless" xOffset="112"/>
+    <component base="circumflexcomb" xOffset="172" yOffset="602"/>
+  </outline>
+</glyph>

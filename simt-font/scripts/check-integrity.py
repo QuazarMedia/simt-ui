@@ -5,7 +5,8 @@ Verifies, using only the Python 3 standard library:
   1. SHA-256 of every font binary against checksums.sha256.
   2. Each font's name table: family, style, PS name, and the license /
      license-URL entries that declare the SIL Open Font License 1.1.
-  3. The license and notice files are present and intact.
+  3. Each font's cmap: GF Latin Core, U+0331 and the characters its family adds.
+  4. The license and notice files are present and intact.
 
 Exit status is 0 only when every check passes.
 """
@@ -197,17 +198,21 @@ def main():
             check(f"{rel} cmap parses", False, str(e))
             continue
         check(f"{rel} cmap parses", True)
-        missing_core = LATIN_CORE_CODEPOINTS - codepoints
-        check(
-            f"{rel} GF Latin Core coverage",
-            not missing_core,
-            f"{len(LATIN_CORE_CODEPOINTS) - len(missing_core)}/{len(LATIN_CORE_CODEPOINTS)}"
-            + (
-                "; missing " + ", ".join(f"U+{cp:04X}" for cp in sorted(missing_core))
-                if missing_core
-                else ""
-            ),
-        )
+        for what, required in (("GF Latin Core", LATIN_CORE_CODEPOINTS),
+                               ("added characters", family.added_codepoints - LATIN_CORE_CODEPOINTS)):
+            if not required:
+                continue
+            missing = required - codepoints
+            check(
+                f"{rel} {what} coverage",
+                not missing,
+                f"{len(required) - len(missing)}/{len(required)}"
+                + (
+                    "; missing " + ", ".join(f"U+{cp:04X}" for cp in sorted(missing))
+                    if missing
+                    else ""
+                ),
+            )
         check(f"{rel} U+0331 combining macron below", 0x0331 in codepoints)
         got_family = names.get(16) or names.get(1)
         check(f"{rel} family", got_family == family.name, f"got {got_family!r}")

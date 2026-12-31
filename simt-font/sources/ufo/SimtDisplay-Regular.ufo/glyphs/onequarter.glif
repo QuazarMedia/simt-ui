@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<glyph name="onequarter" format="2">
+  <advance width="603"/>
+  <unicode hex="00BC"/>
+  <outline>
+    <component base="onesuperior" xOffset="-67"/>
+    <component base="fraction" xOffset="128"/>
+    <component base="uni2074" xOffset="266" yOffset="-280"/>
+  </outline>
+</glyph>
