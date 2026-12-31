@@ -57,7 +57,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | ID | Slice | Lane | Tier | Files | Depends on | State | SHA / evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MC01 | A family names the modules that add characters | sources | M | `simt-font/sources/families.py`, `simt-font/sources/latin.py`, `simt-font/sources/arabic_build.py`, `simt-font/sources/build.py`, `simt-font/scripts/check_design.py`, `scripts/test_font_families.py`, `simt-font/sources/more_arrows.py`, `simt-font/sources/more_math.py`, `simt-font/sources/more_figures.py`, `simt-font/sources/more_signs.py`, `simt-font/sources/more_letters.py`, `simt-font/sources/more_arabic.py`, `simt-font/sources/more_shapes.py` | — | Complete | de8cc942ab3e77094d27fb6b3aafe84090d6c060 |
-| MC02 | Arrows | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC01 | In progress | — |
+| MC02 | Arrows | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC01 | Complete | 476924feacb64f9442136d6d85710eb2e376384f |
 | MC03 | Mathematics and primes | math | M | `simt-font/sources/more_math.py`, `simt-font/scripts/family_checks/more_math.py` | MC01 | In progress | — |
 | MC04 | Superiors, inferiors and fractions | figures | M | `simt-font/sources/more_figures.py`, `simt-font/scripts/family_checks/more_figures.py` | MC01 | In progress | — |
 | MC05 | Text signs, spaces and currencies | signs | M | `simt-font/sources/more_signs.py`, `simt-font/scripts/family_checks/more_signs.py` | MC01 | In progress | — |
