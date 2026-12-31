@@ -31,7 +31,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * A stylized information banner used for permissions, warnings, or other important messages.
- * Matches the style of permission cards in Launch Gate dialogs.
+ * Matches the style of permission cards in dialogs.
  *
  * @param text The message to display
  * @param title Optional heading shown above [text]

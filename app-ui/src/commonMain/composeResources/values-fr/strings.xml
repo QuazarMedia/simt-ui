@@ -37,8 +37,6 @@
     <string name="simt_ui_requirement_unknown">INCONNU</string>
     <string name="simt_ui_requirement_fix_it">Résoudre</string>
     <string name="simt_ui_requirement_fix_dismiss">Pas maintenant</string>
-    <string name="simt_ui_device_compatibility">COMPATIBILITÉ DE L'APPAREIL</string>
-    <string name="simt_ui_get_started">C’est parti</string>
     <string name="simt_ui_grant_permission">Accorder l'autorisation</string>
     <string name="simt_ui_permission_request_blocked_hint">La demande d’autorisation est bloquée par le système. Vous pouvez l’activer dans les autorisations de l’application, dans les paramètres système.</string>
     <string name="simt_ui_open_app_settings">Ouvrir les paramètres de l’application</string>

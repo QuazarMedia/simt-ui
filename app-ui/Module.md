@@ -144,7 +144,7 @@ A sheet can be pulled back to its edge by its header, and by its content once th
 
 `CosmosBackground` provides the shared background. In a dark theme it is a warm deep-space sky with caller-owned theme colors, optional accent, heading parallax and four density/nebula variants. Only the `Home` and `Gate` skies move: with UI motion enabled in the full tier their nebula drifts, their stars turn and the bright ones twinkle. `Panel` and `Dialog` stand still and ask for no frames. `frozen` holds a moving sky as it is, and it goes on from there afterwards. The reduced tier and disabled UI motion give a still sky with heading parallax; the STATIC tier has no parallax either. A light theme (`ColorScheme.isLight`) has no stars, nebula, accent or parallax: every variant is the flat `background` colour, with one still, faint `primary` haze at the top of `Home` and `Gate`, and none asks for frames.
 
-`AnimatedDialogBackground` (androidMain) applies `CosmosVariant.Gate` and resolves the caller's accent from `AnimatedDialogBackgroundStyle`: `NetworkGrid` uses the secondary color and every other style uses the primary color. `gateHeaderBackground` is the full-size gate renderer for permission and feature header slots. Both forward `frozen`; neither owns host state or visibility. The accent colours the stars, so a light theme does not show it.
+`AnimatedDialogBackground` (androidMain) applies `CosmosVariant.Gate` and resolves the caller's accent from `AnimatedDialogBackgroundStyle`: `NetworkGrid` uses the secondary color and every other style uses the primary color. `gateHeaderBackground` is the full-size renderer for permission dialog and feature header slots. Both forward `frozen`; neither owns host state or visibility. The accent colours the stars, so a light theme does not show it.
 
 ### Instruments (`app.simt.ui.components.instruments`)
 
@@ -202,13 +202,13 @@ The motion tokens, tiers, springs, haptics, `rememberAngleFollower` and `remembe
 
 ### Permissions (`app.simt.ui.components.permissions`, androidMain)
 
-`PermissionGate` is the single gate for permission- and hardware-gated features: an animated header (icon medallion over a caller-supplied background), a title with optional experimental tag, a device-compatibility row of `FeatureRequirement` items, and a body that adapts to the situation — requirements unmet (primary action hidden, `requirementsNotMetText` shown), blocked ("Don't ask again" → open-app-settings action), or ready (optional closable `InformationBanner` explanation plus the primary action, which fires a virtual-key haptic before invoking `onGetStarted`).
-
 `FeatureRequirement` is the presentation-level model (`label` / `status` / `description` / `fixActionLabel` / `onFix`); its `RequirementStatus` enum is a mirror of the application's availability model, and applications map their own statuses onto it at the call site. `FeatureRequirementCard` renders the status chip; a card with a description is tappable and opens an info dialog that surfaces a "Fix it" action when `onFix` is provided and the requirement is unmet.
 
-`PermissionPresentation` bundles the icon, tint and copy resources for one runtime permission; the application owns the mapping from its permission model onto this class. `PermissionRequestDialog` wraps `PermissionGate` with the presentation's copy and grant/cancel button labels.
+`PermissionRequestDialog` explains one runtime permission: an animated header (icon medallion over a caller-supplied background), the title, the caller's `optionalContent`, then a closable `InformationBanner` with the reason and the grant button, which fires a virtual-key haptic before `onGrantPermission`. When the permission is blocked ("Don't ask again") it shows a hint and, with `onOpenAppSettings`, a button to the app settings instead. A cancel link is last.
 
-The animated header background is a caller slot (`headerBackground` on the gate and dialog, `background` on `AnimatedDialogBackground`): the library resolves the accent from `AnimatedDialogBackgroundStyle` (`NetworkGrid` → secondary color, all other styles → primary) and renders a flat tinted wash by default; applications with an ambient background use `components.backgrounds.AnimatedDialogBackground` or `gateHeaderBackground` to render the shared Cosmos gate sky.
+`PermissionPresentation` bundles the icon, tint and copy resources for one runtime permission; the application owns the mapping from its permission model onto this class.
+
+The animated header background is a caller slot (`headerBackground` on the dialog): the library resolves the accent from `AnimatedDialogBackgroundStyle` (`NetworkGrid` → secondary color, all other styles → primary) and renders a flat tinted wash by default; applications with an ambient background use `components.backgrounds.AnimatedDialogBackground` or `gateHeaderBackground` to render the shared Cosmos sky.
 
 ### Toasts (`app.simt.ui.components.toasts`, androidMain; `ToastSurface` commonMain)
 
