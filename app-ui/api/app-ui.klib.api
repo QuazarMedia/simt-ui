@@ -444,7 +444,7 @@ final class app.simt.ui.components.layout/RecordSign { // app.simt.ui.components
 }
 
 final class app.simt.ui.components.layout/RowAction { // app.simt.ui.components.layout/RowAction|null[0]
-    constructor <init>(kotlin/String, androidx.compose.ui.graphics.vector/ImageVector, kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui/Modifier = ..., kotlin/Function0<kotlin/Unit>) // app.simt.ui.components.layout/RowAction.<init>|<init>(kotlin.String;androidx.compose.ui.graphics.vector.ImageVector;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.Color?;androidx.compose.ui.Modifier;kotlin.Function0<kotlin.Unit>){}[0]
+    constructor <init>(kotlin/String, androidx.compose.ui.graphics.vector/ImageVector, kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., androidx.compose.ui/Modifier = ..., kotlin/Function0<kotlin/Unit>) // app.simt.ui.components.layout/RowAction.<init>|<init>(kotlin.String;androidx.compose.ui.graphics.vector.ImageVector;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.Color?;kotlin.Boolean;androidx.compose.ui.Modifier;kotlin.Function0<kotlin.Unit>){}[0]
 
     final val enabled // app.simt.ui.components.layout/RowAction.enabled|{}enabled[0]
         final fun <get-enabled>(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.enabled.<get-enabled>|<get-enabled>(){}[0]
@@ -454,6 +454,8 @@ final class app.simt.ui.components.layout/RowAction { // app.simt.ui.components.
         final fun <get-iconTint>(): androidx.compose.ui.graphics/Color? // app.simt.ui.components.layout/RowAction.iconTint.<get-iconTint>|<get-iconTint>(){}[0]
     final val isDestructive // app.simt.ui.components.layout/RowAction.isDestructive|{}isDestructive[0]
         final fun <get-isDestructive>(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.isDestructive.<get-isDestructive>|<get-isDestructive>(){}[0]
+    final val isSelected // app.simt.ui.components.layout/RowAction.isSelected|{}isSelected[0]
+        final fun <get-isSelected>(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.isSelected.<get-isSelected>|<get-isSelected>(){}[0]
     final val label // app.simt.ui.components.layout/RowAction.label|{}label[0]
         final fun <get-label>(): kotlin/String // app.simt.ui.components.layout/RowAction.label.<get-label>|<get-label>(){}[0]
     final val modifier // app.simt.ui.components.layout/RowAction.modifier|{}modifier[0]
@@ -466,9 +468,10 @@ final class app.simt.ui.components.layout/RowAction { // app.simt.ui.components.
     final fun component3(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.component3|component3(){}[0]
     final fun component4(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.component4|component4(){}[0]
     final fun component5(): androidx.compose.ui.graphics/Color? // app.simt.ui.components.layout/RowAction.component5|component5(){}[0]
-    final fun component6(): androidx.compose.ui/Modifier // app.simt.ui.components.layout/RowAction.component6|component6(){}[0]
-    final fun component7(): kotlin/Function0<kotlin/Unit> // app.simt.ui.components.layout/RowAction.component7|component7(){}[0]
-    final fun copy(kotlin/String = ..., androidx.compose.ui.graphics.vector/ImageVector = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui/Modifier = ..., kotlin/Function0<kotlin/Unit> = ...): app.simt.ui.components.layout/RowAction // app.simt.ui.components.layout/RowAction.copy|copy(kotlin.String;androidx.compose.ui.graphics.vector.ImageVector;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.Color?;androidx.compose.ui.Modifier;kotlin.Function0<kotlin.Unit>){}[0]
+    final fun component6(): kotlin/Boolean // app.simt.ui.components.layout/RowAction.component6|component6(){}[0]
+    final fun component7(): androidx.compose.ui/Modifier // app.simt.ui.components.layout/RowAction.component7|component7(){}[0]
+    final fun component8(): kotlin/Function0<kotlin/Unit> // app.simt.ui.components.layout/RowAction.component8|component8(){}[0]
+    final fun copy(kotlin/String = ..., androidx.compose.ui.graphics.vector/ImageVector = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., androidx.compose.ui.graphics/Color? = ..., kotlin/Boolean = ..., androidx.compose.ui/Modifier = ..., kotlin/Function0<kotlin/Unit> = ...): app.simt.ui.components.layout/RowAction // app.simt.ui.components.layout/RowAction.copy|copy(kotlin.String;androidx.compose.ui.graphics.vector.ImageVector;kotlin.Boolean;kotlin.Boolean;androidx.compose.ui.graphics.Color?;kotlin.Boolean;androidx.compose.ui.Modifier;kotlin.Function0<kotlin.Unit>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // app.simt.ui.components.layout/RowAction.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // app.simt.ui.components.layout/RowAction.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // app.simt.ui.components.layout/RowAction.toString|toString(){}[0]

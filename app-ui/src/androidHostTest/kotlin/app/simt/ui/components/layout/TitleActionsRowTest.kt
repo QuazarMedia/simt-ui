@@ -250,6 +250,25 @@ class TitleActionsRowTest {
     }
 
     @Test
+    fun aSelectedActionDrawsALargerIconInTheSameButton() {
+        var isSelected by mutableStateOf(false)
+        compose.setContent {
+            MaterialTheme {
+                TitleActionsRow(
+                    title = { Text(SHORT) },
+                    actions = listOf(RowAction(STAR, SimtIcons.Star, isSelected = isSelected) {}),
+                    moreContentDescription = MORE,
+                )
+            }
+        }
+        val button = bounds(STAR)
+        assertEquals(24f, iconWidth(STAR), ROUNDING)
+        isSelected = true
+        assertEquals(26.4f, iconWidth(STAR), ROUNDING)
+        assertEquals(button, bounds(STAR))
+    }
+
+    @Test
     fun theFavoriteActionSaysAndTogglesItsState() {
         var isFavorite by mutableStateOf(false)
         compose.setContent {
@@ -261,7 +280,9 @@ class TitleActionsRowTest {
                 )
             }
         }
+        assertEquals(24f, iconWidth("Add to favorites"), ROUNDING)
         compose.onNodeWithContentDescription("Add to favorites").performClick()
+        assertEquals(26.4f, iconWidth("Remove from favorites"), ROUNDING)
         compose.onNodeWithContentDescription("Remove from favorites").assertHasColor(Color(0xFFFFD700))
     }
 
@@ -293,6 +314,12 @@ class TitleActionsRowTest {
 
     private fun bounds(description: String): Rect = compose.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
 
+    private fun iconWidth(description: String): Float =
+        compose
+            .onNodeWithContentDescription(description, useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot.width
+
     private fun titleBounds(): Rect = compose.onNodeWithText(title).fetchSemanticsNode().boundsInRoot
 
     private fun titleLayout(): TextLayoutResult {
@@ -320,6 +347,7 @@ class TitleActionsRowTest {
 
     private companion object {
         const val MORE = "More actions"
+        const val STAR = "Star"
         const val ROUNDING = 0.5f
         const val SHORT = "Sirius"
         const val MIDDLE = "Alpha Canis Majoris A"
