@@ -395,6 +395,27 @@ initComponents();
 
 The [playground](https://design.simt.app/libraries/web-ui) shows the complete markup of each one.
 
+#### Switch
+
+A native checkbox with `role="switch"`, so it works without JavaScript. The thumb is a shutter: closed when off, opened when on, with its light filling the track. Copy the markup as it is; the two paths are the same shutter, in the colours of off and of on. The words in `.simt-switch-state` are optional.
+
+```html
+<label class="simt-switch">
+  <input type="checkbox" role="switch">
+  <span class="simt-switch-track" aria-hidden="true">
+    <span class="simt-switch-fill"></span>
+    <span class="simt-thumb">
+      <svg viewBox="-12 -12 24 24">
+        <path class="simt-shutter" d="M7.8 0 3.9 6.75H-3.9L-7.8 0-3.9-6.75H3.9ZM3.9 6.75l-45 78M-3.9 6.75h-90M-7.8 0l-45-78M-3.9-6.75l45-78M3.9-6.75h90M7.8 0l45 78"/>
+        <path class="simt-shutter" d="M7.8 0 3.9 6.75H-3.9L-7.8 0-3.9-6.75H3.9ZM3.9 6.75l-45 78M-3.9 6.75h-90M-7.8 0l-45-78M-3.9-6.75l45-78M3.9-6.75h90M7.8 0l45 78"/>
+      </svg>
+    </span>
+  </span>
+  <span>Offline maps</span>
+  <span class="simt-switch-state" aria-hidden="true"><span data-off>Off</span><span data-on>On</span></span>
+</label>
+```
+
 #### One component's styles
 
 `components.css` brings every component. A page that uses a few can import only their sheets from `components/`: `layers.css` first, then the components, then `preferences.css` last, which holds the reduced-motion and forced-colors rules.

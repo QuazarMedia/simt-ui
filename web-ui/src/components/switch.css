@@ -1,6 +1,11 @@
-/* Switch: a native checkbox with role="switch"; the thumb glides on the snap
-   spring and the track's on-fill resolves in opacity beneath it. */
+/* Switch: a native checkbox with role="switch" whose thumb is a six-blade
+   shutter (motif apertureOpen). Off it is closed. On it has crossed, opened, and
+   its light fills the track. The thumb travels on the smooth spring, the shutter
+   opens on the aperture spring and closes on the smooth one. --simt-on is the
+   state; every moving layer is computed from it. */
 .simt-switch {
+  --simt-on: 0;
+  --simt-open: var(--spring-smooth-duration) var(--spring-smooth);
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -9,42 +14,118 @@
   font: 500 0.9375rem / 1.2 var(--font-body, 'Source Sans 3', system-ui, sans-serif);
   cursor: pointer;
 }
+.simt-switch:is(:has(input:checked), [data-state='selected']) {
+  --simt-on: 1;
+  --simt-open: var(--spring-aperture-duration) var(--spring-aperture);
+}
 .simt-switch input {
   position: absolute;
   opacity: 0;
   inline-size: 1px;
   block-size: 1px;
 }
+/* The line is an inset shadow, so that every part is placed in the 52 by 32 box.
+   --simt-still is 1 where nothing may travel or turn: the parts then stand open
+   and only fade. */
 .simt-switch-track {
   --simt-radius: 999px;
   --simt-glow: var(--shadow-lift);
+  --simt-still: 0;
   inline-size: 52px;
-  block-size: 30px;
+  block-size: 32px;
   flex: none;
-  border: 1px solid var(--boundary);
   border-radius: 999px;
   background: var(--hull-highest);
-  /* The on-fill: a layer whose opacity is the state. */
 }
-.simt-switch-track > .simt-switch-fill {
+.simt-switch-track,
+.simt-switch-fill::after {
+  box-shadow: inset 0 0 0 1.5px var(--boundary);
+}
+/* The light: a disc under the thumb that grows until it fills the track, and
+   over it the line of the off state, which fades as the light comes. */
+.simt-switch-fill {
   position: absolute;
-  inset: -1px;
+  inset: 0;
+  overflow: hidden;
   border-radius: inherit;
-  background-color: var(--ember);
-  background-image: linear-gradient(color-mix(in srgb, var(--starlight) 34%, transparent), transparent 1.5px), var(--gradient-action);
-  opacity: 0;
-  transition: opacity var(--motion-state) var(--ease-standard);
 }
-.simt-switch-track > .simt-thumb {
+.simt-switch-fill::before,
+.simt-switch-fill::after,
+.simt-thumb::before {
+  content: '';
   position: absolute;
-  inset-block-start: 3px;
-  inset-inline-start: 3px;
-  inline-size: 22px;
-  block-size: 22px;
+}
+.simt-switch-fill::before {
+  inset: -28px;
+  inline-size: 88px;
   border-radius: 50%;
-  background: var(--ink);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--void) 45%, transparent);
-  transition: translate var(--spring-snap-duration) var(--spring-snap), scale var(--motion-feedback) var(--ease-standard);
+  background: var(--ember);
+  scale: max(var(--simt-on), var(--simt-still));
+  opacity: max(var(--simt-on), 1 - var(--simt-still));
+}
+.simt-switch-fill::after {
+  inset: 0;
+  border-radius: inherit;
+  opacity: calc(1 - var(--simt-on));
+}
+/* The blades: the rim cuts them and the seams. */
+.simt-switch .simt-thumb {
+  position: absolute;
+  inset: 4px;
+  inline-size: 24px;
+  clip-path: circle();
+  background: var(--boundary);
+}
+.simt-switch-fill::before,
+.simt-switch .simt-thumb {
+  translate: calc(20px * var(--simt-flip, 1) * var(--simt-on)) 0;
+}
+.simt-thumb::before {
+  inset: 0;
+  z-index: -1;
+  background: var(--on-action);
+  opacity: var(--simt-on);
+}
+/* The seams and the hexagon they leave, drawn twice: the colours of on fade in
+   over those of off. Its scale takes the hexagon's corner radius from 1.2 to
+   7.8, and the strokes keep their width. */
+.simt-shutter {
+  fill: var(--hull-highest);
+  stroke: var(--hull-highest);
+  vector-effect: non-scaling-stroke;
+  scale: calc(.154 + .846 * var(--simt-on));
+  rotate: calc(100deg * var(--simt-on) - 10deg);
+}
+.simt-shutter + .simt-shutter {
+  fill: var(--simt-heart, var(--gold));
+  stroke: var(--ember);
+  opacity: var(--simt-on);
+}
+/* Opacity stays first: it is the one that Reduced leaves. */
+.simt-switch-fill::before,
+.simt-switch-fill::after,
+.simt-thumb::before,
+.simt-shutter {
+  transition:
+    opacity var(--simt-open),
+    translate var(--spring-smooth-duration) var(--spring-smooth),
+    scale var(--simt-open),
+    rotate var(--simt-open);
+}
+.simt-switch .simt-thumb {
+  transition: translate var(--spring-smooth-duration) var(--spring-smooth), scale var(--motion-feedback) var(--ease-standard);
+}
+/* The heart of the open shutter is gold in Deep Space only. */
+:where([data-cosmos-theme='deepSpace']) {
+  --simt-heart: var(--gold);
+}
+:where([data-theme='light'], [data-cosmos-theme='daylight'], [data-cosmos-theme='astronomy']) {
+  --simt-heart: var(--ember);
+}
+@media (prefers-color-scheme: light) {
+  :where(:root:not([data-theme], [data-cosmos-theme])) {
+    --simt-heart: var(--ember);
+  }
 }
 .simt-switch-state {
   color: var(--muted);
@@ -53,21 +134,10 @@
 .simt-switch-state [data-on] {
   display: none;
 }
-.simt-switch:has(input:checked) .simt-switch-fill,
-.simt-switch[data-state='selected'] .simt-switch-fill {
-  opacity: 1;
-}
-.simt-switch:has(input:checked) .simt-thumb,
-.simt-switch[data-state='selected'] .simt-thumb {
-  background: var(--on-action);
-  translate: calc(22px * var(--simt-flip, 1)) 0;
-}
-.simt-switch:has(input:checked) .simt-switch-state [data-on],
-.simt-switch[data-state='selected'] .simt-switch-state [data-on] {
+.simt-switch:is(:has(input:checked), [data-state='selected']) [data-on] {
   display: inline;
 }
-.simt-switch:has(input:checked) .simt-switch-state [data-off],
-.simt-switch[data-state='selected'] .simt-switch-state [data-off] {
+.simt-switch:is(:has(input:checked), [data-state='selected']) [data-off] {
   display: none;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -78,27 +148,49 @@
 .simt-switch[data-state='hover'] .simt-switch-track::before {
   opacity: 1;
 }
-.simt-switch:has(input:active) .simt-thumb,
-.simt-switch[data-state='pressed'] .simt-thumb {
+.simt-switch:is(:has(input:active), [data-state='pressed']) .simt-thumb {
   scale: 0.86;
   transition-duration: 0s;
 }
-.simt-switch:has(input:focus-visible) .simt-switch-track::after,
-.simt-switch[data-state='focus'] .simt-switch-track::after {
+.simt-switch:is(:has(input:focus-visible), [data-state='focus']) .simt-switch-track::after {
   opacity: 1;
   animation: simt-focus-land var(--motion-feedback) var(--ease-emphasis) 1;
 }
-.simt-switch:has(input:disabled),
-.simt-switch[data-state='disabled'] {
+.simt-switch:is(:has(input:disabled), [data-state='disabled']) {
   color: var(--faint);
   cursor: not-allowed;
 }
-.simt-switch:has(input:disabled) .simt-switch-track,
-.simt-switch[data-state='disabled'] .simt-switch-track {
-  border-color: var(--line);
-  background: var(--hull);
+.simt-switch:is(:has(input:disabled), [data-state='disabled']) .simt-switch-track {
+  opacity: 0.38;
 }
-.simt-switch:has(input:disabled) .simt-thumb,
-.simt-switch[data-state='disabled'] .simt-thumb {
-  background: var(--faint);
+/* Reduced: nothing travels or turns, and the new state resolves in opacity. */
+:root[data-motion='reduced'] .simt-switch-track {
+  --simt-still: 1;
+  --simt-open: var(--motion-feedback) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .simt-switch-track {
+    --simt-still: 1;
+    --simt-open: var(--motion-feedback) var(--ease-standard);
+  }
+}
+/* System colours; the state is told by the side of the thumb and the shutter.
+   The light and the blades of on would cover the line and the shutter. */
+@media (forced-colors: active) {
+  .simt-switch-track {
+    outline: 1.5px solid;
+    outline-offset: -1.5px;
+  }
+  .simt-switch .simt-thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .simt-switch-fill,
+  .simt-thumb::before {
+    display: none;
+  }
+  .simt-switch .simt-shutter {
+    fill: Canvas;
+    stroke: Canvas;
+  }
 }

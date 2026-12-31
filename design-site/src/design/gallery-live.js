@@ -178,10 +178,13 @@ function singleSelect(state, uid) {
   return `<div class="gallery-column${state === 'error' ? ' simt-field' : ''}"><span id="${uid}-label">Map style</span>${drawn}${state === 'error' ? `<p class="simt-hint">${icon('alert', 'simt-status')}This style is not saved on this device.</p>` : ''}</div>`;
 }
 
+// The shutter: a hexagon and its six seams, drawn once for off and once for on.
+const SHUTTER = '<path class="simt-shutter" d="M7.8 0 3.9 6.75H-3.9L-7.8 0-3.9-6.75H3.9ZM3.9 6.75l-45 78M-3.9 6.75h-90M-7.8 0l-45-78M-3.9-6.75l45-78M3.9-6.75h90M7.8 0l45 78"/>';
+
 function toggle(state, uid, label = 'Offline maps') {
   const on = state === 'selected';
   return `<label class="simt-switch"${at(state, !on)}><input type="checkbox" role="switch"${on ? ' checked' : ''}${state === 'disabled' ? ' disabled' : ''}>
-    <span class="simt-switch-track" aria-hidden="true"><span class="simt-switch-fill"></span><span class="simt-thumb"></span></span>
+    <span class="simt-switch-track" aria-hidden="true"><span class="simt-switch-fill"></span><span class="simt-thumb"><svg viewBox="-12 -12 24 24">${SHUTTER}${SHUTTER}</svg></span></span>
     <span>${label}</span><span class="simt-switch-state" aria-hidden="true"><span data-off>Off</span><span data-on>On</span></span></label>`;
 }
 
