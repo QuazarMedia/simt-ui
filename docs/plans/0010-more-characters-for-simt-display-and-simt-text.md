@@ -34,7 +34,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 - **Rules of drawing.**
   - Operators, comparisons and `±` share `OPS_ADV` and the math axis, like `+` and `<`.
   - Horizontal arrows are centred on the math axis, so `a → b` sits like `a − b`.
-  - Inferior and superior figures share one tabular advance and are drawn, not shrunk: their pen is at least 0.75 of the weight's own stem.
+  - Inferior and superior figures share one tabular advance and are drawn, not shrunk: their pen is at least 0.62 of the weight's own stem, about 0.78 in Regular and lighter in Bold so the counters stay open.
   - A character that differs from another only by its code point (`Δ ∆`, `Ω Ω`, `µ μ`) is one glyph with two code points.
 - **Size.** Every WOFF of the pair stays under 45 KB, so the three faces a page loads first stay under the 120 KiB budget with subsetting left as a choice, not a need.
 - `limits.fileLines` warns at 800 lines, so each slice brings a module of its own.
@@ -116,7 +116,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 
 - The characters of MC04 in section 1. `ⁿ` is not among them.
 - Ten superiors on one advance and ten inferiors on the same one. Superiors reach the capital height; inferiors hang under the baseline by the same amount in every figure.
-- Their stems are at least 0.75 of the weight's stem, and every counter stays open in Bold.
+- Their stems are at least 0.62 of the weight's stem, and every counter stays open in Bold.
 - The fractions are built from those same figures and `⁄`, with at least 24 units of air between bar and figures. `1⁄2` typed with U+2044 is not broken.
 
 **Files.** Those of the tracker row.
