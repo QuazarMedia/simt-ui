@@ -85,7 +85,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 | MC10 | Shapes, marks and keys | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC01 | Complete | 283901060a2cf2b255139eeb2d5ed599a9211865 |
 | MC08 | The pair built at 1.100, release 0.10.0 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/scripts/check-integrity.py`, `simt-font/scripts/preview_sheets.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py` | MC02, MC03, MC04, MC05, MC06, MC07, MC10 | Complete | 66254514d8f94615a326f5b7a67649afe51cd008 |
 | MC09 | The Font page shows the new characters | page | S | `design-site/src/site/font-specimens.js`, `design-site/scripts/font-page.test.js` | MC08 | Complete | 64e6febe42011c08c3e812774b3a6f77a03b00f3 |
-| MC11 | Arrows drawn as the SIMT icons | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py` | MC08 | In progress | — |
+| MC11 | Arrows drawn as the SIMT icons | arrows | M | `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py`, `simt-font/sources/more_shapes.py` | MC08 | In progress | — |
 | MC12 | Shapes, marks and keys drawn as the SIMT icons | shapes | M | `simt-font/sources/more_shapes.py`, `simt-font/scripts/family_checks/more_shapes.py` | MC08 | Complete | 8721e83a0d11f6ded27ebcfa88b3187d3e6e04cb |
 | MC13 | The pair rebuilt at 1.101, release 0.10.1 prepared | release | M | `simt-font/fonts/`, `simt-font/sources/ufo/`, `simt-font/checksums.sha256`, `simt-font/documentation/`, `simt-font/simt-specimen.html`, `simt-font/sources/families.py`, `simt-font/NOTICE`, `simt-font/README.md`, `README.md`, `CHANGELOG.md`, `scripts/test_check_release.py`, `scripts/test_publish_workflow.py`, `scripts/test_font_icons.py` | MC11,MC12 | Queued | — |
 
@@ -234,7 +234,7 @@ Left out: `ﷺ`, which is a calligraphic phrase and deserves a drawing of its ow
 - In every weight the head reads as an arrowhead at 14 px, and its sides stay apart from the shaft except near the tip.
 - `family_checks/more_arrows.py` has a check of the inward curve that fails on the arrows of 0.10.0.
 
-**Files.** `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py`
+**Files.** `simt-font/sources/more_arrows.py`, `simt-font/scripts/family_checks/more_arrows.py`, and after MC12 landed `_tab` of `simt-font/sources/more_shapes.py`, whose advance follows the arrow
 
 **Verify.** The commands of MC02.
 
