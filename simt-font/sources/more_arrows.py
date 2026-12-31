@@ -73,8 +73,8 @@ def arrow_head(b: B, tip: Point, heading: float, double: bool = False, size: flo
              profile=[(0.0, ARM_END_PEN), (0.5, 1.0), (1.0, ARM_END_PEN)])
 
 
-def _arrow(b: B, heading: float, length: float, both: bool = False, double: bool = False,
-           size: float = 1.0) -> None:
+def arrow(b: B, heading: float, length: float, both: bool = False, double: bool = False,
+          size: float = 1.0) -> None:
     """An arrow from a tip at the origin, `length` long toward its tail: one
     shaft, or two with `double`; a second head at the tail with `both`."""
     at = _turn(heading, (0, 0))
@@ -118,7 +118,7 @@ def _spanning(P: Mapping[str, object], heading: float, span: float, both: bool =
     size = STACKED_HEAD if both and heading == 90 else 1.0
     # a second head reaches past its own tip as much as the first
     over = _head_box(b, heading, double, size)[3 if heading == 90 else 2] * (2 if both else 1)
-    _arrow(b, heading, span - over, both, double, size)
+    arrow(b, heading, span - over, both, double, size)
     return b.c
 
 
@@ -180,7 +180,7 @@ def _straight(P: Mapping[str, object]) -> list[Glyph]:
 def _slanted(P: Mapping[str, object]) -> list[Glyph]:
     """↖ ↗ ↘ ↙: one arrow at 45 degrees, mirrored and turned."""
     b = B(P)
-    _arrow(b, 45, SLANT_LENGTH)
+    arrow(b, 45, SLANT_LENGTH)
     ink = b.c
     _, y0, _, y1 = bbox(ink)
     ink = shift(ink, 0, MATH - (y0 + y1) / 2)
@@ -208,7 +208,7 @@ def _hook(P: Mapping[str, object]) -> list[Glyph]:
     return [_level(B(P), "uni21A9", 0x21A9, b.c), _level(B(P), "uni21AA", 0x21AA, _mirrored(b.c))]
 
 
-def _corner(P: Mapping[str, object]) -> Glyph:
+def corner(P: Mapping[str, object]) -> Glyph:
     """↵: a stem entered on the bearing that turns a round corner into the head."""
     b = B(P)
     _, low, over, _ = _head_box(b, 0)
@@ -225,4 +225,4 @@ def _corner(P: Mapping[str, object]) -> Glyph:
 
 
 def glyphs(P: Mapping[str, object], by: Mapping[str, Glyph]) -> list[Glyph]:
-    return [*_straight(P), *_slanted(P), *_hook(P), _corner(P)]
+    return [*_straight(P), *_slanted(P), *_hook(P), corner(P)]
