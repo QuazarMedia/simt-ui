@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -58,12 +60,15 @@ import kotlin.math.roundToInt
  *
  * @param badge a small mark after the label, such as a lock. Give its icon a content description
  * when it says something: it is read with the label.
+ * @param contentDescription what a screen reader says instead of the label, for a label too short
+ * to be understood alone. `null` leaves the label to be read.
  */
 @Immutable
 public class SimtSegment(
     public val label: String,
     public val icon: ImageVector? = null,
     public val badge: (@Composable () -> Unit)? = null,
+    public val contentDescription: String? = null,
 )
 
 /**
@@ -232,7 +237,16 @@ private fun Segment(
                     tint = color,
                 )
             }
-            Text(option.label, color = color, style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false)
+            // Replaces the label for a screen reader, so that the badge is still read after it.
+            val spoken = option.contentDescription?.let { name -> Modifier.clearAndSetSemantics { contentDescription = name } }
+            Text(
+                option.label,
+                modifier = spoken ?: Modifier,
+                color = color,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                softWrap = false,
+            )
             option.badge?.invoke()
         }
     }
