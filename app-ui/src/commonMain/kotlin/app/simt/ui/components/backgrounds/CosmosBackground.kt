@@ -57,7 +57,7 @@ public enum class CosmosVariant {
     /** Dialogs — sparse, dim sky so content stays dominant. It stands still. Light: flat. */
     Dialog,
 
-    /** Launch gates / permission moments — dense hero sky with nebula. It moves. Light: a still dawn haze at the top. */
+    /** Permission dialogs and feature headers — dense hero sky with nebula. It moves. Light: a still dawn haze at the top. */
     Gate,
 }
 

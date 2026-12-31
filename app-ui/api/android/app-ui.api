@@ -1031,10 +1031,6 @@ public final class app/simt/ui/components/loader/LocalBlockingLoaderStateKt {
 	public static final fun getLocalBlockingLoaderState ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
-public final class app/simt/ui/components/permissions/AnimatedDialogBackgroundKt {
-	public static final fun AnimatedDialogBackground-Y0xEhic (Lapp/simt/ui/components/permissions/AnimatedDialogBackgroundStyle;Landroidx/compose/ui/Modifier;JJZLkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;II)V
-}
-
 public final class app/simt/ui/components/permissions/AnimatedDialogBackgroundStyle : java/lang/Enum {
 	public static final field Geometric Lapp/simt/ui/components/permissions/AnimatedDialogBackgroundStyle;
 	public static final field NetworkGrid Lapp/simt/ui/components/permissions/AnimatedDialogBackgroundStyle;
@@ -1049,12 +1045,6 @@ public final class app/simt/ui/components/permissions/ComposableSingletons$Featu
 	public fun <init> ()V
 	public final fun getLambda$-784300126$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 	public final fun getLambda$2111422779$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
-}
-
-public final class app/simt/ui/components/permissions/ComposableSingletons$PermissionGateKt {
-	public static final field INSTANCE Lapp/simt/ui/components/permissions/ComposableSingletons$PermissionGateKt;
-	public fun <init> ()V
-	public final fun getLambda$979434445$app_simt_app_ui ()Lkotlin/jvm/functions/Function4;
 }
 
 public final class app/simt/ui/components/permissions/ComposableSingletons$PermissionRequestDialogKt {
@@ -1086,10 +1076,6 @@ public final class app/simt/ui/components/permissions/FeatureRequirement {
 
 public final class app/simt/ui/components/permissions/FeatureRequirementKt {
 	public static final fun FeatureRequirementCard (Lapp/simt/ui/components/permissions/FeatureRequirement;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
-}
-
-public final class app/simt/ui/components/permissions/PermissionGateKt {
-	public static final fun PermissionGate-mnfIzAc (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/vector/ImageVector;JLapp/simt/ui/components/permissions/AnimatedDialogBackgroundStyle;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLjava/lang/String;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Color;Lkotlin/jvm/functions/Function4;Landroidx/compose/runtime/Composer;IIII)V
 }
 
 public final class app/simt/ui/components/permissions/PermissionPresentation {

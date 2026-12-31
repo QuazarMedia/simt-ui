@@ -32,6 +32,9 @@
 
 ### Removed
 
+- `PermissionGate`: no app uses it any more. Use `PermissionRequestDialog` to explain one runtime permission; for a feature with requirements, lay out `ContentDialog` with `FeatureRequirementCard`s. `PermissionRequestDialog` itself looks and behaves as before.
+- `AnimatedDialogBackground` of `components.permissions`, which drew a background the caller passed in. Use `components.backgrounds.AnimatedDialogBackground` or `gateHeaderBackground`; `AnimatedDialogBackgroundStyle` keeps its package.
+- The strings "Get started" (`simt_ui_get_started`) and "DEVICE COMPATIBILITY" (`simt_ui_device_compatibility`), which only the gate drew.
 - The `accent` parameter of `VerticalTwinControl`. Leave the argument out: the icons take `onSurface` of the theme, and a caller that needs other colors sets them in the `MaterialTheme` around the control.
 - `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
 - `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.

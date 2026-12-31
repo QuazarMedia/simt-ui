@@ -6,11 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import app.simt.ui.components.permissions.AnimatedDialogBackgroundStyle
+import app.simt.ui.components.permissions.accent
 
 /**
- * Cosmos gate background for dialogs and launch gates, with the caller's accent policy.
+ * Cosmos gate background for dialogs and feature headers, with the caller's accent policy.
  *
- * [NetworkGrid] uses [secondaryColor]; all other styles use [primaryColor]. Ambient animation,
+ * [style] picks [primaryColor] or [secondaryColor] as the accent. Ambient animation,
  * heading parallax and performance tiering are resolved by [CosmosBackground]. The accent colours
  * stars, so a light theme does not show it.
  */
@@ -22,16 +23,15 @@ public fun AnimatedDialogBackground(
     secondaryColor: Color = MaterialTheme.colorScheme.tertiary,
     frozen: Boolean = false,
 ) {
-    val accent = if (style == AnimatedDialogBackgroundStyle.NetworkGrid) secondaryColor else primaryColor
     CosmosBackground(
         modifier = modifier,
         variant = CosmosVariant.Gate,
-        accentColor = accent,
+        accentColor = style.accent(primaryColor, secondaryColor),
         frozen = frozen,
     )
 }
 
-/** Full-size Cosmos gate renderer for permission and feature gate header slots. */
+/** Full-size Cosmos renderer for permission dialog and feature header slots. */
 @Composable
 public fun gateHeaderBackground(
     accentColor: Color,
