@@ -2,9 +2,10 @@
 gates all read.
 
 Every family is drawn by the same code. A record says where it differs: the
-values a drawing reads, the nib of each weight, and the modules that hold the
-shapes only that family has. Only the standard library is imported here,
-because check-integrity.py and check_release.py run without fontTools.
+values a drawing reads, the nib of each weight, the modules that hold the
+shapes only that family has, and the modules that add characters to it. Only
+the standard library is imported here, because check-integrity.py and
+check_release.py run without fontTools.
 """
 from __future__ import annotations
 
@@ -59,6 +60,8 @@ class Family:
     weights: Weights            # style -> the values its drawings take
     latin: Optional[str]        # module of its own Latin drawings
     arabic: Optional[str]       # module of its own Arabic drawings
+    more_latin: tuple[str, ...]  # modules that add Latin characters, in glyph order
+    more_arabic: Optional[str]  # module that adds Arabic letters and signs
     marked_zero: bool           # whether the zero carries a dot the O lacks
     sheet_prefix: str           # begins the preview sheets every family has
 
@@ -68,8 +71,9 @@ class Family:
 
     @property
     def modules(self) -> tuple[str, ...]:
-        """The modules that hold this family's own drawings."""
-        return tuple(m for m in (self.latin, self.arabic) if m)
+        """The modules that hold this family's own drawings and added characters."""
+        named = (self.latin, self.arabic, *self.more_latin, self.more_arabic)
+        return tuple(m for m in named if m)
 
     def params(self, style: str) -> dict[str, object]:
         """What the drawings of a weight are handed."""
@@ -115,9 +119,16 @@ SIMT_FONT = Family(
     },
     latin=None,
     arabic=None,
+    more_latin=(),
+    more_arabic=None,
     marked_zero=True,
     sheet_prefix="",
 )
+
+# The characters Simt Display and Simt Text have beyond Simt Font's.
+PAIR_MORE_LATIN = ("more_arrows", "more_math", "more_figures", "more_signs", "more_letters",
+                   "more_shapes")
+PAIR_MORE_ARABIC = "more_arabic"
 
 # For headings: a steeper cut, fine tail tips and tighter spacing. Its Arabic,
 # like Simt Text's, has a lower frame than Simt Font's and uprights under it.
@@ -145,6 +156,8 @@ SIMT_DISPLAY = Family(
     },
     latin="display_latin",
     arabic="display_arabic",
+    more_latin=PAIR_MORE_LATIN,
+    more_arabic=PAIR_MORE_ARABIC,
     marked_zero=True,
     sheet_prefix="SimtDisplay-",
 )
@@ -176,6 +189,8 @@ SIMT_TEXT = Family(
     },
     latin="text_latin",
     arabic="text_arabic",
+    more_latin=PAIR_MORE_LATIN,
+    more_arabic=PAIR_MORE_ARABIC,
     marked_zero=False,
     sheet_prefix="SimtText-",
 )

@@ -6,7 +6,8 @@ Core, `arabic_marks` the marks, digits and features.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
+from typing import Optional
 
 from arabic import (FORMS, Forms, Params, ain_family, alef_family, beh_family, dal_family, feh_family,
                     hah_family, hamza_glyph, heh_family, kaf_family, lam_alef, lam_family,
@@ -99,14 +100,18 @@ def letter_families(P: Params, draw: SimpleNamespace) -> dict[str, Forms]:
 
 
 def build_arabic(P: Params, latin_by: Mapping[str, Glyph],
-                 own: Mapping[str, Callable[..., object]] = {}) -> tuple[list[Glyph], str]:
+                 own: Mapping[str, Callable[..., object]] = {},
+                 more: Optional[ModuleType] = None) -> tuple[list[Glyph], str]:
     """The Arabic glyphs in glyph order, and their feature code. latin_by: the
-    Latin glyphs some signs are made from. own: a family's drawings by name."""
+    Latin glyphs some signs are made from. own: a family's drawings by name.
+    more: the module that adds a family's joining letters, `letters(P, draw)`,
+    and signs, `signs(P, latin_by)`."""
     draw = drawings(own)
-    fam = letter_families(P, draw)
+    joining = [*letter_families(P, draw).values(), *(more.letters(P, draw) if more else ())]
+    fam = {forms["isol"].name: forms for forms in joining}
     h = A(P).join_h
     letters: list[Glyph] = []
-    for forms in fam.values():
+    for forms in joining:
         for f in FORMS:
             if f in forms:
                 overlap(forms[f], f in ("init", "medi"), f in ("medi", "fina"), h)
@@ -126,6 +131,7 @@ def build_arabic(P: Params, latin_by: Mapping[str, Glyph],
     marks = draw.mark_glyphs(P) + draw.extra_marks(P)
     digits = draw.arabic_digits(P)
     others = (digits + draw.persian_digits(P, {g.name: g for g in digits})
-              + draw.arabic_punct(P, latin_by) + draw.arabic_signs(P, latin_by))
+              + draw.arabic_punct(P, latin_by) + draw.arabic_signs(P, latin_by)
+              + (more.signs(P, latin_by) if more else []))
     return (letters + marks + others + [circle],
             arabic_features(letters + [circle], fam, ligs, marks))

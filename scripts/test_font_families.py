@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -20,13 +21,14 @@ try:
     import arabic
     import arabic_build
     import arabic_pair
+    import build
     import display_arabic
     import text_arabic
     import latin
     import latin_lower
     from arabic_base import A
     from geom import bbox
-    from latin_base import B
+    from latin_base import B, Glyph
     from outline import finalize
 except ImportError:
     latin = None
@@ -48,6 +50,13 @@ class FamilyRecordTests(unittest.TestCase):
         self.assertEqual([record.id for record in records], list(families.FAMILIES))
         self.assertEqual(len({record.name for record in records}), len(records))
         self.assertEqual(len({record.sheet_prefix for record in records}), len(records))
+
+    def test_only_the_pair_adds_characters_and_from_the_same_modules(self):
+        single = families.family("SimtFont")
+        self.assertEqual((single.more_latin, single.more_arabic, single.modules), ((), None, ()))
+        display, text = families.family("SimtDisplay"), families.family("SimtText")
+        self.assertEqual((display.more_latin, display.more_arabic), (text.more_latin, text.more_arabic))
+        self.assertLessEqual({*display.more_latin, display.more_arabic}, set(display.modules))
 
     def test_drawings_are_handed_their_family_s_design(self):
         for record in families.FAMILIES.values():
@@ -182,6 +191,63 @@ class ReplacedDrawingTests(unittest.TestCase):
         self.assertIs(own.waw_family, arabic_build.waw_family)
         with self.assertRaisesRegex(ValueError, "no_such_family"):
             arabic_build.drawings({"no_such_family": latin_lower.g_o})
+
+
+@unittest.skipUnless(latin is not None, "the font requirements are needed to draw")
+class AddedCharacterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.record = families.family("SimtText")
+        cls.params = cls.record.params("Regular")
+        cls.shared = latin.build_latin(cls.params)
+        cls.by = {glyph.name: glyph for glyph in cls.shared}
+
+    def collect_with(self, *added):
+        module = SimpleNamespace(glyphs=lambda P, by: list(added))
+        with mock.patch.dict(sys.modules, {"fake_more": module}):
+            record = replace(self.record, more_latin=("fake_more",), more_arabic=None)
+            return build.collect(record, "Regular", with_arabic=False)[0]
+
+    def test_added_glyphs_follow_the_shared_ones_and_see_those_before_them(self):
+        def first(P, by):
+            return [Glyph("first", 0xE000, by["o"].adv)]
+
+        def second(P, by):
+            return [Glyph("second", 0xE001, by["first"].adv)]
+
+        drawn = latin.build_latin(self.params, more=(first, second))
+        self.assertEqual([g.name for g in drawn],
+                         [g.name for g in self.shared] + ["first", "second"])
+        self.assertEqual(drawn[-1].adv, self.by["o"].adv)
+
+    def test_a_name_or_a_code_point_drawn_twice_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "glyph name drawn twice: o$"):
+            self.collect_with(Glyph("o", 0xE000, 100))
+        with self.assertRaisesRegex(ValueError, r"code point drawn twice: U\+006F$"):
+            self.collect_with(Glyph("other", 0x6F, 100))
+
+    def test_a_code_point_outside_the_core_set_is_composed(self):
+        (omacron,) = latin.compose(self.params, self.by, [0x14D])
+        self.assertEqual((omacron.name, omacron.uni), ("omacron", [0x14D]))
+        self.assertEqual([part for part, _, _ in omacron.components], ["o", "macroncomb"])
+        with self.assertRaisesRegex(ValueError, r"U\+006F"):
+            latin.compose(self.params, self.by, [0x6F])
+
+    def test_a_mark_a_module_brings_composes_and_attaches_under_a_letter(self):
+        dot = latin.acc(self.params, "dotbelowcomb", 0x323,
+                        lambda b: b.dot(0, -b.P["dot"] / 2, b.P["dot"]))
+        dot.anchors = {"where": "bottom"}
+        by = {**self.by, dot.name: dot}
+        for letter, base in zip(latin.compose(self.params, by, [0x1E24, 0x1EF5]), "Hy"):
+            mark, _, dy = letter.components[1]
+            self.assertEqual(mark, dot.name)
+            self.assertLess(dy, bbox(self.by[base].contours)[1])
+        self.assertIn("@MC_below", build.latin_marks([*self.shared, dot], self.params["W"]))
+        self.assertNotIn("@MC_below", build.latin_marks(self.shared, self.params["W"]))
+
+    def test_a_bar_below_hangs_clear_of_its_letter(self):
+        (hbar,) = latin.compose(self.params, self.by, [0x1E96])
+        self.assertLess(hbar.components[1][2], 0)
 
 
 if __name__ == "__main__":
