@@ -24,8 +24,8 @@ change to the design, not a detail:
 
 The values a family draws differently are read from its record in
 `sources/families.py`. What only one family draws is checked by the module's
-own file, `family_checks/<module>.py`, run for each of the family's modules
-that has one. Such a file defines
+own file, `family_checks/<module>.py`, run for each of the family's modules,
+of its own drawings or of added characters, that has one. Such a file defines
 
     def run(font_set: FontSet, check: Check) -> None
 

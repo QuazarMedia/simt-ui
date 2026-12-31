@@ -8,6 +8,7 @@ import argparse
 import importlib
 import os
 import unicodedata
+from collections import Counter
 from collections.abc import Mapping
 from fontTools.fontBuilder import FontBuilder
 from fontTools.misc.timeTools import timestampSinceEpoch
@@ -21,7 +22,7 @@ from clearance import clearance_pairs, eased_pairs, spaced_shapes
 from families import Family, add_family_option, chosen_families
 from geom import bbox, Contour, poly, shift
 import latin
-from latin import GAP, STEM_CENTRED, stem_half
+from latin import GAP, STEM_CENTRED, drop_under, stem_half
 from latin_base import Glyph, CAP, zones
 from outline import draw_truetype, finalize
 
@@ -66,13 +67,17 @@ def own_drawings(module: str | None) -> Mapping:
 def collect(family: Family, style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
     """A weight's glyphs as drawn, and the Arabic feature code."""
     P = family.params(style)
-    latin_glyphs = latin.build_latin(P, own_drawings(family.latin))
+    latin_glyphs = latin.build_latin(
+        P, own_drawings(family.latin),
+        [importlib.import_module(m).glyphs for m in family.more_latin])
     glyphs = [notdef(P), *latin_glyphs]
     feats = ""
     if with_arabic:
         from arabic_build import build_arabic
 
-        ag, feats = build_arabic(P, {g.name: g for g in latin_glyphs}, own_drawings(family.arabic))
+        more = importlib.import_module(family.more_arabic) if family.more_arabic else None
+        ag, feats = build_arabic(P, {g.name: g for g in latin_glyphs},
+                                 own_drawings(family.arabic), more)
         glyphs += ag
     # zero-width controls, and the line and paragraph separators
     for name, u in (
@@ -84,7 +89,19 @@ def collect(family: Family, style: str, with_arabic: bool = True) -> tuple[list[
         ("uni2029", 0x2029),
     ):
         glyphs.append(Glyph(name, u, 0))
+    refuse_twice(glyphs)
     return glyphs, feats
+
+
+def refuse_twice(glyphs: list[Glyph]) -> None:
+    """A second glyph of one name, or a second drawing of one code point, would
+    silently take the first one's place."""
+    drawn = (("glyph name", [g.name for g in glyphs]),
+             ("code point", [f"U+{u:04X}" for g in glyphs for u in g.uni]))
+    for what, keys in drawn:
+        twice = sorted(key for key, count in Counter(keys).items() if count > 1)
+        if twice:
+            raise ValueError(f"{what} drawn twice: {', '.join(twice)}")
 
 
 def final_glyphs(family: Family, style: str, with_arabic: bool = True) -> tuple[list[Glyph], str]:
@@ -101,7 +118,6 @@ def build(family, style, out_dir, with_arabic=True, extra_cmap=None):
     P = family.params(style)
     glyphs, arabic_fea = final_glyphs(family, style, with_arabic)
     order = [g.name for g in glyphs]
-    assert len(order) == len(set(order)), [n for n in order if order.count(n) > 1]
     by = {g.name: g for g in glyphs}
 
     fb = FontBuilder(1000, isTTF=True)
@@ -344,12 +360,15 @@ def latin_marks(glyphs, W):
         return (bb[0] + bb[2]) / 2
 
     top_marks = " ".join(LATIN_MARK_ANCHORS)
+    # only a module's mark asks for a place under the letters
+    below = [g.name for g in glyphs if g.kind == "accent" and g.anchors.get("where") == "bottom"]
     soft = " ".join(n for n in SOFT_DOTTED if n in by)
     dotless = " ".join(SOFT_DOTTED[n] for n in SOFT_DOTTED if n in by)
     lines = [
         f"markClass {name} <anchor 0 0> @MC_top;"
         for name in LATIN_MARK_ANCHORS
     ]
+    lines += [f"markClass {name} <anchor 0 0> @MC_below;" for name in below]
     lines += [
         f"@LATIN_TOP = [{top_marks}];",
         "feature ccmp {",
@@ -367,10 +386,11 @@ def latin_marks(glyphs, W):
         # over an accented letter a mark stacks on the accent
         stacked = any(cn in LATIN_MARK_ANCHORS for cn, _, _ in g.components)
         top = bbox(ink(g))[3] + (STACK_GAP if stacked else GAP)
-        lines.append(
-            f"  pos base {g.name} <anchor {round(anchor_x(g))} {round(top)}> "
-            "mark @MC_top;"
-        )
+        x = round(anchor_x(g))
+        places = f"<anchor {x} {round(top)}> mark @MC_top"
+        if below:
+            places += f" <anchor {x} {drop_under(ink(g))}> mark @MC_below"
+        lines.append(f"  pos base {g.name} {places};")
     lines += ["} mark;", "feature mkmk {", "  script latn;"]
     for name, top in LATIN_MARK_ANCHORS.items():
         lines.append(
