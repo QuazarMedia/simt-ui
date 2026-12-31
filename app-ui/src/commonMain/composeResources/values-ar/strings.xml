@@ -15,6 +15,7 @@
     <string name="simt_ui_update_available_cancel">إلغاء</string>
     <string name="simt_ui_cancel">إلغاء</string>
     <string name="simt_ui_save">حفظ</string>
+    <string name="simt_ui_undo">تراجع</string>
     <string name="simt_ui_delete">حذف</string>
     <string name="simt_ui_confirm">تأكيد</string>
     <string name="simt_ui_next">التالي</string>

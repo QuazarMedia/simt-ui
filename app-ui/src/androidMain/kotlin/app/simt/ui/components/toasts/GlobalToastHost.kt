@@ -1,5 +1,7 @@
 package app.simt.ui.components.toasts
 
+import android.view.Gravity
+import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -8,48 +10,62 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.requiredWidthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.simt.ui.components.dialogs.ModalDefaults
+import app.simt.ui.components.layout.rememberUndoWindowMillis
 import app.simt.ui.icons.SimtIcons
+import app.simt.ui.resources.Res
+import app.simt.ui.resources.simt_ui_undo
 import app.simt.ui.theme.SimtSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Global toast overlay rendered above every screen — including open dialogs, modals and drawers.
  *
- * The stack is hosted inside its own full-screen [Dialog] window (mirroring the application's global
- * blocking-loader host) so it draws on top of any other [Dialog] that is currently open; an inline
- * overlay would be stuck behind those separate dialog windows. The toast window is made click-through
- * ([WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE] + [WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE])
- * so the screen / dialog behind it stays fully interactive while a banner is on screen — toasts are
- * non-interactive and auto-dismiss on their own.
+ * The stack is hosted in its own [Dialog] window so it draws on top of any other [Dialog] that is
+ * open when it appears; an inline overlay would be stuck behind those separate dialog windows. The
+ * window is only as large as the stack and never takes the focus, so the screen / dialog behind it
+ * stays usable. It takes touches only while a toast offers an Undo; otherwise they pass through it.
  *
  * Every toast in [ToastController.uiState] is rendered, stacked top-to-bottom, so several messages
- * can be visible at once. Each entry animates in (slide + fade), holds for [TOAST_DURATION_MILLIS],
- * then animates out (shrink + fade); only once its exit animation finishes does it call back into
+ * can be visible at once. Each entry animates in (slide + fade), stays for its time, then animates
+ * out (shrink + fade); only once its exit animation finishes does it call back into
  * [ToastController.dismiss], which keeps neighbours reflowing smoothly as the stack grows and drains.
+ * A toast that leaves the state by another way, such as [ToastController.dismiss] by the caller,
+ * animates out too.
+ *
+ * A toast stays for [TOAST_DURATION_MILLIS]; one with a [ToastUndo] as long as that says.
  */
 @Composable
 public fun GlobalToastHost(
@@ -57,78 +73,150 @@ public fun GlobalToastHost(
     modifier: Modifier = Modifier,
 ) {
     val toasts by controller.uiState.collectAsStateWithLifecycle()
-    if (toasts.isEmpty()) return
+    val entries = remember { mutableStateListOf<ToastEntry>() }
+    LaunchedEffect(toasts) {
+        val ids = toasts.mapTo(HashSet()) { it.id }
+        entries.filterNot { it.toast.id in ids }.forEach(ToastEntry::leave)
+        toasts.forEach { toast ->
+            val entry = entries.find { it.toast.id == toast.id }
+            if (entry == null) entries.add(ToastEntry(toast)) else entry.toast = toast
+        }
+    }
 
+    // The timers run here and not in the window, so they see the accessibility settings of the caller.
+    entries.forEach { entry ->
+        key(entry.toast.id) {
+            ToastLifetime(
+                entry = entry,
+                onGone = {
+                    entries.remove(entry)
+                    controller.dismiss(entry.toast.id)
+                },
+            )
+        }
+    }
+    if (entries.isEmpty()) return
+
+    ToastWindow(takesTouches = entries.any { it.toast.undo != null }, modifier = modifier) {
+        entries.forEach { entry ->
+            key(entry.toast.id) { ToastStackItem(entry) }
+        }
+    }
+}
+
+/** A toast of the stack from its arrival until its exit animation has ended. */
+private class ToastEntry(
+    toast: ToastUiState,
+) {
+    var toast by mutableStateOf(toast)
+
+    // Start hidden then immediately target visible so the enter transition animates once.
+    val visibility = MutableTransitionState(false).apply { targetState = true }
+
+    val hasLeft: Boolean
+        get() = visibility.isIdle && !visibility.currentState && !visibility.targetState
+
+    fun leave() {
+        visibility.targetState = false
+    }
+
+    /** Takes the action back, unless the toast is already leaving, as after a first tap. */
+    fun undo() {
+        if (!visibility.targetState) return
+        leave()
+        toast.undo?.onUndo?.invoke()
+    }
+}
+
+/** Sends [entry] away when its time is up, and calls [onGone] once it has left the screen. */
+@Composable
+private fun ToastLifetime(
+    entry: ToastEntry,
+    onGone: () -> Unit,
+) {
+    val undo = entry.toast.undo
+    val duration = if (undo == null) TOAST_DURATION_MILLIS else undo.durationMillis?.let { rememberUndoWindowMillis(it) }
+    LaunchedEffect(duration) {
+        if (duration != null) {
+            delay(duration)
+            entry.leave()
+        }
+    }
+    LaunchedEffect(entry) {
+        snapshotFlow { entry.hasLeft }.first { it }
+        onGone()
+    }
+}
+
+/**
+ * The window of the stack: at the top, below the status bar, as large as [content] and never
+ * focused. With [takesTouches] false, touches pass through all of it.
+ */
+@Composable
+private fun ToastWindow(
+    takesTouches: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    // Read outside the dialog: inside, the window is as narrow as the toasts already in it.
+    val maxWidth = LocalConfiguration.current.screenWidthDp.dp - SimtSpacing.x16 * 2
+    // A dialog takes its own from the window; the toasts read as the screen of the caller does.
+    val layoutDirection = LocalLayoutDirection.current
     Dialog(
-        onDismissRequest = { /* Toasts auto-dismiss; the window is non-interactive. */ },
+        onDismissRequest = { /* The window is never focused, so nothing asks to dismiss it. */ },
         properties =
-            ModalDefaults.fullScreenDialogProperties(
+            DialogProperties(
                 dismissOnBackPress = false,
                 dismissOnClickOutside = false,
+                usePlatformDefaultWidth = false,
             ),
     ) {
-        // Let touches and focus fall through to the screen / dialog behind, and disable the platform
-        // window animation so only the per-toast Compose transitions drive the motion.
-        val view = LocalView.current
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val top = with(LocalDensity.current) { SimtSpacing.x24.roundToPx() }
         SideEffect {
-            (view.parent as? DialogWindowProvider)?.window?.apply {
+            window?.apply {
+                // Only the per-toast Compose transitions drive the motion.
                 setWindowAnimations(0)
+                setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                attributes = attributes.apply { y = top }
                 addFlags(
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
                 )
+                if (takesTouches) {
+                    clearFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+                } else {
+                    addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE)
+                }
                 clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
                 setDimAmount(0f)
             }
         }
 
-        Box(
-            modifier =
-                modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.statusBars)
-                    .padding(top = SimtSpacing.x24, start = SimtSpacing.x16, end = SimtSpacing.x16),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+        CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
             Column(
+                modifier =
+                    modifier
+                        .requiredWidthIn(max = maxWidth)
+                        // The window is given its width in pixels: one that wraps its content is
+                        // held to the narrow width of a platform dialog.
+                        .onSizeChanged { window?.setLayout(it.width.coerceAtLeast(1), ViewGroup.LayoutParams.WRAP_CONTENT) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(SimtSpacing.x8),
             ) {
-                toasts.forEach { toast ->
-                    key(toast.id) {
-                        ToastStackItem(
-                            toast = toast,
-                            onDismiss = { controller.dismiss(toast.id) },
-                        )
-                    }
-                }
+                content()
             }
         }
     }
 }
 
-/**
- * A single auto-dismissing entry in the toast stack. Owns its own [MutableTransitionState] so the
- * enter animation fires on first composition and the exit animation plays in full before
- * [onDismiss] removes it from the controller (which is what makes the stack reflow gracefully).
- */
+/** One entry of the stack as it is drawn, with its enter and exit animation. */
 @Composable
 private fun ToastStackItem(
-    toast: ToastUiState,
-    onDismiss: () -> Unit,
+    entry: ToastEntry,
     modifier: Modifier = Modifier,
 ) {
-    // Start hidden then immediately target visible so the enter transition animates once.
-    val transitionState = remember { MutableTransitionState(false).apply { targetState = true } }
-
-    LaunchedEffect(toast.id) {
-        delay(TOAST_DURATION_MILLIS)
-        transitionState.targetState = false
-        // Wait for the exit animation to fully settle before dropping the toast from the stack.
-        snapshotFlow { transitionState.isIdle && !transitionState.currentState }.first { it }
-        onDismiss()
-    }
-
+    val toast = entry.toast
     val accentColor: Color
     val icon: ImageVector
     when (toast.style) {
@@ -146,18 +234,27 @@ private fun ToastStackItem(
             accentColor = ToastInfoColor
             icon = toast.icon ?: SimtIcons.Info
         }
+
+        ToastStyle.UNDOABLE -> {
+            accentColor = MaterialTheme.colorScheme.primary
+            icon = toast.icon ?: SimtIcons.Trash
+        }
     }
 
     AnimatedVisibility(
-        visibleState = transitionState,
+        visibleState = entry.visibility,
         enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
         exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
         modifier = modifier,
     ) {
+        val offersUndo = toast.undo != null
         ToastSurface(
             message = toast.message,
             icon = icon,
             accentColor = accentColor,
+            modifier = if (offersUndo) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+            actionLabel = if (offersUndo) stringResource(Res.string.simt_ui_undo) else null,
+            onAction = entry::undo,
         )
     }
 }

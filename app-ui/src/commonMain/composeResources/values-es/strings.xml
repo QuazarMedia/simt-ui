@@ -15,6 +15,7 @@
     <string name="simt_ui_update_available_cancel">Cancelar</string>
     <string name="simt_ui_cancel">Cancelar</string>
     <string name="simt_ui_save">Guardar</string>
+    <string name="simt_ui_undo">Deshacer</string>
     <string name="simt_ui_delete">Eliminar</string>
     <string name="simt_ui_confirm">Confirmar</string>
     <string name="simt_ui_next">Siguiente</string>
