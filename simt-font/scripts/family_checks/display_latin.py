@@ -63,9 +63,12 @@ def _counters(contours: list[list[Point]]) -> int:
 def _check_openings(font_set: FontSet, check: Check, style: str) -> None:
     built = font_set.weights[style]
     shared = TTFont(MODULE / "fonts" / "ttf" / f"SimtFont-{style}.ttf")
-    shared_set = shared.getGlyphSet()
+    shared_set, shared_cmap = shared.getGlyphSet(), shared.getBestCmap()
     opened, wrong = [], []
     for cp, name in sorted(built.font.getBestCmap().items()):
+        # a character the pair adds has no shared drawing to compare with
+        if cp not in shared_cmap:
+            continue
         ch = chr(cp)
         if not spaced(cp) or unicodedata.category(ch)[0] not in "LN":
             continue
