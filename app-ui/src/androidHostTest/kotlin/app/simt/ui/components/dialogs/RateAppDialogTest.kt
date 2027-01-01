@@ -1,13 +1,20 @@
 package app.simt.ui.components.dialogs
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.AccessibilityManager
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -25,7 +32,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -379,6 +388,32 @@ class RateAppDialogTest {
         assertTrue(roomAboveTitle() < EMBLEM_ROOM)
         send().performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Not now").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun theMessageDoesNotEndOnALoneWordAtAnyCardWidth() {
+        var width by mutableStateOf(240)
+        compose.setContent {
+            MaterialTheme {
+                Box(Modifier.width(width.dp)) { RateAppContent(onDismiss = {}, onRate = {}) }
+            }
+        }
+
+        var wrapped = 0
+        for (next in 240..340 step 2) {
+            width = next
+            compose.waitForIdle()
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose
+                .onNodeWithText("Your rating guides what we improve next.")
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            val lines = layouts.single()
+            if (lines.lineCount < 2) continue
+            wrapped++
+            val widths = List(lines.lineCount) { lines.getLineRight(it) - lines.getLineLeft(it) }
+            assertTrue("$next: $widths", widths.last() >= widths.max() / 2)
+        }
+        assertTrue(wrapped > 0)
     }
 
     private object Tenfold : AccessibilityManager {

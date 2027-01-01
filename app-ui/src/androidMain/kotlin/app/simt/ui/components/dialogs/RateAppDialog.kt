@@ -32,7 +32,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.SurfaceMotion
@@ -268,6 +270,9 @@ private fun RateThanks(
     }
 }
 
+/** Lines of much the same length, so that centred text does not end on a lone word. */
+private fun TextStyle.balanced(): TextStyle = copy(lineBreak = LineBreak.Heading)
+
 @Composable
 private fun Headline(
     text: String,
@@ -275,7 +280,7 @@ private fun Headline(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineMedium,
+        style = MaterialTheme.typography.headlineMedium.balanced(),
         color = MaterialTheme.colorScheme.onSurface,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
@@ -290,7 +295,7 @@ private fun Message(
 ) {
     Text(
         text = text,
-        style = MaterialTheme.typography.bodyLarge,
+        style = MaterialTheme.typography.bodyLarge.balanced(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
         modifier = modifier,
