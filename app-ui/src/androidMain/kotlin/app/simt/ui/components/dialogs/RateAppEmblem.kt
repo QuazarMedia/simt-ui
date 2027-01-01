@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import app.simt.ui.components.APP_STAR_HEIGHT
+import app.simt.ui.components.AppStarCore
 import app.simt.ui.components.SurfaceMotion
 import app.simt.ui.components.appStarPath
 import app.simt.ui.components.drawAppStar
@@ -157,6 +158,8 @@ private fun Modifier.drawEmblem(
                 rotate(LEAN_DEGREES * (1f - share), Offset.Zero)
                 val grown = starScale * (REST_SCALE + (1f - REST_SCALE) * share)
                 scale(grown, grown, Offset.Zero)
+                // The core is the pivot of the needle, on the centre of the ring and the glow.
+                translate(-AppStarCore.x, -AppStarCore.y)
             }) {
                 drawAppStar(star, lerp(colors.unlit, accent, light), core)
             }

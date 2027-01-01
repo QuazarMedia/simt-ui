@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.hypot
 
 private val Gold = Color(0xFFFFC766)
 
@@ -37,6 +39,13 @@ private const val MIDDLE_X = 180
 private const val MIDDLE_Y = 90
 private const val EMBLEM_BOTTOM = 156
 private const val WARM_UP_FRAMES = 5
+private const val EMBLEM_CENTRE = 66.0
+
+/** The inner edge of the ring, and of the sparks as they leave it, is about 57 dp from the centre. */
+private const val RING_INSIDE = 55.0
+
+/** The tip stays 4 dp clear of the ring. */
+private const val NEEDLE_LIMIT = 53.0
 
 private val Red =
     darkColorScheme(
@@ -112,7 +121,7 @@ class RateAppDrawingTest {
         var count = 0
         for (y in 0 until 132) {
             for (x in 0 until 132) {
-                val distance = kotlin.math.hypot(x - 66.0, y - 66.0)
+                val distance = hypot(x - EMBLEM_CENTRE, y - EMBLEM_CENTRE)
                 val color = this[x, y]
                 if (distance in 65.5..92.0 && color.red > 0.6f && color.green > 0.4f) count++
             }
@@ -195,6 +204,37 @@ class RateAppDrawingTest {
         val five = host.settledAt(5)
         assertEquals(Gold, five[9, 85])
     }
+
+    @Test
+    fun theCoreOfTheNeedleIsOnTheCentreOfTheRing() {
+        val host = show(scheme = darkColorScheme(onPrimary = Color.Green))
+        for (value in listOf(0, 3, 5)) {
+            val core = host.settledAt(value).pointsOf { it == Color.Green }
+
+            assertEquals("$value", EMBLEM_CENTRE, core.map { it.first }.average() + 0.5, 0.75)
+            assertEquals("$value", EMBLEM_CENTRE, core.map { it.second }.average() + 0.5, 0.75)
+        }
+    }
+
+    @Test
+    fun theTipOfTheNeedleStaysInsideTheRingAllTheWayToTheTop() {
+        // A light theme has no glow, so all that is not the white card is needle, ring or spark.
+        val scheme = lightColorScheme(background = Color.White)
+        val host = show(scheme = scheme)
+        score = 5
+        var farthest = 0.0
+        repeat(90) {
+            host.frames(1)
+            // The ring and the sparks on it begin a little farther out.
+            val drawn = host.picture().pointsOf { it != Color.White }.map { (x, y) -> hypot(x + 0.5 - EMBLEM_CENTRE, y + 0.5 - EMBLEM_CENTRE) }
+            farthest = maxOf(farthest, drawn.filter { it < RING_INSIDE }.max())
+        }
+
+        assertTrue("$farthest", farthest in 40.0..NEEDLE_LIMIT)
+    }
+
+    /** The pixels of the emblem at the top left that match. */
+    private fun PixelMap.pointsOf(matches: (Color) -> Boolean): List<Pair<Int, Int>> = (0 until 132).flatMap { x -> (0 until 132).map { y -> x to y } }.filter { (x, y) -> matches(this[x, y]) }
 
     @Test
     fun aRedThemeShowsNoOtherLightThanRed() {

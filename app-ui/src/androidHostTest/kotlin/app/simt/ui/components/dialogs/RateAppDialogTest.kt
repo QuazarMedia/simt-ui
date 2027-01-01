@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +48,9 @@ private val STARS =
         "4 out of 5, Great",
         "5 out of 5, Stellar!",
     )
+
+/** More than the padding over the title, less than it takes with the emblem over it. */
+private const val EMBLEM_ROOM = 100f
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h800dp-mdpi")
@@ -317,12 +321,62 @@ class RateAppDialogTest {
         assertEquals(top, bottom(), 0.5f)
     }
 
+    /** The emblem says nothing, so its room above the title is what shows it. */
+    private fun roomAboveTitle(): Float {
+        val title = compose.onNodeWithText("Enjoying SIMT?").fetchSemanticsNode().boundsInRoot
+        val close = compose.onNodeWithContentDescription("Close").fetchSemanticsNode().boundsInRoot
+        return title.top - close.top
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-mdpi")
+    fun inLandscapeTheStarsShowWithoutScrollingAndTheEmblemIsLeftOut() {
+        show()
+
+        assertTrue(roomAboveTitle() < EMBLEM_ROOM)
+        val window = compose.onNode(isDialog()).fetchSemanticsNode().boundsInRoot
+        for (score in 1..5) {
+            star(score).assertIsDisplayed()
+            val bounds = star(score).fetchSemanticsNode()
+            // Clipped by the card's scroll, the bounds would be smaller than the star.
+            assertEquals(bounds.size.height.toFloat(), bounds.boundsInRoot.height, 0.5f)
+            assertTrue(bounds.boundsInRoot.bottom <= window.bottom)
+        }
+    }
+
+    @Test
+    fun aTallScreenShowsTheEmblem() {
+        show()
+
+        assertTrue(roomAboveTitle() > EMBLEM_ROOM)
+    }
+
+    @Test
+    fun aTallScreenShowsTheEmblemWithSomewhatLargerText() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        show()
+
+        assertTrue(roomAboveTitle() > EMBLEM_ROOM)
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w320dp-h480dp-mdpi")
+    fun withoutTheEmblemTheTitleStaysClearOfTheCloseButton() {
+        show()
+
+        val title = compose.onNodeWithText("Vous aimez SIMT ?").fetchSemanticsNode().boundsInRoot
+        val close = compose.onNodeWithContentDescription("Fermer").fetchSemanticsNode().boundsInRoot
+        assertTrue(title.top - close.top < EMBLEM_ROOM)
+        assertFalse("$title $close", title.overlaps(close))
+    }
+
     @Test
     @Config(qualifiers = "w320dp-h480dp-mdpi")
     fun withLargeTextOnASmallScreenTheButtonsCanBeScrolledTo() {
         RuntimeEnvironment.setFontScale(2f)
         show()
 
+        assertTrue(roomAboveTitle() < EMBLEM_ROOM)
         send().performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Not now").performScrollTo().assertIsDisplayed()
     }

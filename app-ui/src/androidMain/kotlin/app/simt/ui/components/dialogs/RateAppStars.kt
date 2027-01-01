@@ -124,7 +124,9 @@ private fun RatingStar(
     ) {
         Box(Modifier.size(FOCUS_SIZE).focusRing(focused, colors.primary, CircleShape, gap = 0.dp), Alignment.Center) {
             SimtIcon(
-                icon = SimtIcons.Star,
+                // The drawing for "selected" is the one whose line is closed: a star with its line
+                // open, next to lit ones, looks broken.
+                icon = SimtIcons.Selected.Star,
                 contentDescription = null,
                 modifier = Modifier.graphicsLayer { alpha = 1f - lit() },
                 size = STAR_SIZE,
@@ -154,34 +156,21 @@ private fun RatingStar(
 internal val ColorScheme.unlit: Color
     get() = if (isRed) primary else onSurfaceVariant
 
-/** The shape of [SimtIcons.Star] filled and whole. */
-private val SolidStar: ImageVector by lazy { SimtIcons.Star.solid() }
+/** The closed line of [SimtIcons.Selected.Star], filled. */
+private val SolidStar: ImageVector by lazy { SimtIcons.Selected.Star.solid() }
 
-/**
- * The line of the star is open on one side. Filled and laid over its own mirror image, which is
- * open on the other, the symmetrical star is whole.
- */
 private fun ImageVector.solid(): ImageVector {
-    val builder = ImageVector.Builder("$name.solid", defaultWidth, defaultHeight, viewportWidth, viewportHeight)
-    val lines = root.filterIsInstance<VectorPath>()
-    builder.addFilled(lines)
-    builder.addGroup(pivotX = viewportWidth / 2, scaleX = -1f)
-    builder.addFilled(lines)
-    builder.clearGroup()
-    return builder.build()
-}
-
-private fun ImageVector.Builder.addFilled(lines: List<VectorPath>) {
-    lines.forEach {
-        addPath(
-            it.pathData,
-            fill = it.stroke,
-            stroke = it.stroke,
-            strokeLineWidth = it.strokeLineWidth,
-            strokeLineCap = it.strokeLineCap,
-            strokeLineJoin = it.strokeLineJoin,
-        )
-    }
+    val line = root.filterIsInstance<VectorPath>().single { it.stroke != null }
+    return ImageVector
+        .Builder("$name.solid", defaultWidth, defaultHeight, viewportWidth, viewportHeight)
+        .addPath(
+            line.pathData,
+            fill = line.stroke,
+            stroke = line.stroke,
+            strokeLineWidth = line.strokeLineWidth,
+            strokeLineCap = line.strokeLineCap,
+            strokeLineJoin = line.strokeLineJoin,
+        ).build()
 }
 
 private val STAR_SIZE = 40.dp

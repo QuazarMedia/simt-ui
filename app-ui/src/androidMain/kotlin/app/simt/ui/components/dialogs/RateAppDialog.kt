@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
@@ -65,12 +66,16 @@ private const val REVIEW_DELAY_MILLIS = 1_500L
 /** How long the thanks for any other score are shown before the dialog asks to be closed. */
 private const val THANKS_MILLIS = 2_500L
 
+/** A window lower than this for its text size has no room for the emblem above the stars. */
+private val EMBLEM_MIN_WINDOW_HEIGHT = 560.dp
+
 private val BUTTON_MIN_HEIGHT = 56.dp
 private val TEXT_BUTTON_MIN_HEIGHT = 48.dp
 
 /**
  * Asks "Enjoying SIMT?" with five stars, none of them chosen. A tap on a star, or a finger slid
  * along the row, chooses a score from 1 to 5, and a button sends it. The dialog then thanks for it.
+ * A window that is short for its text size leaves out the picture above the question.
  *
  * [onRate] is called exactly once for a score that is sent:
  * - 1 to 4: at once. [onDismiss] follows when the thanks have been read, after 2.5 seconds.
@@ -105,20 +110,26 @@ internal fun RateAppContent(
     val currentOnRate by rememberUpdatedState(onRate)
     val haptics = rememberSimtHaptics()
     val animation = rememberRatingAnimation(score)
+    val density = LocalDensity.current
+    val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
+    val showsEmblem = windowHeight / density.fontScale >= EMBLEM_MIN_WINDOW_HEIGHT
 
     Column(
-        modifier = Modifier.fillMaxWidth().padding(top = SimtSpacing.x24, bottom = SimtSpacing.x16),
+        // Without the emblem the title starts under the close button.
+        modifier = Modifier.fillMaxWidth().padding(top = if (showsEmblem) SimtSpacing.x24 else SimtSpacing.x48, bottom = SimtSpacing.x16),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RateEmblem(animation)
-        Spacer(Modifier.height(SimtSpacing.x16))
+        if (showsEmblem) {
+            RateEmblem(animation)
+            Spacer(Modifier.height(SimtSpacing.x16))
+        }
         if (sent) {
             // As high as the question was, so that the card and the emblem stay where they are.
             RateThanks(
                 score = score,
                 onDismiss = onDismiss,
                 onRate = onRate,
-                modifier = Modifier.heightIn(min = with(LocalDensity.current) { questionHeight.toDp() }),
+                modifier = Modifier.heightIn(min = with(density) { questionHeight.toDp() }),
             )
         } else {
             RateQuestion(
