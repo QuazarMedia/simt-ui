@@ -79,6 +79,17 @@ class SourceTests(unittest.TestCase):
         with patch.object(audit, 'MAX_OBJECTS', 8), patch.object(audit, 'source_files', return_value=[]):
             self.assertIn(('history', 'object-limit'), audit.check_source(self.root).findings)
 
+    def test_large_tree_is_scanned_whole_within_the_object_limit(self):
+        for index in range(6):
+            self.put(f'file-{index}.txt', f'content {index}')
+        self.put('last.txt', secret())
+        with patch.object(audit, 'MAX_ENTRIES', 3):
+            findings = audit.check_source(self.root).findings
+        self.assertIn(('last.txt', 'credential'), findings)
+        self.assertNotIn('scan-limit', {category for _, category in findings})
+        with patch.object(audit, 'MAX_OBJECTS', 3):
+            self.assertIn(('source', 'object-limit'), audit.check_source(self.root).findings)
+
     def test_renaming_identical_blob_does_not_hide_manifest_permissions(self):
         content = '<manifest><uses-permission name="permission"/></manifest>'
         self.put('AndroidManifest.xml', content)
