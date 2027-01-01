@@ -89,6 +89,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getDraw ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDrop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDumbbell ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getDwarfPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEnter ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEraser ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -394,6 +395,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getDraw ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDrop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDumbbell ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getDwarfPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEnter ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEraser ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -696,6 +698,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getDraw ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDrop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDumbbell ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getDwarfPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEnter ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEraser ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -998,6 +1001,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getDraw ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDrop ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getDumbbell ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getDwarfPlanet ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEdit ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEnter ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getEraser ()Landroidx/compose/ui/graphics/vector/ImageVector;

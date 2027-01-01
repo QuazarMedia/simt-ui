@@ -4,6 +4,7 @@
 
 ### Added
 
+- SIMT Icons: `dwarf-planet`, for Pluto and its kind: a ball without a ring, its bright plain running into the lower right edge, and its moon up at the side. Selected, the ball is tinted.
 - SIMT Icons: `mirror`, for mirroring a picture left to right: a sail and its reflection on either side of a dashed middle line. Selected, both sails are tinted.
 
 ### Changed
@@ -14,6 +15,7 @@
 
 ### Added
 
+- SIMT Icons: `dwarf-planet`, for Pluto and its kind: a ball without a ring, its bright plain running into the lower right edge, and its moon up at the side. Selected, the ball is tinted.
 - SIMT Icons: `mirror`, for mirroring a picture left to right: a sail and its reflection on either side of a dashed middle line. Selected, both sails are tinted.
 - `SimtSwitch`, a switch the size of a Material switch with a camera shutter for a thumb: closed when off, opened and filling the track with light when on. Without `onCheckedChange` it is a picture for a row that takes the tap.
 - `SimtSprings.aperture` in app-motion, the spring the shutter opens on.

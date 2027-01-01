@@ -85,6 +85,7 @@ export declare const drafting: SimtIconData;
 export declare const draw: SimtIconData;
 export declare const drop: SimtIconData;
 export declare const dumbbell: SimtIconData;
+export declare const dwarfPlanet: SimtIconData;
 export declare const edit: SimtIconData;
 export declare const enter: SimtIconData;
 export declare const eraser: SimtIconData;
