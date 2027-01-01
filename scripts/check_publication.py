@@ -433,11 +433,11 @@ def source_files(root):
 
 def check_source(root):
     audit = Audit('source-safety')
-    scanner = Scanner(audit)
     try:
+        # Each file has its own limits, as the tree and its history only grow; MAX_OBJECTS bounds their number.
         for relative in source_files(root):
             try:
-                scanner.scan(read_file(root, relative), relative)
+                Scanner(audit).scan(read_file(root, relative), relative)
             except ValidationError as error:
                 audit.catch(error)
         commits = git(root, 'rev-list', '--all').splitlines()
@@ -477,7 +477,6 @@ def check_source(root):
                         HISTORICAL_PERSONAL_PATH_BLOBS.get(path.decode('utf-8', 'surrogateescape')) ==
                         hashlib.sha256(data).hexdigest()
                     )
-                    # Each old file has its own limits, as history only grows; MAX_OBJECTS bounds their number.
                     Scanner(audit).scan(data, label, allow_personal_path=allow_personal_path)
                 except ValidationError as error:
                     audit.catch(error)
