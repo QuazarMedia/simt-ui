@@ -6,16 +6,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.simt.ui.components.rememberRecommendedTimeoutMillis
 import app.simt.ui.components.toasts.ToastSurface
 import app.simt.ui.icons.SimtIcons
 import app.simt.ui.theme.SimtSpacing
@@ -31,14 +30,7 @@ private val UndoMaxWidth = 600.dp
  * the accessibility settings recommend for something with words and a control (A16).
  */
 @Composable
-public fun rememberUndoWindowMillis(standardMillis: Long = UNDO_MINIMUM_MILLIS): Long {
-    val accessibility = LocalAccessibilityManager.current
-    val standard = standardMillis.coerceAtLeast(UNDO_MINIMUM_MILLIS)
-    return remember(accessibility, standard) {
-        accessibility?.calculateRecommendedTimeoutMillis(standard, containsText = true, containsControls = true)
-            ?: standard
-    }
-}
+public fun rememberUndoWindowMillis(standardMillis: Long = UNDO_MINIMUM_MILLIS): Long = rememberRecommendedTimeoutMillis(standardMillis.coerceAtLeast(UNDO_MINIMUM_MILLIS), containsControls = true)
 
 /**
  * Says what was just done and offers to take it back (A16). It is announced once.

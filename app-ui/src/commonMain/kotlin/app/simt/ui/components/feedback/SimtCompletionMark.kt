@@ -32,9 +32,6 @@ import app.simt.ui.effects.SimtSprings
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
 /**
  * A check mark that says a task the person worked toward is done: the published `completionMark`
@@ -102,24 +99,17 @@ public fun SimtCompletionMark(
                         lineTo(centre.x + side * 0.23f, centre.y - side * 0.14f)
                     }
                 val stroke = Stroke(side * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                val directions =
-                    List(sparks) {
-                        val angle = 2.0 * PI * it / sparks
-                        Offset(sin(angle).toFloat(), -cos(angle).toFloat())
-                    }
+                val directions = sparkDirections(sparks)
                 onDrawBehind {
-                    val flight = bloom.flight.value
-                    if (flight < 1f && sparkColors.isNotEmpty()) {
-                        val distance = side * (SPARK_START + (SPARK_END - SPARK_START) * flight)
-                        for (index in directions.indices) {
-                            drawCircle(
-                                color = sparkColors[index % sparkColors.size],
-                                radius = side * SPARK_RADIUS * (1f - flight / 2f),
-                                center = centre + directions[index] * distance,
-                                alpha = 1f - flight,
-                            )
-                        }
-                    }
+                    drawSparks(
+                        flight = bloom.flight.value,
+                        directions = directions,
+                        colors = sparkColors,
+                        centre = centre,
+                        from = side * SPARK_START,
+                        to = side * SPARK_END,
+                        radius = side * SPARK_RADIUS,
+                    )
                     val landed = bloom.landing.value
                     val alpha = landed.coerceIn(0f, 1f)
                     if (alpha > 0f) {
@@ -163,15 +153,6 @@ private class Bloom(
         }
     }
 }
-
-/** The particle budget of the form factor that is [width] wide. */
-internal fun particleBudget(width: Dp): Int =
-    when {
-        width < 240.dp -> 0
-        width < 600.dp -> 8
-        width < 1200.dp -> 12
-        else -> 16
-    }
 
 private const val SPARK_START = 0.55f
 private const val SPARK_END = 1.4f
