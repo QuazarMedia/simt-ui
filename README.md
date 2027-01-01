@@ -6,10 +6,10 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 
 | Module | Artifact | Current public version | Boundary |
 | --- | --- | --- | --- |
-| `app-motion` | `app.simt:app-motion` on Maven Central | `0.7.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `app-icons` | `app.simt:app-icons` on Maven Central | `0.7.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `app-ui` | `app.simt:app-ui` on Maven Central | `0.7.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
-| `web-ui` | `@simt-dev/web-ui` on npm | `0.5.0` | Dependency-free ESM and CSS for static sites |
+| `app-motion` | `app.simt:app-motion` on Maven Central | `0.8.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `app-icons` | `app.simt:app-icons` on Maven Central | `0.8.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `app-ui` | `app.simt:app-ui` on Maven Central | `0.8.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
+| `web-ui` | `@simt-dev/web-ui` on npm | `0.6.0` | Dependency-free ESM and CSS for static sites |
 | `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.10.2` (Simt Display and Simt Text `1.102`, Simt Font `2.302`) | Latin and Arabic: Simt Display for headings, Simt Text for smaller text, and Simt Font, the earlier single family; Google Fonts submission (Simt Font) stays a separate workflow |
 | `simt-icons` | SVG, path data and a ZIP at `https://design.simt.app/icons`, written by `design-site` | `0.1.0` | One family of light line icons drawn for SIMT, as plain path data for every state; not on npm itself, and published as `app-icons` and `@simt-dev/web-ui/icons` |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
@@ -24,15 +24,15 @@ Said Elimam confirmed the UI and Design redistribution rights. Code is licensed 
 Add `mavenCentral()` to the consumer's repositories, then declare the Android or common Kotlin dependency:
 
 ```kotlin
-implementation("app.simt:app-ui:0.7.0")
+implementation("app.simt:app-ui:0.8.0")
 ```
 
-`app-ui` brings `app-icons` and `app-motion`. A module that needs only one of them, such as a watch app, declares `app.simt:app-icons:0.7.0` or `app.simt:app-motion:0.7.0` alone.
+`app-ui` brings `app-icons` and `app-motion`. A module that needs only one of them, such as a watch app, declares `app.simt:app-icons:0.8.0` or `app.simt:app-motion:0.8.0` alone.
 
 For web projects using Node 22.20+:
 
 ```sh
-npm install @simt-dev/web-ui@0.5.0
+npm install @simt-dev/web-ui@0.6.0
 ```
 
 ```js
@@ -97,7 +97,7 @@ Both examples resolve group `app.simt` from `../../build/maven-repository` by de
 
 ## Android IDE previews
 
-Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.7.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
+Open `examples/android-consumer` as an independent project in Android Studio with JDK 21 and SDK 37. Set `uiRepository=/absolute/path/to/extracted/maven` and `uiVersion=0.8.0` in local Gradle properties, or pass equivalent `-P` options. Sync, select the debug variant and open `src/debug/kotlin/app/simt/ui/preview/SharedUiPreviews.kt` in Design/Split. The Compose-enabled Android fixture hosts debug-only previews for the released shared primitives and header tools; preview sources and tooling dependencies are not producer library or release APK inputs.
 
 Samples use synthetic values, a small Material theme, bounded viewports and disabled motion/haptics. Light/dark, French/RTL and large-text variants supplement the component samples. Host composition tests do not establish that the Android IDE Preview panel rendered, nor native/device runtime or haptic correctness.
 
@@ -169,7 +169,7 @@ Workflow files cannot enable GitHub protections. Maintainers must also protect `
 ```sh
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B scripts/check_publication.py source --root .
-python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.7.0
+python3 -B scripts/check_publication.py publication --repo build/maven-repository --version 0.8.0
 ./gradlew --no-daemon --max-workers=2 localQuality
 ./gradlew --no-daemon --max-workers=2 stageIntegration
 ./gradlew --no-daemon --max-workers=2 releaseCheck
