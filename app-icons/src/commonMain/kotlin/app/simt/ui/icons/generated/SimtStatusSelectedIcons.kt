@@ -709,6 +709,18 @@ public object SimtStatusSelectedIcons {
                 tints = listOf("M3.45 8.25H3.55a1.2 1.2 0 0 1 1.2 1.2V14.55a1.2 1.2 0 0 1 -1.2 1.2H3.45a1.2 1.2 0 0 1 -1.2 -1.2V9.45a1.2 1.2 0 0 1 1.2 -1.2Z", "M7.95 6H8.3a1.2 1.2 0 0 1 1.2 1.2V16.8a1.2 1.2 0 0 1 -1.2 1.2H7.95a1.2 1.2 0 0 1 -1.2 -1.2V7.2a1.2 1.2 0 0 1 1.2 -1.2Z", "M15.7 6H16.05a1.2 1.2 0 0 1 1.2 1.2V16.8a1.2 1.2 0 0 1 -1.2 1.2H15.7a1.2 1.2 0 0 1 -1.2 -1.2V7.2a1.2 1.2 0 0 1 1.2 -1.2Z", "M20.45 8.25H20.55a1.2 1.2 0 0 1 1.2 1.2V14.55a1.2 1.2 0 0 1 -1.2 1.2H20.45a1.2 1.2 0 0 1 -1.2 -1.2V9.45a1.2 1.2 0 0 1 1.2 -1.2Z"),
             ).also { _dumbbell = it }
 
+    private var _dwarfPlanet: ImageVector? = null
+
+    /** @suppress */
+    public val DwarfPlanet: ImageVector
+        get() =
+            _dwarfPlanet ?: simtIcon(
+                name = "SimtIcons.StatusSelected.DwarfPlanet",
+                strokes = "M20.17 8.92C20.86 10.13 21.25 11.52 21.25 13C21.25 17.56 17.56 21.25 13 21.25C8.44 21.25 4.75 17.56 4.75 13C4.75 8.44 8.44 4.75 13 4.75C13.58 4.75 14.14 4.81 14.68 4.92M12.86 21.25C12.75 18 8.75 17.25 8.75 14.25C8.75 11.25 12.5 10.5 14 13.25C14.5 10 18.25 8.5 21.23 12.42",
+                tints = listOf("M21.25 13A8.25 8.25 0 1 1 4.75 13A8.25 8.25 0 1 1 21.25 13Z"),
+                dots = "M4.75 4.25A1 1 0 1 1 2.75 4.25A1 1 0 1 1 4.75 4.25Z",
+            ).also { _dwarfPlanet = it }
+
     private var _edit: ImageVector? = null
 
     /** @suppress */

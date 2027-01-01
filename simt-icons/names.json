@@ -83,6 +83,7 @@
   "draw": ["Draw", "Gesture"],
   "drop": ["WaterDrop", "ic_target_water"],
   "dumbbell": ["FitnessCenter", "Dumbbell"],
+  "dwarf-planet": ["Pluto"],
   "edit": ["Edit", "Pencil", "PenLine", "EditAttributes"],
   "enter": ["CornerDownLeft"],
   "eraser": ["Eraser"],

@@ -83,6 +83,7 @@ export * from "./data/drafting.mjs";
 export * from "./data/draw.mjs";
 export * from "./data/drop.mjs";
 export * from "./data/dumbbell.mjs";
+export * from "./data/dwarf-planet.mjs";
 export * from "./data/edit.mjs";
 export * from "./data/enter.mjs";
 export * from "./data/eraser.mjs";

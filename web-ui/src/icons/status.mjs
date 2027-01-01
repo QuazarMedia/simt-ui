@@ -83,6 +83,7 @@ export * from "./status/drafting.mjs";
 export * from "./status/draw.mjs";
 export * from "./status/drop.mjs";
 export * from "./status/dumbbell.mjs";
+export * from "./status/dwarf-planet.mjs";
 export * from "./status/edit.mjs";
 export * from "./status/enter.mjs";
 export * from "./status/eraser.mjs";

@@ -33,6 +33,9 @@ const WAVE_BACK = ['c-1.83-.44-3.67.21-5.5 1.08', 'c-1.83-.44-3.67-1.72-5.5-2.16
 const ROWS = [4.75, 10, 15.25];
 const cell = (column, x, y) => `M${x} ${y}${WAVE[column]}v5.25${WAVE_BACK[column]}Z`;
 
+// Pluto's bright plain: a tail and two unequal lobes that run into the ball's edge at both ends.
+const PLUTO_PLAIN = 'M12.86 21.25C12.75 18 8.75 17.25 8.75 14.25C8.75 11.25 12.5 10.5 14 13.25C14.5 10 18.25 8.5 21.23 12.42';
+
 const FOG_CLOUD =
   'M3 11.5c0-1.9 1.2-3.4 3-3.8C6.6 5 8.9 3.25 11.75 3.25c3 0 5.4 2.1 5.9 5 2.1 0 3.6 1.5 3.6 3.4s-1.7 3.1-3.75 2.9c-3.5-.4-5.5-2.1-9-2.1-2.2 0-4 .7-5.75 1.8';
 
@@ -71,6 +74,12 @@ export default {
     fill: ['M12 2.5C13 8 18 9.5 18 15.25A6 6 0 0 1 6 15.25C6 9.5 11 8 12 2.5Z'],
   },
   dumbbell: { lines: ['M9.5 12h5', ...PLATES], fill: PLATES },
+  // No ring, which sets it apart from `planet`; the dot is its moon.
+  'dwarf-planet': {
+    orbit: circle(13, 13, 8.25),
+    lines: [PLUTO_PLAIN],
+    dots: [circle(3.75, 4.25, 1)],
+  },
   edit: {
     line: tipped('M15 9V5.5a3 3 0 0 0-6 0V14q2.5 2.25 3 7 .5-4.75 3-7v-2'),
     closing: tipped('M15 9v3'),
