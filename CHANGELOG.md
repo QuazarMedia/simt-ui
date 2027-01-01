@@ -27,6 +27,7 @@
 
 ### Changed
 
+- `RateAppDialog` has a new look: five stars that light up with the touch or the slide of a finger, a word for each, and a ring round the star of the app icon. There are now five scores, so `onRate` can be given 2. Back closes the dialog, as "Not now" does. For a score of 1 to 4, `onRate` is called as soon as it is sent and the thanks stay 2.5 seconds, longer with the accessibility settings, before `onDismiss`. Its English and French texts no longer show a backslash before an apostrophe.
 - `SettingLine` draws `SimtSwitch` instead of the Material switch.
 - `FavoriteToggleButton` changes size at once, without animation, while `LocalUiMotionEnabled` is off.
 - `VerticalTwinControl` is a slim, neutral capsule with a hairline: `surface` in a light theme, a slightly see-through `surfaceContainerHigh` in a dark one, with `onSurface` icons of 20 dp, and no gradient, divider or shadow. It takes 48 x 96 dp instead of 56 x 105 dp, and the visible capsule is 40 x 88 dp inside that; each half is still a 48 x 48 dp touch target.

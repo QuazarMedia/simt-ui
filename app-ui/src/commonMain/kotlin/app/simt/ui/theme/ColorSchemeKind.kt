@@ -12,6 +12,12 @@ public val ColorScheme.isLight: Boolean
 internal val ColorScheme.isRed: Boolean
     get() = background.isPureRed && primary.isPureRed
 
+/** The light of a thing switched on or won: SIMT gold in a dark theme, `primary` in a light or red one. */
+internal val ColorScheme.goldAccent: Color
+    get() = if (isLight || isRed) primary else SimtGold
+
+private val SimtGold = Color(0xFFFFC766)
+
 /** Some red, and no green or blue. Black is not. */
 private val Color.isPureRed: Boolean
     get() = red > 0f && green == 0f && blue == 0f

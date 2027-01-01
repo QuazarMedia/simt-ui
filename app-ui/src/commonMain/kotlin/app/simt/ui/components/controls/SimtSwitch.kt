@@ -46,7 +46,7 @@ import app.simt.ui.effects.LocalCosmosTier
 import app.simt.ui.effects.LocalUiMotionEnabled
 import app.simt.ui.effects.SimtMotion
 import app.simt.ui.effects.SimtSprings
-import app.simt.ui.theme.isLight
+import app.simt.ui.theme.goldAccent
 import app.simt.ui.theme.isRed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -179,7 +179,7 @@ private fun ColorScheme.apertureColors(): ApertureColors =
         offBlade = if (isRed) primary else outline,
         light = primary,
         onBlade = if (isRed) background else onPrimary,
-        onHexagon = if (isLight || isRed) primary else SimtGold,
+        onHexagon = goldAccent,
     )
 
 /** Draws the switch in a box of [WIDTH] x [HEIGHT] units, reading the animation while drawing only. */
@@ -251,9 +251,6 @@ private fun Path.setHexagon(
     }
     close()
 }
-
-/** SIMT gold, the light seen through the open shutter in a dark theme. */
-private val SimtGold = Color(0xFFFFC766)
 
 // In dp of the 52 x 32 box.
 private const val WIDTH = 52f

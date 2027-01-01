@@ -378,8 +378,8 @@ public final class app/simt/ui/components/dialogs/ComposableSingletons$ContentDi
 public final class app/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt {
 	public static final field INSTANCE Lapp/simt/ui/components/dialogs/ComposableSingletons$RateAppDialogKt;
 	public fun <init> ()V
-	public final fun getLambda$-1349494607$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
-	public final fun getLambda$-783009084$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$-1250859802$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
+	public final fun getLambda$1882723033$app_simt_app_ui ()Lkotlin/jvm/functions/Function3;
 }
 
 public final class app/simt/ui/components/dialogs/ComposableSingletons$SimtDialogKt {

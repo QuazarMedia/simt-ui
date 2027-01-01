@@ -116,6 +116,8 @@ The modal foundation extracted from simt-app `core:ui`: the canonical centered g
 
 Layer-2 presets built on it: `ConfirmDialog` (confirm/cancel callbacks, destructive styling, height-capped scrollable content, and `moreActions` for a question with more than one answer, stacked with cancel last), `PromptDialog`, `InfoDialog`, `ActionListDialog`, `DateTimePickerDialog`, and `RateAppDialog`. Presets keep callbacks and state caller-owned; dismissal never removes the dialog by itself.
 
+`RateAppDialog` asks for a score from 1 to 5 with no star preselected and calls `onRate` once for a score that is sent: at once for 1 to 4, followed by `onDismiss` after the thanks, and after a moment for 5, where the caller asks for the store review and removes the dialog. Its picture moves only on the way to a chosen score, and nothing runs while it rests.
+
 ### Sheets (`app.simt.ui.components.sheets`)
 
 `SimtSheetSurface` (androidMain) is the full-screen sheet with `TopOverlayHeader`, a `GradientBackground`, an optional blocking loader bound to `isBlocking`, and a `DialogActionButtons` row. Its close button is an arrow that points to the edge it leaves by. Save/cancel labels are plain `String` values; callers resolve their own resources.
