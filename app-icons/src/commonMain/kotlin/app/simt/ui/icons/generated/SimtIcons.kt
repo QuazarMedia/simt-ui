@@ -1139,6 +1139,17 @@ public object SimtIcons {
                 strokes = "M19.56 7.11A9 9 0 1 1 16.89 4.44M20.26 5.64A1.9 1.9 0 1 1 16.46 5.64A1.9 1.9 0 1 1 20.26 5.64ZM16.1 12A4.1 4.1 0 1 1 7.9 12A4.1 4.1 0 1 1 16.1 12ZM12 7.9c-2.1 2.3-2.1 5.9 0 8.2M8 12.9c2.4 1.1 5.6 1.1 8 0",
             ).also { _geocentric = it }
 
+    private var _ghost: ImageVector? = null
+
+    /** @suppress */
+    public val Ghost: ImageVector
+        get() =
+            _ghost ?: simtIcon(
+                name = "SimtIcons.Ghost",
+                strokes = "M17.34 4.18C16.2 3.28 14.72 2.75 13 2.75C8.75 2.75 6.25 6 6.25 10.25C6.25 14.5 5.5 17 2.75 19.25C5 20.9 7.9 20.6 9.9 18.75C11.5 21 14.25 21.1 15.9 19C17.9 20 20 18.75 20 16L20 10C20 8.95 19.81 7.95 19.45 7.05",
+                dots = "M12 10A1 1 0 1 1 10 10A1 1 0 1 1 12 10ZM16.5 10A1 1 0 1 1 14.5 10A1 1 0 1 1 16.5 10Z",
+            ).also { _ghost = it }
+
     private var _gift: ImageVector? = null
 
     /** @suppress */

@@ -109,6 +109,7 @@ export * from "./status/galaxy.mjs";
 export * from "./status/gamepad.mjs";
 export * from "./status/gauge.mjs";
 export * from "./status/geocentric.mjs";
+export * from "./status/ghost.mjs";
 export * from "./status/gift.mjs";
 export * from "./status/globe.mjs";
 export * from "./status/globe-search.mjs";

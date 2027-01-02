@@ -111,6 +111,7 @@ export declare const galaxy: SimtIconData;
 export declare const gamepad: SimtIconData;
 export declare const gauge: SimtIconData;
 export declare const geocentric: SimtIconData;
+export declare const ghost: SimtIconData;
 export declare const gift: SimtIconData;
 export declare const globe: SimtIconData;
 export declare const globeSearch: SimtIconData;

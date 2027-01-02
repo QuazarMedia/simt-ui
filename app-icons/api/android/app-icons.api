@@ -115,6 +115,7 @@ public final class app/simt/ui/icons/SimtIcons {
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGhost ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -421,6 +422,7 @@ public final class app/simt/ui/icons/SimtSelectedIcons {
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGhost ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -724,6 +726,7 @@ public final class app/simt/ui/icons/SimtStatusIcons {
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGhost ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
@@ -1027,6 +1030,7 @@ public final class app/simt/ui/icons/SimtStatusSelectedIcons {
 	public final fun getGamepad ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGauge ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGeocentric ()Landroidx/compose/ui/graphics/vector/ImageVector;
+	public final fun getGhost ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGift ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobe ()Landroidx/compose/ui/graphics/vector/ImageVector;
 	public final fun getGlobeSearch ()Landroidx/compose/ui/graphics/vector/ImageVector;
