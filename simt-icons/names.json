@@ -109,6 +109,7 @@
   "gamepad": ["SportsEsports", "Gamepad", "Gamepad2"],
   "gauge": ["Gauge"],
   "geocentric": [],
+  "ghost": [],
   "gift": ["CardGiftcard"],
   "globe": ["Public", "Language", "Globe2"],
   "globe-search": ["TravelExplore"],

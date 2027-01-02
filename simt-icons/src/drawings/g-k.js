@@ -74,6 +74,11 @@ export default {
     lines: [...CENTRED_ORBIT, EARTH, 'M12 7.9c-2.1 2.3-2.1 5.9 0 8.2', 'M8 12.9c2.4 1.1 5.6 1.1 8 0'],
     fill: [EARTH],
   },
+  // It drifts to the right, so its hem trails to one side.
+  ghost: {
+    orbit: 'M13 2.75C8.75 2.75 6.25 6 6.25 10.25C6.25 14.5 5.5 17 2.75 19.25C5 20.9 7.9 20.6 9.9 18.75C11.5 21 14.25 21.1 15.9 19C17.9 20 20 18.75 20 16V10C20 6 17.25 2.75 13 2.75Z',
+    dots: [circle(11, 10, 1), circle(15.5, 10, 1)],
+  },
   gift: {
     orbit: GIFT_BOX,
     openAt: [19.5, 15.5],

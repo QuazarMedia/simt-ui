@@ -1,5 +1,17 @@
 # Changelog
 
+## web-ui Unreleased
+
+### Added
+
+- SIMT Icons: `ghost`, for someone who is not real, such as the imaginary friend of SIMT Space: a ghost drifting to one side, its hem trailing. Selected, it is tinted.
+
+## app-ui Unreleased
+
+### Added
+
+- SIMT Icons: `ghost`, for someone who is not real, such as the imaginary friend of SIMT Space: a ghost drifting to one side, its hem trailing. Selected, it is tinted.
+
 ## web-ui 0.6.0 — 2027-01-01
 
 ### Added

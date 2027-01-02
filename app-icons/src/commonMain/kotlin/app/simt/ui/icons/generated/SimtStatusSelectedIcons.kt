@@ -966,6 +966,18 @@ public object SimtStatusSelectedIcons {
                 tints = listOf("M16.1 12A4.1 4.1 0 1 1 7.9 12A4.1 4.1 0 1 1 16.1 12Z"),
             ).also { _geocentric = it }
 
+    private var _ghost: ImageVector? = null
+
+    /** @suppress */
+    public val Ghost: ImageVector
+        get() =
+            _ghost ?: simtIcon(
+                name = "SimtIcons.StatusSelected.Ghost",
+                strokes = "M15.53 3.18C14.77 2.9 13.92 2.75 13 2.75C8.75 2.75 6.25 6 6.25 10.25C6.25 14.5 5.5 17 2.75 19.25C5 20.9 7.9 20.6 9.9 18.75C11.5 21 14.25 21.1 15.9 19C17.9 20 20 18.75 20 16L20 10C20 9.67 19.98 9.35 19.95 9.04",
+                tints = listOf("M13 2.75C8.75 2.75 6.25 6 6.25 10.25C6.25 14.5 5.5 17 2.75 19.25C5 20.9 7.9 20.6 9.9 18.75C11.5 21 14.25 21.1 15.9 19C17.9 20 20 18.75 20 16V10C20 6 17.25 2.75 13 2.75Z"),
+                dots = "M12 10A1 1 0 1 1 10 10A1 1 0 1 1 12 10ZM16.5 10A1 1 0 1 1 14.5 10A1 1 0 1 1 16.5 10Z",
+            ).also { _ghost = it }
+
     private var _gift: ImageVector? = null
 
     /** @suppress */
