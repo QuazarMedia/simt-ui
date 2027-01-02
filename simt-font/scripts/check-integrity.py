@@ -3,9 +3,11 @@
 
 Verifies, using only the Python 3 standard library:
   1. SHA-256 of every font binary against checksums.sha256.
-  2. Each font's name table: family, style, PS name, and the license /
+  2. Each TTF and WOFF name table: family, style, PS name, and the license /
      license-URL entries that declare the SIL Open Font License 1.1.
-  3. Each font's cmap: GF Latin Core, U+0331 and the characters its family adds.
+  3. Each TTF and WOFF cmap: GF Latin Core, U+0331 and the characters its family adds.
+     A WOFF2 needs Brotli to decode, so only its header is read: that it holds
+     the tables of its TTF at the family's version.
   4. The license and notice files are present and intact.
 
 Exit status is 0 only when every check passes.
@@ -19,7 +21,7 @@ from pathlib import Path
 
 MODULE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MODULE / "sources"))
-from families import FAMILIES
+from families import FAMILIES, WEB_FLAVORS
 from latin_base import LATIN_CORE_CODEPOINTS
 
 AUTHOR = "Said Elimam"
@@ -32,7 +34,7 @@ COPYRIGHT = (
 EXPECTED = {
     f"fonts/{folder}/{family.id}-{style}.{extension}": (family, style)
     for family in FAMILIES.values()
-    for folder, extension in (("ttf", "ttf"), ("webfonts", "woff"))
+    for folder, extension in (("ttf", "ttf"), *(("webfonts", flavor) for flavor in WEB_FLAVORS))
     for style in family.styles
 }
 LICENSE_TEXT = (
@@ -57,6 +59,18 @@ def sha256(path):
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def check_woff2_header(rel, data, sfnt, version):
+    """Hold a WOFF2 header against the bytes of its TTF and the family's version."""
+    signature, flavor, length, num_tables = struct.unpack_from(">4s4sIH", data, 0)
+    major, minor = struct.unpack_from(">HH", data, 24)
+    check(f"{rel} is a TrueType WOFF2", (signature, flavor) == (b"wOF2", sfnt[:4]))
+    check(f"{rel} length", length == len(data), f"header {length}, file {len(data)}")
+    check(f"{rel} tables", num_tables == struct.unpack_from(">H", sfnt, 4)[0], f"got {num_tables}")
+    # the header carries the font's revision, a 16.16 number
+    revision = f"{major + minor / 65536:.3f}"
+    check(f"{rel} version", revision == version, f"got {revision}")
 
 
 def read_tables(data):
@@ -186,6 +200,11 @@ def main():
             f"{digest[:12]}… expected {entries.get(rel, 'unlisted')[:12]}…",
         )
         data = path.read_bytes()
+        if path.suffix == ".woff2":
+            ttf = MODULE / "fonts" / "ttf" / f"{psname}.ttf"
+            if ttf.is_file():
+                check_woff2_header(rel, data, ttf.read_bytes(), family.version)
+            continue
         try:
             names = read_name_table(data)
         except Exception as e:  # noqa: BLE001 - report any parse failure

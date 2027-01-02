@@ -4,10 +4,10 @@ Copyright (c) 2026 Said Elimam
 Simt Font, Simt Display and Simt Text are Latin and Arabic typefaces by Said
 Elimam.
 
-Project release 0.10.2.
-Simt Font: font software version 2.302
-Simt Display: font software version 1.102
-Simt Text: font software version 1.102
+Project release 0.11.0.
+Simt Font: font software version 2.303
+Simt Display: font software version 1.103
+Simt Text: font software version 1.103
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 See OFL.txt for the full license text and https://openfontlicense.org for a FAQ.
@@ -16,6 +16,6 @@ Author: Said Elimam
 Website: https://saidelimam.com
 Contact: contact@saidelimam.com
 
-The committed TTF and WOFF binaries are generated from the parametric build
+The committed TTF, WOFF2 and WOFF binaries are generated from the parametric build
 source in sources/ with the pinned fontTools dependency. Rebuild with
 `./sources/build.sh` from simt-font/.

@@ -358,7 +358,7 @@ jobs:
           {
             printf '%s\n\n' "$notes"
             if [ "$LIBRARY" = "simt-font" ]; then
-              printf 'Released from %s at tag %s; the TTF and WOFF files are attached.\n' \
+              printf 'Released from %s at tag %s; the TTF, WOFF2 and WOFF files are attached.\n' \
                 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$TAG"
             else
               printf 'Published to %s as %s %s.\n' "$TARGET" "$PACKAGE" "$VERSION"
@@ -382,5 +382,6 @@ jobs:
               --repo "$GITHUB_REPOSITORY" \
               --clobber \
               simt-font/fonts/ttf/*.ttf \
+              simt-font/fonts/webfonts/*.woff2 \
               simt-font/fonts/webfonts/*.woff
           fi

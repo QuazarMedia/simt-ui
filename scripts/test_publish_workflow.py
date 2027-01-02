@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/publish.yml').read_text()
 sys.path.insert(0, str(ROOT / 'simt-font/sources'))
 
-from families import FAMILIES  # noqa: E402
+from families import FAMILIES, WEB_FLAVORS  # noqa: E402
 
 
 class PublishWorkflowTests(unittest.TestCase):
@@ -83,7 +83,7 @@ class PublishWorkflowTests(unittest.TestCase):
             f'simt-font/fonts/{folder}/{family.id}-{style}.{extension}'
             for family in FAMILIES.values()
             for style in family.styles
-            for folder, extension in (('ttf', 'ttf'), ('webfonts', 'woff'))
+            for folder, extension in (('ttf', 'ttf'), *(('webfonts', flavor) for flavor in WEB_FLAVORS))
         )
         self.assertEqual(attached, recorded)
 
@@ -129,6 +129,7 @@ class PublishWorkflowTests(unittest.TestCase):
             ('web-ui', '0.1.1', 'Reusable marquee and finale sections'),
             ('simt-font', '0.4.0', 'Font software version `1.100`'),
             ('simt-font', '0.10.2', 'Simt Display and Simt Text'),
+            ('simt-font', '0.11.0', 'WOFF2'),
         )
         for library, version, marker in releases:
             with self.subTest(library=library, version=version):
@@ -175,7 +176,7 @@ class PublishWorkflowTests(unittest.TestCase):
         self.assertIn("needs.simt_font.result == 'success'", release_job)
         self.assertIn('gh release upload "$TAG"', release_job)
         self.assertIn('--clobber', release_job)
-        self.assertIn('the TTF and WOFF files are attached', release_job)
+        self.assertIn('the TTF, WOFF2 and WOFF files are attached', release_job)
         self.assertIn('Missing CHANGELOG.md section', release_job)
         self.assertIn('gh release view', release_job)
         self.assertIn('gh release edit', release_job)

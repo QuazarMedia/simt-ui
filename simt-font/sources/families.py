@@ -52,6 +52,9 @@ class Design:
 Weights = Mapping[str, Mapping[str, object]]
 Groups = tuple[tuple[str, str], ...]     # (kind, its characters)
 
+# The web font formats of every face, in the order a page should offer them.
+WEB_FLAVORS = ("woff2", "woff")
+
 
 @dataclass(frozen=True)
 class Family:
@@ -102,7 +105,7 @@ class Family:
 SIMT_FONT = Family(
     id="SimtFont",
     name="Simt Font",
-    version="2.302",
+    version="2.303",
     design=Design(
         cut=22, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.42, foot_tip_pen=0.78,
@@ -162,7 +165,7 @@ PAIR_ADDED = (
 SIMT_DISPLAY = Family(
     id="SimtDisplay",
     name="Simt Display",
-    version="1.102",
+    version="1.103",
     design=Design(
         cut=30, x_height=520, ascender=750, descender=-220,
         join_pen=0.4, tail_tip_pen=0.16, foot_tip_pen=0.42,
@@ -194,7 +197,7 @@ SIMT_DISPLAY = Family(
 SIMT_TEXT = Family(
     id="SimtText",
     name="Simt Text",
-    version="1.102",
+    version="1.103",
     design=Design(
         cut=9, x_height=540, ascender=756, descender=-224,
         join_pen=0.56, tail_tip_pen=0.86, foot_tip_pen=0.78,
