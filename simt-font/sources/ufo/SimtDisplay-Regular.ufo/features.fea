@@ -1,8 +1,6 @@
 languagesystem DFLT dflt;
 languagesystem latn dflt;
 languagesystem arab dflt;
-languagesystem arab URD;
-languagesystem arab FAR;
 @K_T = [T Tcaron Tcommaaccent uni1E6C uni1E6E Tcedilla];
 @K_V = [V W Wcircumflex Wgrave Wacute Wdieresis];
 @K_Y = [Y Yacute Ycircumflex Ydieresis Ygrave];

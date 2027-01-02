@@ -19,7 +19,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import buildStatTable
 
 from clearance import clearance_pairs, eased_pairs, spaced_shapes
-from families import Family, add_family_option, chosen_families
+from families import WEB_FLAVORS, Family, add_family_option, chosen_families
 from geom import bbox, Contour, poly, shift
 import latin
 from latin import GAP, STEM_CENTRED, drop_under, stem_half
@@ -296,8 +296,6 @@ def features(glyphs, arabic_fea, W, clear):
     head = """languagesystem DFLT dflt;
 languagesystem latn dflt;
 languagesystem arab dflt;
-languagesystem arab URD;
-languagesystem arab FAR;
 """
     return head + latin_kerning(glyphs, clear) + latin_marks(glyphs, W) + arabic_fea + gdef(glyphs)
 
@@ -467,8 +465,8 @@ def main() -> None:
     parser.add_argument("--latin-only", action="store_true", help="leave the Arabic out")
     args = parser.parse_args()
     ttf_dir = os.path.join(args.out, "ttf")
-    woff_dir = os.path.join(args.out, "webfonts")
-    os.makedirs(woff_dir, exist_ok=True)
+    web_dir = os.path.join(args.out, "webfonts")
+    os.makedirs(web_dir, exist_ok=True)
     for family in chosen_families(args):
         for style in family.styles:
             p, fea = build(family, style, ttf_dir, with_arabic=not args.latin_only)
@@ -476,11 +474,12 @@ def main() -> None:
                 out.write(fea)
             print("built", p)
 
-            f = TTFont(p, recalcTimestamp=False)
-            f.flavor = "woff"
-            woff = os.path.join(woff_dir, os.path.basename(p).replace(".ttf", ".woff"))
-            f.save(woff)
-            print("built", woff)
+            for flavor in WEB_FLAVORS:
+                f = TTFont(p, recalcTimestamp=False)
+                f.flavor = flavor
+                web = os.path.join(web_dir, f"{family.id}-{style}.{flavor}")
+                f.save(web)
+                print("built", web)
 
 
 if __name__ == "__main__":

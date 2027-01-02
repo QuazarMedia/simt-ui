@@ -4,7 +4,7 @@ import test from 'node:test';
 import { generatedOutputs } from './build.js';
 import { unloadedWeights } from './verify.js';
 import { cssRules } from './aliveness.js';
-import { FAMILIES, SITE_FACES, cdnFont, pageFamilies, siteFaceFile } from '../src/site/font-families.js';
+import { FAMILIES, SITE_FACES, cdnFont, fileName, pageFamilies, siteFaceFile } from '../src/site/font-families.js';
 import { fontCdn, fontTables } from '../src/site/font-cdn.js';
 
 const outputs = generatedOutputs();
@@ -124,9 +124,15 @@ test('the pair’s grid groups the arrows, the mathematics, the currencies, the 
   }
 });
 
+// The tables of a family's regular face, from its WOFF: a WOFF2 holds glyf and loca transformed.
+function regularTables(id) {
+  const { alias } = cdnFont(id).regular.files.find(({ format }) => format === 'woff');
+  return fontTables(cdn.get(`font/${id}/${fileName(alias)}`));
+}
+
 // The names a TrueType "post" table gives its glyphs, in glyph order, and each glyph's box.
 function glyphBoxes(id) {
-  const tables = fontTables(cdn.get(`font/${id}/${cdnFont(id).regular.files[0].alias.split('/').pop()}`));
+  const tables = regularTables(id);
   const [post, loca, glyf, head] = ['post', 'loca', 'glyf', 'head'].map((tag) => tables.get(tag));
   const count = post.readUInt16BE(32);
   const custom = [];
@@ -147,7 +153,7 @@ function glyphBoxes(id) {
 test('the heights and the cut of every record are those of its family', () => {
   const records = source('../simt-font/sources/families.py');
   for (const { id, heights, cut } of FAMILIES) {
-    const os2 = fontTables(cdn.get(`font/${id}/${cdnFont(id).regular.files[0].alias.split('/').pop()}`)).get('OS/2');
+    const os2 = regularTables(id).get('OS/2');
     const box = glyphBoxes(id);
     assert.equal(heights['x-height'], os2.readInt16BE(86), `${id} x-height`);
     assert.equal(heights.cap, os2.readInt16BE(88), `${id} cap height`);

@@ -10,7 +10,7 @@ Shared Compose primitives for Android and Kotlin Multiplatform iOS consumers, fr
 | `app-icons` | `app.simt:app-icons` on Maven Central | `0.8.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `app-ui` | `app.simt:app-ui` on Maven Central | `0.8.0` | Android API 28+, `iosArm64`, `iosSimulatorArm64` |
 | `web-ui` | `@simt-dev/web-ui` on npm | `0.6.0` | Dependency-free ESM and CSS for static sites |
-| `simt-font` | TTF and WOFF in this repository, attached to each GitHub Release | `0.10.2` (Simt Display and Simt Text `1.102`, Simt Font `2.302`) | Latin and Arabic: Simt Display for headings, Simt Text for smaller text, and Simt Font, the earlier single family; Google Fonts submission (Simt Font) stays a separate workflow |
+| `simt-font` | TTF, WOFF2 and WOFF in this repository, attached to each GitHub Release | `0.11.0` (Simt Display and Simt Text `1.103`, Simt Font `2.303`) | Latin and Arabic: Simt Display for headings, Simt Text for smaller text, and Simt Font, the earlier single family; Google Fonts submission (Simt Font) stays a separate workflow |
 | `simt-icons` | SVG, path data and a ZIP at `https://design.simt.app/icons`, written by `design-site` | `0.1.0` | One family of light line icons drawn for SIMT, as plain path data for every state; not on npm itself, and published as `app-icons` and `@simt-dev/web-ui/icons` |
 | `design-spec` | Source-controlled specification and frozen provenance | SIMT Design `2.5.0` and `2.4.0` / Cosmos `2.3.0` | Not a runtime dependency or registry release unit |
 | `design-site` | Static publication at `https://design.simt.app` | SIMT Design `2.5.0` | Generated site and Cloudflare Worker configuration; deployed separately |

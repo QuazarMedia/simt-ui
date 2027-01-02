@@ -101,7 +101,7 @@
         <key>platformID</key>
         <integer>1</integer>
         <key>string</key>
-        <string>1.102;NONE;SimtText-Medium</string>
+        <string>1.103;NONE;SimtText-Medium</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -125,7 +125,7 @@
         <key>platformID</key>
         <integer>1</integer>
         <key>string</key>
-        <string>Version 1.102</string>
+        <string>Version 1.103</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -329,7 +329,7 @@
         <key>platformID</key>
         <integer>3</integer>
         <key>string</key>
-        <string>1.102;NONE;SimtText-Medium</string>
+        <string>1.103;NONE;SimtText-Medium</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -353,7 +353,7 @@
         <key>platformID</key>
         <integer>3</integer>
         <key>string</key>
-        <string>Version 1.102</string>
+        <string>Version 1.103</string>
       </dict>
       <dict>
         <key>encodingID</key>
@@ -617,7 +617,7 @@
     <key>versionMajor</key>
     <integer>1</integer>
     <key>versionMinor</key>
-    <integer>102</integer>
+    <integer>103</integer>
     <key>xHeight</key>
     <integer>540</integer>
   </dict>

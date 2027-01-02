@@ -60,6 +60,20 @@ Released with `app.simt:app-motion` and `app.simt:app-icons` at the same version
 - `OnboardingOverlay` of `features.onboarding`. Use `GuideOverlay` with one `GuideStep` for each thing to show, and mark the parts with `Modifier.guideAnchor` instead of passing window bounds. A "show tips" preference decides whether the caller composes the guide.
 - `IconLabelAction.onPositioned`. To show the row in a guide, give `IconLabelButtonRow` a `Modifier.guideAnchor` in its `modifier`; to read its place, use `Modifier.onGloballyPositioned` there. A single action no longer reports its position.
 
+## simt-font 0.11.0 — 2027-01-02
+
+### Added
+
+- WOFF2 files of every face of the three families, beside the WOFF files, which stay.
+
+### Fixed
+
+- Simt Font 2.303, Simt Display and Simt Text 1.103. Arabic script text tagged as Persian (`fa`) or Urdu (`ur`) joins its letters again and forms lam-alef. The joining features were registered for Arabic alone, while the fonts also named Persian and Urdu, which left those two without them.
+
+### Unchanged
+
+- No character was added or removed, and no glyph changes its outline or width, so nothing has to be migrated.
+
 ## simt-font 0.10.2 — 2026-12-31
 
 ### Fixed

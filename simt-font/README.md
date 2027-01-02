@@ -1,15 +1,15 @@
 # Simt Display, Simt Text and Simt Font
 
-Project release **0.10.2**.
+Project release **0.11.0**.
 
 Latin and Arabic typefaces by Said Elimam on the theme of direction, compass and space.
 Simt (سمت) means azimuth, the bearing a traveller holds.
 
 | Family | Use it for | Version | Weights |
 | --- | --- | --- | --- |
-| **Simt Display** | headings, from about 24 px up | 1.102 | Regular 400, SemiBold 600, Bold 700 |
-| **Simt Text** | body and interface text, below about 24 px | 1.102 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
-| **Simt Font** | the earlier single family | 2.302 | Light 300, Regular 400, Medium 500, SemiBold 600, Bold 700 |
+| **Simt Display** | headings, from about 24 px up | 1.103 | Regular 400, SemiBold 600, Bold 700 |
+| **Simt Text** | body and interface text, below about 24 px | 1.103 | Regular 400, Medium 500, SemiBold 600, Bold 700 |
+| **Simt Font** | the earlier single family | 2.303 | Light 300, Regular 400, Medium 500, SemiBold 600, Bold 700 |
 
 Simt Font is still supported: nothing that uses it needs to change.
 
@@ -67,7 +67,7 @@ No Reserved Font Name is set, so modified versions may keep the name
 
 - `fonts/ttf/` — one TTF for each family and weight, named `<Family>-<Weight>.ttf`, such as
   `SimtText-Medium.ttf` (install these on desktop)
-- `fonts/webfonts/` — the same faces as WOFF (for websites)
+- `fonts/webfonts/` — the same faces as WOFF2 and WOFF (for websites)
 - `simt-specimen.html` — open it in a browser to type and test all three families
 - `documentation/previews/` — for each family, character-set overviews for each weight, a matched
   Latin and Arabic sheet and the Arabic joining forms; for Simt Display and Simt Text the
@@ -78,13 +78,13 @@ No Reserved Font Name is set, so modified versions may keep the name
 - `sources/ufo/` — editable UFO 3 masters for every face and one designspace for each family
 - `sources/export_ufo.py` — writes the editable sources from the drawing's cubic outlines
 - `sources/build.sh` — one-command reproducible build and source verification
-- `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz)
+- `requirements.txt` — pinned build dependencies (fontTools, skia-pathops, uharfbuzz, brotli)
 - `scripts/check-integrity.py` — offline verification script (checksums, name table, cmap, license)
 - `scripts/check_release.py` — holds the release tag, `NOTICE` and the binaries to each other
 - `scripts/check_ufo_sources.py` — verifies that each TTF glyph is the build's conversion of its UFO master, and the metrics, Unicode mappings, metadata and features
 - `scripts/check_outlines.py` — outline gate: merged contours, points at the extremes, no near misses of the vertical zones, no short, jaggy or collinear segments, no steps where strokes meet, no ripples in a curve
 - `scripts/check_design.py` — design invariants: one nib, one set of heights, one spacing table, distinct I l 1 and O 0, Arabic joins, harakat that stack clear, hamzas and small tahs clear of their letter and open, accented letters kerned as their base, alef and lam as tall as l
-- `scripts/check_shaping.py` — Arabic shaping through HarfBuzz: joining forms and lam-alef, and no collision between dots, marks and neighbouring letters
+- `scripts/check_shaping.py` — Arabic shaping through HarfBuzz: joining forms and lam-alef, the same in Arabic, Persian and Urdu, and no collision between dots, marks and neighbouring letters
 - `scripts/check_fontspector_report.py` — narrow QA gate for the documented U+0331 subset-data issue
 - `scripts/package_google_fonts.py` — builds the exact `ofl/simtfont` contribution package (Simt Font only)
 - `google-fonts/` — Google Fonts metadata and article templates
@@ -135,13 +135,13 @@ Changes in each release are in the repository's [CHANGELOG](../CHANGELOG.md).
 
 ## Using it on the web
 
-Self-host the WOFF files. For headings in Simt Display and everything else in Simt Text:
+Self-host the WOFF2 files; the WOFF files are there for browsers that cannot read WOFF2. For headings in Simt Display and everything else in Simt Text:
 
 ```css
-@font-face { font-family: "Simt Display"; src: url("SimtDisplay-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Simt Display"; src: url("SimtDisplay-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Simt Text"; src: url("SimtText-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Simt Text"; src: url("SimtText-Bold.woff") format("woff"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Simt Display"; src: url("SimtDisplay-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Simt Display"; src: url("SimtDisplay-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Simt Text"; src: url("SimtText-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Simt Text"; src: url("SimtText-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 body { font-family: "Simt Text", system-ui, sans-serif; line-height: 1.6; }
 h1, h2 { font-family: "Simt Display", system-ui, sans-serif; }  /* for headings of 24 px and more */
 :lang(ar) { line-height: 1.8; }  /* Arabic marks and descenders need a little more room */
@@ -171,7 +171,7 @@ Requires Python 3.10+. From `simt-font/`:
 take it too, and cover every family without it. With `--out`, nothing committed is touched.
 
 The script creates a local virtual environment, installs the pinned requirements, writes
-TTF and WOFF files (to `fonts/` unless `--out` says otherwise), regenerates the UFO
+TTF, WOFF2 and WOFF files (to `fonts/` unless `--out` says otherwise), regenerates the UFO
 sources, and verifies source parity, design regressions, outline quality and Arabic shaping.
 All proportions live in the `sources/latin*.py` and `sources/arabic*.py` modules; stroke
 weights and the values that set the families apart are in `sources/families.py`.
@@ -193,15 +193,16 @@ python3 scripts/check-integrity.py
 
 It checks the SHA-256 manifest of every font binary, parses each font's name
 table (family, style, PS name, license and license URL entries), verifies all
-319 Latin Core codepoints and U+0331 in each cmap, holds Simt Display and Simt Text to the
+319 Latin Core codepoints and U+0331 in each TTF and WOFF cmap, holds Simt Display and Simt Text to the
 characters they add (listed in `sources/families.py`), and verifies the license files
-are present and intact. `./gradlew :simt-font:check` runs the same script through
+are present and intact. Of a WOFF2, which needs Brotli to decode, it checks the checksum and the
+header. `./gradlew :simt-font:check` runs the same script through
 the `checkFontIntegrity` task.
 
 To check the release statement in `NOTICE` against the family records:
 
 ```bash
-python3 scripts/check_release.py --tag-version 0.10.2
+python3 scripts/check_release.py --tag-version 0.11.0
 ```
 
 After a build, verify the editable sources with:
@@ -268,7 +269,6 @@ recommended:
 - **Native-reader testing** of the hah, ain and kaf families with Arabic and Persian readers,
   and of the Urdu letters ھ ہ ے and the small tah with Urdu readers.
 - **Spacing and kerning.** Latin has basic class kerning; Arabic needs its own kerning pass.
-- **WOFF2.** Create with `fonttools ttLib.woff2 compress SimtFont-Regular.ttf` (needs `brotli`).
 - **Hinting.** Run ttfautohint for crisper Windows rendering at small sizes.
 - **Wider coverage.** The Urdu shapes of ۴ ۶ ۷ under the Urdu language tag, and in Simt Font
   the Latin Extended-A characters beyond the Google Fonts Latin Core set.

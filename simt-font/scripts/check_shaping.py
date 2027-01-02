@@ -3,7 +3,8 @@
 
 Shapes proof strings the way a browser would and checks what a reader sees:
 
-- each letter takes its joining form, and lam-alef its ligature;
+- each letter takes its joining form, and lam-alef its ligature, in Arabic,
+  Persian and Urdu alike: text shapes the same under each language;
 - no two glyphs collide: dots, bowls and tails keep clear of the letters
   beside them, and every haraka keeps clear of all other ink, its own letter
   and the haraka it stacks on included. Joined neighbours share ink only at
@@ -32,6 +33,7 @@ CLEAR = 12          # least room between two glyphs' ink, in font units
 JOINT = 14          # half the width of the band two joined neighbours share
 JOIN_TOP = 150      # the band runs from under the baseline to above the join stroke
 NEAR = 4            # glyphs this many places apart are compared
+LANGUAGES = ("ar", "fa", "ur")  # what a page may tag Arabic script text as
 
 STRINGS = (
     "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ء ة ى",
@@ -70,6 +72,13 @@ FORMS = {
     "ھھھ": ["uni06BE.fina", "uni06BE.medi", "uni06BE.init"],
     "ݣݣݣ": ["uni0763.fina", "uni0763.medi", "uni0763.init"],
     "بے": ["uni06D2.fina", "uni0628.init"],
+    # Persian and Urdu words, with their own letters
+    "پیچ": ["uni0686.fina", "uni06CC.medi", "uni067E.init"],
+    "گژ": ["uni0698.fina", "uni06AF.init"],
+    "ٹھیک": ["uni06A9.fina", "uni06CC.medi", "uni06BE.medi", "uni0679.init"],
+    "لڑکی": ["uni06CC.fina", "uni06A9.init", "uni0691.fina", "uni0644.init"],
+    "کہیں": ["uni06BA.fina", "uni06CC.medi", "uni06C1.medi", "uni06A9.init"],
+    "بڈھے": ["uni06D2.fina", "uni06BE.init", "uni0688.fina", "uni0628.init"],
     # a soft-dotted letter loses its dot under a mark above it
     "j\u0303": ["jdotless", "tildecomb"],
     "\u012f\u0301": ["iogonek.dotless", "acutecomb"],
@@ -86,10 +95,11 @@ class Placed:
     right: int
 
 
-def shape(font: hb.Font, text: str) -> tuple[list[str], list[tuple[int, int, int, int]]]:
+def shape(font: hb.Font, text: str, language: str) -> tuple[list[str], list[tuple[int, int, int, int]]]:
     """Glyph names and (pen x, advance, x offset, y offset) in visual order."""
     buf = hb.Buffer()
     buf.add_str(text)
+    buf.language = language
     buf.guess_segment_properties()
     hb.shape(font, buf)
     names = [font.glyph_to_string(info.codepoint) for info in buf.glyph_infos]
@@ -145,12 +155,17 @@ def check_style(family: Family, style: str, font_dir: Path) -> list[str]:
     classes = tt["GDEF"].table.GlyphClassDef.classDefs
     font = hb.Font(hb.Face(path.read_bytes()))
     problems = []
+    first, *others = LANGUAGES
     for text, want in FORMS.items():
-        got, _ = shape(font, text)
-        if got != want:
-            problems.append(f"«{text}» shapes to {got}, not {want}")
+        for language in LANGUAGES:
+            got, _ = shape(font, text, language)
+            if got != want:
+                problems.append(f"«{text}» in {language} shapes to {got}, not {want}")
     for text in STRINGS:
-        names, places = shape(font, text)
+        names, places = shape(font, text, first)
+        for language in others:
+            if shape(font, text, language) != (names, places):
+                problems.append(f"«{text[:20]}…» shapes differently in {language} than in {first}")
         run = []
         for name, (x, adv, dx, dy) in zip(names, places):
             run.append(Placed(name, classes.get(name) == 3, ink(glyph_set, name, x + dx, dy), x, x + adv))
